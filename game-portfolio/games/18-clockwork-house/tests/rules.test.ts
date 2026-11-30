@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import rooms from '../src/rooms.json';
+import { campaignRoutes as routes, memoryRoutes as memory } from './routes';
 import {
   newGame,
   act,
@@ -14,15 +15,6 @@ import {
   type Action,
   type GuardKind,
 } from '../src/rules';
-const routes = JSON.parse(readFileSync('evidence/room-routes.json', 'utf8')) as {
-  id: number;
-  solution: Action[];
-  par: number;
-}[];
-const memory = JSON.parse(readFileSync('evidence/memory-routes.json', 'utf8')) as {
-  id: number;
-  route: Action[];
-}[];
 const lab = (extra: Partial<Room> = {}): Room => ({
   id: 0,
   wing: 0,
@@ -92,8 +84,8 @@ describe('the sixty rooms', () => {
     expect(memory).toHaveLength(60);
     for (const r of rooms) {
       const s = newGame(r as Room, 'workshop');
-      expect(memory[r.id].route).toBeTruthy();
-      for (const a of memory[r.id].route) expect(act(s, a)).toBe(true);
+      expect(memory[r.id].solution).toBeTruthy();
+      for (const a of memory[r.id].solution) expect(act(s, a)).toBe(true);
       expect(s.status, `room${r.id}`).toBe('won');
       expect(s.relic).toBe(true);
     }

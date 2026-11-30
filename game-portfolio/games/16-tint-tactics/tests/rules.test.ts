@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import puzzles from '../src/puzzles.json';
-import routes from '../evidence/generator-routes.json';
+import { campaignRoutes as routes } from './routes';
 import {
   newGame,
   slide,
@@ -131,7 +131,7 @@ describe('Tint Tactics', () => {
     writeFileSync('evidence/endless-audit.json', JSON.stringify(rows, null, 2));
     expect(Math.max(...rows.map((r) => r.max))).toBeGreaterThanOrEqual(192);
   }, 20000);
-  it('shipped generator evidence remains a sequence of legal inputs', () => {
+  it('derives a sequence of legal inputs from every shipped puzzle', () => {
     for (const entry of routes) {
       const r = newGame(puzzles[entry.id] as Puzzle);
       for (const d of entry.solution) expect(slide(r, d as Direction)).toBe(true);

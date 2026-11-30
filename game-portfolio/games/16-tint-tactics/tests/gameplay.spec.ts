@@ -1,8 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-const routes = JSON.parse(
-  readFileSync(new URL('../evidence/generator-routes.json', import.meta.url), 'utf8'),
-) as { id: number; solution: string[] }[];
+import { campaignRoutes as routes } from './routes';
 import type { State } from '../src/rules';
 const key = 'tint-tactics-save';
 async function state(page: import('@playwright/test').Page) {

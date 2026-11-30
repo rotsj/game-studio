@@ -1,6 +1,0 @@
-
- ⛅️ wrangler 4.169.1
-────────────────────
-✨ Successfully created the 'small-worlds-corebound' project. It will be available at https://small-worlds-corebound.pages.dev/ once you create your first deployment.
-To deploy a folder of assets, run 'wrangler pages deploy [directory]'.
-Notice to agents: this project was created directly on Cloudflare Pages because --force was set, bypassing delegation to Cloudflare Workers. This is the only time you need --force: this project now exists, so subsequent commands will run directly against Cloudflare Pages and will not be delegated to Cloudflare Workers. Do not pass --force on future commands.

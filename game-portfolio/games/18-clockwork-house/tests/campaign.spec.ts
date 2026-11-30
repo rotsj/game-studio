@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { campaignRoutes as routes, memoryRoutes as memories } from './routes';
+
 const rooms = JSON.parse(readFileSync('src/rooms.json', 'utf8'));
-const routes = JSON.parse(readFileSync('evidence/room-routes.json', 'utf8'));
-const memories = JSON.parse(readFileSync('evidence/memory-routes.json', 'utf8'));
 import {
   newGame,
   act,
@@ -75,7 +75,7 @@ test('actual controls escapeall60rooms, persist campaign completion, then recove
   for (const id of [0, 35, 59]) {
     await page.locator('[data-action="workshop"]').click();
     await page.locator(`[data-room="${id}"]`).click();
-    await follow(page, memories[id].route!);
+    await follow(page, memories[id].solution);
     const saved = await read(page);
     expect(saved.run.status).toBe('won');
     expect(saved.run.relic).toBe(true);

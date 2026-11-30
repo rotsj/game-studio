@@ -70,7 +70,7 @@ button[aria-pressed='true'] {
   background: linear-gradient(#1585b4, #2ca9bc);
 }
 .menu h1 {
-  font-size: clamp(56px, 16vw, 82px);
+  font-size: clamp(44px, 15vw, 82px);
   line-height: 0.83;
   letter-spacing: -0.06em;
   margin: 25px 0 0;
@@ -399,7 +399,7 @@ dd {
     padding-top: 8px;
   }
   .menu h1 {
-    font-size: 60px;
+    font-size: clamp(42px, 14vw, 60px);
   }
   .menu .cover {
     max-width: 310px;

@@ -2,7 +2,7 @@
 
 Volume II adds ten complete games (11–20), with distinct App Store category references, original art and separate runtimes. See [the Volume II quality report](VOLUME-TWO-QUALITY-REPORT.md), [current verification status](VOLUME-TWO-STATUS.md) and [reference research](VOLUME-TWO-REFERENCES.md). The [first-volume report](QUALITY-REPORT.md) remains historical evidence for games 01–10; their production source was preserved.
 
-![Volume II menus](evidence/volume-two-menus.jpg)
+Generated screenshots, reports, logs and builds stay local or on the disposable CI runner. They are excluded from Git and are never uploaded as Actions artifacts.
 
 ## Play Volume II
 
@@ -23,7 +23,7 @@ Each URL is an independent PWA. Load online once, then use Safari → Share → 
 
 ## Develop one game
 
-Every directory owns its package, lockfile, renderer, rules, assets, sound, save format, tests, worker and deployment configuration. No launcher or common runtime is required. Use Node 22.18+.
+Every directory owns its package, lockfile, renderer, rules, assets, sound, save format, tests, worker and deployment configuration. No launcher or common runtime is required. Use Node 26.13.0 (the CI version).
 
 ```sh
 cd game-portfolio/games/20-dreadkeep
@@ -61,7 +61,8 @@ For production/offline behavior, run `npm run build` then `npm run preview -- --
 ```sh
 npm run lint
 npm run typecheck
-npm test -- --reporter=json --outputFile=evidence/unit-results.json
+mkdir -p evidence
+npm test
 npm run build
 npx playwright install chromium webkit
 npm run test:e2e
@@ -75,6 +76,8 @@ The strict type/unused-symbol checks are the lint gate. Svelte also runs its tem
 
 Workers verify cached assets against build hashes, repair missing or corrupt entries online and normalize redirected HTML for offline navigation. Updates wait until old clients close; they do not force a gameplay reload or delete saves. Storage denial keeps an in-memory game playable.
 
-The [GitHub Actions workflow](../.github/workflows/games.yml) selects affected games from all twenty directories, installs each lockfile, runs checks and browser playtests, and directly deploys passing current-main builds when Cloudflare secrets are configured. This workspace has no Git metadata or remote, so no hosted Actions run is claimed. Volume II's direct deployment and public verification records are in `evidence/volume-two-deployments.json` and `evidence/volume-two-hosted-checks.json`.
+Each game has its own [GitHub Actions workflow](../.github/workflows), triggered only by changes inside that game's directory. Verification covers locked installation, lint, types, unit/content checks, production build and Chromium/WebKit touch playtests. The separate repository policy workflow checks shared tooling, ignore rules and workflow definitions. See [CI and manual deployment](CI.md) for commands and release gates.
+
+Deployment requires manually running the individual game's workflow on `main` with `deploy=true`. Verification runs first; the deployment job independently rebuilds and retests the same commit, checks it is still current on `main`, deploys with pinned Wrangler and verifies the published build/worker bytes. Ordinary pushes, pull requests and default manual runs never deploy. No GitHub Actions artifacts are created.
 
 Existing projects deploy with `npm run deploy -- --project-name <name> --branch main`. Wrangler 4.169.1 requires `--force` on the initial `pages project create` to retain Pages rather than delegating to Workers; subsequent commands do not need it. Dreadkeep additionally owns a Pages Function and KV binding for its replay-verified daily scorebook; [deployment details](games/20-dreadkeep/DEPLOYMENT.md) explain that boundary. All gameplay remains offline-capable.

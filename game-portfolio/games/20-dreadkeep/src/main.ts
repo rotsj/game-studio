@@ -212,17 +212,25 @@ function toolButton(id: string) {
   const g = save.run!,
     t = TOOL[id],
     cool = g.manual[id] ?? 0;
-  return `<button class="tool ${selectedTool === id ? 'selected' : ''} ${cool > 0 ? 'cooling' : ''}" data-tool="${id}" aria-pressed="${selectedTool === id}" aria-label="${t.name}, ${t.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}">${symbol(id)}<b>${t.name}</b><span>${t.surface === 'manual' && cool > 0 ? Math.ceil(cool) + 's' : buildCost(g, id) + ' ◈'}</span></button>`;
+  return `<button class="tool ${selectedTool === id ? 'selected' : ''} ${cool > 0 ? 'cooling' : ''}" data-tool="${id}" aria-pressed="${selectedTool === id}" aria-label="${t.name}, ${t.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}">${symbol(id)}<b>${t.name}</b><span data-tool-cost>${t.surface === 'manual' && cool > 0 ? Math.ceil(cool) + 's' : buildCost(g, id) + ' ◈'}</span></button>`;
+}
+function selectedFixtures(g = save.run!) {
+  return selectedCell
+    ? g.fixtures.filter(
+        (f) => f.floor === selectedCell!.floor && Math.abs(f.x - selectedCell!.x) < 0.6,
+      )
+    : [];
+}
+function panelStructure(g = save.run!) {
+  return `${g.loadout.join('|')}/${selectedCell ? `${selectedCell.floor}:${selectedCell.x}` : '-'}/${selectedFixtures(g)
+    .map((f) => f.uid)
+    .join(',')}`;
 }
 function buildPanel() {
   const g = save.run!,
     t = TOOL[selectedTool],
-    fs = selectedCell
-      ? g.fixtures.filter(
-          (f) => f.floor === selectedCell!.floor && Math.abs(f.x - selectedCell!.x) < 0.6,
-        )
-      : [];
-  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b>${t?.name ?? 'Choose a tool'} <em>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p>${selectedCell && fs.length ? `<div class="inspect-strip">${fs.map((f) => `<div><span>${TOOL[f.id].name} · Lv ${f.level}${f.jam > 0 ? ' · JAMMED' : ''}</span><button data-improve="${f.uid}" ${f.level >= 3 ? 'disabled' : ''}>Upgrade ${Math.ceil(buildCost(g, f.id) * (0.65 + 0.25 * f.level))}</button><button data-recycle="${f.uid}">Recycle</button></div>`).join('')}</div>` : ''}`;
+    fs = selectedFixtures(g);
+  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b><span data-selected-tool>${t?.name ?? 'Choose a tool'}</span> <em data-selected-surface>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p>${selectedCell && fs.length ? `<div class="inspect-strip">${fs.map((f) => `<div data-fixture="${f.uid}"><span data-fixture-label>${TOOL[f.id].name} · Lv ${f.level}${f.jam > 0 ? ' · JAMMED' : ''}</span><button data-improve="${f.uid}" ${f.level >= 3 ? 'disabled' : ''}>Upgrade ${Math.ceil(buildCost(g, f.id) * (0.65 + 0.25 * f.level))}</button><button data-recycle="${f.uid}">Recycle</button></div>`).join('')}</div>` : ''}`;
 }
 function wavePreview() {
   const g = save.run!,
@@ -243,14 +251,14 @@ function play() {
       }).join(''),
   ).join(
     '',
-  )}</div><div id="terminal"></div></div><div id="phase-controls">${phaseControls()}</div><div id="build-panel">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
+  )}</div><div id="terminal"></div></div><div id="phase-controls" data-phase="${g.phase}:${g.wave}">${phaseControls()}</div><div id="build-panel" data-structure="${panelStructure(g)}">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
 }
 function phaseControls() {
   const g = save.run!;
   if (g.phase === 'build')
     return `${wavePreview()}${button(g.wave ? 'Open the gate · next party' : 'Open the gate', 'release', 'release', 'data-testid="release"')}`;
   if (g.phase === 'wave')
-    return `<div class="live-progress"><span>HEROES DEFEATED <b>${g.stats.kills}</b></span><span>ARRIVED <b>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div>`;
+    return `<div class="live-progress"><span>HEROES DEFEATED <b data-live-kills>${g.stats.kills}</b></span><span>ARRIVED <b data-live-spawn>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div>`;
   return '';
 }
 function terminal() {
@@ -432,11 +440,64 @@ function updateTerminal() {
 }
 function updatePanel() {
   if (screen !== 'play') return;
-  const scroll = document.querySelector('.arsenal')?.scrollLeft ?? 0;
-  document.querySelector('#build-panel')!.innerHTML = buildPanel();
-  const arsenal = document.querySelector('.arsenal');
-  if (arsenal) arsenal.scrollLeft = scroll;
-  view?.draw(save.run!, selectedCell);
+  const g = save.run!,
+    panel = document.querySelector<HTMLElement>('#build-panel')!,
+    structure = panelStructure(g);
+  if (panel.dataset.structure !== structure) {
+    const scroll = panel.querySelector<HTMLElement>('.arsenal')?.scrollLeft ?? 0;
+    panel.innerHTML = buildPanel();
+    panel.dataset.structure = structure;
+    const arsenal = panel.querySelector<HTMLElement>('.arsenal');
+    if (arsenal) arsenal.scrollLeft = scroll;
+  }
+  for (const id of g.loadout) {
+    const button = panel.querySelector<HTMLButtonElement>(`[data-tool="${id}"]`),
+      tool = TOOL[id],
+      cool = g.manual[id] ?? 0;
+    if (!button) continue;
+    button.classList.toggle('selected', selectedTool === id);
+    button.classList.toggle('cooling', cool > 0);
+    button.setAttribute('aria-pressed', String(selectedTool === id));
+    button.setAttribute(
+      'aria-label',
+      `${tool.name}, ${tool.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}`,
+    );
+    const cost = button.querySelector('[data-tool-cost]');
+    if (cost) cost.textContent = tool.surface === 'manual' && cool > 0 ? `${Math.ceil(cool)}s` : `${buildCost(g, id)} ◈`;
+  }
+  const tool = TOOL[selectedTool],
+    selectedToolName = panel.querySelector('[data-selected-tool]'),
+    selectedSurface = panel.querySelector('[data-selected-surface]'),
+    status = panel.querySelector('.command-message');
+  if (selectedToolName) selectedToolName.textContent = tool?.name ?? 'Choose a tool';
+  if (selectedSurface) selectedSurface.textContent = tool?.surface ?? '';
+  if (status) status.textContent = message;
+  for (const fixture of selectedFixtures(g)) {
+    const row = panel.querySelector<HTMLElement>(`[data-fixture="${fixture.uid}"]`);
+    if (!row) continue;
+    const label = row.querySelector('[data-fixture-label]'),
+      improve = row.querySelector<HTMLButtonElement>('[data-improve]');
+    if (label)
+      label.textContent = `${TOOL[fixture.id].name} · Lv ${fixture.level}${fixture.jam > 0 ? ' · JAMMED' : ''}`;
+    if (improve) {
+      improve.disabled = fixture.level >= 3;
+      improve.textContent = `Upgrade ${Math.ceil(buildCost(g, fixture.id) * (0.65 + 0.25 * fixture.level))}`;
+    }
+  }
+  view?.draw(g, selectedCell);
+}
+function updatePhaseControls() {
+  const g = save.run!,
+    controls = document.querySelector<HTMLElement>('#phase-controls')!,
+    phase = `${g.phase}:${g.wave}`;
+  if (controls.dataset.phase !== phase) {
+    controls.innerHTML = phaseControls();
+    controls.dataset.phase = phase;
+  }
+  const kills = controls.querySelector('[data-live-kills]'),
+    spawned = controls.querySelector('[data-live-spawn]');
+  if (kills) kills.textContent = String(g.stats.kills);
+  if (spawned) spawned.textContent = `${g.spawn}/${g.stage.waves[g.wave]?.length ?? 0}`;
 }
 function updateLive() {
   const g = save.run!;
@@ -444,7 +505,7 @@ function updateLive() {
   document.querySelector('#captive')!.textContent =
     g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE IN PROGRESS' : 'Escaped';
   document.querySelector('#wave')!.textContent = `${g.wave + 1}/${g.stage.waves.length}`;
-  document.querySelector('#phase-controls')!.innerHTML = phaseControls();
+  updatePhaseControls();
   document.querySelector('#log')!.textContent = g.log[0];
   updatePanel();
 }

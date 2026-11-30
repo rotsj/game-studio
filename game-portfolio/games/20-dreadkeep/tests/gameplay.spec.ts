@@ -186,6 +186,29 @@ test('leaving the keep undefended causes a real captive escape', async ({ page }
   expect(g.captive).toBe('escaped');
   expect(g.phase).toBe('lost');
 });
+test('live build controls stay attached while selecting a trap and opening the gate', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await begin(page);
+  const stable = await page.evaluate(async () => {
+    const tool = document.querySelector('[data-tool="teeth"]');
+    const release = document.querySelector('[data-testid="release"]');
+    await new Promise((resolve) => window.setTimeout(resolve, 1100));
+    return {
+      tool: document.querySelector('[data-tool="teeth"]') === tool,
+      release: document.querySelector('[data-testid="release"]') === release,
+    };
+  });
+  expect(stable).toEqual({ tool: true, release: true });
+
+  await page.locator('[data-tool="teeth"]').click();
+  await expect(page.locator('[data-tool="teeth"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-floor="0"][data-x="2"]').click();
+  await expect.poll(() => read(page).then((g) => g.fixtures.length)).toBe(1);
+  await page.getByTestId('release').click();
+  await expect.poll(() => read(page).then((g) => g.phase)).toBe('wave');
+});
 test('surface stacking, upgrades, recycling and workshop purchases use touch controls', async ({
   page,
 }) => {

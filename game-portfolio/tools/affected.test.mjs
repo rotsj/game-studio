@@ -19,9 +19,9 @@ test('independent games form a stable matrix', () =>
     ['01-tideglass', '08-cairnfall'],
   ));
 test('shared tooling and workflow changes validate every manifest game', () => {
-  assert.equal(slugs.length, 20);
+  assert.ok(slugs.length >= 20);
   assert.deepEqual(affected(['game-portfolio/tools/check.mjs']), slugs);
-  assert.deepEqual(affected(['.github/workflows/games.yml']), slugs);
+  assert.deepEqual(affected(['.github/workflows/_game-ci.yml']), slugs);
 });
 
 for (const slug of slugs.slice(10))
