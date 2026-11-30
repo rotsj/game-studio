@@ -1,0 +1,422 @@
+[
+  {
+    "game": "11-redline-descent",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.42
+  },
+  {
+    "game": "11-redline-descent",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.33
+  },
+  {
+    "game": "11-redline-descent",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 1.48
+  },
+  {
+    "game": "11-redline-descent",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.63
+  },
+  {
+    "game": "12-ashen-expedition",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.38
+  },
+  {
+    "game": "12-ashen-expedition",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.3
+  },
+  {
+    "game": "12-ashen-expedition",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 3.42
+  },
+  {
+    "game": "12-ashen-expedition",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.49
+  },
+  {
+    "game": "13-lucky-factory",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.39
+  },
+  {
+    "game": "13-lucky-factory",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.33
+  },
+  {
+    "game": "13-lucky-factory",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 4.58
+  },
+  {
+    "game": "13-lucky-factory",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.54
+  },
+  {
+    "game": "14-crown-and-consequence",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.56
+  },
+  {
+    "game": "14-crown-and-consequence",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 1.37
+  },
+  {
+    "game": "14-crown-and-consequence",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 1.11
+  },
+  {
+    "game": "14-crown-and-consequence",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.73
+  },
+  {
+    "game": "15-corebound",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.37
+  },
+  {
+    "game": "15-corebound",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.3
+  },
+  {
+    "game": "15-corebound",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 7.24
+  },
+  {
+    "game": "15-corebound",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.49
+  },
+  {
+    "game": "16-tint-tactics",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.36
+  },
+  {
+    "game": "16-tint-tactics",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.3
+  },
+  {
+    "game": "16-tint-tactics",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 3.48
+  },
+  {
+    "game": "16-tint-tactics",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.51
+  },
+  {
+    "game": "17-sunward-city",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.36
+  },
+  {
+    "game": "17-sunward-city",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.32
+  },
+  {
+    "game": "17-sunward-city",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 1.53
+  },
+  {
+    "game": "17-sunward-city",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.53
+  },
+  {
+    "game": "18-clockwork-house",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.49
+  },
+  {
+    "game": "18-clockwork-house",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.38
+  },
+  {
+    "game": "18-clockwork-house",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 1.36
+  },
+  {
+    "game": "18-clockwork-house",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.7
+  },
+  {
+    "game": "19-wordweft",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.4
+  },
+  {
+    "game": "19-wordweft",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.33
+  },
+  {
+    "game": "19-wordweft",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 1.54
+  },
+  {
+    "game": "19-wordweft",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.53
+  },
+  {
+    "game": "20-dreadkeep",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 0.45
+  },
+  {
+    "game": "20-dreadkeep",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "seconds": 0.36
+  },
+  {
+    "game": "20-dreadkeep",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=evidence/unit-results.json"
+    ],
+    "exitCode": 0,
+    "seconds": 3.8
+  },
+  {
+    "game": "20-dreadkeep",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "exitCode": 0,
+    "seconds": 0.61
+  }
+]

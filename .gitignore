@@ -1,0 +1,13 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+.wrangler/
+*.log
+.env
+.env.*
+!.env.example
+
+# Keep deliberate verification evidence with the source delivery.
+!game-portfolio/games/*/evidence/*.log

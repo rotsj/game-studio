@@ -1,0 +1,45 @@
+
+> tideglass@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:71474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 30 tests using 1 worker
+
+(node:71510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 1 from visible constraints, saves midway, and completes (1.3s)
+  ✓   2 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 2 from visible constraints, saves midway, and completes (961ms)
+  ✓   3 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 3 from visible constraints, saves midway, and completes (1.0s)
+  ✓   4 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 4 from visible constraints, saves midway, and completes (1.7s)
+  ✓   5 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 5 from visible constraints, saves midway, and completes (1.2s)
+  ✓   6 [chromium] › tests/gameplay.spec.ts:4:39 › plays district 6 from visible constraints, saves midway, and completes (1.8s)
+  ✓   7 [chromium] › tests/gameplay.spec.ts:14:1 › three failed tides end a run; old records and settings survive migration (526ms)
+  ✓   8 [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (693ms)
+  ✓   9 [chromium] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (436ms)
+  ✓  10 [chromium] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (721ms)
+  ✓  11 [chromium] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (388ms)
+  ✓  12 [chromium] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (421ms)
+  ✓  13 [chromium] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (384ms)
+  ✓  14 [chromium] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (1.9s)
+  ✓  15 [chromium] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (3.4s)
+(node:71600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 1 from visible constraints, saves midway, and completes (967ms)
+  ✓  17 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 2 from visible constraints, saves midway, and completes (750ms)
+  ✓  18 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 3 from visible constraints, saves midway, and completes (763ms)
+  ✓  19 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 4 from visible constraints, saves midway, and completes (1.2s)
+  ✓  20 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 5 from visible constraints, saves midway, and completes (896ms)
+  ✓  21 [webkit] › tests/gameplay.spec.ts:4:39 › plays district 6 from visible constraints, saves midway, and completes (1.3s)
+  ✓  22 [webkit] › tests/gameplay.spec.ts:14:1 › three failed tides end a run; old records and settings survive migration (434ms)
+  ✓  23 [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (633ms)
+  ✓  24 [webkit] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (437ms)
+  ✓  25 [webkit] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (562ms)
+  ✓  26 [webkit] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (414ms)
+  ✓  27 [webkit] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (436ms)
+  ✓  28 [webkit] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (409ms)
+  ✓  29 [webkit] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (1.9s)
+  ✓  30 [webkit] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (720ms)
+
+  30 passed (30.9s)

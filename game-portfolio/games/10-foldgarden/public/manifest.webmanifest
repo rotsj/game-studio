@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Foldgarden",
+  "short_name": "Foldgarden",
+  "description": "Foldgarden \u2014 an original offline mobile game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4a8ba",
+  "theme_color": "#f4a8ba",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

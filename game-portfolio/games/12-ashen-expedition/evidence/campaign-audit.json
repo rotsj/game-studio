@@ -1,0 +1,2156 @@
+[
+  {
+    "class": "vanguard",
+    "seed": 1,
+    "status": "won",
+    "floor": 25,
+    "turns": 459,
+    "hp": 41,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Glass Mail 22",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 2,
+    "status": "won",
+    "floor": 25,
+    "turns": 457,
+    "hp": 41,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 3,
+    "status": "won",
+    "floor": 25,
+    "turns": 860,
+    "hp": 40,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 4,
+    "status": "won",
+    "floor": 25,
+    "turns": 725,
+    "hp": 39,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Glass Relic 20"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 5,
+    "status": "won",
+    "floor": 25,
+    "turns": 464,
+    "hp": 42,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Moss Relic 4"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 6,
+    "status": "won",
+    "floor": 25,
+    "turns": 489,
+    "hp": 37,
+    "gear": {
+      "blade": "Ash Blade 41",
+      "mail": "Ash Mail 42",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 7,
+    "status": "won",
+    "floor": 25,
+    "turns": 451,
+    "hp": 39,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Cinder Relic 12"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 8,
+    "status": "won",
+    "floor": 25,
+    "turns": 504,
+    "hp": 32,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Glass Mail 22",
+      "relic": "Glass Relic 24"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 9,
+    "status": "won",
+    "floor": 25,
+    "turns": 516,
+    "hp": 39,
+    "gear": {
+      "blade": "Glass Blade 21",
+      "mail": "Glass Mail 22",
+      "relic": "Moss Relic 4"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 10,
+    "status": "won",
+    "floor": 25,
+    "turns": 478,
+    "hp": 39,
+    "gear": {
+      "blade": "Ash Blade 45",
+      "mail": "Glass Mail 22"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 11,
+    "status": "won",
+    "floor": 25,
+    "turns": 462,
+    "hp": 33,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Glass Mail 18",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 12,
+    "status": "won",
+    "floor": 25,
+    "turns": 491,
+    "hp": 41,
+    "gear": {
+      "blade": "Glass Blade 21",
+      "mail": "Glass Mail 22",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 13,
+    "status": "won",
+    "floor": 25,
+    "turns": 496,
+    "hp": 39,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Glass Mail 22",
+      "relic": "Moss Relic 8"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 14,
+    "status": "won",
+    "floor": 25,
+    "turns": 490,
+    "hp": 39,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Tide Mail 30",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 15,
+    "status": "won",
+    "floor": 25,
+    "turns": 470,
+    "hp": 36,
+    "gear": {
+      "blade": "Moss Blade 1",
+      "mail": "Ash Mail 42",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 16,
+    "status": "won",
+    "floor": 25,
+    "turns": 476,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Glass Mail 18",
+      "relic": "Moss Relic 8"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 17,
+    "status": "won",
+    "floor": 25,
+    "turns": 454,
+    "hp": 41,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Glass Mail 22",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 18,
+    "status": "won",
+    "floor": 25,
+    "turns": 484,
+    "hp": 37,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Glass Mail 22",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 19,
+    "status": "won",
+    "floor": 25,
+    "turns": 478,
+    "hp": 36,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Tide Mail 30",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "vanguard",
+    "seed": 20,
+    "status": "won",
+    "floor": 25,
+    "turns": 502,
+    "hp": 32,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Glass Mail 22",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 1,
+    "status": "won",
+    "floor": 25,
+    "turns": 465,
+    "hp": 38,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Glass Mail 22",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 2,
+    "status": "won",
+    "floor": 25,
+    "turns": 517,
+    "hp": 32,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Cinder Mail 10"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 3,
+    "status": "won",
+    "floor": 25,
+    "turns": 543,
+    "hp": 39,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Tide Mail 30",
+      "relic": "Ash Relic 44"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 4,
+    "status": "won",
+    "floor": 25,
+    "turns": 813,
+    "hp": 37,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Glass Mail 18",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 5,
+    "status": "won",
+    "floor": 25,
+    "turns": 483,
+    "hp": 42,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Cinder Mail 10",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 6,
+    "status": "won",
+    "floor": 25,
+    "turns": 522,
+    "hp": 32,
+    "gear": {
+      "blade": "Ash Blade 41",
+      "mail": "Ash Mail 42",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 7,
+    "status": "won",
+    "floor": 25,
+    "turns": 455,
+    "hp": 34,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Sun Mail 34",
+      "relic": "Cinder Relic 12"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 8,
+    "status": "won",
+    "floor": 25,
+    "turns": 523,
+    "hp": 34,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Cinder Mail 10",
+      "relic": "Glass Relic 24"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 9,
+    "status": "won",
+    "floor": 25,
+    "turns": 688,
+    "hp": 30,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Tide Mail 26",
+      "relic": "Tide Relic 32"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 10,
+    "status": "won",
+    "floor": 25,
+    "turns": 593,
+    "hp": 37,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Glass Mail 22",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 11,
+    "status": "won",
+    "floor": 25,
+    "turns": 517,
+    "hp": 22,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Tide Mail 26",
+      "relic": "Moss Relic 8"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 12,
+    "status": "won",
+    "floor": 25,
+    "turns": 491,
+    "hp": 30,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Tide Mail 26",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 13,
+    "status": "won",
+    "floor": 25,
+    "turns": 540,
+    "hp": 29,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Tide Mail 26",
+      "relic": "Moss Relic 8"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 14,
+    "status": "won",
+    "floor": 25,
+    "turns": 498,
+    "hp": 35,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Cinder Mail 10",
+      "relic": "Cinder Relic 12"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 15,
+    "status": "won",
+    "floor": 25,
+    "turns": 444,
+    "hp": 28,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Ash Mail 46"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 16,
+    "status": "won",
+    "floor": 25,
+    "turns": 471,
+    "hp": 37,
+    "gear": {
+      "blade": "Sun Blade 33",
+      "mail": "Moss Mail 6",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 17,
+    "status": "won",
+    "floor": 25,
+    "turns": 503,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Tide Mail 26",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 18,
+    "status": "won",
+    "floor": 25,
+    "turns": 512,
+    "hp": 26,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Tide Mail 26"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 19,
+    "status": "won",
+    "floor": 25,
+    "turns": 489,
+    "hp": 31,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Tide Mail 30",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "cinder",
+    "seed": 20,
+    "status": "won",
+    "floor": 25,
+    "turns": 921,
+    "hp": 31,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Ash Mail 46",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 1,
+    "status": "won",
+    "floor": 25,
+    "turns": 484,
+    "hp": 41,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 2,
+    "status": "won",
+    "floor": 25,
+    "turns": 464,
+    "hp": 42,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Ash Mail 46",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 3,
+    "status": "won",
+    "floor": 25,
+    "turns": 470,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 4,
+    "status": "won",
+    "floor": 25,
+    "turns": 657,
+    "hp": 41,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Ash Mail 46",
+      "relic": "Ash Relic 44"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 5,
+    "status": "won",
+    "floor": 25,
+    "turns": 779,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Moss Relic 4"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 6,
+    "status": "won",
+    "floor": 25,
+    "turns": 492,
+    "hp": 41,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 42",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 7,
+    "status": "won",
+    "floor": 25,
+    "turns": 458,
+    "hp": 40,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Ash Mail 46",
+      "relic": "Tide Relic 32"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 8,
+    "status": "won",
+    "floor": 25,
+    "turns": 536,
+    "hp": 39,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 9,
+    "status": "won",
+    "floor": 25,
+    "turns": 507,
+    "hp": 41,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Glass Relic 24"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 10,
+    "status": "won",
+    "floor": 25,
+    "turns": 477,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Glass Relic 20"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 11,
+    "status": "won",
+    "floor": 25,
+    "turns": 461,
+    "hp": 39,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Ash Mail 46",
+      "relic": "Glass Relic 24"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 12,
+    "status": "won",
+    "floor": 25,
+    "turns": 474,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 13,
+    "status": "won",
+    "floor": 25,
+    "turns": 471,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Ash Relic 44"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 14,
+    "status": "won",
+    "floor": 25,
+    "turns": 476,
+    "hp": 42,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 15,
+    "status": "won",
+    "floor": 25,
+    "turns": 463,
+    "hp": 40,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Ash Relic 44"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 16,
+    "status": "won",
+    "floor": 25,
+    "turns": 457,
+    "hp": 37,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Ash Mail 46",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 17,
+    "status": "won",
+    "floor": 25,
+    "turns": 464,
+    "hp": 40,
+    "gear": {
+      "blade": "Cinder Blade 9",
+      "mail": "Ash Mail 46",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 18,
+    "status": "won",
+    "floor": 25,
+    "turns": 487,
+    "hp": 42,
+    "gear": {
+      "blade": "Moss Blade 5",
+      "mail": "Ash Mail 42",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 19,
+    "status": "won",
+    "floor": 25,
+    "turns": 469,
+    "hp": 38,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Ash Mail 46",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "warden",
+    "seed": 20,
+    "status": "won",
+    "floor": 25,
+    "turns": 469,
+    "hp": 40,
+    "gear": {
+      "blade": "Tide Blade 29",
+      "mail": "Ash Mail 46",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 1,
+    "status": "won",
+    "floor": 25,
+    "turns": 460,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 2,
+    "status": "won",
+    "floor": 25,
+    "turns": 509,
+    "hp": 33,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 3,
+    "status": "won",
+    "floor": 25,
+    "turns": 507,
+    "hp": 41,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 4,
+    "status": "won",
+    "floor": 25,
+    "turns": 731,
+    "hp": 40,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 5,
+    "status": "won",
+    "floor": 25,
+    "turns": 788,
+    "hp": 39,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Tide Relic 32"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 6,
+    "status": "won",
+    "floor": 25,
+    "turns": 520,
+    "hp": 31,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 7,
+    "status": "won",
+    "floor": 25,
+    "turns": 465,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 8,
+    "status": "won",
+    "floor": 25,
+    "turns": 509,
+    "hp": 34,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Glass Relic 24"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 9,
+    "status": "won",
+    "floor": 25,
+    "turns": 509,
+    "hp": 35,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Moss Relic 4"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 10,
+    "status": "won",
+    "floor": 25,
+    "turns": 519,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 11,
+    "status": "won",
+    "floor": 25,
+    "turns": 824,
+    "hp": 26,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 12,
+    "status": "won",
+    "floor": 25,
+    "turns": 489,
+    "hp": 32,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 40"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 13,
+    "status": "won",
+    "floor": 25,
+    "turns": 496,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 14,
+    "status": "won",
+    "floor": 25,
+    "turns": 485,
+    "hp": 35,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 15,
+    "status": "won",
+    "floor": 25,
+    "turns": 464,
+    "hp": 31,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Ash Relic 48"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 16,
+    "status": "won",
+    "floor": 25,
+    "turns": 483,
+    "hp": 36,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 17,
+    "status": "won",
+    "floor": 25,
+    "turns": 451,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Tide Relic 28"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 18,
+    "status": "won",
+    "floor": 25,
+    "turns": 470,
+    "hp": 41,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Cinder Relic 12"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 19,
+    "status": "won",
+    "floor": 25,
+    "turns": 487,
+    "hp": 34,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Sun Relic 36"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  },
+  {
+    "class": "seeker",
+    "seed": 20,
+    "status": "won",
+    "floor": 25,
+    "turns": 523,
+    "hp": 38,
+    "gear": {
+      "blade": "Glass Blade 17",
+      "mail": "Moss Mail 6",
+      "relic": "Cinder Relic 16"
+    },
+    "talents": [
+      2,
+      1,
+      10,
+      4,
+      3,
+      11,
+      6,
+      16,
+      7,
+      15,
+      0,
+      9
+    ]
+  }
+]

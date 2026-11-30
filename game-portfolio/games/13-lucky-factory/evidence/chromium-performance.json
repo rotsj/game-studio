@@ -1,0 +1,12 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "viewport": [
+    440,
+    956
+  ],
+  "domInteractiveMs": 5.899999976158142,
+  "rafMedianMs": 16.69999999999999,
+  "rafP95Ms": 16.799999999999955,
+  "samples": 89,
+  "note": "Desktop browser emulation. RAF cadence, not physical-device GPU/frame time."
+}

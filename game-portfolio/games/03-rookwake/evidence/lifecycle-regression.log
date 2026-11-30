@@ -1,0 +1,41 @@
+
+> rookwake@1.0.0 test:e2e
+> playwright test --grep rapid navigation|new game --repeat-each=3 --reporter=line
+
+[WebServer] (node:90384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 12 tests using 1 worker
+
+(node:90422) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/12] [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[2/12] [chromium] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+(node:90443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/12] [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[4/12] [chromium] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+(node:90461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[5/12] [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[6/12] [chromium] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+(node:90480) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[7/12] [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[8/12] [webkit] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+(node:90494) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[9/12] [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[10/12] [webkit] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+(node:90512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[11/12] [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[12/12] [webkit] › tests/smoke.spec.ts:191:1 › rapid navigation during renderer boot does not restart a destroyed loop
+  12 passed (17.5s)

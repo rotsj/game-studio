@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "01-tideglass",
+    "name": "Tideglass",
+    "port": 4310,
+    "background": "#ffffff",
+    "foreground": "#1672dc"
+  },
+  {
+    "slug": "02-kilnkeeper",
+    "name": "Kilnkeeper",
+    "port": 4311,
+    "background": "#245cb5",
+    "foreground": "#ffcc55"
+  },
+  {
+    "slug": "03-rookwake",
+    "name": "Rookwake",
+    "port": 4312,
+    "background": "#10275f",
+    "foreground": "#ff513d"
+  },
+  {
+    "slug": "04-bramble-atlas",
+    "name": "Bramble Atlas",
+    "port": 4313,
+    "background": "#c6eff7",
+    "foreground": "#e54482"
+  },
+  {
+    "slug": "05-countercurrent",
+    "name": "Countercurrent",
+    "port": 4314,
+    "background": "#073c6c",
+    "foreground": "#ff742a"
+  },
+  {
+    "slug": "06-bellwether",
+    "name": "Bellwether",
+    "port": 4315,
+    "background": "#0b0f1e",
+    "foreground": "#f638a5"
+  },
+  {
+    "slug": "07-mothline",
+    "name": "Mothline",
+    "port": 4316,
+    "background": "#39c5ec",
+    "foreground": "#f34ab2"
+  },
+  {
+    "slug": "08-cairnfall",
+    "name": "Cairnfall",
+    "port": 4317,
+    "background": "#e8edf0",
+    "foreground": "#f67c24"
+  },
+  {
+    "slug": "09-the-ninth-seal",
+    "name": "The Ninth Seal",
+    "port": 4318,
+    "background": "#14273f",
+    "foreground": "#ddaf4a"
+  },
+  {
+    "slug": "10-foldgarden",
+    "name": "Foldgarden",
+    "port": 4319,
+    "background": "#f4a8ba",
+    "foreground": "#8044ba"
+  },
+  {
+    "slug": "11-redline-descent",
+    "name": "Redline Descent",
+    "port": 4320,
+    "background": "#100e14",
+    "foreground": "#ff304b"
+  },
+  {
+    "slug": "12-ashen-expedition",
+    "name": "Ashen Expedition",
+    "port": 4321,
+    "background": "#171e24",
+    "foreground": "#e89137"
+  },
+  {
+    "slug": "13-lucky-factory",
+    "name": "Lucky Factory",
+    "port": 4322,
+    "background": "#ff8715",
+    "foreground": "#17202b"
+  },
+  {
+    "slug": "14-crown-and-consequence",
+    "name": "Crown & Consequence",
+    "port": 4323,
+    "background": "#2a2015",
+    "foreground": "#f3ce36"
+  },
+  {
+    "slug": "15-corebound",
+    "name": "Corebound",
+    "port": 4324,
+    "background": "#221d30",
+    "foreground": "#ffac26"
+  },
+  {
+    "slug": "16-tint-tactics",
+    "name": "Tint Tactics",
+    "port": 4325,
+    "background": "#f8fbff",
+    "foreground": "#f24d72"
+  },
+  {
+    "slug": "17-sunward-city",
+    "name": "Sunward City",
+    "port": 4326,
+    "background": "#173d64",
+    "foreground": "#ffce34"
+  },
+  {
+    "slug": "18-clockwork-house",
+    "name": "The Clockwork House",
+    "port": 4327,
+    "background": "#172426",
+    "foreground": "#edba35"
+  },
+  {
+    "slug": "19-wordweft",
+    "name": "Wordweft",
+    "port": 4328,
+    "background": "#57cbd6",
+    "foreground": "#ff7eb8"
+  },
+  {
+    "slug": "20-dreadkeep",
+    "name": "Dreadkeep",
+    "port": 4329,
+    "background": "#201234",
+    "foreground": "#ca55df"
+  }
+]

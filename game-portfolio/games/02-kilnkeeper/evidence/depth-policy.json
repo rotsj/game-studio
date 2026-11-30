@@ -1,0 +1,812 @@
+[
+  {
+    "seed": 83491,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 83491,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 83491,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 91,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 84468,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 84468,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 84468,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 85445,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 85445,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 85445,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 91,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 86422,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 86422,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 91,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 86422,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 82,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 87399,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 87399,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 88,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 87399,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 88376,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 84,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 88376,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 88376,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 89353,
+    "specialty": "none",
+    "result": "won",
+    "fired": 12,
+    "renown": 84,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 89353,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 13,
+    "renown": 93,
+    "families": 4,
+    "contracts": 13
+  },
+  {
+    "seed": 89353,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 91,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 90330,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 90330,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 79,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 90330,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 91307,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 91307,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 85,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 91307,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 92284,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 92284,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 92284,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 93261,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 93261,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 13,
+    "renown": 98,
+    "families": 4,
+    "contracts": 13
+  },
+  {
+    "seed": 93261,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 94238,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 84,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 94238,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 92,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 94238,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 95215,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 82,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 95215,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 90,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 95215,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 90,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 96192,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 76,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 96192,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 85,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 96192,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 97169,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 77,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 97169,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 97169,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 98146,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 82,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 98146,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 98146,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 99123,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 79,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 99123,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 99123,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 100100,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 84,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 100100,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 91,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 100100,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 101077,
+    "specialty": "none",
+    "result": "won",
+    "fired": 10,
+    "renown": 73,
+    "families": 4,
+    "contracts": 10
+  },
+  {
+    "seed": 101077,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 101077,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 102054,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 102054,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 102054,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 84,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 103031,
+    "specialty": "none",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 103031,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 103031,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 104008,
+    "specialty": "none",
+    "result": "won",
+    "fired": 12,
+    "renown": 88,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 104008,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 104008,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 104985,
+    "specialty": "none",
+    "result": "won",
+    "fired": 10,
+    "renown": 74,
+    "families": 4,
+    "contracts": 10
+  },
+  {
+    "seed": 104985,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 104985,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 84,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 105962,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 82,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 105962,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 87,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 105962,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 86,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 106939,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 83,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 106939,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 88,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 106939,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 82,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 107916,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 79,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 107916,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 107916,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 108893,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 108893,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 108893,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 109870,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 78,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 109870,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 86,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 109870,
+    "specialty": "press",
+    "result": "won",
+    "fired": 12,
+    "renown": 89,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 110847,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 79,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 110847,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 12,
+    "renown": 92,
+    "families": 4,
+    "contracts": 12
+  },
+  {
+    "seed": 110847,
+    "specialty": "press",
+    "result": "won",
+    "fired": 13,
+    "renown": 95,
+    "families": 4,
+    "contracts": 13
+  },
+  {
+    "seed": 111824,
+    "specialty": "none",
+    "result": "won",
+    "fired": 11,
+    "renown": 81,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 111824,
+    "specialty": "flue",
+    "result": "won",
+    "fired": 11,
+    "renown": 80,
+    "families": 4,
+    "contracts": 11
+  },
+  {
+    "seed": 111824,
+    "specialty": "press",
+    "result": "won",
+    "fired": 11,
+    "renown": 79,
+    "families": 4,
+    "contracts": 11
+  }
+]

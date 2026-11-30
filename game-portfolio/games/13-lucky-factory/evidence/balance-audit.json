@@ -1,0 +1,142 @@
+[
+  {
+    "seed": 1,
+    "planned": "won",
+    "plannedCash": 10102,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 2,
+    "planned": "won",
+    "plannedCash": 79688,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 3,
+    "planned": "won",
+    "plannedCash": 3436,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 4,
+    "planned": "won",
+    "plannedCash": 488,
+    "naive": "lost",
+    "naiveContract": 13
+  },
+  {
+    "seed": 5,
+    "planned": "won",
+    "plannedCash": 38817,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 6,
+    "planned": "won",
+    "plannedCash": 12727,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 7,
+    "planned": "won",
+    "plannedCash": 9066,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 8,
+    "planned": "won",
+    "plannedCash": 25322,
+    "naive": "lost",
+    "naiveContract": 13
+  },
+  {
+    "seed": 9,
+    "planned": "won",
+    "plannedCash": 4636,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 10,
+    "planned": "won",
+    "plannedCash": 12954,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 11,
+    "planned": "lost",
+    "plannedCash": -1367,
+    "naive": "lost",
+    "naiveContract": 17
+  },
+  {
+    "seed": 12,
+    "planned": "lost",
+    "plannedCash": -332,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 13,
+    "planned": "won",
+    "plannedCash": 22218,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 14,
+    "planned": "won",
+    "plannedCash": 61145,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 15,
+    "planned": "won",
+    "plannedCash": 14264,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 16,
+    "planned": "won",
+    "plannedCash": 10799,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 17,
+    "planned": "won",
+    "plannedCash": 15054,
+    "naive": "lost",
+    "naiveContract": 14
+  },
+  {
+    "seed": 18,
+    "planned": "lost",
+    "plannedCash": -710,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 19,
+    "planned": "won",
+    "plannedCash": 13191,
+    "naive": "lost",
+    "naiveContract": 15
+  },
+  {
+    "seed": 20,
+    "planned": "won",
+    "plannedCash": 32360,
+    "naive": "lost",
+    "naiveContract": 14
+  }
+]

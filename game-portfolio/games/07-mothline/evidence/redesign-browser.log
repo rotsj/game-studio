@@ -1,0 +1,41 @@
+
+> mothline@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:79729) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 26 tests using 1 worker
+
+(node:79772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/gameplay.spec.ts:4:33 › garden 1: adapts tower placement and branches to meadow (3.2s)
+  ✓   2 [chromium] › tests/gameplay.spec.ts:4:33 › garden 6: adapts tower placement and branches to switchback (5.3s)
+  ✓   3 [chromium] › tests/gameplay.spec.ts:4:33 › garden 11: adapts tower placement and branches to crosswind (6.8s)
+  ✓   4 [chromium] › tests/gameplay.spec.ts:4:33 › garden 18: adapts tower placement and branches to switchback (9.6s)
+  ✓   5 [chromium] › tests/gameplay.spec.ts:4:33 › garden 20: adapts tower placement and branches to split (9.1s)
+  ✓   6 [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (872ms)
+  ✓   7 [chromium] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (494ms)
+  ✓   8 [chromium] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (709ms)
+  ✓   9 [chromium] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (493ms)
+  ✓  10 [chromium] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (513ms)
+  ✓  11 [chromium] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (467ms)
+  ✓  12 [chromium] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (2.0s)
+  ✓  13 [chromium] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (3.3s)
+(node:80316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  14 [webkit] › tests/gameplay.spec.ts:4:33 › garden 1: adapts tower placement and branches to meadow (3.1s)
+  ✓  15 [webkit] › tests/gameplay.spec.ts:4:33 › garden 6: adapts tower placement and branches to switchback (6.1s)
+  ✓  16 [webkit] › tests/gameplay.spec.ts:4:33 › garden 11: adapts tower placement and branches to crosswind (7.6s)
+  ✓  17 [webkit] › tests/gameplay.spec.ts:4:33 › garden 18: adapts tower placement and branches to switchback (10.9s)
+  ✓  18 [webkit] › tests/gameplay.spec.ts:4:33 › garden 20: adapts tower placement and branches to split (10.0s)
+  ✓  19 [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (983ms)
+  ✓  20 [webkit] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (558ms)
+  ✓  21 [webkit] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (738ms)
+  ✓  22 [webkit] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (528ms)
+  ✓  23 [webkit] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (631ms)
+  ✓  24 [webkit] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (538ms)
+  ✓  25 [webkit] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (2.0s)
+  ✓  26 [webkit] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (743ms)
+
+  26 passed (1.5m)

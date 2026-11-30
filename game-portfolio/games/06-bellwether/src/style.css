@@ -1,0 +1,549 @@
+:root {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: #f7fbff;
+  background: #06070d;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid #eed49a;
+  outline-offset: 3px;
+}
+.shell {
+  max-width: 480px;
+  margin: auto;
+  min-height: 100svh;
+  padding: calc(env(safe-area-inset-top) + 20px) 26px calc(env(safe-area-inset-bottom) + 18px);
+  background:
+    radial-gradient(ellipse at 10% 40%, #00e5ff2b, transparent 48%),
+    radial-gradient(ellipse at 92% 70%, #ff197b29, transparent 52%), #06070d;
+}
+.menu:before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 26px, #fff1 27px 28px);
+}
+.menu {
+  position: relative;
+  overflow: hidden;
+}
+.menu > * {
+  position: relative;
+}
+.family-note {
+  color: #92f5ff;
+  min-height: 38px;
+  font-size: 14px;
+}
+.song-list {
+  grid-template-columns: repeat(5, 1fr);
+}
+.song-list .chosen {
+  border-color: #ff197b;
+  background: #ff197b2b;
+  box-shadow: 0 0 16px #00e5ff66;
+}
+.primary {
+  background: #00dffc;
+  color: #071018;
+  box-shadow: inset 0 -3px #ff197b;
+}
+.play {
+  background: linear-gradient(145deg, #06070d, #13122a 52%, #260d22);
+}
+.play canvas {
+  border-top: 2px solid #00e5ff;
+  border-bottom: 2px solid #ff197b;
+  background: linear-gradient(90deg, #00e5ff12, transparent 40%, #ff197b12);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #aa96784d;
+  padding-bottom: 10px;
+  min-height: 55px;
+}
+.sigil {
+  font-size: 36px;
+  font-style: italic;
+  color: #d6bb82;
+}
+.caption {
+  font:
+    10px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.small {
+  border: 1px solid #a48e6466;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 24px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(66px, 19vw, 91px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -4px;
+}
+h1 i {
+  font-weight: 400;
+  color: #ddc28a;
+}
+h2 {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.hero {
+  position: relative;
+  padding: 27px 0 25px;
+  min-height: 300px;
+}
+.hero h1 {
+  margin-top: 18px;
+}
+.hero > p:last-child {
+  font-size: 18px;
+  font-style: italic;
+  color: #a9a595;
+  line-height: 1.4;
+  margin-top: 20px;
+}
+.bell-art {
+  position: absolute;
+  right: -7px;
+  top: 62px;
+  width: 110px;
+  height: 235px;
+  border-top: 1px solid #b89d66;
+  transform: rotate(-8deg);
+}
+.bell-art i {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: #b89d6677;
+  height: 80px;
+}
+.bell-art i:nth-child(1) {
+  left: 10px;
+  height: 100px;
+}
+.bell-art i:nth-child(2) {
+  left: 52px;
+  height: 160px;
+}
+.bell-art i:nth-child(3) {
+  left: 94px;
+  height: 65px;
+}
+.bell-art i:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -16px;
+  width: 33px;
+  height: 41px;
+  border: 1px solid #c1a46b;
+  background: linear-gradient(90deg, #514632, #c2a37433, #312e28);
+  border-radius: 50% 50% 10% 10%;
+  transform: translateY(100%);
+}
+.bell-art span {
+  position: absolute;
+  bottom: 0;
+  left: 41px;
+  color: #9a8965;
+  font-size: 16px;
+  letter-spacing: 8px;
+}
+.selection {
+  border-top: 1px solid #a48e6444;
+  padding-top: 18px;
+}
+.selection h2 {
+  margin: 8px 0 15px;
+  font-style: italic;
+}
+.song-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin-bottom: 18px;
+}
+.song-list button {
+  font:
+    14px ui-monospace,
+    monospace;
+  border: 1px solid #8e7a553f;
+  min-height: 44px;
+}
+.song-list small {
+  display: block;
+  color: #d8bd7a;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+.song-list .chosen {
+  border-color: #d6ba7c;
+  background: #d0b57514;
+}
+.primary,
+.secondary {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+  padding: 12px 10px;
+}
+.primary {
+  background: #dcc18a;
+  color: #232531;
+  box-shadow: inset 0 -3px #a78d5d;
+}
+.secondary {
+  border: 1px solid #887956;
+  margin-top: 10px;
+}
+.links {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 8px;
+}
+.links button,
+.text {
+  font-size: 13px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.record {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 9px;
+  color: #a79b81;
+}
+.song-name {
+  margin: 22px 0;
+  font-style: italic;
+  font-size: 29px;
+}
+.score {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #b2a991;
+}
+.score b {
+  font:
+    26px ui-monospace,
+    monospace;
+  color: #ead9b1;
+}
+.conductor {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 20px;
+  font:
+    13px ui-monospace,
+    monospace;
+  color: #dec490;
+}
+.play canvas {
+  width: 100%;
+  height: clamp(220px, 42svh, 460px);
+  display: block;
+  touch-action: none;
+}
+.play #grade {
+  font-size: 14px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #d1c3a3;
+}
+.pads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.pad {
+  border: 1px solid #a38f61;
+  min-height: 90px;
+  border-radius: 45% 45% 4px 4px;
+  background: linear-gradient(0deg, #64503455, transparent);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.pad span {
+  font-size: 30px;
+  display: block;
+}
+.pad small {
+  font:
+    10px ui-monospace,
+    monospace;
+  letter-spacing: 2px;
+  display: block;
+  margin-top: 7px;
+}
+.pad:active {
+  background: #dcc18a;
+  color: #191e2b;
+}
+.footnote {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 9px;
+  color: #a79b81;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #10141dcc;
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+.dialog {
+  background: #202530;
+  border: 1px solid #a28b5d;
+  padding: 28px;
+  max-width: 410px;
+  max-height: 90svh;
+  overflow: auto;
+  width: 100%;
+  box-shadow: 0 20px 90px #080a0e;
+}
+.dialog h2 {
+  font-size: 44px;
+  margin: 16px 0;
+  font-style: italic;
+}
+.dialog p:not(.caption) {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 18px 0;
+  color: #c3bba6;
+}
+.dialog .text {
+  width: 100%;
+  margin-top: 10px;
+}
+.lesson-pads {
+  display: flex;
+  gap: 12px;
+}
+.lesson-pads button {
+  height: 62px;
+  flex: 1;
+  border: 1px solid #9f8964;
+  font-size: 28px;
+}
+.lesson-pads .tried {
+  background: #cdb17c;
+  color: #202530;
+}
+.result-mark {
+  font-size: 40px;
+  color: #d6b978;
+}
+.settings h1 {
+  margin: 40px 0;
+  font-size: 72px;
+}
+.settings label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  border-bottom: 1px solid #a48e6440;
+  font-size: 18px;
+}
+.settings input[type='checkbox'] {
+  width: 44px;
+  height: 28px;
+  accent-color: #d6b978;
+}
+.settings .latency {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20px 0;
+  font-size: 16px;
+}
+.latency input {
+  width: 100%;
+  margin-top: 20px;
+  accent-color: #d6b978;
+  min-height: 30px;
+}
+.settings p {
+  font-size: 17px;
+  line-height: 1.6;
+  margin: 25px 0;
+  color: #bfb6a1;
+}
+.reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-height: 760px) {
+  .hero {
+    min-height: 255px;
+    padding-top: 18px;
+  }
+  .hero h1 {
+    font-size: 72px;
+  }
+  .hero > p:last-child {
+    font-size: 15px;
+  }
+  .bell-art {
+    height: 195px;
+  }
+  .selection {
+    padding-top: 12px;
+  }
+  .selection h2 {
+    font-size: 23px;
+    margin: 5px 0 12px;
+  }
+  .song-list {
+    margin-bottom: 12px;
+  }
+  .song-name {
+    margin: 14px 0;
+  }
+  .play canvas {
+    height: 35svh;
+  }
+  .conductor {
+    padding-top: 13px;
+  }
+  .pad {
+    min-height: 74px;
+  }
+  .shell {
+    padding-top: calc(env(safe-area-inset-top) + 12px);
+  }
+}
+
+.shell {
+  background:
+    radial-gradient(ellipse at 10% 40%, #00e5ff2b, transparent 48%),
+    radial-gradient(ellipse at 92% 70%, #ff197b29, transparent 52%), #06070d;
+  color: #f7fbff;
+}
+.play {
+  background: linear-gradient(145deg, #06070d, #13122a 52%, #260d22);
+}
+.play canvas {
+  border-top: 2px solid #00e5ff;
+  border-bottom: 2px solid #ff197b;
+  background: linear-gradient(90deg, #00e5ff12, transparent 40%, #ff197b12);
+}
+.primary {
+  background: #00dffc;
+  color: #071018;
+  box-shadow: inset 0 -3px #ff197b;
+}
+.song-list .chosen {
+  border-color: #ff197b;
+  background: #ff197b2b;
+  box-shadow: 0 0 16px #00e5ff66;
+}
+.play h2,
+.play .song-name,
+.menu h1 {
+  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+.pads {
+  gap: 12px;
+}
+.pad {
+  border-color: #00e5ff;
+  background: linear-gradient(145deg, #092b42, #16091e);
+  box-shadow: inset 0 -5px #ff197b;
+  border-radius: 18px 18px 4px 4px;
+}
+.pad span {
+  color: #f7fbff;
+  text-shadow: 0 0 12px #00e5ff;
+}
+.veil {
+  background: #02030ae8;
+}
+.dialog {
+  background: linear-gradient(145deg, #0b1027, #210b30);
+  border-color: #00e5ff;
+  box-shadow:
+    0 0 0 1px #ff197b66,
+    0 22px 90px #000;
+}
+.dialog p:not(.caption),
+.settings p,
+.footnote {
+  color: #c9eff6;
+}
+.dialog .caption,
+.result-mark {
+  color: #00e5ff;
+  text-shadow: 0 0 16px #00e5ff88;
+}
+.lesson-pads button {
+  border-color: #ff197b;
+  color: #f7fbff;
+  background: #120b25;
+}
+.lesson-pads .tried {
+  background: #00dffc;
+  color: #071018;
+}
+.settings label {
+  border-bottom-color: #00e5ff44;
+}
+.settings input[type='checkbox'],
+.latency input {
+  accent-color: #ff197b;
+}

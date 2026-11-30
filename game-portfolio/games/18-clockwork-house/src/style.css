@@ -1,0 +1,363 @@
+:root {
+  font:
+    16px/1.45 Georgia,
+    serif;
+  background: #092e38;
+  color: #ead9a7;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  min-height: 48px;
+  background: #205361;
+  color: #ead9a7;
+  border: 1px solid #9a864b;
+  border-radius: 2px;
+  padding: 12px 14px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+}
+button:active {
+  background: #326a72;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #ecc45c;
+  outline-offset: 3px;
+}
+main {
+  max-width: 520px;
+  min-height: 100svh;
+  margin: auto;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(25px, env(safe-area-inset-bottom));
+  background: #103d48;
+}
+.title {
+  text-align: center;
+}
+.eyebrow {
+  font: 800 9px system-ui;
+  letter-spacing: 1.7px;
+  color: #c3a55b;
+}
+.title h1 {
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: 0.4px;
+  margin: 25px 0 5px;
+}
+.title h1 span {
+  display: block;
+  font-size: 70px;
+  letter-spacing: 7px;
+  line-height: 1;
+}
+.cover {
+  max-width: 330px;
+  margin: auto;
+}
+.cover svg {
+  width: 100%;
+  display: block;
+}
+.tagline {
+  font-size: 21px;
+  line-height: 1.25;
+  margin: 18px 0 26px;
+  color: #e5d4a1;
+}
+.title > button {
+  width: 100%;
+  margin-top: 12px;
+}
+.primary {
+  background: #ae4e39;
+  border-color: #df8c59;
+  color: #fff1c5;
+}
+.gold {
+  background: #d3ac4b;
+  color: #183b42;
+  border-color: #f1d77f;
+}
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.duo button {
+  justify-content: center;
+  font-size: 14px;
+}
+.fine {
+  font: 10px system-ui;
+  color: #9baea2;
+  letter-spacing: 1px;
+  margin-top: 24px;
+}
+.paper {
+  border-top: 3px solid #b79a50;
+  background: #164752;
+  padding: 25px 16px;
+  margin: 35px 0;
+}
+.paper h2 {
+  font-size: 37px;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin: 18px 0 27px;
+}
+.paper p {
+  color: #b9c8ba;
+  line-height: 1.7;
+}
+.paper > button {
+  width: 100%;
+  margin-top: 14px;
+}
+.paper h3 {
+  font-size: 20px;
+  color: #d9be71;
+  margin-top: 28px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 65px;
+  border-bottom: 1px solid #526c64;
+  gap: 10px;
+}
+.toggle input {
+  width: 25px;
+  height: 25px;
+  accent-color: #d3ac4b;
+}
+.practice {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 7px;
+}
+.practice span {
+  background: #30616a;
+  display: grid;
+  place-items: center;
+  min-height: 65px;
+  font-size: 23px;
+  color: #e5c166;
+}
+.practice span:last-child {
+  font: 12px system-ui;
+}
+.game {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+}
+header strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 3px;
+  letter-spacing: 1px;
+}
+header small {
+  font: 12px system-ui;
+  color: #9fb1a6;
+}
+header button {
+  width: 48px;
+  padding: 4px;
+  justify-content: center;
+  font-size: 25px;
+}
+.room-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 10px system-ui;
+  letter-spacing: 0.8px;
+  color: #9caeaa;
+  margin: 0 0 9px;
+}
+.room-status b {
+  font-size: 15px;
+  color: #efd081;
+}
+.room-status .found {
+  color: #efd081;
+}
+.dollhouse {
+  height: 440px;
+  margin: 0 -18px;
+  background: #092b31;
+  border-top: 1px solid #466259;
+  border-bottom: 1px solid #466259;
+  position: relative;
+}
+.dollhouse canvas {
+  height: 100%;
+  width: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+.objective {
+  font: 700 12px/1.5 system-ui;
+  color: #e0bd69;
+  margin: 14px 0 8px;
+}
+.dispatch {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 8px 0;
+}
+.guard-note {
+  font: 11px/1.5 system-ui;
+  color: #b6c2b3;
+  margin: 7px 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 9px system-ui;
+  color: #94aaa3;
+  margin: 10px 0;
+}
+.directions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+.directions button {
+  font-size: 28px;
+  justify-content: center;
+  padding: 3px;
+  background: #ceaa4e;
+  color: #143945;
+  border: 0;
+  box-shadow: 0 4px 0 #846931;
+}
+.mechanisms {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 15px;
+}
+.mechanisms button {
+  padding: 6px 4px;
+  font: 700 11px system-ui;
+  justify-content: center;
+  text-align: center;
+}
+.tools button {
+  font-size: 12px;
+}
+.hint {
+  font: 11px/1.5 system-ui;
+  color: #a5b5aa;
+  text-align: center;
+  margin: 14px 0;
+}
+.result {
+  text-align: center;
+  padding: 22px 0;
+}
+.result h2 {
+  font-size: 32px;
+  line-height: 1.1;
+  margin: 12px 0;
+}
+.result p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.result > button {
+  width: 100%;
+  margin-top: 11px;
+}
+.epilogue {
+  font-style: italic;
+  color: #d4c391;
+  border-top: 1px solid #687459;
+  padding-top: 17px;
+}
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.room-grid button {
+  display: grid;
+  justify-content: center;
+  text-align: center;
+  padding: 9px 3px;
+  font-size: 18px;
+  background: #245c66;
+}
+.room-grid small {
+  display: block;
+  font: 9px system-ui;
+  min-height: 13px;
+  color: #eccb70;
+}
+.quiet * {
+  animation: none !important;
+}
+@media (max-width: 350px) {
+  main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .title h1 {
+    font-size: 21px;
+  }
+  .title h1 span {
+    font-size: 59px;
+  }
+  .dollhouse {
+    margin: 0 -12px;
+    height: 355px;
+  }
+  .paper {
+    padding: 23px 12px;
+  }
+  .paper h2 {
+    font-size: 32px;
+  }
+  .mechanisms button {
+    font-size: 10px;
+  }
+  .room-status {
+    font-size: 9px;
+  }
+}
+@media (min-height: 900px) {
+  .dollhouse {
+    height: 470px;
+  }
+}

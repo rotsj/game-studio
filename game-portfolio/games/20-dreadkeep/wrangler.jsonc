@@ -1,0 +1,11 @@
+{
+  "name": "small-worlds-dreadkeep",
+  "compatibility_date": "2026-11-30",
+  "pages_build_output_dir": "dist",
+  "kv_namespaces": [
+    {
+      "binding": "LEADERBOARD",
+      "id": "e8fdf9fb60754d438686ab497a8795f8"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+
+> rookwake@1.0.0 test:e2e
+> playwright test --grep production service|waiting updates|new game --reporter=line
+
+[WebServer] (node:89171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 6 tests using 1 worker
+
+(node:89228) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/6] [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+[2/6] [chromium] › tests/smoke.spec.ts:96:1 › production service worker precaches a complete offline launch
+[3/6] [chromium] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online
+(node:89347) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/6] [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation
+  1) [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "null is not an object (evaluating 'this.raf.start')",
+    + ]
+
+      49 |   await page.getByTestId('continue').click();
+      50 |   await expect(page.getByTestId('game-board')).toBeVisible();
+    > 51 |   expect(errors).toEqual([]);
+         |                  ^
+      52 |   expect(failures).toEqual([]);
+      53 | });
+      54 | test('independent audio settings survive reload and credits are reachable', async ({
+        at /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/03-rookwake/tests/smoke.spec.ts:51:18
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/smoke-new-game-onboarding--cebbc-tart-and-saved-continuation-webkit/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/smoke-new-game-onboarding--cebbc-tart-and-saved-continuation-webkit/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/smoke-new-game-onboarding--cebbc-tart-and-saved-continuation-webkit/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/smoke-new-game-onboarding--cebbc-tart-and-saved-continuation-webkit/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:89378) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[5/6] [webkit] › tests/smoke.spec.ts:96:1 › production service worker precaches a complete offline launch
+[6/6] [webkit] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online
+  1 failed
+    [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation 
+  5 passed (16.0s)

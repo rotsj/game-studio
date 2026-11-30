@@ -1,0 +1,33 @@
+
+> mothline@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:63431) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 1 worker
+
+(node:63474) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests/gameplay.spec.ts:3:1 › lamp placement defends three waves, unlocks a room, and moon-only defense fails (6.1s)
+  ✓   2 [chromium] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (842ms)
+  ✓   3 [chromium] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (498ms)
+  ✓   4 [chromium] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (635ms)
+  ✓   5 [chromium] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (439ms)
+  ✓   6 [chromium] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (468ms)
+  ✓   7 [chromium] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (451ms)
+  ✓   8 [chromium] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (1.9s)
+  ✓   9 [chromium] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (3.4s)
+(node:63519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [webkit] › tests/gameplay.spec.ts:3:1 › lamp placement defends three waves, unlocks a room, and moon-only defense fails (5.7s)
+  ✓  11 [webkit] › tests/smoke.spec.ts:16:1 › new game, onboarding, pause, resume, restart, and saved continuation (889ms)
+  ✓  12 [webkit] › tests/smoke.spec.ts:53:1 › independent audio settings survive reload and credits are reachable (536ms)
+  ✓  13 [webkit] › tests/smoke.spec.ts:74:1 › portrait viewports retain visible touch controls (715ms)
+  ✓  14 [webkit] › tests/smoke.spec.ts:95:1 › production service worker precaches a complete offline launch (473ms)
+  ✓  15 [webkit] › tests/smoke.spec.ts:114:1 › corrupt saves recover without uncaught exceptions (542ms)
+  ✓  16 [webkit] › tests/smoke.spec.ts:130:1 › storage denial is recoverable and resumed screens survive suspension (462ms)
+  ✓  17 [webkit] › tests/smoke.spec.ts:153:1 › measures browser startup and presentation cadence (2.0s)
+  ✓  18 [webkit] › tests/updates.spec.ts:5:1 › waiting updates preserve play and saves; missing cache entries repair online (604ms)
+
+  18 passed (28.2s)

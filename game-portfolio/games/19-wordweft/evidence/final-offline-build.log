@@ -1,0 +1,15 @@
+
+> wordweft@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.85 kB │ gzip:  0.46 kB
+dist/assets/index-tmeXVtJE.css   10.95 kB │ gzip:  3.22 kB
+dist/assets/index-DSuAQOy7.js   254.03 kB │ gzip: 82.39 kB
+
+✓ built in 73ms
+wordweft: offline cache 550d90f66146143c, 9 assets

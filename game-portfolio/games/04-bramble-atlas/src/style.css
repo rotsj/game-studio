@@ -1,0 +1,529 @@
+:root {
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  color: #1b2e56;
+  background: #d4f4fa;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 46px;
+  color: #1b2e56;
+  font-weight: 800;
+  border: 3px solid #1b2e56;
+  background: #fffdf4;
+  box-shadow: 0 4px #1b2e56;
+  border-radius: 9px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 3px solid #e83e81;
+  outline-offset: 4px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+main {
+  max-width: 520px;
+  min-height: 100svh;
+  margin: auto;
+  padding: calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 20px);
+  background: #d4f4fa;
+}
+.micro {
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.cover header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid #1b2e56;
+  padding-bottom: 12px;
+}
+.wordmark {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+.cover-title {
+  padding: 24px 0 0;
+  text-align: center;
+}
+.cover h1 {
+  font-size: 65px;
+  font-weight: 1000;
+  letter-spacing: -4px;
+  line-height: 0.9;
+  transform: rotate(-3deg);
+  margin: 15px 0 0;
+  text-shadow: 3px 4px white;
+}
+.cover h1 i {
+  color: #e83e81;
+  font-style: normal;
+}
+.botanical {
+  display: block;
+  width: 100%;
+}
+.cover > .botanical {
+  height: 250px;
+  margin: 0;
+}
+.cover .intro {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+  margin: 5px 0 22px;
+}
+.style-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+.style-choice > span {
+  width: 100%;
+}
+.style-choice button {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 10px 2px;
+  background: white;
+}
+.style-choice small {
+  display: block;
+  font-size: 8px;
+  margin-top: 5px;
+}
+.style-choice .chosen {
+  background: #ffd444;
+  transform: translateY(-2px);
+}
+.cover > button {
+  display: block;
+  width: 100%;
+  min-height: 55px;
+  background: #e83e81;
+  color: white;
+  font-size: 16px;
+  margin-top: 12px;
+}
+.cover > .line {
+  background: white;
+  color: #1b2e56;
+}
+.cover nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 17px;
+}
+.cover nav button {
+  flex: 1;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  text-decoration: underline;
+  font-size: 12px;
+}
+.tally {
+  text-align: center;
+  font-size: 8px;
+  margin-top: 9px;
+}
+.folio {
+  background: #fffaf0;
+}
+.folio h2 {
+  font-size: 38px;
+  line-height: 1.15;
+  margin: 22px 0;
+  font-weight: 900;
+}
+.folio > p:not(.micro) {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+.folio > button {
+  width: 100%;
+  min-height: 53px;
+  margin: 16px 0 8px;
+  background: #ffd444;
+}
+.folio label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 70px;
+  border-bottom: 2px solid #b7d6e2;
+  font-size: 16px;
+}
+.folio input {
+  width: 44px;
+  height: 28px;
+  accent-color: #e83e81;
+}
+.teaching-leaf {
+  height: 130px !important;
+  overflow: hidden;
+  background: #fffaf0 !important;
+}
+.teaching-leaf .botanical {
+  height: 140px;
+  transform: translateY(-20px);
+}
+.expedition {
+  padding-top: calc(env(safe-area-inset-top) + 10px);
+}
+.expedition header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.expedition header button {
+  width: 46px;
+  background: #fffaf0;
+  font-size: 23px;
+}
+.expedition header > span {
+  font-size: 9px;
+  font-weight: 900;
+  text-align: center;
+  letter-spacing: 1px;
+}
+.expedition header b {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+}
+.expedition .energy {
+  display: block;
+  font-size: 32px;
+  border: 3px solid #1b2e56;
+  border-radius: 50%;
+  background: #ffd444;
+  width: 56px;
+  height: 56px;
+  padding-top: 2px;
+  line-height: 1;
+}
+.energy small {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+.scene {
+  position: relative;
+  border: 3px solid #1b2e56;
+  border-radius: 15px;
+  background: #effcff;
+  margin-top: 17px;
+  padding: 0 12px 10px;
+  overflow: hidden;
+}
+.scene .botanical {
+  height: 235px;
+  width: 85%;
+  margin-left: -12px;
+}
+.enemy {
+  position: absolute;
+  right: 12px;
+  top: 17px;
+  max-width: 125px;
+  text-align: right;
+}
+.enemy .micro {
+  font-size: 8px;
+}
+.enemy > b {
+  display: block;
+  font-size: 43px;
+  color: #e83e81;
+  text-shadow: 2px 2px #fff;
+}
+.enemy > small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  background: #ffd444;
+  border: 2px solid #1b2e56;
+  border-radius: 7px;
+  padding: 7px;
+  max-width: 110px;
+}
+.vitals {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 900;
+  margin: 4px 0 10px;
+}
+.vitals b {
+  font-size: 17px;
+}
+.vitals span:first-child b {
+  color: #c42a6c;
+}
+.scene .trail {
+  height: 7px;
+  background: #c8e5ed;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.trail i {
+  display: block;
+  height: 100%;
+  background: #1db2a7;
+}
+.scene .enemy-rule {
+  font-size: 10px;
+  line-height: 1.45;
+  padding: 8px 0 3px;
+  min-height: 32px;
+  font-weight: 700;
+}
+.scene .route-info {
+  font-size: 9px;
+  color: #497582;
+}
+.deck-status {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  font-weight: 900;
+  margin: 12px 0 10px;
+}
+.hand {
+  display: flex;
+  overflow-x: auto;
+  gap: 9px;
+  padding: 0 1px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.hand button {
+  flex: 0 0 127px;
+  min-height: 180px;
+  position: relative;
+  padding: 12px 10px 10px;
+  text-align: left;
+  background: #fffaf2;
+  scroll-snap-align: start;
+  border-bottom-width: 7px;
+}
+.hand button.thorn {
+  border-color: #cc346f;
+}
+.hand button.trail {
+  border-color: #1b9d9c;
+}
+.hand button.seed {
+  border-color: #7151bc;
+}
+.hand .card-cost {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: #ffd444;
+  color: #1b2e56;
+  font-size: 17px;
+  width: 27px;
+  height: 27px;
+  border: 2px solid #1b2e56;
+  border-radius: 50%;
+  text-align: center;
+}
+.hand svg {
+  height: 63px;
+  display: block;
+  width: 100%;
+  stroke-width: 5px;
+  color: #e83e81;
+}
+.hand b {
+  font-size: 15px;
+  line-height: 1.2;
+  display: block;
+  margin: 9px 0;
+}
+.hand small {
+  font-size: 11px;
+  line-height: 1.35;
+  display: block;
+  font-weight: 500;
+}
+.endturn {
+  width: 100%;
+  min-height: 49px;
+  background: #ffd444;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.expedition aside {
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  margin-top: 14px;
+  color: #3b5877;
+}
+.choice-panel {
+  background: #fffaf2;
+  border: 3px solid #1b2e56;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 10px;
+  box-shadow: 5px 5px #e83e81;
+}
+.choice-panel h2 {
+  font-size: 29px;
+  margin: 10px 0 14px;
+}
+.choice-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 10px 0;
+  padding: 10px 12px;
+  background: #d5f3f7;
+}
+.choice-panel small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.choice-panel .plain {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  text-decoration: underline;
+  font-size: 11px;
+}
+.veil,
+.end {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 40px);
+  max-width: 420px;
+  background: #fffaf2;
+  border: 4px solid #1b2e56;
+  box-shadow:
+    0 0 0 100vmax #132b57a6,
+    8px 8px #e83e81;
+  border-radius: 18px;
+  padding: 25px;
+  z-index: 20;
+  max-height: 88svh;
+  overflow: auto;
+  text-align: center;
+}
+.veil h2,
+.end h2 {
+  font-size: 38px;
+  line-height: 1.1;
+  margin: 20px 0;
+}
+.veil p,
+.end p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 20px 0;
+}
+.veil button,
+.end button {
+  display: block;
+  width: 100%;
+  padding: 11px 8px;
+  min-height: 49px;
+  background: #ffd444;
+  margin-top: 14px;
+}
+.reduced * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-height: 760px) {
+  .cover-title {
+    padding-top: 15px;
+  }
+  .cover h1 {
+    font-size: 54px;
+  }
+  .cover > .botanical {
+    height: 195px;
+  }
+  .scene .botanical {
+    height: 180px;
+  }
+  .hand button {
+    min-height: 155px;
+  }
+  .hand svg {
+    height: 44px;
+  }
+  .scene {
+    margin-top: 12px;
+  }
+  .enemy > b {
+    font-size: 35px;
+  }
+}
+@media (max-width: 360px) {
+  main {
+    padding-inline: 15px;
+  }
+  .cover h1 {
+    font-size: 54px;
+  }
+  .style-choice {
+    gap: 5px;
+  }
+  .style-choice button {
+    font-size: 10px;
+  }
+  .style-choice small {
+    font-size: 7px;
+  }
+  .hand button {
+    flex-basis: 115px;
+  }
+  .enemy .micro {
+    font-size: 7px;
+  }
+  .expedition header > span {
+    font-size: 8px;
+  }
+}

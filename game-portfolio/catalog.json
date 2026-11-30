@@ -1,0 +1,402 @@
+[
+  {
+    "slug": "01-tideglass",
+    "name": "Tideglass",
+    "stack": "SVG + TypeScript",
+    "genre": "Spatial channel puzzle",
+    "content": "60 charts in six mechanical districts, plus daily networks and seeded district remixes.",
+    "session": "No measured human session-length study",
+    "loop": "Rotate pipes into a sealed water network. Supply every harbour and numbered island, orient one-way valves and coordinate paired gears within a turn budget and three test tides.",
+    "progression": "Ten charts introduce each district: harbour routing, island deliveries, directed valves, split supply, linked machinery, and their combination. Boards grow from 5\u00d75 to 6\u00d76; endpoints, topology and path length vary. Earn up to three stars, unlock charts and remix unlocked content.",
+    "art": "White and ice-blue cartography with cobalt pumps, red harbours, yellow islands, green arrows and violet link labels. A district map replaces the old nautical folio.",
+    "input": "Tap the pipes directly; paired lettered gears turn together. Run the water to inspect dry harbours, missed deliveries and open connections.",
+    "architecture": "SVG preserves precise channels at any pixel density and redraws only after a move. A separate deterministic rules module owns generation, rotation, connectivity and save reconstruction.",
+    "audio": "Soft sine-water tones and ascending lighthouse reward.",
+    "verification": "1,200 distinct generated networks have affordable sealed solutions. A solver that reads visible ports, arrows and link labels clears all 60 campaign charts without reading stored answers. A pipe-only policy clears 36/60; full-rule planning clears 60/60. Touch UI playthroughs complete charts 1, 13, 26, 37, 46 and 58, including reload mid-solution.",
+    "migration": "v3 profile; v1/v2 preferences and records retained, incompatible active networks retired with notice.",
+    "performance": "SVG redraws on action; no idle gameplay loop.",
+    "reference": {
+      "title": "Mini Metro",
+      "url": "https://apps.apple.com/us/app/mini-metro/id837860959"
+    }
+  },
+  {
+    "slug": "02-kilnkeeper",
+    "name": "Kilnkeeper",
+    "stack": "Svelte 5 + DOM/CSS",
+    "genre": "Seasonal workshop management",
+    "content": "24 authored commissions in four craft families; four ten-day markets offer four finite contracts each; two mutually exclusive workshop specialties.",
+    "session": "No measured human session-length study",
+    "loop": "Choose finite market contracts, manage clay, fuel, glaze and heat, and fire before the market closes. Smoke recipes save glaze; bright recipes earn more. Cracked or finished contracts cannot be repeated.",
+    "progression": "Earn at least 34 renown, deliver eight successful commissions and work in three families during a forty-day year. Choose a Goldwood flue for stronger stoking or a Clay press for richer clay gathering. New years change the seeded contract order; timing and resource decisions must account for expiring markets and weather.",
+    "art": "Cobalt sky, golden wood, grass green, crimson roof and bright pottery. An original illustrated shopfront replaces the muted pot cover; the kiln, order sheet, resources and actions form a compact workshop.",
+    "input": "Select an unsealed commission and tap work actions. Recipe, stock, target heat, cracking threshold, market deadline and specialty are visible. A practice wheel introduces the workshop.",
+    "architecture": "Svelte binds a compact turn-based economy to native controls without an animation loop. A pure rules module owns transactions, weather, heat quality and seasonal resolution.",
+    "audio": "Low triangular kiln pulses and higher fired-pot chimes.",
+    "verification": "A legal adaptive policy completes thirty market seeds with each of no specialty, flue and press (90 successful years). Tests verify finite contracts, recipe costs, exclusive upgrades, weather and failure. Browser play completes a forty-day year through all four markets, selects recipes and a specialty, and verifies idle-year failure. A completed contract cannot fund repeated firings.",
+    "migration": "v4 profile retains earlier preferences and aggregate records while retiring incompatible active economies.",
+    "performance": "Event-driven Svelte rendering with reduced-motion-aware flame feedback.",
+    "reference": {
+      "title": "Stardew Valley",
+      "url": "https://apps.apple.com/us/app/stardew-valley/id1406710800"
+    }
+  },
+  {
+    "slug": "03-rookwake",
+    "name": "Rookwake",
+    "stack": "Phaser + TypeScript",
+    "genre": "Turn-based tactical rescue",
+    "content": "30 operations across three districts, six terrain templates and three distinct objective families; two playable loadouts.",
+    "session": "No measured human session-length study",
+    "loop": "Rescue lanterns one at a time, activate numbered relays in order and reach a specified exit, or open a lock and carry heavy cargo at one square per move. Every action advances visible storm threats.",
+    "progression": "Cobalt Quay teaches targeted strikes; Signal Heights adds sweeping rows; Redwater Works adds pulsing floods. Thirty unique combinations of terrain, objectives, routes and exit placement are verified. Guard carries two shields with two-square movement; Scout trades a shield for three-square reach. Replay for fewer actions, better survival and three-star citations.",
+    "art": "Navy command panels, cobalt terrain, orange rescue rook, gold signals and purple numbered relays. The menu contains a mission map, objective briefing and loadout selection.",
+    "input": "Tap a legal straight-line destination. Wait or spend a shield when a telegraphed strike blocks the route. Select a loadout before deployment.",
+    "architecture": "Phaser owns interactive board rendering and scene lifecycle. A standalone deterministic module owns moves, threats, evacuation and scoring, enabling exhaustive search verification.",
+    "audio": "Low triangle storm chant and short rescue signals.",
+    "verification": "Legal tactical search completes all 30 operations with both loadouts. A generic nearest-lantern escort policy clears 14/30; objective-aware planning clears 30/30. Scout finds shorter solutions in 18/30 operations. Touch play completes operations 1, 2, 3, 15, 23 and 30, covering every objective and district; the final operation and next-operation buttons are checked.",
+    "migration": "v4 profile; v2/v3 settings, medals and unlocks retained while incompatible active operations reset.",
+    "performance": "Phaser presents at 30 Hz; paused and result scenes sleep after their first render.",
+    "reference": {
+      "title": "Warbits Plus",
+      "url": "https://apps.apple.com/us/app/warbits-plus/id1477425198"
+    }
+  },
+  {
+    "slug": "04-bramble-atlas",
+    "name": "Bramble Atlas",
+    "stack": "React + TypeScript",
+    "genre": "Botanical expedition deck builder",
+    "content": "30 distinct cards, three asymmetric starter decks, twelve encounters per run, four biomes and four guardian rule sets.",
+    "session": "No measured human session-length study",
+    "loop": "Spend light on attacks, guard, travel, weakening, poison, thorns and healing. Build through card rewards and route choices. Ordinary encounters can be defeated or bypassed with travel; four mandatory guardians require distinct counters.",
+    "progression": "The Root Tyrant resists attacks until you build guard; the Glass Stag reflects attacks until weakened; the Thorn Choir is poison-immune; the Night Heron evades attacks until you travel during that turn. Every full run encounters all four. Keeper, Wayfarer and Herbalist start with different decks; all are available from the beginning. Seeded runs change draws, rewards and enemy order.",
+    "art": "Ice-cyan stage, navy outlines, raspberry controls, yellow energy and white cards. Original bold leaf-creature illustrations and colored card functions replace the faded botanical journal.",
+    "input": "Tap an affordable card, inspect visible enemy intent and the guardian rule, end a turn, choose a reward and choose a route. The hand scrolls within its own area. Health, light, travel and encounter progress remain visible.",
+    "architecture": "React expresses the hand, reward and route phases. A pure seeded rules module handles card effects and state transitions; no React state is authoritative outside that reducer flow.",
+    "audio": "Gentle sine woodland arpeggios, leaf taps and reward tones.",
+    "verification": "Across 60 seeded runs (20 per starter), the former generic card policy wins 8; a guardian-aware policy wins 30. Aware results are 7/20 Keeper, 14/20 Wayfarer and 9/20 Herbalist. These are fixed policy comparisons, not player win-rate estimates. Each starter completes a full twelve-encounter run through actual browser input. Direct tests isolate armor, reflection, poison immunity and travel evasion.",
+    "migration": "v4 profile preserves prior settings and records while resetting incompatible active expeditions. Saved card identities and phases are validated.",
+    "performance": "React renders after actions; there is no continuous gameplay animation loop.",
+    "reference": {
+      "title": "Dicey Dungeons",
+      "url": "https://apps.apple.com/us/app/dicey-dungeons/id1368013995"
+    }
+  },
+  {
+    "slug": "05-countercurrent",
+    "name": "Countercurrent",
+    "stack": "Three.js + TypeScript",
+    "genre": "3D precision river racing",
+    "content": "18 heats across slalom, fork and rapids course families; 8\u201316 gates per heat, moving obstacles, three hulls and seeded daily remixes.",
+    "session": "No measured human session-length study",
+    "loop": "Steer a hydrofoil through gates and moving hazards while using the current seam for speed. Forks offer narrow wake-boost lanes requiring advance commitment or wide recovery water; rapids emphasize preserving hull integrity.",
+    "progression": "Qualify through 70% of slalom/fork gates or 55% of rapids gates. Forks also require committed boosted lanes at half the gates, leaving room to choose safe water elsewhere. Rapids require at least two hull bars. Dart, Bulwark and Drifter trade handling, armor and seam acceleration. Medals reward clean fast runs; daily seeds remix the route.",
+    "art": "Water blue, steel cliffs, white spray and hot orange foil/gates. An original river-course cover, blue 3D racing scene and navy result panels replace the muted canyon palette.",
+    "input": "Drag in the large rudder zone or hold port/starboard. HUD shows the approaching fork, committed lane and qualification targets. Pointer cancellation releases steering; acceleration follows the current.",
+    "architecture": "Three.js perspective makes approaching gates readable. Fixed-step independent rules drive velocity, seam acceleration, collisions and time; renderer state is disposable.",
+    "audio": "Low sawtooth current drone and short hull/gate signals.",
+    "verification": "An adaptive gate-reading policy qualifies in all eighteen heats; passive center steering qualifies in none. Fork tests separate cleared gates from early lane commitments and compare boosted versus safe-water consequences. Actual pointer-rudder browser play completes heat 1 (slalom), heat 8 (fork) and heat 18 (rapids), with persisted win-state assertions, plus bank-strike and no-input losses.",
+    "migration": "v3 profiles validate race bounds and lane commitment. Incompatible earlier active races reset as documented; records and preferences use local storage.",
+    "performance": "Three.js uses capped DPR, optional lower resolution, reused geometry and no postprocessing. Physics, rendering and sound suspend while paused or hidden.",
+    "reference": {
+      "title": "Riptide GP: Renegade",
+      "url": "https://apps.apple.com/us/app/riptide-gp-renegade/id1090577736"
+    }
+  },
+  {
+    "slug": "06-bellwether",
+    "name": "Bellwether",
+    "stack": "Canvas 2D + Web Audio + TypeScript",
+    "genre": "Rhythm and memory",
+    "content": "30 distinct phrases across six rhythm families, three rounds per phrase, practice mode and seeded daily variations.",
+    "session": "No measured human session-length study",
+    "loop": "Listen to a phrase, then return it on three pads. Short notes judge attack time; held notes require the authored duration; chord pads must overlap and arrive within 120 milliseconds. Six misses end a normal performance.",
+    "progression": "Pulse, offbeat, chord, hold, call-and-response and mutation sets each have five different rhythm/rest/accent patterns. Each phrase changes pad assignments across three rounds; mutation changes the final response. Earn accuracy medals and best scores, replay for full combos, or slow the tempo in practice.",
+    "art": "Black stage, white scan lines, electric cyan holds, fuchsia chord diamonds and yellow bell identity. Angular track selection and large illuminated pads replace the quiet brass-score presentation.",
+    "input": "Press and release the three large touch pads. Hold to the tail of a ribbon; press both chord pads together. Visual scan cues accompany synthesized audio. Pointer cancellation, pause and visibility release held inputs safely; timing calibration is available.",
+    "architecture": "Canvas 2D is sufficient for the small kinetic score. Timestamp-based independent judgment and procedural Web Audio avoid external audio files.",
+    "audio": "Sine-bell triad with three distinct pitches; phrase playback is separate from the low-volume music layer.",
+    "verification": "All thirty distinct phrases complete across three rounds with legal press/release timing. Tests reject early and overlong releases, staggered chord attacks and releasing the first chord pad before its partner. Browser play completes pulse, chord, hold and mutation phrases through pad handlers, and verifies failure and cancellation paths. Daily remixes preserve distinct chord pads; 99 seeds are checked for chord integrity and 30 daily performances complete with perfect legal timing. Browser completion asserts a win, zero misses and the full three-round hit count.",
+    "migration": "v4 profile retains v3 settings, timing offset and compatible records while resetting active performances; pending physical inputs are cleared safely on suspension.",
+    "performance": "Canvas 2D uses capped DPR and clamped deltas; gameplay and sound suspend while paused or hidden. Sound starts from a user gesture.",
+    "reference": {
+      "title": "Cytus II",
+      "url": "https://apps.apple.com/us/app/cytus-ii/id1290687550"
+    }
+  },
+  {
+    "slug": "07-mothline",
+    "name": "Mothline",
+    "stack": "PixiJS + TypeScript",
+    "genre": "Light-routing defense",
+    "content": "20 gardens, four flight corridors and terrain layouts, five moth species, three towers with six selectable upgrade branches, and three to six waves per garden.",
+    "session": "No measured human session-length study",
+    "loop": "Choose tower locations around water obstacles, read the incoming moth preview, and combine amber burn, moon attraction/slowing and prism beams. Shades ignore amber; armored moths resist its damage. Buy, specialize or reclaim towers between waves.",
+    "progression": "Routes include meadows, switchbacks, crosswinds and split approaches. Later gardens introduce armored convoys, shade flights, fast swarms and mixed sieges. Terrain and enemy composition change the best layout; three-star clears reward intact defenses.",
+    "art": "Cyan sky, warm timber panels, bright green gardens, gold paths and magenta moths. Original tower silhouettes, colored wings, visible flight corridors and blue water obstacles replace the muted conservatory.",
+    "input": "Tap a free tower pad, choose a tower, then launch a wave. Upgrades expose two named branches with their effect and price. Incoming enemy counts appear before launch.",
+    "architecture": "PixiJS draws a compact accelerated graphics scene; deterministic positional simulation is separate. Moon attraction and spatial damage depend on placement, rather than aggregate attack values.",
+    "audio": "Low sine night tones, bright lamp clicks and moth-settling notes.",
+    "verification": "All 20 gardens clear with adapted builds. The previous amber policy wins 11/20; none of eight fixed candidate builds clears every garden (best fixed build: 16/20). The complete policy matrix records health and outcomes. Touch play completes gardens 1, 6, 11, 18 and 20, including visible branch purchases and save/reload between waves.",
+    "migration": "v3 profile; v2 settings, medals and unlocks retained while the incompatible active garden resets.",
+    "performance": "Pixi renders on action during building, then through RAF during waves. Pausing stops simulation and audio.",
+    "reference": {
+      "title": "Bloons TD 6",
+      "url": "https://apps.apple.com/us/app/bloons-td-6/id1118115766"
+    }
+  },
+  {
+    "slug": "08-cairnfall",
+    "name": "Cairnfall",
+    "stack": "Matter.js + Canvas 2D + TypeScript",
+    "genre": "Physical balance puzzle",
+    "content": "24 authored physics trials; five objective families; four physical stone shapes; finite supplies, varied platforms and wind.",
+    "session": "No measured human session-length study",
+    "loop": "Aim, tilt and drop actual Matter bodies. Build stable stacks, offset columns, bridges over a gap, clear doorways or tilted structures. Stones must settle for two seconds and satisfy the actual geometric objective.",
+    "progression": "A span must bridge two separated supports; a shelter must leave its doorway clear; an offset tower must stay on its specified side; a leaning structure must actually tilt while stable. Slabs, pillars, wedges and keystones have different collision shapes. Platform layout, shape sequence and wind combine across the twenty-four trials.",
+    "art": "Concrete graph paper, graphite machinery, cyan construction guides and safety-orange stones. An original bridge drawing introduces a bright engineering workspace with visible support gaps and distinct stone silhouettes.",
+    "input": "Drag horizontally to aim and vertically to tilt, then release. Aim/level/drop controls provide an alternative. The ghost matches the next body\u2019s actual geometry, and colored guides show the physical objective.",
+    "architecture": "Matter.js supplies meaningful dynamic collision and angular motion. Canvas paints body vertices at capped high DPI. Persisted original dimensions and angular velocity support honest restoration.",
+    "audio": "Low sine wind intervals and stone contact/drop notes.",
+    "verification": "Nominal player-input plans physically complete all 24 trials. The old centered-drop policy completes 4/24. Perturbing every planned x coordinate by \u22122 or +2 pixels yields 43/48 successful runs, with five unfinished plans concentrated in trials 6, 9 and 21. Touch-browser play completes trials 1, 3, 4, 5, 7, 12, 19 and 24. A real-time bridge run and an off-plinth failure also pass in both browsers.",
+    "migration": "v4 trials retain valid unlocks and medals from earlier saves, resetting incompatible active geometry. Separate audio preferences are retained. Body position, angle and velocities support restoration.",
+    "performance": "Fixed 60 Hz physics, capped catch-up and bounded bodies. Physics, drawing and sound suspend while paused or hidden.",
+    "reference": {
+      "title": "Bridge Constructor Portal",
+      "url": "https://apps.apple.com/us/app/bridge-constructor-portal/id1311353234"
+    }
+  },
+  {
+    "slug": "09-the-ninth-seal",
+    "name": "The Ninth Seal",
+    "stack": "Vue 3 + TypeScript",
+    "genre": "Archive deduction adventure",
+    "content": "12 finite authored dossiers, 72 evidence records and 36 separate conclusions, with authored relationships and contradictions.",
+    "session": "No measured human session-length study",
+    "loop": "Inspect records, compare pairs and resolve three independent conclusions per dossier. Incorrect conclusions explain the conflicting evidence and cost distinction; correct partial work persists across mistakes and reloads.",
+    "progression": "Cases ask about authorship, motive, access, routes, altered objects, mechanisms, chronology and exclusion of alternative explanations. Correct-choice positions vary. Resolve all twelve dossiers, revisit unlocked files and improve distinction. This is a finite mystery campaign: replay revisits known stories and does not invent new mysteries.",
+    "art": "Midnight ink, teal evidence, ochre lettering and vermilion seals. An original archive-cabinet illustration, desk lamp and dossiers replace the old oxblood envelope cover. The investigation separates evidence, paired records, notebook and individual conclusions.",
+    "input": "Tap records to open them, then choose two to read their relationship. Each conclusion requires its supporting records. Select a theory when ready; hints name a useful pair and cost distinction.",
+    "architecture": "Vue reactive state suits authored records and notebook comparisons. Independent functions own evidence gathering, deductions, penalties and case transitions.",
+    "audio": "Quiet brass-like triangle room tones with paper/seal feedback.",
+    "verification": "All twelve dossiers complete through three evidence-backed conclusions each in Chromium and WebKit. Tests reject unsupported claims, verify authored contradictions and varied answer positions, and preserve partial conclusions through reload. Earlier records migrate. Story replay is finite; no procedural-mystery or unlimited-replay claim is made.",
+    "migration": "v4 case state preserves earlier best distinction and unlock records while retiring incompatible active deductions. Separate sound preferences remain intact. Only valid recorded conclusions restore.",
+    "performance": "Event-driven Vue interface with no continuous rendering or network data.",
+    "reference": {
+      "title": "The Case of the Golden Idol",
+      "url": "https://apps.apple.com/us/app/the-case-of-the-golden-idol/id6443831605"
+    }
+  },
+  {
+    "slug": "10-foldgarden",
+    "name": "Foldgarden",
+    "stack": "Babylon.js + TypeScript",
+    "genre": "3D terrace-route puzzle",
+    "content": "48 gardens across six spatial chapters; three to five trees per garden, daily constellations and seeded chapter remixes.",
+    "session": "No measured human session-length study",
+    "loop": "Turn directional bridges, route through portal arches, collect runes before numbered gates, raise marked terraces, and coordinate linked hinges. A seed can climb one height step and must awaken every tree before reaching home.",
+    "progression": "Eight gardens introduce each chapter: plain routes, portal travel, ordered gates, adjustable heights, twin hinges, and the full combination. Worlds grow from 4\u00d74 to 5\u00d75 and change palette. Complete gardens for up to three seals, revisit for fewer moves, and generate new arrangements through remix.",
+    "art": "Coral-pink skies and saturated violet architecture, with cyan, orange, indigo and mint chapter variants. White sunlit roofs, yellow seeds and turquoise foliage sit in an original floating world.",
+    "input": "Tap the 3D terrace or its numbered selector, then turn or raise it. Inspect four camera views. Portal IN/OUT, rune K, gate G, hinge letters and lift markers identify mechanics without relying only on color. A 2D plan is available if 3D initialization fails.",
+    "architecture": "Babylon.js orthographic depth makes terrace heights meaningful. A separate seeded graph model validates routes and known-solution construction. Specific module imports avoid the full engine barrel.",
+    "audio": "Quiet triangle stone tones with a longer restored-garden chord.",
+    "verification": "960 distinct generated gardens have affordable valid solutions. A planner using only visible geometry and rules clears all 48 campaign gardens without consulting stored solutions. Plain-arrow planning clears 26/48; full spatial planning clears 48/48. Touch play completes gardens 1, 11, 20, 28, 36 and 47, including mid-arrangement save/reload, portal/gate chapters and lift controls.",
+    "migration": "v3 profile; v1/v2 preferences and seals retained while incompatible active gardens retire with notice. Saved height adjustments and paired rotations are validated against regenerated terrain.",
+    "performance": "Babylon renders after actions until shaders are ready, then stops its render loop. Resolution is capped and a lower-quality setting is available.",
+    "reference": {
+      "title": "Monument Valley 2",
+      "url": "https://apps.apple.com/us/app/monument-valley-2/id1187265767"
+    }
+  },
+  {
+    "slug": "11-redline-descent",
+    "name": "Redline Descent",
+    "stack": "Phaser",
+    "genre": "Vertical action roguelite",
+    "content": "Six biomes, 30 deterministic encounter layouts, 12 weapon mutations, 24 perks, six guardians, three starter suits, campaign descent, and seeded endless and daily runs.",
+    "session": "No measured human session-length study",
+    "loop": "Fall through a living drill shaft, brake with shots, land to reload, choose route risk, collect earned ore, then draft or buy one chamber service at safe rooms.",
+    "progression": "Six sectors of five rooms culminate in guardians; weapon and perk drafts plus suit mastery change later routes.",
+    "art": "Black-and-white industrial silhouettes with saturated crimson, a full-height animated shaft cover, and a weapon-belt HUD.",
+    "input": "Portrait buttons steer port and starboard or fire/brake; pointer capture releases safely when a touch ends or cancels.",
+    "architecture": "A serializable deterministic rules model advances in 120 ms steps while a persistent Phaser scene renders the current shaft state.",
+    "verification": "Current evidence reports 23 passing model/unit tests and 24 passing Chromium/WebKit browser checks; it does not claim physical-device testing or deployment.",
+    "performance": "Phaser scene boot and disposal are guarded; the model advances in 120 ms steps and pauses with the game.",
+    "reference": {
+      "title": "Downwell",
+      "url": "https://apps.apple.com/us/app/downwell/id1032708262"
+    }
+  },
+  {
+    "slug": "12-ashen-expedition",
+    "name": "Ashen Expedition",
+    "stack": "Canvas 2D + TypeScript",
+    "genre": "Turn-based dungeon survival RPG",
+    "content": "25 generated floors across five biomes and five guardians, four classes, 20 enemy behaviors, 48 item/equipment recipes, 18 talents, traps, shops, secrets, and side rooms.",
+    "session": "No measured human session-length study",
+    "loop": "Explore fogged rooms, manage turns, hunger and light, identify and replace equipment, fight or reposition, then choose descent or supply routes.",
+    "progression": "Class builds, identified equipment, a six-slot bag, talents, oaths, and seeded dailies support different routes through each expedition.",
+    "art": "Moss stone, ember red, rust gold, and slate frame original pixel-like rooms, readable silhouettes, and an inventory strip.",
+    "input": "Touch adjacent tiles or contextual actions; large inventory actions keep the full run keyboard-free.",
+    "architecture": "Turn-based Canvas rendering updates after legal actions with bounded feedback rather than an idle gameplay loop.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "Canvas redraws after turns with short bounded feedback animations and no idle loop.",
+    "reference": {
+      "title": "Shattered Pixel Dungeon",
+      "url": "https://apps.apple.com/us/app/shattered-pixel-dungeon/id1563121109"
+    }
+  },
+  {
+    "slug": "13-lucky-factory",
+    "name": "Lucky Factory",
+    "stack": "React + DOM",
+    "genre": "Symbol-engine economic roguelite",
+    "content": "72 parts across twelve production families, 40 machines, 20 contract tiers, six starters, twelve charters, endless runs, dailies, and a discovery codex.",
+    "session": "No measured human session-length study",
+    "loop": "Spin a factory, inspect triggered production and consumption, draft or skip a part, remove obsolete pieces, and buy machinery before the next contract.",
+    "progression": "Escalating contracts reward coherent production, limited removals, rarity offers, discoveries, and additional starter workshops.",
+    "art": "Vivid orange cabinet panels, black type, white reels, lime and cherry-red original industrial fruit, mineral, and creature tokens.",
+    "input": "Tap spins and draft cards, inspect reel symbols, remove parts, and select limited machinery slots.",
+    "architecture": "React presents spin and draft decisions while bounded local resolution handles production chains and cycle guards.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "React renders spin transitions and choices; symbol resolution is bounded locally with a cycle guard.",
+    "reference": {
+      "title": "Luck be a Landlord",
+      "url": "https://apps.apple.com/us/app/luck-be-a-landlord/id6450724928"
+    }
+  },
+  {
+    "slug": "14-crown-and-consequence",
+    "name": "Crown & Consequence",
+    "stack": "Svelte",
+    "genre": "Swipe narrative dynasty strategy",
+    "content": "120 authored petitions in twelve linked arcs, six eras, 16 endings, eight ruler traits, four faction axes, scheduled consequences, and a dynasty chronicle.",
+    "session": "No measured human session-length study",
+    "loop": "Read a petition, preview faction movement, swipe or choose a side, resolve delayed consequences, preserve the realm, and pursue an era objective.",
+    "progression": "Objectives unlock eras and traits; deaths continue the dynasty while records and arc outcomes persist through endless and seeded challenges.",
+    "art": "Mustard gold, dark chocolate, ivory, danger red, and faction green support angular original portraits, emblems, and a full-screen court card.",
+    "input": "Horizontal swipes have explicit large choice-button alternatives with drag previews and safe gesture cancellation.",
+    "architecture": "Event-driven Svelte presents compact authored events with restrained, reduced-motion-aware card motion.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "Event-driven Svelte uses compact authored data and no continuous gameplay rendering.",
+    "reference": {
+      "title": "Reigns",
+      "url": "https://apps.apple.com/us/app/reigns/id1114127463"
+    }
+  },
+  {
+    "slug": "15-corebound",
+    "name": "Corebound",
+    "stack": "Matter.js + Canvas 2D",
+    "genre": "Ricochet excavation physics strategy",
+    "content": "Eight planets, 64 sequential campaign worlds, six block behaviors, 12 tools, upgrades, core objectives, endless play, and UTC daily shafts.",
+    "session": "No measured human session-length study",
+    "loop": "Aim a limited ball volley, collapse or undercut mineral clusters, collect crystals, manage advancing pressure, and reach each core.",
+    "progression": "Legal sequential completion unlocks worlds; a persistent gear bank, best-shot records, tools, and limited loadouts change approaches.",
+    "art": "Charcoal-violet strata, bright amber blocks, white ball trains, magenta crystals, and a full-height geological aiming board.",
+    "input": "Drag and release for an aiming trajectory, recall stalled volleys, and pause safely.",
+    "architecture": "Matter.js collision and support behavior drive a Canvas board with a fixed-step world and bounded bodies.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "Settled balls sleep, DPR is capped, and simulation is inactive while paused.",
+    "reference": {
+      "title": "holedown",
+      "url": "https://apps.apple.com/us/app/holedown/id1297270249"
+    }
+  },
+  {
+    "slug": "16-tint-tactics",
+    "name": "Tint Tactics",
+    "stack": "SVG + TypeScript",
+    "genre": "Strategic sliding tile puzzle",
+    "content": "48 contracts across six rule families, anchors, glass, wild tiles, rotating lanes, three difficulty tiers, endless play, and seeded dailies.",
+    "session": "No measured human session-length study",
+    "loop": "Preview the next tile, swipe to fuse chromatic values, manage catalysts and lane rotation, and meet a contract before filling the board.",
+    "progression": "Contract families add fixed anchors, closures, glass, wilds, rotations, and combinations; campaign boards are generated and solver-checked.",
+    "art": "Bright white, cyan, coral, and butter-yellow frame expressive geometric tile faces and a board-led composition.",
+    "input": "Four swipe directions have accessible directional controls, practice undo, and inspectable rule symbols.",
+    "architecture": "SVG updates after moves; a bounded worker hint search and deterministic board generator sit outside animation frames.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "SVG updates on moves with brief transitions and no idle rendering loop.",
+    "reference": {
+      "title": "Threes!",
+      "url": "https://apps.apple.com/us/app/threes/id779157948"
+    }
+  },
+  {
+    "slug": "17-sunward-city",
+    "name": "Sunward City",
+    "stack": "Three.js + TypeScript",
+    "genre": "3D civic simulation and scenarios",
+    "content": "36 charters across six families, 24 building roles, 12 policies, disasters, tourism/industry/residential strategies, and a persistent sandbox.",
+    "session": "No measured human session-length study",
+    "loop": "Build an isometric town, form a connected road district, provide services and utilities, advance days through events, and meet a charter objective.",
+    "progression": "Charters vary land, wind, resource access, services, and objectives; research and sandbox construction support long-term play.",
+    "art": "Original low-poly buildings use saturated blue water and sky, emerald land, sunny yellow controls, and colorful civic landmarks.",
+    "input": "Tap Three.js raycast lots, choose construction from a shelf, and rotate the camera; objectives and supply readouts communicate service state.",
+    "architecture": "A deterministic city model derives roads, services, finances, hazards, and policies; Three.js rebuilds dirty town groups from model state and disposes replaced geometry.",
+    "verification": "Current evidence reports 13 passing model/unit tests and 32 passing Chromium/WebKit browser checks; it makes no physical-device or deployment claim.",
+    "performance": "Three.js rebuilds terrain and building groups only when the city fingerprint changes, caps DPR, and disposes renderer resources when leaving the city.",
+    "reference": {
+      "title": "Pocket City 2",
+      "url": "https://apps.apple.com/us/app/pocket-city-2/id1533709428"
+    }
+  },
+  {
+    "slug": "18-clockwork-house",
+    "name": "The Clockwork House",
+    "stack": "Babylon.js + TypeScript",
+    "genre": "3D stealth escape puzzle adventure",
+    "content": "60 solver-generated, route-verified rooms in six wings, five guard behaviors, crates and plates, keys and gates, light, noise, lifts, bridges, memories, and a workshop mode.",
+    "session": "No measured human session-length study",
+    "loop": "Move a courier by touch, predict patrol cones, manipulate machinery, use keys and distractions, and escape with optional memory fragments.",
+    "progression": "Wings combine a new stealth or clockwork system; checkpoints, relic medals, memory routes, and challenge modifiers support replay.",
+    "art": "Deep teal shadows, luminous brass, yellow shafts, red alarms, stacked original diorama rooms, and copper automaton silhouettes.",
+    "input": "Tap floor or upper-walkway tiles and use contextual push, distract, wait, lamp, bell, rewind, and hint actions.",
+    "architecture": "Turn-based rules own movement, guard state, and snapshots while Babylon renders lightweight pooled room geometry after a turn or short motion.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "Babylon uses lightweight materials, pooled room meshes, and a lower-resolution option.",
+    "reference": {
+      "title": "Very Little Nightmares",
+      "url": "https://apps.apple.com/us/app/very-little-nightmares/id1435140819"
+    }
+  },
+  {
+    "slug": "19-wordweft",
+    "name": "Wordweft",
+    "stack": "Vue + DOM",
+    "genre": "Crossing-word constraint puzzle",
+    "content": "120 campaign puzzles in six constraint families, a 2,096-word construction vocabulary and 13,607 two-to-five-letter ENABLE runtime entries, dailies, seeded remixes, timed challenges, and a solved book.",
+    "session": "No measured human session-length study",
+    "loop": "Select a cell or word, spend letters from a regional spool, infer crossing constraints, verify a weave, and earn a clean-solve seal.",
+    "progression": "Campaign grids introduce regional inventories, anchors, word lengths, mirror relations, and restricted cells; dailies reuse the authored library transparently.",
+    "art": "Cyan patterned cloth, white cells, ink-black letters, hot-pink bindings, and bold typographic puzzle pages.",
+    "input": "Touch cells and a custom letter tray with word focus, accessible labels, erase, undo, pencil notes, checks, and hints.",
+    "architecture": "Vue DOM updates on input; the bounded solver and generator run outside animation frames, with versioned local save recovery.",
+    "verification": "Acceptance evidence is maintained per game; the catalog does not treat design targets as completed verification.",
+    "performance": "Puzzle generation and hint solving are bounded and do not occupy animation frames.",
+    "reference": {
+      "title": "Knotwords",
+      "url": "https://apps.apple.com/us/app/knotwords/id1598756238"
+    }
+  },
+  {
+    "slug": "20-dreadkeep",
+    "name": "Dreadkeep",
+    "stack": "PixiJS + TypeScript",
+    "genre": "Reverse tower-defense castle strategy",
+    "content": "90 campaign stages in six biomes, 36 tools, four ranks and two specializations per tool, 18 equipment relics, 30 achievements, 12 earnable cosmetics, and four modes.",
+    "session": "A 2.65-hour scripted campaign pilot is simulated game-clock duration, not a human-session or retention claim.",
+    "loop": "Scout rescue parties, equip eight tools, place stacked defenses, earn fear, counter heroes, time manual devices, and prevent a captive escape.",
+    "progression": "Play earns coins and stars for arsenal and upgrade decisions; campaign, endless, daily, and ten-round Nightmare drafts change available strategies without purchases or paid continues.",
+    "art": "Original violet cartoon-gothic stone, acid-green machinery, molten orange, moonlit cyan, bone-white impacts, and a castle-cutaway presentation.",
+    "input": "Select a large arsenal tile, tap a valid castle surface, inspect or recycle co-located tools, and trigger manual devices by target floor.",
+    "architecture": "A fixed-step deterministic simulation supports Pixi pooled actors and effects, content-driven geometry, offline saves, and repeated-run disposal.",
+    "verification": "135 unit checks and 32 full-suite Chromium/WebKit checks pass. Four further early/daily browser checks validate the read-only live observation path. Stages 1/45/90 and full daily runs are won through actual controls; a legal 90-stage career supplies later starting resources. Both hosted engines pass offline saved continuation. The production scorebook accepted a verified replay, rejected forged/malformed inputs and returned the stored ranking; its QA row was removed.",
+    "performance": "Fixed-step simulation and bounded Pixi pools support repeat runs and offline saves.",
+    "reference": {
+      "title": "Castle Doombad: Free To Slay",
+      "url": "https://apps.apple.com/us/app/castle-doombad-free-to-slay/id6511233488"
+    }
+  }
+]

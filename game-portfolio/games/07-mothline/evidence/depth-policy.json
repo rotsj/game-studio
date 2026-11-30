@@ -1,0 +1,982 @@
+[
+  {
+    "garden": 1,
+    "name": "Sunspill Lawn",
+    "route": "meadow",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 2,
+    "name": "Cyan Canal",
+    "route": "switchback",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 5
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 7
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 3,
+    "name": "Orchid Bend",
+    "route": "crosswind",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 6
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 4,
+    "name": "Goldroot Steps",
+    "route": "split",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 7
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 5,
+    "name": "Mango Crossing",
+    "route": "meadow",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 6,
+    "name": "Prism Orchard",
+    "route": "switchback",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 5
+      },
+      {
+        "name": "split pull",
+        "result": "loss",
+        "health": 0
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 7,
+    "name": "Vine Maze",
+    "route": "crosswind",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 8,
+    "name": "Skyglass Run",
+    "route": "split",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 6
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 9,
+    "name": "Petal Battery",
+    "route": "meadow",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 10,
+    "name": "Clover Gate",
+    "route": "switchback",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 1
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 8
+      },
+      {
+        "name": "split pull",
+        "result": "loss",
+        "health": 0
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 11,
+    "name": "Coral Loop",
+    "route": "crosswind",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 12,
+    "name": "Lemon Lookout",
+    "route": "split",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 5
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 13,
+    "name": "Moss Circuit",
+    "route": "meadow",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 5
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 14,
+    "name": "Aqua Terrace",
+    "route": "switchback",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 7
+      },
+      {
+        "name": "split pull",
+        "result": "loss",
+        "health": 0
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 15,
+    "name": "Firefly Fork",
+    "route": "crosswind",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 16,
+    "name": "Rainbow Verge",
+    "route": "split",
+    "legacy": "win",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 5
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 4
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "split pull"
+  },
+  {
+    "garden": 17,
+    "name": "Moonlit Track",
+    "route": "meadow",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "left bank"
+  },
+  {
+    "garden": 18,
+    "name": "Bloomworks",
+    "route": "switchback",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "upper choke",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "split pull",
+        "result": "loss",
+        "health": 0
+      }
+    ],
+    "best": "switchback lock"
+  },
+  {
+    "garden": 19,
+    "name": "Starfruit Wall",
+    "route": "crosswind",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "twin beams",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "left bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "right bank",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 10
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "central funnel"
+  },
+  {
+    "garden": 20,
+    "name": "The Grand Greenhouse",
+    "route": "split",
+    "legacy": "loss",
+    "builds": [
+      {
+        "name": "switchback lock",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "upper choke",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "central funnel",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "twin beams",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "left bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "right bank",
+        "result": "loss",
+        "health": 0
+      },
+      {
+        "name": "wide spectrum",
+        "result": "win",
+        "health": 3
+      },
+      {
+        "name": "split pull",
+        "result": "win",
+        "health": 10
+      }
+    ],
+    "best": "split pull"
+  }
+]

@@ -1,0 +1,38 @@
+
+> mothline@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> mothline@1.0.0 typecheck
+> tsc --noEmit
+
+
+> mothline@1.0.0 test
+> vitest run --reporter=json --outputFile=evidence/unit-results.json
+
+JSON report written to /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/07-mothline/evidence/unit-results.json
+
+> mothline@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 752 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               0.79 kB │ gzip:  0.43 kB
+dist/assets/index-Dh2IO4Al.css                6.28 kB │ gzip:  2.15 kB
+dist/assets/webworkerAll-UMLB02iQ.js          0.05 kB │ gzip:  0.06 kB
+dist/assets/CanvasPool-ZV0PAwWO.js            2.68 kB │ gzip:  1.17 kB
+dist/assets/canvasUtils-C61E0WL8.js           5.86 kB │ gzip:  1.94 kB
+dist/assets/getTexelRangeRects-V2Ia3Iyl.js   11.35 kB │ gzip:  2.97 kB
+dist/assets/init-v09s60Tg.js                 15.77 kB │ gzip:  4.87 kB
+dist/assets/CanvasRenderer-HcUsaIbp.js       17.50 kB │ gzip:  5.73 kB
+dist/assets/browserAll-CQsTMJRt.js           43.51 kB │ gzip: 11.28 kB
+dist/assets/RenderTargetSystem-BVIhlWsR.js   54.22 kB │ gzip: 14.97 kB
+dist/assets/WebGPURenderer-DwmzN1DS.js       60.64 kB │ gzip: 17.33 kB
+dist/assets/WebGLRenderer-BG349uIA.js        75.91 kB │ gzip: 20.81 kB
+dist/assets/index-BY24fF-o.js               265.70 kB │ gzip: 84.51 kB
+
+✓ built in 123ms
+mothline: offline cache 0814ef42460d4572, 18 assets

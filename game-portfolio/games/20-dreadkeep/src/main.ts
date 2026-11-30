@@ -1,0 +1,701 @@
+import './style.css';
+import { dailyScore, validReplay, type DailyReplay, type ReplayAction } from './replay';
+import {
+  FACADES,
+  CAPTIVES,
+  defaultAppearance,
+  validAppearance,
+  wear,
+  type Appearance,
+} from './wardrobe';
+import { TOOLS, TOOL, HERO, BIOMES, STAGES, EQUIPMENT, POWERS, ACHIEVEMENTS } from './content';
+import {
+  buyEquipment,
+  buyRank,
+  canPlace,
+  cast,
+  choosePower,
+  createRun,
+  expand,
+  freshCareer,
+  improve,
+  medals,
+  place,
+  recycle,
+  release,
+  reward,
+  specialize,
+  step,
+  toggleEquipment,
+  toggleLoadout,
+  upgradeCost,
+  validCareer,
+  validRun,
+  buildCost,
+  type Career,
+  type Mode,
+  type Run,
+} from './rules';
+import { KeepView, cellPosition, HEIGHT, WIDTH } from './keep-view';
+import { cover, symbol } from './art';
+import {
+  Sound,
+  defaultAudio,
+  readStored,
+  registerPWA,
+  writeStored,
+  type AudioSettings,
+} from './platform';
+type Save = {
+  version: 1;
+  career: Career;
+  run: Run | null;
+  tutorial: boolean;
+  settings: AudioSettings;
+  dailyRecords: Record<string, number>;
+  appearance: Appearance;
+  dailyReplay: DailyReplay | null;
+};
+const fresh = (): Save => ({
+  version: 1,
+  career: freshCareer(),
+  run: null,
+  tutorial: false,
+  settings: defaultAudio(),
+  dailyRecords: {},
+  appearance: defaultAppearance(),
+  dailyReplay: null,
+});
+function valid(v: unknown): v is Save {
+  if (!v || typeof v !== 'object') return false;
+  const s = v as Save;
+  return (
+    s.version === 1 &&
+    validCareer(s.career) &&
+    validAppearance(s.appearance) &&
+    (s.dailyReplay === null || validReplay(s.dailyReplay)) &&
+    (s.run === null || validRun(s.run)) &&
+    typeof s.tutorial === 'boolean' &&
+    !!s.settings &&
+    ['music', 'sfx', 'reducedMotion'].every(
+      (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
+    ) &&
+    !!s.dailyRecords &&
+    Object.values(s.dailyRecords).every(
+      (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0,
+    )
+  );
+}
+const save = readStored('dreadkeep-save', fresh, valid, (value) => {
+  if (value && typeof value === 'object') {
+    const old = value as Save;
+    if (old.version === 1 && old.dailyReplay === undefined) old.dailyReplay = null;
+    if (old.version === 1 && !old.appearance) old.appearance = defaultAppearance();
+    if (old.version === 1 && old.career && Array.isArray(old.career.medals) && !old.career.crowns)
+      old.career.crowns = old.career.medals.map((n) => n === 3);
+  }
+  return value;
+});
+const root = document.querySelector<HTMLDivElement>('#app')!;
+const sound = new Sound(
+  save.settings,
+  [98, 116.54, 146.83, 130.81, 98, 77.78, 87.31, 116.54],
+  'triangle',
+);
+type Screen =
+  | 'menu'
+  | 'campaign'
+  | 'play'
+  | 'tutorial'
+  | 'pause'
+  | 'workshop'
+  | 'settings'
+  | 'credits'
+  | 'chronicle'
+  | 'wardrobe'
+  | 'leaderboard';
+let screen: Screen = 'menu',
+  back: Screen = 'menu',
+  tab: 'tools' | 'relics' | 'heroes' = 'tools',
+  book = Math.floor(save.career.unlocked / 15),
+  chosen = save.career.unlocked,
+  selectedTool = save.career.loadout[0],
+  selectedCell: { floor: number; x: number } | null = null,
+  detail: string | null = null,
+  view: KeepView | null = null,
+  raf = 0,
+  last = 0,
+  acc = 0,
+  saveClock = 0,
+  uiClock = 0,
+  speed = 1,
+  lesson = 0,
+  lessonRun = createRun(freshCareer()),
+  message = 'Select a tool, then a castle cell.',
+  returnToPlay = false;
+let onlineMessage = '',
+  onlineRows: { name: string; score: number; seconds: number; kills: number; crown: boolean }[] =
+    [],
+  posting = false;
+const challengeSeed = /^#daily=([0-9]{8})$/.exec(location.hash)?.[1];
+const persist = () => {
+  if (save.dailyReplay && save.run?.mode === 'daily' && save.dailyReplay.seed === save.run.seed)
+    save.dailyReplay.ticks = Math.round(save.run.time * 10);
+  return writeStored('dreadkeep-save', save);
+};
+function record(a: ReplayAction) {
+  if (save.dailyReplay && save.run?.mode === 'daily' && save.dailyReplay.seed === save.run.seed) {
+    if (save.dailyReplay.events.length < 3000)
+      save.dailyReplay.events.push({ ...a, tick: Math.round(save.run.time * 10) });
+    else save.dailyReplay = null;
+  }
+}
+const button = (label: string, action: string, cls = '', extra = '') =>
+  `<button class="${cls}" data-action="${action}" ${extra}>${label}</button>`;
+const top = (label: string, control = '') =>
+  `<header><span class="mark" aria-hidden="true">D</span><span>${label}</span>${control}</header>`;
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+  );
+function stop() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  view?.destroy();
+  view = null;
+  last = 0;
+  acc = 0;
+  sound.stop();
+}
+function change(s: Screen) {
+  stop();
+  screen = s;
+  render();
+  if (s === 'play') {
+    sound.resume();
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+}
+function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
+  save.run = createRun(
+    save.career,
+    id,
+    mode,
+    mode === 'daily'
+      ? (dailySeed ?? Number(new Date().toISOString().slice(0, 10).replaceAll('-', '')))
+      : Math.floor(Date.now() / 1000) % 1000000,
+  );
+  if (mode === 'daily')
+    save.dailyReplay = { version: 1, seed: save.run.seed, ticks: 0, events: [] };
+  selectedCell = null;
+  selectedTool = save.run.loadout[0];
+  persist();
+  if (!save.tutorial) {
+    lesson = 0;
+    lessonRun = createRun(freshCareer());
+    change('tutorial');
+  } else change('play');
+}
+function menu() {
+  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">A very bad place to be a hero</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 wicked tools · zero purchases</span></div></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Defend the keep <span>Campaign</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>How long can you hold?</small>', 'endless')}${button('Nightmare<br><small>A castle that grows</small>', 'rogue')}${button('Daily<br><small>One seed. Equal tools.</small>', 'daily')}</div><div class="menu-links">${button('Stage books', 'campaign')}${button('Workshop', 'workshop')}${button('Chronicle', 'chronicle')}${button('Wardrobe', 'wardrobe')}${button('Online scorebook', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
+}
+function campaign() {
+  const stages = STAGES.slice(book * 15, book * 15 + 15);
+  return `${top('THE SIX STAGE BOOKS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="book-heading" style="--chapter:${BIOMES[book].color}"><p class="eyebrow">BOOK ${book + 1} OF SIX</p><h1>${BIOMES[book].name}</h1><p>${BIOMES[book].rule}</p><div class="book-tabs">${BIOMES.map((b, i) => button(String(i + 1), 'book', '', 'data-book="' + i + '" aria-label="' + b.name + '" aria-pressed="' + (book === i) + '"')).join('')}</div></section><section class="stage-list">${stages.map((s) => `<button class="stage ${chosen === s.id ? 'chosen' : ''}" data-stage="${s.id}" ${s.id > save.career.unlocked ? 'disabled' : ''}><span class="stage-number">${s.id + 1}</span><span><b>${s.name.split(' · ')[1]}</b><small>${s.floors} floors · ${s.waves.length} parties${s.entry ? ' · upper breach' : ''}</small></span><span class="medals">${'◆'.repeat(save.career.medals[s.id])}${'◇'.repeat(3 - save.career.medals[s.id])}</span></button>`).join('')}</section><p class="help">Each siege has a clear, an untouched-captive crown and a distinct bonus objective. Earn coins here; invest them in the workshop.</p>`;
+}
+function tutorial() {
+  return `${top('YOUR FIRST WICKED IDEA')}<section class="lesson"><p class="eyebrow">LEARN BY BUILDING · ${lesson + 1}/3</p><h1>${['A ceiling with teeth', 'Stack the ambush', 'Time your interference'][lesson]}</h1><p>${['Place a Pendulum Scythe in the glowing room. Ceiling tools catch flyers and grounded heroes.', 'Add a Grinning Floor under it. Different surfaces share a cell; identical surfaces cannot.', 'Manual devices need fear and a target floor. Your Falling Star is ready when the first party arrives.'][lesson]}</p><div class="practice">${symbol(lesson === 0 ? 'scythe' : lesson === 1 ? 'teeth' : 'meteor')}<div class="practice-cell">${lesson > 0 ? symbol('scythe') : ''}${lesson > 1 ? symbol('teeth') : ''}<span>FLOOR 1</span></div></div>${lesson < 2 ? button(lesson === 0 ? 'Place the scythe' : 'Add the floor jaw', 'lesson', 'primary', 'data-action-lesson="true"') : button('Defend my keep', 'tutorial-start', 'primary', 'data-testid="tutorial-start"')}<p class="help">${lesson < 2 ? 'Tap to make this placement.' : 'Scout armor, flight and healers before committing your eight arsenal slots. You can pause at any time.'}</p></section>`;
+}
+function toolButton(id: string) {
+  const g = save.run!,
+    t = TOOL[id],
+    cool = g.manual[id] ?? 0;
+  return `<button class="tool ${selectedTool === id ? 'selected' : ''} ${cool > 0 ? 'cooling' : ''}" data-tool="${id}" aria-pressed="${selectedTool === id}" aria-label="${t.name}, ${t.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}">${symbol(id)}<b>${t.name}</b><span>${t.surface === 'manual' && cool > 0 ? Math.ceil(cool) + 's' : buildCost(g, id) + ' ◈'}</span></button>`;
+}
+function buildPanel() {
+  const g = save.run!,
+    t = TOOL[selectedTool],
+    fs = selectedCell
+      ? g.fixtures.filter(
+          (f) => f.floor === selectedCell!.floor && Math.abs(f.x - selectedCell!.x) < 0.6,
+        )
+      : [];
+  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b>${t?.name ?? 'Choose a tool'} <em>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p>${selectedCell && fs.length ? `<div class="inspect-strip">${fs.map((f) => `<div><span>${TOOL[f.id].name} · Lv ${f.level}${f.jam > 0 ? ' · JAMMED' : ''}</span><button data-improve="${f.uid}" ${f.level >= 3 ? 'disabled' : ''}>Upgrade ${Math.ceil(buildCost(g, f.id) * (0.65 + 0.25 * f.level))}</button><button data-recycle="${f.uid}">Recycle</button></div>`).join('')}</div>` : ''}`;
+}
+function wavePreview() {
+  const g = save.run!,
+    wave = g.stage.waves[g.wave],
+    counts = Object.entries(
+      wave.reduce<Record<string, number>>((a, id) => ((a[id] = (a[id] ?? 0) + 1), a), {}),
+    );
+  return `<div class="scout"><b>Party ${g.wave + 1}/${g.stage.waves.length}</b><span>${counts.map(([id, n]) => `${n} ${HERO[id].name}`).join(' · ')}</span>${g.stage.entry ? `<strong>Upper breach: floor ${g.stage.entry + 1}</strong>` : ''}</div>`;
+}
+function play() {
+  const g = save.run!;
+  return `${top(g.mode === 'campaign' ? g.stage.name : `${g.mode.toUpperCase()} · ${g.round + 1}`, button('Pause', 'pause', '', 'data-testid="pause"'))}<div class="hud"><span><small>FEAR</small><b id="fear">${Math.floor(g.fear)}</b></span><span><small>CAPTIVE</small><b id="captive">${g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE IN PROGRESS' : 'Escaped'}</b></span><span><small>PARTY</small><b id="wave">${g.wave + 1}/${g.stage.waves.length}</b></span><button data-action="speed" aria-label="Change simulation speed">${speed}×</button></div><div class="keep-wrap" style="--floor-count:${g.stage.floors}" data-testid="game-board" aria-label="Castle cutaway"><div id="keep-view"></div><div class="cell-layer" style="--floors:${g.stage.floors}">${Array.from(
+    { length: g.stage.floors },
+    (_, f) =>
+      Array.from({ length: 6 }, (_, x) => {
+        const p = cellPosition(g, f, x);
+        return `<button class="cell" data-floor="${f}" data-x="${x}" aria-label="Floor ${f + 1}, cell ${x + 1}" style="left:${((p.x - 26) / WIDTH) * 100}%;top:${((p.y - p.h + 12) / HEIGHT) * 100}%;width:${(52 / WIDTH) * 100}%;height:${((p.h - 10) / HEIGHT) * 100}%"></button>`;
+      }).join(''),
+  ).join(
+    '',
+  )}</div><div id="terminal"></div></div><div id="phase-controls">${phaseControls()}</div><div id="build-panel">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
+}
+function phaseControls() {
+  const g = save.run!;
+  if (g.phase === 'build')
+    return `${wavePreview()}${button(g.wave ? 'Open the gate · next party' : 'Open the gate', 'release', 'release', 'data-testid="release"')}`;
+  if (g.phase === 'wave')
+    return `<div class="live-progress"><span>HEROES DEFEATED <b>${g.stats.kills}</b></span><span>ARRIVED <b>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div>`;
+  return '';
+}
+function terminal() {
+  const g = save.run!;
+  if (g.phase === 'draft')
+    return `<section class="result draft" data-testid="draft"><p class="eyebrow">THE HOUSE WANTS MORE</p><h2>Choose a nightmare</h2>${g.draft
+      .map((id) => {
+        const p = id.startsWith('tool:')
+          ? {
+              ...TOOL[id.slice(5)],
+              description: 'Add to your eight-slot arsenal. ' + TOOL[id.slice(5)].description,
+            }
+          : POWERS.find((p) => p.id === id)!;
+        return button(
+          `<b>${p.name}</b><small>${p.description}</small>`,
+          'power',
+          '',
+          'data-power="' + id + '"',
+        );
+      })
+      .join('')}</section>`;
+  if (!['won', 'lost'].includes(g.phase)) return '';
+  return `<section class="result ${g.phase}" data-testid="result" data-outcome="${g.phase}"><p class="eyebrow">${g.phase === 'won' ? 'THE VILLAIN PREVAILS' : 'A HERO GOT AWAY'}</p><h2>${g.phase === 'won' ? (g.mode === 'rogue' && g.round === 9 ? 'Nightmare mastered' : 'Keep defended') : 'Binding broken'}</h2><p>${g.phase === 'won' ? `${'◆'.repeat(medals(g))} · ${g.stats.kills} heroes routed` : 'The captive crossed the gate. Change your countermeasures and try again.'}</p><p class="result-detail">${g.crown ? 'Crown intact' : g.recoveries ? 'Captive recovered once' : 'Crown lost'} · ${Math.floor(g.time)}s · ${g.stats.manual} manual hits</p>${g.phase === 'won' && ((g.mode === 'campaign' && g.stage.id < 89) || g.mode === 'endless' || (g.mode === 'rogue' && g.round < 9)) ? button(g.mode === 'campaign' ? 'Next siege' : g.mode === 'rogue' ? 'Expand the nightmare' : 'Another endless siege', 'next', 'primary', 'data-testid="next-stage"') : ''}${g.mode === 'daily' && g.phase === 'won' ? button('Share this daily run', 'leaderboard', 'secondary') : ''}${button('Try this siege again', 'restart', 'secondary', 'data-testid="restart"')}${button('Return to keep', 'menu')}</section>`;
+}
+function toolDetail(id: string) {
+  const t = TOOL[id];
+  return `<div class="modal-shade"><section class="tool-detail" role="dialog" aria-modal="true" aria-label="${t.name}">${symbol(id)}<p class="eyebrow">${t.surface} · ${t.element}</p><h2>${t.name}</h2><p>${t.description}</p><dl><div><dt>Base power</dt><dd>${t.damage || 'Support'}</dd></div><div><dt>Recharge</dt><dd>${t.cooldown}s</dd></div><div><dt>Rank</dt><dd>${save.career.ranks[id] ?? 0}/4</dd></div></dl>${save.career.branches[id] !== undefined ? `<p><b>${t.branches[save.career.branches[id]]}</b> · ${t.branchText[save.career.branches[id]]}</p>` : ''}${button('Back to the keep', 'close-detail', 'primary')}</section></div>`;
+}
+function workshop() {
+  const c = save.career;
+  return `${top('THE WICKED WORKSHOP', button('Back', 'menu', '', 'data-testid="back"'))}<section class="workshop-heading"><h1>MAKE IT<br><span>HURT.</span></h1><div class="purse"><small>EARNED COINS</small><b>${c.coins}</b></div></section><div class="work-tabs">${button('Arsenal', 'tab', '', 'data-tab="tools" aria-pressed="' + (tab === 'tools') + '"')}${button('Relics', 'tab', '', 'data-tab="relics" aria-pressed="' + (tab === 'relics') + '"')}${button('Scouting', 'tab', '', 'data-tab="heroes" aria-pressed="' + (tab === 'heroes') + '"')}</div>${
+    tab === 'tools'
+      ? `<p class="help">${c.loadout.length}/8 equipped. Four permanent ranks increase power by 15% each; rank IV opens two specializations. Choose one per tool.</p><div class="arsenal-catalog">${TOOLS.map(
+          (t) => {
+            const locked = t.unlock > c.unlocked,
+              rank = c.ranks[t.id] ?? 0;
+            return `<article class="catalog-tool ${locked ? 'locked' : ''}">${symbol(t.id)}<div><h3>${t.name}</h3><p>${t.surface} · ${t.element} · ${t.cost} fear</p></div><p class="description">${t.description}</p>${locked ? `<p class="unlock">Clear siege ${t.unlock} to unlock</p>` : `<div class="rank">${'◆'.repeat(rank)}${'◇'.repeat(4 - rank)}</div><div class="tool-actions">${button(c.loadout.includes(t.id) ? 'Equipped' : 'Equip', 'equip', '', 'data-id="' + t.id + '" aria-pressed="' + c.loadout.includes(t.id) + '"')}${rank < 4 ? button('Rank ' + (rank + 1) + ' · ' + upgradeCost(c, t.id), 'rank', '', 'data-id="' + t.id + '" ' + (c.coins < upgradeCost(c, t.id) ? 'disabled' : '')) : ''}${button('Details', 'tool-detail', '', 'data-id="' + t.id + '"')}</div>${rank === 4 ? `<div class="branches">${t.branches.map((b, i) => button(`${b}<small>${t.branchText[i]}</small>${c.branches[t.id] === undefined ? '<b>80 coins</b>' : c.branches[t.id] === i ? '<b>CHOSEN</b>' : ''}`, 'branch', '', 'data-id="' + t.id + '" data-branch="' + i + '" ' + (c.branches[t.id] !== undefined || c.coins < 80 ? 'disabled' : ''))).join('')}</div>` : ''}`}</article>`;
+          },
+        ).join('')}</div>`
+      : tab === 'relics'
+        ? `<p class="help">Equip up to three relics. Their effects apply to new campaign, endless and nightmare sieges. Daily play uses equal equipment for everyone.</p><div class="relics">${EQUIPMENT.map((e, i) => `<article><div class="relic-art" style="--tilt:${i % 2 ? 12 : -12}deg">${symbol(TOOLS[(i * 5) % 36].id)}</div><h3>${e.name}</h3><p>${e.description}</p>${c.owned.includes(e.id) ? button(c.equipment.includes(e.id) ? 'Equipped' : 'Equip relic', 'relic-equip', '', 'data-id="' + e.id + '" aria-pressed="' + c.equipment.includes(e.id) + '"') : button(e.unlock > c.unlocked ? 'Unlock at siege ' + (e.unlock + 1) : 'Buy · ' + e.cost, 'relic-buy', '', 'data-id="' + e.id + '" ' + (e.unlock > c.unlocked || c.coins < e.cost ? 'disabled' : ''))}</article>`).join('')}</div>`
+        : `<section class="bestiary">${Object.values(HERO)
+            .map(
+              (h) =>
+                `<article><span class="hero-emblem" style="--hero:${h.color}">${h.boss ? '♜' : h.flying ? '⌁' : h.armor ? '▣' : '◉'}</span><div><h3>${h.name}</h3><p>${h.description}</p><small>${h.hp} health · ${h.armor} armor${h.resist ? ' · resists ' + h.resist : ''}</small></div></article>`,
+            )
+            .join('')}</section>`
+  }${detail ? toolDetail(detail) : ''}`;
+}
+function chronicle() {
+  const c = save.career;
+  return `${top('THE KEEPER’S CHRONICLE', button('Back', 'menu', '', 'data-testid="back"'))}<section class="chronicle"><h1>A REPUTATION<br>TO <span>FEAR.</span></h1><p>${c.stats.kills.toLocaleString()} heroes defeated · ${c.stats.wins} victories<br>${Math.floor(c.stats.seconds / 60)} minutes in active sieges · ${c.earned} coins earned</p><div class="records"><p><b>${c.stats.endless}</b>Best endless siege</p><p><b>${c.stats.rogue}</b>Nightmares mastered</p><p><b>${c.stats.daily}</b>Daily victories</p></div><h2>Thirty wicked feats</h2>${ACHIEVEMENTS.map((a) => `<article class="feat ${c.achievements.includes(a.id) ? 'earned' : ''}"><span>${c.achievements.includes(a.id) ? '◆' : '◇'}</span><div><h3>${a.name}</h3><p>${a.description}</p></div></article>`).join('')}<h2>Daily scorebook</h2>${
+    Object.entries(save.dailyRecords)
+      .slice(-14)
+      .reverse()
+      .map(([day, score]) => `<p>${day} <b>${score}</b></p>`)
+      .join('') || '<p>Your first daily crown is waiting.</p>'
+  }</section>`;
+}
+const boardDay = () =>
+  save.dailyReplay?.seed ?? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
+function leaderboard() {
+  const ready =
+    save.run?.mode === 'daily' &&
+    save.run.phase === 'won' &&
+    save.dailyReplay?.seed === save.run.seed;
+  return `${top('THE DAILY SCOREBOOK', button('Back', 'menu', '', 'data-testid="back"'))}<section class="scorebook"><h1>WICKED<br><span>COMPANY.</span></h1><p>Daily ${boardDay()} · identical tools, ranks and equipment. Scores are accepted only after the server replays every action.</p>${ready ? `<p>Your daily score: <b>${dailyScore(save.run!)}</b></p><label>Keeper name<input id="keeper-name" maxlength="20" autocomplete="nickname" placeholder="Your chosen name"></label>${button(posting ? 'Checking your replay…' : 'Submit this daily replay', 'post-score', 'primary', posting ? 'disabled' : '')}` : '<p>Complete a daily siege on this device to submit its recorded replay.</p>'}<p class="online-status" role="status">${esc(onlineMessage)}</p><div class="mode-row">${button('Refresh scorebook', 'refresh-board')}${button('Copy friend challenge', 'copy-challenge')}</div><textarea id="challenge-link" readonly aria-label="Friend challenge link" hidden></textarea><ol class="online-rows">${onlineRows.map((r) => `<li><b>${esc(r.name)}</b><strong>${r.score}</strong><small>${r.seconds}s · ${r.kills} heroes · ${r.crown ? 'crown intact' : 'captive recovered'}</small></li>`).join('')}</ol><p class="help">Submitting publishes your chosen name, score and battle summary on this host. No email or account is needed. Online entries expire after 30 days. Your local record book works offline.</p></section>`;
+}
+async function loadBoard() {
+  onlineMessage = 'Opening the scorebook…';
+  if (screen === 'leaderboard') render();
+  try {
+    const r = await fetch('./api/leaderboard?day=' + boardDay()),
+      body = await r.json();
+    if (!r.ok) throw Error(body.error ?? 'The scorebook is unavailable.');
+    onlineRows = Array.isArray(body.rows)
+      ? body.rows
+          .filter((x: unknown) => {
+            const r = x as { name: string; score: number };
+            return r && typeof r.name === 'string' && Number.isFinite(r.score);
+          })
+          .slice(0, 100)
+      : [];
+    onlineMessage = onlineRows.length
+      ? 'Verified daily runs.'
+      : 'No submitted runs for this daily yet.';
+  } catch {
+    onlineMessage =
+      'The online scorebook is unavailable on this host. Your local daily records and friend challenge still work.';
+  }
+  if (screen === 'leaderboard') render();
+}
+async function postScore() {
+  const name = root.querySelector<HTMLInputElement>('#keeper-name')?.value.trim();
+  if (!name || posting || !save.dailyReplay) return;
+  posting = true;
+  onlineMessage = 'Verifying the complete replay…';
+  render();
+  try {
+    const r = await fetch('./api/leaderboard?day=' + boardDay(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, replay: save.dailyReplay }),
+      }),
+      body = await r.json();
+    if (!r.ok) throw Error(body.error ?? 'Submission unavailable.');
+    onlineMessage = 'Your verified daily run is in the scorebook.';
+    await loadBoard();
+  } catch (e) {
+    onlineMessage = e instanceof Error ? e.message : 'Could not submit this run.';
+  } finally {
+    posting = false;
+    if (screen === 'leaderboard') render();
+  }
+}
+async function copyChallenge() {
+  const link = new URL(location.href);
+  link.hash = 'daily=' + boardDay();
+  try {
+    await navigator.clipboard.writeText(link.href);
+    onlineMessage = 'Friend challenge link copied. Everyone gets this exact daily.';
+  } catch {
+    onlineMessage = 'Copy the link below to challenge a friend.';
+  }
+  render();
+  const field = root.querySelector<HTMLTextAreaElement>('#challenge-link');
+  if (field) {
+    field.hidden = false;
+    field.value = link.href;
+    field.select();
+  }
+}
+function wardrobe() {
+  const c = save.career;
+  return `${top('DRESSED TO DISTRESS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="wardrobe"><h1>EVIL HAS<br><span>STYLE.</span></h1><p>Earn every look by defending the keep. Costumes change its appearance without changing battle rules.</p><h2>Six castle facades</h2><div class="costume-grid">${FACADES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M12 114V25H34V10H49V25H111V10H126V25H148V114Z" fill="#${s.tower.toString(16).padStart(6, '0')}"/><path d="M30 45H130V114H30Z" fill="#${s.wall.toString(16).padStart(6, '0')}"/><path d="M25 57H135M25 83H135" stroke="#${s.trim.toString(16).padStart(6, '0')}" stroke-width="7"/></svg><h3>${s.name}</h3>${button(save.appearance.facade === s.id ? 'Wearing' : c.medals.filter(Boolean).length >= s.clears ? 'Wear facade' : s.clears + ' sieges defended', 'wear', '', `data-kind="facade" data-id="${s.id}" ${c.medals.filter(Boolean).length < s.clears ? 'disabled' : ''}`)}</article>`).join('')}</div><h2>Six distinguished captives</h2><div class="costume-grid">${CAPTIVES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M47 115L59 47H101L113 115Z" fill="#${s.color.toString(16).padStart(6, '0')}"/><circle cx="80" cy="42" r="19" fill="#ffd59f"/><path d="M58 22L60 8 75 15 81 3 88 15 102 8 102 22Z" fill="#f5d278"/></svg><h3>${s.name}</h3>${button(save.appearance.captive === s.id ? 'Wearing' : c.crowns.filter(Boolean).length >= s.crowns ? 'Wear costume' : s.crowns + ' untouched crowns', 'wear', '', `data-kind="captive" data-id="${s.id}" ${c.crowns.filter(Boolean).length < s.crowns ? 'disabled' : ''}`)}</article>`).join('')}</div></section>`;
+}
+function render() {
+  document.documentElement.classList.toggle('reduced-motion', save.settings.reducedMotion);
+  root.className = 'screen-' + screen;
+  if (screen === 'menu') root.innerHTML = menu();
+  else if (screen === 'campaign') root.innerHTML = campaign();
+  else if (screen === 'tutorial') root.innerHTML = tutorial();
+  else if (screen === 'play') {
+    root.innerHTML = play();
+    view = new KeepView(save.appearance);
+    void view.init(document.querySelector('#keep-view')!, save.run!, selectedCell).catch(() => {
+      message = 'The graphics device could not start. Reload this game to retry.';
+      document.querySelector('#keep-view')!.textContent = message;
+    });
+    updateTerminal();
+  } else if (screen === 'workshop') root.innerHTML = workshop();
+  else if (screen === 'chronicle') root.innerHTML = chronicle();
+  else if (screen === 'wardrobe') root.innerHTML = wardrobe();
+  else if (screen === 'leaderboard') root.innerHTML = leaderboard();
+  else if (screen === 'pause')
+    root.innerHTML = `${top('THE KEEP CAN WAIT')}<section class="pause-sheet">${symbol('alarm')}<h1>EVIL NEEDS<br>A <span>MOMENT.</span></h1><p>All heroes, cooldowns and creatures are paused.</p>${button('Resume siege', 'resume', 'primary', 'data-testid="resume"')}${button('Restart this siege', 'restart', 'secondary', 'data-testid="restart"')}${button('Sound & settings', 'settings', '', 'data-testid="settings"')}${button('Return to keep', 'menu')}</section>`;
+  else if (screen === 'settings')
+    root.innerHTML = `${top('THE CONTROL CRYPT', button('Back', 'back', '', 'data-testid="back"'))}<section class="settings"><h1>YOUR KEEP.<br>YOUR <span>RULES.</span></h1>${(['music', 'sfx', 'reducedMotion'] as const).map((k) => `<label>${{ music: 'Haunted music', sfx: 'Trap & battle sounds', reducedMotion: 'Reduced motion' }[k]}<input type="checkbox" data-setting="${k}" data-testid="${k === 'reducedMotion' ? 'motion' : k}" ${save.settings[k] ? 'checked' : ''}></label>`).join('')}<p>Progress stays on this device. Your earned arsenal works offline. No ads, purchases or waiting timers.</p>${button('Replay the building lesson', 'lesson-reset')}</section>`;
+  else
+    root.innerHTML = `${top('BEHIND THE BATTLEMENTS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="credits"><h1>BUILT FOR<br><span>BAD IDEAS.</span></h1>${cover}<p>Dreadkeep is an original reverse tower-defense game by Small Worlds. Design benchmark: Castle Doombad’s multi-floor defense, varied arsenal and long campaign.</p><p>All castle drawings, trap symbols, names, stages and music synthesis are original to this game. PixiJS renders the cutaway. No reference artwork or game data is included.</p><p>Campaign, endless, daily and nightmare modes run offline. Daily scores stay local until you choose to submit a replay to this host’s online scorebook. A same-seed link lets friends play the identical daily. The online service must be configured by the host; this web edition does not use native Game Center.</p></section>`;
+  root.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+    if (!b.type) b.type = 'button';
+  });
+}
+function updateTerminal() {
+  const g = save.run!;
+  if (['won', 'lost'].includes(g.phase) && !g.rewarded) {
+    const coins = reward(save.career, g);
+    if (g.mode === 'daily' && g.phase === 'won') {
+      const day = String(g.seed),
+        score = dailyScore(g);
+      save.dailyRecords[day] = Math.max(save.dailyRecords[day] ?? 0, score);
+    }
+    message = coins ? `Victory earned ${coins} workshop coins.` : g.log[0];
+    persist();
+    sound.tone(g.phase === 'won' ? 392 : 98, 0.6);
+  }
+  document.querySelector('#terminal')!.innerHTML = terminal();
+}
+function updatePanel() {
+  if (screen !== 'play') return;
+  const scroll = document.querySelector('.arsenal')?.scrollLeft ?? 0;
+  document.querySelector('#build-panel')!.innerHTML = buildPanel();
+  const arsenal = document.querySelector('.arsenal');
+  if (arsenal) arsenal.scrollLeft = scroll;
+  view?.draw(save.run!, selectedCell);
+}
+function updateLive() {
+  const g = save.run!;
+  document.querySelector('#fear')!.textContent = String(Math.floor(g.fear));
+  document.querySelector('#captive')!.textContent =
+    g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE IN PROGRESS' : 'Escaped';
+  document.querySelector('#wave')!.textContent = `${g.wave + 1}/${g.stage.waves.length}`;
+  document.querySelector('#phase-controls')!.innerHTML = phaseControls();
+  document.querySelector('#log')!.textContent = g.log[0];
+  updatePanel();
+}
+function frame(now: number) {
+  if (screen !== 'play') return;
+  const g = save.run!,
+    dt = Math.min(0.12, (now - last) / 1000);
+  last = now;
+  acc += dt * speed;
+  saveClock += dt;
+  uiClock += dt;
+  const before = g.phase;
+  let count = 0;
+  while (acc >= 0.1 && count++ < 10) {
+    step(g, 0.1);
+    acc -= 0.1;
+  }
+  if (g.phase !== before) {
+    updateTerminal();
+    updateLive();
+    sound.tone(g.phase === 'build' ? 220 : g.phase === 'won' ? 392 : 98, 0.3);
+    persist();
+  }
+  if (uiClock > 0.35) {
+    uiClock = 0;
+    updateLive();
+  }
+  if (saveClock > 3) {
+    saveClock = 0;
+    persist();
+  }
+  view?.draw(g, selectedCell);
+  raf = requestAnimationFrame(frame);
+}
+root.addEventListener('change', (e) => {
+  const input = e.target as HTMLInputElement,
+    k = input.dataset.setting as keyof AudioSettings | undefined;
+  if (k) {
+    save.settings[k] = input.checked;
+    persist();
+    document.documentElement.classList.toggle('reduced-motion', save.settings.reducedMotion);
+    sound.settings = save.settings;
+    sound.unlock();
+    sound.tone(220);
+  }
+});
+root.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+  if (!b || b.disabled) return;
+  sound.unlock();
+  const a = b.dataset.action;
+  const g = save.run;
+  if (b.dataset.stage) {
+    chosen = Number(b.dataset.stage);
+    start('campaign', chosen);
+    return;
+  }
+  if (b.dataset.tool) {
+    selectedTool = b.dataset.tool;
+    message = `${TOOL[selectedTool].description} Tap a ${TOOL[selectedTool].surface === 'manual' ? 'target floor' : 'valid cell'}.`;
+    updatePanel();
+    return;
+  }
+  if (b.dataset.floor !== undefined && g) {
+    selectedCell = { floor: Number(b.dataset.floor), x: Number(b.dataset.x) };
+    const t = TOOL[selectedTool];
+    if (t.surface === 'manual') {
+      const ok = cast(g, t.id, selectedCell.floor);
+      message = ok
+        ? `${t.name} unleashed.`
+        : (g.manual[t.id] ?? 0) > 0
+          ? 'This device is recharging.'
+          : g.phase !== 'wave'
+            ? 'Open the gate before using a manual device.'
+            : 'Choose a floor with heroes and keep enough fear.';
+      if (ok) {
+        record({ kind: 'cast', id: t.id, floor: selectedCell.floor });
+        sound.tone(110, 0.2);
+      }
+    } else {
+      const error = canPlace(g, t.id, selectedCell.floor, selectedCell.x);
+      if (!error) {
+        if (place(g, t.id, selectedCell.floor, selectedCell.x))
+          record({ kind: 'place', id: t.id, floor: selectedCell.floor, x: selectedCell.x });
+        message = `${t.name} placed. Different surfaces can share this cell.`;
+        sound.tone(164.81, 0.1);
+      } else message = error;
+    }
+    persist();
+    updateLive();
+    return;
+  }
+  if (b.dataset.improve && g) {
+    const ok = improve(g, Number(b.dataset.improve));
+    if (ok) record({ kind: 'improve', uid: Number(b.dataset.improve) });
+    message = ok ? 'Defense upgraded.' : 'Not enough fear, or already level III.';
+    persist();
+    updateLive();
+    return;
+  }
+  if (b.dataset.recycle && g) {
+    if (recycle(g, Number(b.dataset.recycle)))
+      record({ kind: 'recycle', uid: Number(b.dataset.recycle) });
+    message = 'Recycled. Fear returned to the treasury.';
+    persist();
+    updateLive();
+    return;
+  }
+  if (a === 'wear') {
+    wear(save.career, save.appearance, b.dataset.kind as 'facade' | 'captive', b.dataset.id!);
+    persist();
+    render();
+  } else if (a === 'wardrobe') change('wardrobe');
+  else if (a === 'friend-daily' && challengeSeed) start('daily', 0, Number(challengeSeed));
+  else if (a === 'leaderboard') {
+    change('leaderboard');
+    void loadBoard();
+  } else if (a === 'refresh-board') void loadBoard();
+  else if (a === 'post-score') void postScore();
+  else if (a === 'copy-challenge') void copyChallenge();
+  else if (a === 'new') start();
+  else if (a === 'continue' && g) {
+    selectedTool = g.loadout[0];
+    change('play');
+  } else if (a === 'endless' || a === 'rogue' || a === 'daily') start(a);
+  else if (a === 'menu') {
+    persist();
+    detail = null;
+    change('menu');
+  } else if (a === 'campaign') {
+    book = Math.floor(save.career.unlocked / 15);
+    change('campaign');
+  } else if (a === 'book') {
+    book = Number(b.dataset.book);
+    render();
+  } else if (a === 'workshop') {
+    detail = null;
+    change('workshop');
+  } else if (a === 'chronicle') change('chronicle');
+  else if (a === 'credits') change('credits');
+  else if (a === 'settings') {
+    back = screen;
+    returnToPlay = screen === 'pause';
+    change('settings');
+  } else if (a === 'back') change(back);
+  else if (a === 'pause') {
+    persist();
+    change('pause');
+  } else if (a === 'resume') change('play');
+  else if (a === 'restart' && g) start(g.mode, g.stage.id);
+  else if (a === 'lesson') {
+    const id = lesson === 0 ? 'scythe' : 'teeth';
+    if (place(lessonRun, id, 0, 2)) {
+      lesson++;
+      sound.tone(220, 0.1);
+      render();
+    }
+  } else if (a === 'tutorial-start') {
+    save.tutorial = true;
+    persist();
+    change('play');
+  } else if (a === 'lesson-reset') {
+    lesson = 0;
+    lessonRun = createRun(freshCareer());
+    if (!save.run) save.run = createRun(save.career);
+    change('tutorial');
+  } else if (a === 'release' && g) {
+    if (release(g)) record({ kind: 'release' });
+    message = 'Keep building while heroes advance. Manual tools target a whole floor.';
+    updateLive();
+    persist();
+  } else if (a === 'speed') {
+    speed = speed === 1 ? 2 : speed === 2 ? 3 : 1;
+    b.textContent = speed + '×';
+  } else if (a === 'next' && g) {
+    if (g.mode === 'campaign') {
+      chosen = Math.min(89, g.stage.id + 1);
+      start('campaign', chosen);
+    } else {
+      expand(g);
+      persist();
+      change('play');
+    }
+  } else if (a === 'power' && g && b.dataset.power) {
+    choosePower(g, b.dataset.power);
+    persist();
+    change('play');
+  } else if (a === 'tab') {
+    tab = b.dataset.tab as typeof tab;
+    render();
+  } else if (a === 'equip' && b.dataset.id) {
+    message = toggleLoadout(save.career, b.dataset.id)
+      ? 'Arsenal updated.'
+      : 'Eight tools fit. Unequip one first.';
+    persist();
+    render();
+  } else if (a === 'rank' && b.dataset.id) {
+    buyRank(save.career, b.dataset.id);
+    persist();
+    render();
+  } else if (a === 'branch' && b.dataset.id) {
+    specialize(save.career, b.dataset.id, Number(b.dataset.branch) as 0 | 1);
+    persist();
+    render();
+  } else if (a === 'relic-buy' && b.dataset.id) {
+    buyEquipment(save.career, b.dataset.id);
+    persist();
+    render();
+  } else if (a === 'relic-equip' && b.dataset.id) {
+    toggleEquipment(save.career, b.dataset.id);
+    persist();
+    render();
+  } else if (a === 'inspect-tool' || a === 'tool-detail') {
+    detail = b.dataset.id ?? selectedTool;
+    if (screen === 'play') {
+      returnToPlay = true;
+      stop();
+      root.insertAdjacentHTML('beforeend', toolDetail(detail));
+    } else render();
+  } else if (a === 'close-detail') {
+    detail = null;
+    if (screen === 'play' && returnToPlay) {
+      returnToPlay = false;
+      change('play');
+    } else render();
+  }
+});
+function suspend() {
+  if (screen === 'play') {
+    persist();
+    change('pause');
+  } else sound.stop();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspend();
+});
+window.addEventListener('pagehide', () => {
+  persist();
+  stop();
+});
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) change('menu');
+});
+window.addEventListener('beforeunload', () => {
+  persist();
+  stop();
+  sound.dispose();
+});
+// Read-only observation for browser playtests; callers receive an isolated copy.
+Object.defineProperty(window, '__dreadkeep', {
+  value: Object.freeze({ state: () => structuredClone(save.run) }),
+});
+registerPWA();
+render();

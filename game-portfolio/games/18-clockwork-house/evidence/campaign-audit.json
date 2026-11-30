@@ -1,0 +1,482 @@
+[
+  {
+    "id": 0,
+    "beats": 20,
+    "memory": true,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 1,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 2,
+    "beats": 20,
+    "memory": true,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 3,
+    "beats": 14,
+    "memory": true,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 4,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 5,
+    "beats": 14,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 6,
+    "beats": 14,
+    "memory": true,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 7,
+    "beats": 18,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 8,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 9,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "plate",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 10,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 11,
+    "beats": 18,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 12,
+    "beats": 15,
+    "memory": true,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 13,
+    "beats": 13,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 14,
+    "beats": 13,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 15,
+    "beats": 18,
+    "memory": true,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 16,
+    "beats": 14,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 17,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 18,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 19,
+    "beats": 19,
+    "memory": true,
+    "mechanics": "clock",
+    "guard": "none",
+    "upper": false
+  },
+  {
+    "id": 20,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "patrol",
+    "upper": false
+  },
+  {
+    "id": 21,
+    "beats": 21,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "sentry",
+    "upper": false
+  },
+  {
+    "id": 22,
+    "beats": 12,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "lantern",
+    "upper": false
+  },
+  {
+    "id": 23,
+    "beats": 20,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "patrol",
+    "upper": false
+  },
+  {
+    "id": 24,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "sentry",
+    "upper": false
+  },
+  {
+    "id": 25,
+    "beats": 20,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "lantern",
+    "upper": false
+  },
+  {
+    "id": 26,
+    "beats": 14,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "patrol",
+    "upper": false
+  },
+  {
+    "id": 27,
+    "beats": 22,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "sentry",
+    "upper": false
+  },
+  {
+    "id": 28,
+    "beats": 21,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "lantern",
+    "upper": false
+  },
+  {
+    "id": 29,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "patrol",
+    "upper": false
+  },
+  {
+    "id": 30,
+    "beats": 28,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 31,
+    "beats": 34,
+    "memory": true,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 32,
+    "beats": 26,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 33,
+    "beats": 26,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 34,
+    "beats": 26,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 35,
+    "beats": 24,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 36,
+    "beats": 24,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 37,
+    "beats": 22,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 38,
+    "beats": 24,
+    "memory": true,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 39,
+    "beats": 26,
+    "memory": false,
+    "mechanics": "lever",
+    "guard": "none",
+    "upper": true
+  },
+  {
+    "id": 40,
+    "beats": 19,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 41,
+    "beats": 17,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 42,
+    "beats": 17,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 43,
+    "beats": 17,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 44,
+    "beats": 19,
+    "memory": true,
+    "mechanics": "none",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 45,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 46,
+    "beats": 17,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 47,
+    "beats": 17,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 48,
+    "beats": 15,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 49,
+    "beats": 21,
+    "memory": false,
+    "mechanics": "none",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 50,
+    "beats": 19,
+    "memory": true,
+    "mechanics": "both",
+    "guard": "patrol",
+    "upper": false
+  },
+  {
+    "id": 51,
+    "beats": 22,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "sentry",
+    "upper": false
+  },
+  {
+    "id": 52,
+    "beats": 18,
+    "memory": true,
+    "mechanics": "both",
+    "guard": "listener",
+    "upper": false
+  },
+  {
+    "id": 53,
+    "beats": 13,
+    "memory": true,
+    "mechanics": "both",
+    "guard": "lantern",
+    "upper": false
+  },
+  {
+    "id": 54,
+    "beats": 16,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "hunter",
+    "upper": false
+  },
+  {
+    "id": 55,
+    "beats": 34,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "patrol",
+    "upper": true
+  },
+  {
+    "id": 56,
+    "beats": 26,
+    "memory": true,
+    "mechanics": "both",
+    "guard": "sentry",
+    "upper": true
+  },
+  {
+    "id": 57,
+    "beats": 23,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "listener",
+    "upper": true
+  },
+  {
+    "id": 58,
+    "beats": 23,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "lantern",
+    "upper": true
+  },
+  {
+    "id": 59,
+    "beats": 32,
+    "memory": false,
+    "mechanics": "both",
+    "guard": "hunter",
+    "upper": true
+  }
+]

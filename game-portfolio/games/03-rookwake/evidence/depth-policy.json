@@ -1,0 +1,482 @@
+[
+  {
+    "mission": 1,
+    "objective": "rescue",
+    "district": "Cobalt Quay",
+    "legacy": "win",
+    "guard": {
+      "actions": 10,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 2,
+    "objective": "relay",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 8,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 3,
+    "objective": "cache",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 4,
+    "objective": "rescue",
+    "district": "Cobalt Quay",
+    "legacy": "win",
+    "guard": {
+      "actions": 8,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 5,
+    "objective": "relay",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 13,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 11,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 6,
+    "objective": "cache",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 6,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 7,
+    "objective": "rescue",
+    "district": "Cobalt Quay",
+    "legacy": "win",
+    "guard": {
+      "actions": 12,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 8,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 8,
+    "objective": "relay",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 11,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 9,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 9,
+    "objective": "cache",
+    "district": "Cobalt Quay",
+    "legacy": "loss",
+    "guard": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 10,
+    "objective": "rescue",
+    "district": "Cobalt Quay",
+    "legacy": "win",
+    "guard": {
+      "actions": 8,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 11,
+    "objective": "rescue",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 13,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 12,
+      "health": 1,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 12,
+    "objective": "relay",
+    "district": "Signal Heights",
+    "legacy": "loss",
+    "guard": {
+      "actions": 11,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 13,
+    "objective": "cache",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 4,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 4,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 14,
+    "objective": "rescue",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 12,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 12,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 15,
+    "objective": "relay",
+    "district": "Signal Heights",
+    "legacy": "loss",
+    "guard": {
+      "actions": 8,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 16,
+    "objective": "cache",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 6,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 6,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 17,
+    "objective": "rescue",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 11,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 9,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 18,
+    "objective": "relay",
+    "district": "Signal Heights",
+    "legacy": "loss",
+    "guard": {
+      "actions": 12,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 10,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 19,
+    "objective": "cache",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 6,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 6,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 20,
+    "objective": "rescue",
+    "district": "Signal Heights",
+    "legacy": "win",
+    "guard": {
+      "actions": 15,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 12,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 21,
+    "objective": "rescue",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 16,
+      "health": 1,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 15,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 22,
+    "objective": "relay",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 11,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 11,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 23,
+    "objective": "cache",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 8,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 24,
+    "objective": "rescue",
+    "district": "Redwater Works",
+    "legacy": "win",
+    "guard": {
+      "actions": 12,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 12,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 25,
+    "objective": "relay",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 12,
+      "health": 1,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 9,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 26,
+    "objective": "cache",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 6,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 6,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 27,
+    "objective": "rescue",
+    "district": "Redwater Works",
+    "legacy": "win",
+    "guard": {
+      "actions": 12,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 12,
+      "health": 1,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 28,
+    "objective": "relay",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 8,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 7,
+      "health": 3,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 29,
+    "objective": "cache",
+    "district": "Redwater Works",
+    "legacy": "loss",
+    "guard": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 10,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  },
+  {
+    "mission": 30,
+    "objective": "rescue",
+    "district": "Redwater Works",
+    "legacy": "win",
+    "guard": {
+      "actions": 11,
+      "health": 3,
+      "shieldSpent": 0
+    },
+    "scout": {
+      "actions": 9,
+      "health": 2,
+      "shieldSpent": 0
+    }
+  }
+]

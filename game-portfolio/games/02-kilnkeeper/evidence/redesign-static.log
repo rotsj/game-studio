@@ -1,0 +1,34 @@
+
+> kilnkeeper@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> kilnkeeper@1.0.0 typecheck
+> svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/02-kilnkeeper
+Getting Svelte diagnostics...
+
+svelte-check found 0 errors and 0 warnings
+
+> kilnkeeper@1.0.0 test
+> vitest run --reporter=json --outputFile=evidence/unit-results.json
+
+1:59:12 PM [vite-plugin-svelte] no Svelte config found at /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/02-kilnkeeper - using default configuration.
+JSON report written to /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/02-kilnkeeper/evidence/unit-results.json
+
+> kilnkeeper@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+1:59:13 PM [vite-plugin-svelte] no Svelte config found at /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/02-kilnkeeper - using default configuration.
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 116 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.79 kB │ gzip:  0.43 kB
+dist/assets/index-BEv6A5Qu.css  10.85 kB │ gzip:  3.29 kB
+dist/assets/index-_3xf-tbY.js   69.15 kB │ gzip: 27.12 kB
+
+✓ built in 91ms
+kilnkeeper: offline cache 4d45cc8ca1f939d9, 8 assets

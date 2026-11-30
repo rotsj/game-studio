@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "11-redline-descent",
+    "project": "small-worlds-redline-descent",
+    "url": "https://small-worlds-redline-descent.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "12-ashen-expedition",
+    "project": "small-worlds-ashen-expedition",
+    "url": "https://small-worlds-ashen-expedition.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "13-lucky-factory",
+    "project": "small-worlds-lucky-factory",
+    "url": "https://small-worlds-lucky-factory.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "14-crown-and-consequence",
+    "project": "small-worlds-crown-and-consequence",
+    "url": "https://small-worlds-crown-and-consequence.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "15-corebound",
+    "project": "small-worlds-corebound",
+    "url": "https://small-worlds-corebound.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "16-tint-tactics",
+    "project": "small-worlds-tint-tactics",
+    "url": "https://small-worlds-tint-tactics.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "17-sunward-city",
+    "project": "small-worlds-sunward-city",
+    "url": "https://small-worlds-sunward-city.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "18-clockwork-house",
+    "project": "small-worlds-clockwork-house",
+    "url": "https://small-worlds-clockwork-house.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "19-wordweft",
+    "project": "small-worlds-wordweft",
+    "url": "https://small-worlds-wordweft.pages.dev",
+    "deployed": true
+  },
+  {
+    "slug": "20-dreadkeep",
+    "project": "small-worlds-dreadkeep",
+    "url": "https://small-worlds-dreadkeep.pages.dev",
+    "deployed": true
+  }
+]

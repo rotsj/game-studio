@@ -1,0 +1,55 @@
+{
+  "url": "https://small-worlds-dreadkeep.pages.dev/api/leaderboard?day=20261130",
+  "checkedAt": "2026-11-30T17:08:49.294Z",
+  "accepted": {
+    "status": 200,
+    "body": {
+      "accepted": true,
+      "row": {
+        "name": "QA verification",
+        "score": 7221,
+        "seconds": 71,
+        "kills": 42,
+        "crown": true,
+        "seed": 20261130
+      }
+    }
+  },
+  "invalid": {
+    "status": 422,
+    "body": {
+      "error": "The replay did not produce a legal daily victory."
+    }
+  },
+  "malformed": {
+    "status": 400,
+    "body": {
+      "error": "Invalid replay."
+    }
+  },
+  "listed": {
+    "status": 200,
+    "body": {
+      "day": "20261130",
+      "rows": [
+        {
+          "name": "QA verification",
+          "score": 7221,
+          "seconds": 71,
+          "kills": 42,
+          "crown": true,
+          "seed": 20261130
+        }
+      ]
+    }
+  },
+  "testEntryRemoved": true,
+  "liveProduction": true,
+  "afterCleanup": {
+    "status": 200,
+    "body": {
+      "day": "20261130",
+      "rows": []
+    }
+  }
+}

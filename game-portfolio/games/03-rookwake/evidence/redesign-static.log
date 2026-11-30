@@ -1,0 +1,41 @@
+
+> rookwake@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> rookwake@1.0.0 typecheck
+> tsc --noEmit
+
+
+> rookwake@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/03-rookwake
+
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  14:03:51
+   Duration  731ms (tests 95%, import 2%, transform 2%, worker 1%)
+
+
+> rookwake@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 8 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.69 kB │ gzip:   0.37 kB
+dist/assets/index-DnYobId-.css      6.27 kB │ gzip:   2.18 kB
+dist/assets/index-C6gk6pv8.js   1,387.52 kB │ gzip: 365.17 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 212ms
+rookwake: offline cache 6b92eb3f5a57fb00, 8 assets

@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Mothline",
+  "short_name": "Mothline",
+  "description": "Mothline \u2014 an original offline mobile game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#39c5ec",
+  "theme_color": "#39c5ec",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

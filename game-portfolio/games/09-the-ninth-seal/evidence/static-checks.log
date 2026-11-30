@@ -1,0 +1,36 @@
+
+> the-ninth-seal@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> the-ninth-seal@1.0.0 typecheck
+> tsc --noEmit
+
+
+> the-ninth-seal@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/09-the-ninth-seal
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  12:11:32
+   Duration  149ms (import 40%, transform 24%, worker 19%, tests 17%, environment 1%)
+
+
+> the-ninth-seal@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.80 kB │ gzip:  0.43 kB
+dist/assets/index-BuaQYtMM.css   6.05 kB │ gzip:  2.05 kB
+dist/assets/index-BT1NC90z.js   78.50 kB │ gzip: 31.04 kB
+
+✓ built in 60ms
+the-ninth-seal: offline cache 3b67290c98b5fb16, 8 assets

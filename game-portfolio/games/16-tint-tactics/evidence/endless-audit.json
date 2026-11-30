@@ -1,0 +1,58 @@
+[
+  {
+    "seed": 1,
+    "moves": 75,
+    "score": 489,
+    "max": 48,
+    "naiveScore": 243
+  },
+  {
+    "seed": 2,
+    "moves": 167,
+    "score": 1680,
+    "max": 192,
+    "naiveScore": 264
+  },
+  {
+    "seed": 3,
+    "moves": 53,
+    "score": 300,
+    "max": 48,
+    "naiveScore": 117
+  },
+  {
+    "seed": 4,
+    "moves": 47,
+    "score": 270,
+    "max": 48,
+    "naiveScore": 132
+  },
+  {
+    "seed": 5,
+    "moves": 74,
+    "score": 603,
+    "max": 96,
+    "naiveScore": 234
+  },
+  {
+    "seed": 6,
+    "moves": 216,
+    "score": 2139,
+    "max": 192,
+    "naiveScore": 108
+  },
+  {
+    "seed": 7,
+    "moves": 55,
+    "score": 342,
+    "max": 48,
+    "naiveScore": 177
+  },
+  {
+    "seed": 8,
+    "moves": 42,
+    "score": 237,
+    "max": 48,
+    "naiveScore": 144
+  }
+]

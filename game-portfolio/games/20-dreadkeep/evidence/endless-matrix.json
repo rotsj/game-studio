@@ -1,0 +1,134 @@
+[
+  {
+    "round": 0,
+    "phase": "won",
+    "time": 24.300000000000075,
+    "steps": 243,
+    "fixtures": 6,
+    "kills": 14,
+    "spent": 395,
+    "fear": 65,
+    "crown": true
+  },
+  {
+    "round": 1,
+    "phase": "won",
+    "time": 28.600000000000136,
+    "steps": 286,
+    "fixtures": 10,
+    "kills": 16,
+    "spent": 305,
+    "fear": 78,
+    "crown": true
+  },
+  {
+    "round": 2,
+    "phase": "won",
+    "time": 52.00000000000047,
+    "steps": 520,
+    "fixtures": 17,
+    "kills": 30,
+    "spent": 585,
+    "fear": 59,
+    "crown": true
+  },
+  {
+    "round": 3,
+    "phase": "won",
+    "time": 54.4000000000005,
+    "steps": 544,
+    "fixtures": 23,
+    "kills": 33,
+    "spent": 555,
+    "fear": 73,
+    "crown": true
+  },
+  {
+    "round": 4,
+    "phase": "won",
+    "time": 89.3999999999992,
+    "steps": 894,
+    "fixtures": 27,
+    "kills": 52,
+    "spent": 760,
+    "fear": 81,
+    "crown": true
+  },
+  {
+    "round": 5,
+    "phase": "won",
+    "time": 30.30000000000016,
+    "steps": 303,
+    "fixtures": 31,
+    "kills": 18,
+    "spent": 330,
+    "fear": 87,
+    "crown": true
+  },
+  {
+    "round": 6,
+    "phase": "won",
+    "time": 35.500000000000234,
+    "steps": 355,
+    "fixtures": 35,
+    "kills": 20,
+    "spent": 330,
+    "fear": 99,
+    "crown": true
+  },
+  {
+    "round": 7,
+    "phase": "won",
+    "time": 69.50000000000033,
+    "steps": 695,
+    "fixtures": 40,
+    "kills": 36,
+    "spent": 570,
+    "fear": 79,
+    "crown": true
+  },
+  {
+    "round": 8,
+    "phase": "won",
+    "time": 70.0000000000003,
+    "steps": 700,
+    "fixtures": 42,
+    "kills": 39,
+    "spent": 525,
+    "fear": 67,
+    "crown": true
+  },
+  {
+    "round": 9,
+    "phase": "won",
+    "time": 106.8999999999982,
+    "steps": 1069,
+    "fixtures": 41,
+    "kills": 60,
+    "spent": 405,
+    "fear": 393,
+    "crown": true
+  },
+  {
+    "round": 10,
+    "phase": "won",
+    "time": 36.50000000000025,
+    "steps": 365,
+    "fixtures": 44,
+    "kills": 34,
+    "spent": 330,
+    "fear": 506,
+    "crown": true
+  },
+  {
+    "round": 11,
+    "phase": "won",
+    "time": 40.90000000000031,
+    "steps": 409,
+    "fixtures": 44,
+    "kills": 34,
+    "spent": 110,
+    "fear": 851,
+    "crown": true
+  }
+]

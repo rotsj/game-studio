@@ -1,0 +1,26 @@
+{
+  "name": "redline-descent",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/finalize.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:e2e": "playwright test",
+    "deploy": "wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "phaser": "4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
+    "@playwright/test": "1.65.1",
+    "wrangler": "4.169.1"
+  }
+}

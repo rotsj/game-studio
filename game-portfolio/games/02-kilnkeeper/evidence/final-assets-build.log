@@ -1,0 +1,16 @@
+
+> kilnkeeper@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+12:20:49 PM [vite-plugin-svelte] no Svelte config found at /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/02-kilnkeeper - using default configuration.
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 116 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.79 kB │ gzip:  0.43 kB
+dist/assets/index-D9hAFvvB.css   5.99 kB │ gzip:  2.13 kB
+dist/assets/index-BBSTPIuM.js   66.00 kB │ gzip: 25.77 kB
+
+✓ built in 82ms
+kilnkeeper: offline cache 43049b1851e4881f, 8 assets

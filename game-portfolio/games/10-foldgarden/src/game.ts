@@ -1,0 +1,314 @@
+export const GARDENS = 48;
+export const chapters = [
+  {
+    name: 'The rose archipelago',
+    rule: 'Wake every tree, then guide the seed home. Bridges can climb one step.',
+    sky: '#f4a8ba',
+    stone: '#efe2ff',
+    side: '#8044ba',
+    accent: '#ec416c',
+  },
+  {
+    name: 'Doors in the sky',
+    rule: 'Blue portal arches send the seed straight to their matching landing.',
+    sky: '#50c3da',
+    stone: '#fff0d8',
+    side: '#3565b9',
+    accent: '#ee7049',
+  },
+  {
+    name: 'The locked orchard',
+    rule: 'Collect each gold rune before entering the gate with its number.',
+    sky: '#ffb271',
+    stone: '#ffefd0',
+    side: '#be527a',
+    accent: '#823fbb',
+  },
+  {
+    name: 'Tidal stairs',
+    rule: 'Raise marked terraces to bridge height gaps. Each lift costs one turn.',
+    sky: '#7e82dd',
+    stone: '#f5d4ee',
+    side: '#443b9e',
+    accent: '#ed6691',
+  },
+  {
+    name: 'The twin hinges',
+    rule: 'Matching hinge letters rotate together. Keys still have to precede gates.',
+    sky: '#51c9ac',
+    stone: '#e5ffed',
+    side: '#3e669e',
+    accent: '#f47052',
+  },
+  {
+    name: 'A constellation returns',
+    rule: 'Portals, gates, lifts and paired hinges meet. Wake all five trees.',
+    sky: '#ea8ad0',
+    stone: '#f7dbfa',
+    side: '#6636b5',
+    accent: '#e64472',
+  },
+];
+export type Garden = {
+  version: 3;
+  level: number;
+  seed: number;
+  size: number;
+  heights: number[];
+  solutionHeights: number[];
+  directions: number[];
+  solution: number[];
+  locked: boolean[];
+  start: number;
+  end: number;
+  trees: number[];
+  lifts: number[];
+  portals: [number, number][];
+  keys: [number, number][];
+  gates: [number, number][];
+  links: [number, number][];
+  budget: number;
+  moves: number;
+  attempts: number;
+  status: 'playing' | 'won' | 'lost';
+  daily: boolean;
+};
+export const neighbor = (i: number, d: number, size = 4): number => {
+  const x = i % size,
+    y = Math.floor(i / size),
+    nx = x + [0, 1, 0, -1][d],
+    ny = y + [-1, 0, 1, 0][d];
+  return nx < 0 || nx >= size || ny < 0 || ny >= size ? -1 : ny * size + nx;
+};
+function random(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+export function createGarden(level: number, seed = 6103 + level * 59, daily = false): Garden {
+  const rng = random(seed),
+    pack = Math.floor(level / 8),
+    size = pack >= 3 ? 5 : 4,
+    total = size * size,
+    hasPortal = pack === 1 || pack === 5;
+  const path: number[] = [],
+    start = Math.floor(rng() * total),
+    target = (size === 4 ? 10 : 15) + (level % 4);
+  let nodes = 0;
+  function walk(i: number): boolean {
+    path.push(i);
+    if (path.length >= target) return true;
+    if (++nodes > 100000) {
+      path.pop();
+      return false;
+    }
+    const options = (
+      hasPortal && path.length === 5
+        ? Array.from({ length: total }, (_, j) => j).filter(
+            (j) =>
+              Math.abs((j % size) - (i % size)) +
+                Math.abs(Math.floor(j / size) - Math.floor(i / size)) >=
+              3,
+          )
+        : [0, 1, 2, 3].map((d) => neighbor(i, d, size))
+    )
+      .filter((j) => j >= 0 && !path.includes(j))
+      .map((j) => ({ j, r: rng() }))
+      .sort((a, b) => a.r - b.r);
+    for (const { j } of options) if (walk(j)) return true;
+    path.pop();
+    return false;
+  }
+  if (!walk(start)) throw new Error('Unable to construct this garden');
+  const portals: [number, number][] = hasPortal ? [[path[4], path[5]]] : [];
+  const solutionHeights = Array.from({ length: total }, () => Math.floor(rng() * 4));
+  solutionHeights[start] = 1;
+  for (let k = 1; k < path.length; k++)
+    solutionHeights[path[k]] =
+      hasPortal && k === 5
+        ? Math.floor(rng() * 4)
+        : Math.max(0, Math.min(3, solutionHeights[path[k - 1]] + (rng() > 0.5 ? 1 : -1)));
+  const solution = Array.from({ length: total }, () => Math.floor(rng() * 4));
+  for (let k = 0; k < path.length - 1; k++)
+    if (!(hasPortal && k === 4))
+      solution[path[k]] = [0, 1, 2, 3].find((d) => neighbor(path[k], d, size) === path[k + 1])!;
+  const end = path.at(-1)!,
+    locked = solution.map((_, i) => i === end || portals.some(([a]) => a === i));
+  const keys: [number, number][] =
+      pack === 2 || pack >= 4
+        ? [
+            [path[2], 1],
+            [path[6], 2],
+          ]
+        : [],
+    gates: [number, number][] = keys.length
+      ? [
+          [path[7], 1],
+          [path[path.length - 2], 2],
+        ]
+      : [];
+  const trees = [
+    ...new Set(
+      (pack === 5
+        ? [1, 3, 8, 11, path.length - 2]
+        : pack >= 3
+          ? [2, 6, 10, path.length - 2]
+          : [2, Math.floor(path.length / 2), path.length - 2]
+      ).map((k) => path[k]),
+    ),
+  ];
+  const lifts = pack === 3 || pack === 5 ? [path[3], path[8], path[11]] : [];
+  const links: [number, number][] = [];
+  if (pack >= 4) {
+    const candidates = path.slice(1, -1).filter((i) => !locked[i]);
+    for (let n = 0; n < 3; n++) links.push([candidates[n], candidates[candidates.length - 1 - n]]);
+  }
+  const offsets = solution.map((_, i) => (locked[i] ? 0 : Math.floor(rng() * 4)));
+  for (const [a, b] of links) offsets[b] = offsets[a];
+  const directions = solution.map((d, i) => (d + offsets[i]) % 4),
+    heights = [...solutionHeights];
+  for (const i of lifts) heights[i] = (heights[i] + 1 + Math.floor(rng() * 3)) % 4;
+  let cost = 0;
+  const counted = new Set<number>();
+  for (const i of path.slice(0, -1)) {
+    if (locked[i] || counted.has(i)) continue;
+    const group = links.find((p) => p.includes(i)) ?? [i];
+    group.forEach((j) => counted.add(j));
+    cost += (solution[i] - directions[i] + 4) % 4;
+  }
+  for (const i of lifts) cost += (solutionHeights[i] - heights[i] + 4) % 4;
+  return {
+    version: 3,
+    level,
+    seed,
+    size,
+    heights,
+    solutionHeights,
+    directions,
+    solution,
+    locked,
+    start,
+    end,
+    trees,
+    lifts,
+    portals,
+    keys,
+    gates,
+    links,
+    budget: cost + Math.max(4, 9 - pack),
+    moves: 0,
+    attempts: 3,
+    status: 'playing',
+    daily,
+  };
+}
+export function turnGarden(g: Garden, i: number): Garden {
+  if (
+    g.status !== 'playing' ||
+    g.moves >= g.budget ||
+    !Number.isInteger(i) ||
+    i < 0 ||
+    i >= g.directions.length ||
+    g.locked[i]
+  )
+    return g;
+  const directions = [...g.directions];
+  for (const j of g.links.find((p) => p.includes(i)) ?? [i])
+    directions[j] = (directions[j] + 1) % 4;
+  return { ...g, directions, moves: g.moves + 1 };
+}
+export function liftGarden(g: Garden, i: number): Garden {
+  if (g.status !== 'playing' || g.moves >= g.budget || !g.lifts.includes(i)) return g;
+  const heights = [...g.heights];
+  heights[i] = (heights[i] + 1) % 4;
+  return { ...g, heights, moves: g.moves + 1 };
+}
+export function follow(g: Garden) {
+  const path = [g.start],
+    collected = new Set<number>();
+  let at = g.start;
+  const result = (reason: string, won = false) => ({
+    path,
+    reason,
+    won,
+    collected: [...collected],
+  });
+  while (at !== g.end) {
+    const key = g.keys.find(([i]) => i === at);
+    if (key) collected.add(key[1]);
+    const portal = g.portals.find(([i]) => i === at);
+    const next = portal ? portal[1] : neighbor(at, g.directions[at], g.size);
+    if (next < 0) return result('The bridge ends over open sky.');
+    if (!portal && Math.abs(g.heights[at] - g.heights[next]) > 1)
+      return result('That step is too high. Raise a marked terrace or choose a gentler path.');
+    const gate = g.gates.find(([i]) => i === next);
+    if (gate && !collected.has(gate[1]))
+      return result(`Gate ${gate[1]} is closed. Collect its matching rune first.`);
+    if (path.includes(next)) return result('The seed has returned to its own footsteps.');
+    path.push(next);
+    at = next;
+  }
+  const won = g.trees.every((i) => path.includes(i));
+  return result(
+    won ? 'Every tree has woken.' : 'Home is within reach, but a tree is still asleep.',
+    won,
+  );
+}
+export function releaseSeed(g: Garden): Garden {
+  if (g.status !== 'playing') return g;
+  return follow(g).won
+    ? { ...g, status: 'won' }
+    : { ...g, attempts: g.attempts - 1, status: g.attempts <= 1 ? 'lost' : 'playing' };
+}
+export function medal(g: Garden) {
+  return g.status === 'won'
+    ? g.attempts === 3 && g.budget - g.moves >= 4
+      ? 3
+      : g.attempts >= 2
+        ? 2
+        : 1
+    : 0;
+}
+export function restoreGarden(value: unknown): Garden | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Garden;
+  if (
+    v.version !== 3 ||
+    !Number.isInteger(v.level) ||
+    v.level < 0 ||
+    v.level >= GARDENS ||
+    !Number.isInteger(v.seed) ||
+    !Array.isArray(v.directions) ||
+    !v.directions.every((n) => Number.isInteger(n) && n >= 0 && n < 4) ||
+    !Array.isArray(v.heights) ||
+    !v.heights.every((n) => Number.isInteger(n) && n >= 0 && n < 4) ||
+    !Number.isInteger(v.moves) ||
+    !Number.isInteger(v.attempts) ||
+    v.attempts < 0 ||
+    v.attempts > 3 ||
+    !['playing', 'won', 'lost'].includes(v.status)
+  )
+    return null;
+  const g = createGarden(v.level, v.seed, v.daily === true);
+  if (
+    v.directions.length !== g.directions.length ||
+    v.heights.length !== g.heights.length ||
+    v.moves < 0 ||
+    v.moves > g.budget ||
+    g.locked.some((l, i) => l && v.directions[i] !== g.solution[i]) ||
+    g.heights.some((h, i) => !g.lifts.includes(i) && v.heights[i] !== h) ||
+    g.links.some(
+      ([a, b]) =>
+        (v.directions[a] - g.solution[a] + 4) % 4 !== (v.directions[b] - g.solution[b] + 4) % 4,
+    )
+  )
+    return null;
+  g.directions = v.directions;
+  g.heights = v.heights;
+  g.moves = v.moves;
+  g.attempts = v.attempts;
+  g.status = v.status;
+  return g.status === 'won' && !follow(g).won ? null : g;
+}

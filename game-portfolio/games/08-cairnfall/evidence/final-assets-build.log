@@ -1,0 +1,15 @@
+
+> cairnfall@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 9 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.79 kB │ gzip:  0.43 kB
+dist/assets/index-CbdcJ4M3.css    3.70 kB │ gzip:  1.40 kB
+dist/assets/index-Co6Z5jfx.js   100.71 kB │ gzip: 33.08 kB
+
+✓ built in 52ms
+cairnfall: offline cache d4522cd974087da8, 8 assets

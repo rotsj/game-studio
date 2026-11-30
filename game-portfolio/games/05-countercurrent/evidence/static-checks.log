@@ -1,0 +1,41 @@
+
+> countercurrent@1.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> countercurrent@1.0.0 typecheck
+> tsc --noEmit
+
+
+> countercurrent@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/rogie/repos/rotsj/game-studio/game-portfolio/games/05-countercurrent
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  12:11:25
+   Duration  160ms (tests 33%, import 33%, transform 20%, worker 14%)
+
+
+> countercurrent@1.0.0 build
+> vite build && node scripts/finalize.mjs
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 10 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.80 kB │ gzip:   0.43 kB
+dist/assets/index-D_T54vB6.css    5.37 kB │ gzip:   1.87 kB
+dist/assets/index-DiKjWp84.js   554.71 kB │ gzip: 141.06 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 101ms
+countercurrent: offline cache 8423803aa44bd070, 8 assets

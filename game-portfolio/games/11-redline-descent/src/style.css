@@ -1,0 +1,283 @@
+:root {
+  background: #08080b;
+  color: #f6f0dc;
+  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+button,
+select,
+input {
+  font: inherit;
+  touch-action: manipulation;
+}
+button {
+  min-height: 52px;
+  border: 2px solid #f6f0dc;
+  background: #141217;
+  color: #f6f0dc;
+  padding: 12px;
+  letter-spacing: 0.7px;
+}
+button:active {
+  transform: translateY(2px);
+}
+main {
+  min-height: 100svh;
+  max-width: 500px;
+  margin: auto;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #d92538;
+  padding-bottom: 12px;
+}
+.kicker,
+small {
+  font:
+    11px ui-monospace,
+    monospace;
+  letter-spacing: 1.5px;
+  color: #ec6571;
+}
+.cover {
+  background: linear-gradient(160deg, #08080b 0%, #1d0c12 70%, #d92538 210%);
+}
+.cover h1 {
+  font-size: clamp(64px, 18vw, 96px);
+  line-height: 0.78;
+  margin: 40px 0 20px;
+  letter-spacing: -3px;
+}
+.cover h1 i {
+  color: #d92538;
+  font-style: normal;
+}
+.cover p {
+  font: 20px/1.25 system-ui;
+  max-width: 18ch;
+}
+.cover-art {
+  height: 265px;
+  margin: 25px -20px;
+  background: repeating-linear-gradient(90deg, #17151a 0 22px, #08080b 23px 43px);
+  border-block: 3px solid #f6f0dc;
+  position: relative;
+  overflow: hidden;
+}
+.cover-art span {
+  position: absolute;
+  left: 37%;
+  top: -55px;
+  font: 330px/0.8 Impact;
+  color: #d92538;
+  text-shadow: 11px 0 #f6f0dc;
+}
+.cover-art em {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  font: 12px ui-monospace;
+  color: #f6f0dc;
+}
+label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0;
+  font: 12px ui-monospace;
+  color: #ec6571;
+}
+select {
+  background: #f6f0dc;
+  color: #08080b;
+  border: 0;
+  padding: 10px;
+}
+.primary {
+  background: #d92538;
+  color: #fff;
+  border-color: #d92538;
+  display: block;
+  width: 100%;
+  margin: 15px 0;
+}
+.cover nav {
+  display: flex;
+  gap: 10px;
+}
+.cover nav button {
+  flex: 1;
+  font-size: 12px;
+}
+.cover small {
+  display: block;
+  margin-top: 28px;
+}
+.tutorial,
+.sheet,
+.draft,
+.result {
+  background: #f6f0dc;
+  color: #111;
+  padding-top: 13vh;
+}
+.tutorial h2,
+.sheet h2,
+.draft h2,
+.result h2 {
+  font-size: 48px;
+  line-height: 0.85;
+  margin: 20px 0;
+}
+.tutorial p,
+.sheet p,
+.draft p,
+.result p {
+  font: 18px/1.4 system-ui;
+}
+.lesson {
+  border-block: 3px solid #d92538;
+  padding: 18px 0;
+  margin: 36px 0;
+}
+.lesson button,
+.draft button {
+  width: 100%;
+  margin: 6px 0;
+  background: #111;
+  color: #f6f0dc;
+}
+.sheet input {
+  width: 24px;
+  height: 24px;
+  accent-color: #d92538;
+}
+.run {
+  background: #08080b;
+  padding-inline: 14px;
+}
+.readout {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 3px;
+  color: #f6f0dc;
+  font: 13px ui-monospace;
+}
+.shaft {
+  height: 57svh;
+  border: 2px solid #d92538;
+  background: #111;
+  overflow: hidden;
+}
+.shaft svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.run [role='status'] {
+  height: 30px;
+  color: #ec6571;
+  font: 13px ui-monospace;
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr 1fr;
+  gap: 8px;
+}
+.controls button {
+  font-size: 13px;
+}
+.controls button:nth-child(2) {
+  background: #d92538;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #08080be8;
+  display: grid;
+  align-content: center;
+  padding: 28px;
+  gap: 12px;
+  text-align: center;
+}
+.veil h2 {
+  font-size: 45px;
+}
+.draft,
+.result {
+  text-align: center;
+}
+.draft button small {
+  display: block;
+  color: #ec6571;
+  margin-top: 6px;
+}
+.result {
+  background: linear-gradient(150deg, #f6f0dc, #e9d3bd);
+}
+@media (max-width: 360px) {
+  .cover h1 {
+    font-size: 59px;
+  }
+  .cover-art {
+    height: 195px;
+  }
+  .controls button {
+    min-height: 48px;
+    padding: 7px;
+    font-size: 11px;
+  }
+}
+.cover-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.services {
+  display: grid;
+  gap: 5px;
+  padding: 12px 0;
+  border-bottom: 2px solid #c03a45;
+  margin-bottom: 18px;
+}
+.services button {
+  font-size: 12px;
+  min-height: 44px;
+  padding: 10px;
+}
+.draft button:disabled {
+  opacity: 0.4;
+}
+.shaft #phaser-shaft {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shaft canvas {
+  display: block;
+}
+.sheet > button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+.run [role='status'] {
+  height: auto;
+  min-height: 30px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.readout {
+  font-variant-numeric: tabular-nums;
+}
