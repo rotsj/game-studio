@@ -34,6 +34,8 @@ on:
           - 24-switchback-links
           - 25-velvet-vault
           - 26-ember-choir
+          - 27-junction-bloom
+          - 28-saffron-shift
       deploy:
         description: 'Deploy to Cloudflare after verification (main only)'
         type: boolean

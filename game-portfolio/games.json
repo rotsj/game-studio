@@ -180,5 +180,19 @@
     "port": 4335,
     "background": "#160b27",
     "foreground": "#ff3c9e"
+  },
+  {
+    "slug": "27-junction-bloom",
+    "name": "Junction Bloom",
+    "port": 4336,
+    "background": "#b9e8e4",
+    "foreground": "#253c45"
+  },
+  {
+    "slug": "28-saffron-shift",
+    "name": "Saffron Shift",
+    "port": 4337,
+    "background": "#fff9ed",
+    "foreground": "#142c4e"
   }
 ]

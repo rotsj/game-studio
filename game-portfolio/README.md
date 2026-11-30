@@ -1,4 +1,4 @@
-# Small Worlds — twenty-six independent portrait games
+# Small Worlds — twenty-eight independent portrait games
 
 Volume II adds ten complete games (11–20), with distinct App Store category references, original art and separate runtimes. See [the Volume II quality report](VOLUME-TWO-QUALITY-REPORT.md), [current verification status](VOLUME-TWO-STATUS.md) and [reference research](VOLUME-TWO-REFERENCES.md). The [first-volume report](QUALITY-REPORT.md) remains historical evidence for games 01–10; their production source was preserved.
 
@@ -41,6 +41,15 @@ Each URL is an independent PWA. Load online once, then use Safari → Share → 
 
 See the [Volume IV quality report](VOLUME-FOUR-QUALITY-REPORT.md) for verified content, playtests and CI.
 
+## Volume V
+
+| Game | Category and replay structure |
+| --- | --- |
+| [Junction Bloom](games/27-junction-bloom/README.md) | Railway dispatch: 48 timetables, timed crossings, cargo, ordered stops, return loops and bridge windows |
+| [Saffron Shift](games/28-saffron-shift/README.md) | Kitchen scheduling: 48 shifts, 12 recipes, six service rules and earned equipment |
+
+See the [Volume V quality report](VOLUME-FIVE-QUALITY-REPORT.md) for verified content, visual references, full playthroughs and CI.
+
 ## Develop one game
 
 Every directory owns its package, lockfile, renderer, rules, assets, sound, save format, tests, worker and deployment configuration. No launcher or common runtime is required. Use Node 26.13.0 (the CI version).
@@ -81,6 +90,8 @@ For production/offline behavior, run `npm run build` then `npm run preview -- --
 | [24-switchback-links](games/24-switchback-links/README.md) | 4333 | Canvas 2D + TypeScript |
 | [25-velvet-vault](games/25-velvet-vault/README.md) | 4334 | DOM/SVG + TypeScript |
 | [26-ember-choir](games/26-ember-choir/README.md) | 4335 | DOM/SVG + TypeScript |
+| [27-junction-bloom](games/27-junction-bloom/README.md) | 4336 | DOM/SVG + TypeScript |
+| [28-saffron-shift](games/28-saffron-shift/README.md) | 4337 | DOM/SVG + TypeScript |
 
 ## Verification
 

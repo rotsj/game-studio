@@ -1,0 +1,491 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+  background: #fff9ed;
+  color: #142c4e;
+  font-family: system-ui, sans-serif;
+}
+body {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+.shell {
+  max-width: 440px;
+  margin: auto;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  background: #fff9ed;
+}
+.awning {
+  height: 16px;
+  background: repeating-linear-gradient(90deg, #f6432a 0 24px, #fffdf0 24px 48px);
+  border: 2px solid #142c4e;
+  border-radius: 0 0 8px 8px;
+  margin-bottom: 12px;
+}
+button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 2px solid #142c4e;
+  border-radius: 7px;
+  background: #fffdf0;
+  color: #142c4e;
+  font: 800 12px system-ui;
+  padding: 9px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px #142c4e;
+}
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #142c4e;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+button:focus-visible {
+  outline: 3px solid #f6432a;
+  outline-offset: 3px;
+}
+.primary {
+  background: #f6432a;
+  color: #fffdf0;
+  border-color: #142c4e;
+  font-size: 15px;
+}
+.cover {
+  text-align: center;
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  color: #a3392c;
+  margin: 18px 0 12px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 17vw, 74px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  margin: 19px 0;
+  color: #f6432a;
+  text-shadow: 2px 2px #ffce32;
+}
+h1 i {
+  color: #142c4e;
+  font-size: 0.95em;
+}
+h2 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  line-height: 1.04;
+  margin: 20px 0 14px;
+}
+h3 {
+  font-size: 19px;
+}
+p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.shop-art {
+  width: 100%;
+  display: block;
+  margin: 20px auto;
+}
+.cover > button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0 18px;
+}
+.menu button:nth-child(4n + 1) {
+  background: #2d8be6;
+}
+.menu button:last-child {
+  grid-column: span 2;
+}
+.cover > small {
+  font-size: 11px;
+}
+.back {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+}
+.settings {
+  display: grid;
+  gap: 14px;
+}
+.kit {
+  background: #fffdf0;
+  border: 2px solid #142c4e;
+  border-left: 10px solid #2d8be6;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.kit h3 {
+  margin: 0;
+}
+.kit button {
+  width: 100%;
+  background: #ffce32;
+}
+.shift-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.shift-map button {
+  min-height: 66px;
+  padding: 6px 2px;
+  background: #2d8be6;
+}
+.shift-map b,
+.shift-map small,
+.shift-map span {
+  display: block;
+}
+.shift-map b {
+  font:
+    800 23px Georgia,
+    serif;
+}
+.shift-map small {
+  font-size: 10px;
+}
+.shift-map span {
+  font-size: 9px;
+}
+.recipe-book {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.recipe-book article {
+  background: #fffdf0;
+  border: 2px solid #142c4e;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.recipe-book h3 {
+  font-family: Georgia, serif;
+  font-size: 20px;
+  margin: 5px 0;
+}
+.recipe-book p {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.recipe-book small {
+  font-size: 11px;
+  color: #a3392c;
+}
+.service .awning {
+  height: 10px;
+  margin-bottom: 6px;
+}
+.service header {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  gap: 6px;
+  text-align: center;
+  align-items: center;
+}
+.service header button {
+  padding: 4px;
+}
+.service header b {
+  font:
+    800 19px Georgia,
+    serif;
+}
+.service header small {
+  display: block;
+  font: 800 9px system-ui;
+  color: #a3392c;
+  margin-top: 3px;
+}
+.hud {
+  display: flex;
+  justify-content: space-between;
+  background: #142c4e;
+  color: #fff9ed;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 9px 0 5px;
+  font: 10px system-ui;
+}
+.hud b {
+  font-size: 13px;
+  color: #ffce32;
+}
+.rule {
+  margin: 6px 0;
+  font-size: 11px;
+  line-height: 1.3;
+  min-height: 29px;
+  font-weight: 600;
+}
+.tickets {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 4px 3px 8px;
+  min-height: 110px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.ticket {
+  flex: 0 0 92px;
+  max-width: 92px;
+  scroll-snap-align: start;
+  min-height: 100px;
+  padding: 4px;
+  background: #fffdf0;
+  box-shadow: 0 3px #2d8be6;
+  border-style: dashed;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.ticket svg {
+  display: block;
+  margin: auto;
+}
+.ticket b,
+.ticket small {
+  display: block;
+}
+.ticket b {
+  font-size: 11px;
+  min-height: 26px;
+}
+.ticket small {
+  font-size: 9px;
+  white-space: nowrap;
+  margin-top: 3px;
+  color: #a3392c;
+}
+.ticket.selected {
+  background: #ffce32;
+  border: 3px solid #142c4e;
+  padding: 3px;
+  box-shadow: 0 3px #f6432a;
+}
+.no-ticket {
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  color: #2364aa;
+  font:
+    italic 18px Georgia,
+    serif;
+}
+.stations {
+  display: grid;
+  gap: 8px;
+  margin-top: 2px;
+}
+.station {
+  display: grid;
+  grid-template-columns: 48px 1fr 85px;
+  gap: 7px;
+  align-items: center;
+  min-height: 82px;
+  padding: 7px;
+  background: #fffdf0;
+  border: 2px solid #142c4e;
+  border-radius: 9px;
+}
+.machine svg {
+  width: 48px;
+  height: 50px;
+  display: block;
+}
+.station-copy {
+  min-width: 0;
+}
+.station-copy > b {
+  font: 900 10px system-ui;
+  display: block;
+}
+.station-copy > span {
+  display: block;
+  font:
+    700 14px Georgia,
+    serif;
+  margin: 3px 0;
+}
+.station-copy > small {
+  font: 800 9px system-ui;
+  display: block;
+  color: #a3392c;
+}
+.station-buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+.station-buttons button {
+  padding: 3px;
+  font-size: 10px;
+  min-height: 44px;
+}
+.station-buttons .clean {
+  display: none;
+}
+.station:has(.station-buttons > button:disabled) .clean:not(:disabled) {
+  display: block;
+}
+.station:has(.clean:not(:disabled)) .station-buttons > button:disabled {
+  display: none;
+}
+.station.ready {
+  border-color: #2364aa;
+  background: #d9edff;
+}
+.station.ready .station-buttons > button:first-child {
+  background: #2d8be6;
+}
+.feedback {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  min-height: 27px;
+  margin: 8px 0;
+}
+.wait {
+  width: 100%;
+  text-align: left;
+  background: #ffce32;
+}
+.wait span {
+  float: right;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.graduate {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #142c4ebb;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.overlay > div {
+  max-width: 390px;
+  width: 100%;
+  border: 4px solid #f6432a;
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff9ed;
+  text-align: center;
+}
+.overlay h2 {
+  margin: 10px 0;
+}
+.overlay button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.overlay p {
+  font-size: 14px;
+}
+.service .station.ready .machine {
+  animation: ding 240ms ease-out;
+}
+@keyframes ding {
+  50% {
+    transform: rotate(-8deg) scale(1.05);
+  }
+}
+html[data-motion='reduced'] * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 350px) {
+  .shell {
+    padding-inline: 8px;
+  }
+  .station {
+    grid-template-columns: 40px 1fr 75px;
+    gap: 5px;
+    min-height: 75px;
+    padding: 5px;
+  }
+  .machine svg {
+    width: 40px;
+  }
+  .station-copy > span {
+    font-size: 13px;
+  }
+  .service header b {
+    font-size: 17px;
+  }
+  .tickets {
+    min-height: 103px;
+  }
+  .ticket {
+    min-height: 96px;
+  }
+  .recipe-book article {
+    padding: 9px;
+  }
+  .recipe-book h3 {
+    font-size: 17px;
+  }
+  .rule {
+    min-height: 28px;
+  }
+  .awning {
+    margin-bottom: 8px;
+  }
+  .cover .shop-art {
+    margin-block: 14px;
+  }
+}
+.station {
+  grid-template-columns: 48px 1fr 94px;
+}
+.station-buttons {
+  display: grid;
+  grid-template-columns: 44px 44px;
+  gap: 4px;
+}
+.station-buttons .clean {
+  display: block !important;
+}
+.station:has(.clean:not(:disabled)) .station-buttons > button:disabled {
+  display: block;
+}
+.station-buttons button {
+  font-size: 9px;
+}
+@media (max-width: 350px) {
+  .station {
+    grid-template-columns: 40px 1fr 92px;
+  }
+}
