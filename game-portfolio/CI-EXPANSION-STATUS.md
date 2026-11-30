@@ -1,20 +1,32 @@
 # CI and portrait expansion checkpoint
 
-Epic: establish reliable per-game CI for the existing twenty games, then add four independent portrait games under the same quality and workflow requirements.
+Epic: reliable per-game CI for the existing twenty games, followed by four independent portrait games under the same quality and workflow requirements.
 
-1. Repository hygiene: remove generated output from the tracked index, preserve local copies, verify all ignore layers and regression-test policy.
-2. Per-game CI: isolated paths; locked lint/type/unit/build/Chromium/WebKit checks; no workflow artifacts; manual-only, current-main Cloudflare deployment jobs patterned on Munchies.
-3. Hosted verification: push and monitor every current game, correct failures, confirm all twenty pass and artifact count is zero. Do not deploy.
-4. Only after that gate: select four distinct portrait categories, research their App Store visual references, implement substantial content/replay depth, playtest, add workflows, and verify hosted CI. Do not deploy.
+## Original twenty-game gate — passed
 
-Current: ignore/workflow implementation is committed and pushed in `20cb8c8`. Repository policy and 17 game workflows passed hosted CI. The legacy run was stopped and its twenty artifacts removed; repeated API checks report zero artifacts. No deployment has been triggered.
+On 2026-11-30, all twenty game workflows and repository policy passed. Every game's source was compared with its passing commit. Every deployment job was skipped, and GitHub Actions artifact count was zero. Expansion began only after this gate.
 
-Remaining CI work:
+Corrections included stable arsenal/phase layout in Dreadkeep, bounded real-input long-campaign checks for Mothline and Clockwork House, and explicit CI rendering resolution for their long software-rendered campaigns. Separate portrait/high-DPI checks remain at 2×.
 
-- Clockwork House: the full 60-room Chromium test exceeded its old 300-second total budget; WebKit completed the same sequence. Commit `796225d` retains every room and memory route, bounds each input to six seconds, logs wing progress, disables unused CI tracing and provides 420 seconds for the whole campaign. That rerun reached room 60 before its total budget expired. The next correction limits only long CI campaigns to 1× backing pixels; high-DPI smoke coverage remains 2×. All six local campaign checks pass with the exact CI browser configuration. Current hosted rerun: https://github.com/rotsj/game-studio/actions/runs/46482672139.
-- Mothline: commit `e5df1cc` retains static garden/lamp geometry instead of rebuilding it every frame. Unit checks and all 26 local browser checks passed; an unchanged garden screenshot has the same bytes. The remaining accelerated-clock workload drives thousands of frames on software graphics; the next correction applies 1× backing resolution only to the five campaign scenarios and retains 2× smoke coverage, with per-wave console diagnostics. Current hosted rerun: https://github.com/rotsj/game-studio/actions/runs/46482672124.
-- Dreadkeep: arsenal nodes now survive fixture/selection changes, phase controls reserve fixed space with scrollable previews, and static keep scenery is retained. All 135 unit tests and all 34 browser checks passed locally across Chromium/WebKit; the exact CI Chromium early/middle/daily/layout subset also passed. Hosted rerun follows this commit.
+- [Mothline](https://github.com/rotsj/game-studio/actions/runs/46482672124): 26 browser cases, both engines.
+- [Clockwork House](https://github.com/rotsj/game-studio/actions/runs/46482672139): 22 browser cases, all rooms and earned memory routes.
+- [Dreadkeep](https://github.com/rotsj/game-studio/actions/runs/46483788138): complete hosted gate, deployment skipped.
 
-Expansion is still gated. Four possible categories have official App Store references inspected, but no new-game implementation has begun: pinball ([INKS](https://apps.apple.com/us/app/inks/id1081847121)), fishing ([Ridiculous Fishing EX](https://apps.apple.com/us/app/ridiculous-fishing-ex/id1610164691)), card combat ([Dawncaster](https://apps.apple.com/gb/app/dawncaster-deckbuilding-rpg/id1555459868)), and golf ([Golf Peaks](https://apps.apple.com/us/app/golf-peaks/id1419542293)). New games must use original art/content, strong category-specific palettes, substantial changing challenges and the same CI gates.
+## Repository and workflow policy — passed
 
-Manual deployment setup: neither repository secrets nor environments currently contain the Cloudflare credentials. Configure `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before manually selecting `deploy=true`.
+795 previously tracked generated files were removed from the current index, with local copies preserved. History was not rewritten. Root and all twenty-four game ignore files match exactly. Guards check the tracked index, effective nested ignore rules and forbidden artifact actions; 47 shared tooling tests pass, including force-added output and nested-negation regressions.
+
+Twenty-four isolated game workflows use exact game-directory push/PR filters. Shared policy has its own workflow. Verification installs locked dependencies, checks lint/types, runs unit/content tests, builds and exercises Chromium/WebKit. No upload/download artifact actions or Actions dependency caches are used. Previously created legacy workflow artifacts were removed; ongoing artifact-count audits remain zero.
+
+Cloudflare jobs follow Munchies' verify-before-release/current-main pattern and require explicit manual `deploy=true`. They rebuild and retest independently instead of transferring an artifact. No deployment was triggered. The two Cloudflare secrets were absent when audited and must be configured before individual deployment.
+
+## Four-game expansion
+
+| Game | Hosted verification |
+| --- | --- |
+| 21 — Ricochet Radio | [Passed](https://github.com/rotsj/game-studio/actions/runs/46499830930); deploy skipped |
+| 22 — Brine & Brass | [Passed](https://github.com/rotsj/game-studio/actions/runs/46494958265); deploy skipped |
+| 23 — Vellum Oath | [Passed](https://github.com/rotsj/game-studio/actions/runs/46494128537); deploy skipped |
+| 24 — Switchback Links | [Passed](https://github.com/rotsj/game-studio/actions/runs/46502942848); deploy skipped |
+
+Final audit passed: all 24 game directories match their latest successful hosted run, all 24 deployment jobs were skipped, repository policy passed, and repository-wide GitHub Actions artifact count is zero. No generated output is tracked. [Volume III's quality report](VOLUME-THREE-QUALITY-REPORT.md) records references, content, actual playthroughs, limitations and size/performance measurements.

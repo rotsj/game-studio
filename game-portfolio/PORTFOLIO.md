@@ -1,4 +1,4 @@
-> This document covers Volume I (games 01–10). See [Volume II quality and live games](VOLUME-TWO-QUALITY-REPORT.md) for the ten additional games.
+> This document covers Volume I (games 01–10). See [Volume II quality and live games](VOLUME-TWO-QUALITY-REPORT.md) for the ten additional games. See [Volume III](VOLUME-THREE-QUALITY-REPORT.md) for games 21–24 and [current CI status](CI-EXPANSION-STATUS.md).
 
 # Ten Small Worlds — redesigned catalog
 

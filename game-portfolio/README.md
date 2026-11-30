@@ -1,6 +1,8 @@
-# Small Worlds — twenty independent portrait games
+# Small Worlds — twenty-four independent portrait games
 
 Volume II adds ten complete games (11–20), with distinct App Store category references, original art and separate runtimes. See [the Volume II quality report](VOLUME-TWO-QUALITY-REPORT.md), [current verification status](VOLUME-TWO-STATUS.md) and [reference research](VOLUME-TWO-REFERENCES.md). The [first-volume report](QUALITY-REPORT.md) remains historical evidence for games 01–10; their production source was preserved.
+
+Volume III adds four games (21–24) after all twenty existing game workflows passed. See the [Volume III quality report](VOLUME-THREE-QUALITY-REPORT.md) for content, visual references, actual playthroughs, size and hosted CI. These four games have not been deployed.
 
 Generated screenshots, reports, logs and builds stay local or on the disposable CI runner. They are excluded from Git and are never uploaded as Actions artifacts.
 
@@ -20,6 +22,15 @@ Each URL is an independent PWA. Load online once, then use Safari → Share → 
 | [The Clockwork House](games/18-clockwork-house/README.md) | 60 rooms, six wings, five guard behaviors; memory workshop | [Open game](https://small-worlds-clockwork-house.pages.dev) |
 | [Wordweft](games/19-wordweft/README.md) | 120 crossing puzzles, six constraint families; remix/daily/sprint | [Open game](https://small-worlds-wordweft.pages.dev) |
 | [Dreadkeep](games/20-dreadkeep/README.md) | 90 sieges, 36 traps, 144 upgrades, 72 branches; four modes | [Open game](https://small-worlds-dreadkeep.pages.dev) |
+
+## Volume III — ready for individual deployment
+
+| Game | Content and replay modes |
+| --- | --- |
+| [Ricochet Radio](games/21-ricochet-radio/README.md) | 42 physical pinball stations, six mission families, four circuits; daily/open channel |
+| [Brine & Brass](games/22-brine-and-brass/README.md) | Six regions, 36 specimens, 48 warrants, 18 rig sidegrades; daily/redive |
+| [Vellum Oath](games/23-vellum-oath/README.md) | 72 clauses, four schools, 48 duels, eight edicts/ascensions; seeded/daily/endless |
+| [Switchback Links](games/24-switchback-links/README.md) | 48 holes with alternate tees, six terrains, six club techniques and a three-slot bag; six-hole daily |
 
 ## Develop one game
 
@@ -55,6 +66,10 @@ For production/offline behavior, run `npm run build` then `npm run preview -- --
 | [18-clockwork-house](games/18-clockwork-house/README.md) | 4327 | Babylon.js + TypeScript |
 | [19-wordweft](games/19-wordweft/README.md) | 4328 | Vue + DOM |
 | [20-dreadkeep](games/20-dreadkeep/README.md) | 4329 | PixiJS + TypeScript |
+| [21-ricochet-radio](games/21-ricochet-radio/README.md) | 4330 | Matter.js + Canvas 2D |
+| [22-brine-and-brass](games/22-brine-and-brass/README.md) | 4331 | Canvas 2D + TypeScript |
+| [23-vellum-oath](games/23-vellum-oath/README.md) | 4332 | React + TypeScript |
+| [24-switchback-links](games/24-switchback-links/README.md) | 4333 | Canvas 2D + TypeScript |
 
 ## Verification
 
