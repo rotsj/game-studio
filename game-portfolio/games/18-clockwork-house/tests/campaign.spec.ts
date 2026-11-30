@@ -22,8 +22,17 @@ async function begin(p: Page) {
     await p.getByTestId('tutorial-start').click();
   }
 }
-async function follow(p: Page, route: string[]) {
-  for (const a of route) await p.locator(`[data-input="${a}"]`).click();
+const ACTION_TIMEOUT_MS = 6000;
+async function follow(p: Page, route: string[], label: string) {
+  for (const [index, a] of route.entries()) {
+    try {
+      await p.locator(`[data-input="${a}"]`).click({ timeout: ACTION_TIMEOUT_MS });
+    } catch (error) {
+      throw new Error(
+        `${label}: action ${index + 1}/${route.length} (${a}) did not complete within ${ACTION_TIMEOUT_MS}ms: ${error}`,
+      );
+    }
+  }
 }
 function captureRoute(s: State): Action[] {
   const q: { s: State; route: Action[] }[] = [{ s, route: [] }],
@@ -46,13 +55,17 @@ function captureRoute(s: State): Action[] {
 test('actual controls escapeall60rooms, persist campaign completion, then recover memories in three wings', async ({
   page,
 }, info) => {
-  test.setTimeout(300000);
+  // WebKit completes this genuine 60-room and workshop run in ~225 seconds
+  // on Linux CI. Chromium needs additional headroom but every control action
+  // is individually bounded, so a stalled button fails with room/action detail.
+  test.setTimeout(420000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await begin(page);
   for (let id = 0; id < 60; id++) {
-    await follow(page, routes[id].solution);
+    if (id % 10 === 0) console.log(`[campaign] ${info.project.name} begins wing ${Math.floor(id / 10) + 1}`);
+    await follow(page, routes[id].solution, `wing ${Math.floor(id / 10) + 1}, room ${id + 1}`);
     const saved = await read(page);
     expect(saved.run.room.id).toBe(id);
     expect(saved.run.status).toBe('won');
@@ -63,7 +76,8 @@ test('actual controls escapeall60rooms, persist campaign completion, then recove
         path: `evidence/${info.project.name}-wing-${Math.floor(id / 10) + 1}.png`,
         fullPage: true,
       });
-    if (id < 59) await page.getByTestId('next-room').click();
+    if (id < 59) await page.getByTestId('next-room').click({ timeout: ACTION_TIMEOUT_MS });
+    if (id % 10 === 9) console.log(`[campaign] ${info.project.name} completed wing ${Math.floor(id / 10) + 1}`);
   }
   expect((await read(page)).unlocked).toBe(59);
   expect((await read(page)).escapes).toBe(60);
@@ -75,7 +89,7 @@ test('actual controls escapeall60rooms, persist campaign completion, then recove
   for (const id of [0, 35, 59]) {
     await page.locator('[data-action="workshop"]').click();
     await page.locator(`[data-room="${id}"]`).click();
-    await follow(page, memories[id].solution);
+    await follow(page, memories[id].solution, `workshop room ${id + 1}`);
     const saved = await read(page);
     expect(saved.run.status).toBe('won');
     expect(saved.run.relic).toBe(true);
@@ -121,7 +135,7 @@ test('a real keeper capture can be rewound and a fresh room restarted without gi
   );
   await page.reload();
   await page.getByTestId('continue').click();
-  await follow(page, captureRoute(run));
+  await follow(page, captureRoute(run), 'keeper capture');
   expect((await read(page)).run.status).toBe('lost');
   expect((await read(page)).falls).toBe(1);
   await page.getByTestId('undo').click();
