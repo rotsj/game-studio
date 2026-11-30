@@ -222,15 +222,31 @@ function selectedFixtures(g = save.run!) {
     : [];
 }
 function panelStructure(g = save.run!) {
-  return `${g.loadout.join('|')}/${selectedCell ? `${selectedCell.floor}:${selectedCell.x}` : '-'}/${selectedFixtures(g)
-    .map((f) => f.uid)
-    .join(',')}`;
+  // The arsenal is a persistent touch target during a wave. Fixture death or
+  // selection changes belong to the separate inspection strip below, so they
+  // must not replace a tool button between pointer down and pointer up.
+  return g.loadout.join('|');
+}
+function inspection(g = save.run!) {
+  const fs = selectedFixtures(g);
+  return {
+    key: `${selectedCell ? `${selectedCell.floor}:${selectedCell.x}` : '-'}:${fs.map((f) => f.uid).join(',')}`,
+    html:
+      selectedCell && fs.length
+        ? fs
+            .map(
+              (f) =>
+                `<div data-fixture="${f.uid}"><span data-fixture-label>${TOOL[f.id].name} · Lv ${f.level}${f.jam > 0 ? ' · JAMMED' : ''}</span><button data-improve="${f.uid}" ${f.level >= 3 ? 'disabled' : ''}>Upgrade ${Math.ceil(buildCost(g, f.id) * (0.65 + 0.25 * f.level))}</button><button data-recycle="${f.uid}">Recycle</button></div>`,
+            )
+            .join('')
+        : '',
+  };
 }
 function buildPanel() {
   const g = save.run!,
     t = TOOL[selectedTool],
-    fs = selectedFixtures(g);
-  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b><span data-selected-tool>${t?.name ?? 'Choose a tool'}</span> <em data-selected-surface>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p>${selectedCell && fs.length ? `<div class="inspect-strip">${fs.map((f) => `<div data-fixture="${f.uid}"><span data-fixture-label>${TOOL[f.id].name} · Lv ${f.level}${f.jam > 0 ? ' · JAMMED' : ''}</span><button data-improve="${f.uid}" ${f.level >= 3 ? 'disabled' : ''}>Upgrade ${Math.ceil(buildCost(g, f.id) * (0.65 + 0.25 * f.level))}</button><button data-recycle="${f.uid}">Recycle</button></div>`).join('')}</div>` : ''}`;
+    inspect = inspection(g);
+  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b><span data-selected-tool>${t?.name ?? 'Choose a tool'}</span> <em data-selected-surface>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p><div class="inspect-strip" data-fixtures="${inspect.key}">${inspect.html}</div>`;
 }
 function wavePreview() {
   const g = save.run!,
@@ -450,6 +466,12 @@ function updatePanel() {
     const arsenal = panel.querySelector<HTMLElement>('.arsenal');
     if (arsenal) arsenal.scrollLeft = scroll;
   }
+  const inspect = inspection(g),
+    strip = panel.querySelector<HTMLElement>('.inspect-strip')!;
+  if (strip.dataset.fixtures !== inspect.key) {
+    strip.innerHTML = inspect.html;
+    strip.dataset.fixtures = inspect.key;
+  }
   for (const id of g.loadout) {
     const button = panel.querySelector<HTMLButtonElement>(`[data-tool="${id}"]`),
       tool = TOOL[id],
@@ -484,7 +506,6 @@ function updatePanel() {
       improve.textContent = `Upgrade ${Math.ceil(buildCost(g, fixture.id) * (0.65 + 0.25 * fixture.level))}`;
     }
   }
-  view?.draw(g, selectedCell);
 }
 function updatePhaseControls() {
   const g = save.run!,

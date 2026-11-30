@@ -12,8 +12,10 @@ export function cellPosition(g: Run, floor: number, x: number) {
 export class KeepView {
   constructor(private look: Appearance = defaultAppearance()) {}
   private app = new Application();
+  private scenery = new Graphics();
   private world = new Graphics();
   private tokens = new Container();
+  private sceneryKey = '';
   private disposed = false;
   private images = new Map<number, Graphics>();
   async init(host: HTMLElement, g: Run, selected: { floor: number; x: number } | null) {
@@ -32,7 +34,7 @@ export class KeepView {
       return;
     }
     host.prepend(this.app.canvas);
-    this.app.stage.addChild(this.world, this.tokens);
+    this.app.stage.addChild(this.scenery, this.world, this.tokens);
     this.draw(g, selected);
   }
   draw(g: Run, selected: { floor: number; x: number } | null) {
@@ -41,57 +43,63 @@ export class KeepView {
       b = BIOMES[g.stage.biome],
       skin = FACADES.find((s) => s.id === this.look.facade) ?? FACADES[0],
       guest = CAPTIVES.find((s) => s.id === this.look.captive) ?? CAPTIVES[0];
-    d.clear();
-    d.rect(0, 0, 360, 430).fill(b.sky);
-    d.circle(300, 36, 31).fill({ color: 0x8de7de, alpha: 0.85 });
-    d.circle(314, 29, 25).fill(b.sky);
-    for (let i = 0; i < 30; i++) d.circle((i * 73 + 7) % 360, (i * 31 + 3) % 80, 1).fill(0xf6e4b8);
-    d.poly([8, 425, 8, 37, 25, 22, 42, 37, 42, 425]).fill(skin.tower);
-    d.poly([318, 425, 318, 37, 335, 22, 352, 37, 352, 425]).fill(skin.tower);
-    for (let x = 8; x < 360; x += 22)
-      d.rect(x, 30, 12, 14).fill(this.look.facade === 'original' ? b.color : skin.trim);
-    d.rect(20, 46, 320, 365).fill(0x281a39).stroke({ color: b.color, width: 5 });
-    for (let floor = 0; floor < g.stage.floors; floor++) {
-      const p = cellPosition(g, floor, 0);
-      d.rect(22, p.y - p.h + 8, 316, p.h - 8).fill(floor % 2 ? skin.wall + 0x080808 : skin.wall);
-      for (let y = p.y - p.h + 15; y < p.y - 8; y += 20)
-        for (let x = 25 + (Math.floor(y / 20) % 2) * 18; x < 333; x += 36)
-          d.rect(x, y, 32, 15).stroke({ color: 0x8c62a6, width: 1, alpha: 0.19 });
-      d.rect(20, p.y + 2, 320, 8).fill(this.look.facade === 'original' ? b.color : skin.trim);
-      d.rect(20, p.y + 10, 320, 3).fill(0x211b35);
-      for (let x = 22; x < 340; x += 28)
-        d.moveTo(x, p.y + 3)
-          .lineTo(x + 9, p.y + 9)
-          .stroke({ color: 0xf4c6ef, width: 1, alpha: 0.35 });
-      const lx = g.stage.ladder[floor] === 5 ? 327 : 31;
-      if (floor < g.stage.floors - 1) {
-        d.moveTo(lx - 5, p.y)
-          .lineTo(lx - 5, p.y - p.h)
-          .moveTo(lx + 5, p.y)
-          .lineTo(lx + 5, p.y - p.h)
-          .stroke({ color: 0xc8a66d, width: 2 });
-        for (let y = p.y - 4; y > p.y - p.h; y -= 10)
-          d.moveTo(lx - 5, y)
-            .lineTo(lx + 5, y)
+    const sceneryKey = `${g.stage.id}:${this.look.facade}`;
+    if (this.sceneryKey !== sceneryKey) {
+      this.sceneryKey = sceneryKey;
+      const d = this.scenery;
+      d.clear();
+      d.rect(0, 0, 360, 430).fill(b.sky);
+      d.circle(300, 36, 31).fill({ color: 0x8de7de, alpha: 0.85 });
+      d.circle(314, 29, 25).fill(b.sky);
+      for (let i = 0; i < 30; i++) d.circle((i * 73 + 7) % 360, (i * 31 + 3) % 80, 1).fill(0xf6e4b8);
+      d.poly([8, 425, 8, 37, 25, 22, 42, 37, 42, 425]).fill(skin.tower);
+      d.poly([318, 425, 318, 37, 335, 22, 352, 37, 352, 425]).fill(skin.tower);
+      for (let x = 8; x < 360; x += 22)
+        d.rect(x, 30, 12, 14).fill(this.look.facade === 'original' ? b.color : skin.trim);
+      d.rect(20, 46, 320, 365).fill(0x281a39).stroke({ color: b.color, width: 5 });
+      for (let floor = 0; floor < g.stage.floors; floor++) {
+        const p = cellPosition(g, floor, 0);
+        d.rect(22, p.y - p.h + 8, 316, p.h - 8).fill(floor % 2 ? skin.wall + 0x080808 : skin.wall);
+        for (let y = p.y - p.h + 15; y < p.y - 8; y += 20)
+          for (let x = 25 + (Math.floor(y / 20) % 2) * 18; x < 333; x += 36)
+            d.rect(x, y, 32, 15).stroke({ color: 0x8c62a6, width: 1, alpha: 0.19 });
+        d.rect(20, p.y + 2, 320, 8).fill(this.look.facade === 'original' ? b.color : skin.trim);
+        d.rect(20, p.y + 10, 320, 3).fill(0x211b35);
+        for (let x = 22; x < 340; x += 28)
+          d.moveTo(x, p.y + 3)
+            .lineTo(x + 9, p.y + 9)
+            .stroke({ color: 0xf4c6ef, width: 1, alpha: 0.35 });
+        const lx = g.stage.ladder[floor] === 5 ? 327 : 31;
+        if (floor < g.stage.floors - 1) {
+          d.moveTo(lx - 5, p.y)
+            .lineTo(lx - 5, p.y - p.h)
+            .moveTo(lx + 5, p.y)
+            .lineTo(lx + 5, p.y - p.h)
             .stroke({ color: 0xc8a66d, width: 2 });
-      }
-      for (let x = 0; x < 6; x++) {
-        const c = cellPosition(g, floor, x);
-        if (g.stage.blocked.some((b) => b.floor === floor && b.x === x)) {
-          d.poly([c.x - 16, c.y - 3, c.x - 4, c.y - 16, c.x + 12, c.y - 7, c.x + 21, c.y - 2]).fill(
-            0x685376,
-          );
-          d.moveTo(c.x - 10, c.y - 15)
-            .lineTo(c.x + 8, c.y - 2)
-            .stroke({ color: 0xc5a1b4, width: 2 });
-        } else {
-          d.circle(c.x, c.y - 5, 2).fill({ color: 0xd7b2ed, alpha: 0.25 });
+          for (let y = p.y - 4; y > p.y - p.h; y -= 10)
+            d.moveTo(lx - 5, y)
+              .lineTo(lx + 5, y)
+              .stroke({ color: 0xc8a66d, width: 2 });
         }
-        if (selected?.floor === floor && selected.x === x)
-          d.roundRect(c.x - 25, c.y - p.h + 13, 50, p.h - 13, 7)
-            .fill({ color: 0xcced62, alpha: 0.12 })
-            .stroke({ color: 0xd3f06d, width: 2 });
+        for (let x = 0; x < 6; x++) {
+          const c = cellPosition(g, floor, x);
+          if (g.stage.blocked.some((b) => b.floor === floor && b.x === x)) {
+            d.poly([c.x - 16, c.y - 3, c.x - 4, c.y - 16, c.x + 12, c.y - 7, c.x + 21, c.y - 2]).fill(
+              0x685376,
+            );
+            d.moveTo(c.x - 10, c.y - 15)
+              .lineTo(c.x + 8, c.y - 2)
+              .stroke({ color: 0xc5a1b4, width: 2 });
+          } else d.circle(c.x, c.y - 5, 2).fill({ color: 0xd7b2ed, alpha: 0.25 });
+        }
       }
+    }
+    d.clear();
+    if (selected) {
+      const p = cellPosition(g, selected.floor, selected.x);
+      d.roundRect(p.x - 25, p.y - p.h + 13, 50, p.h - 13, 7)
+        .fill({ color: 0xcced62, alpha: 0.12 })
+        .stroke({ color: 0xd3f06d, width: 2 });
     }
     const top = cellPosition(g, g.stage.floors - 1, g.stage.ladder[g.stage.floors - 1]);
     if (g.captive === 'safe') {

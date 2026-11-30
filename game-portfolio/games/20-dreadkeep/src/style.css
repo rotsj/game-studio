@@ -473,6 +473,22 @@ header button {
   color: #edf6cb;
   margin-left: 5px;
 }
+#phase-controls {
+  /* Keep the arsenal fixed while scout/release controls become wave status. */
+  height: 112px;
+  overflow: hidden;
+}
+#phase-controls .scout {
+  height: 60px;
+  overflow-y: auto;
+  align-content: start;
+}
+#phase-controls .release {
+  margin-bottom: 0;
+}
+#phase-controls .live-progress {
+  min-height: 60px;
+}
 .arsenal {
   display: flex;
   gap: 5px;

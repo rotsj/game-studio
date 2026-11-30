@@ -7,17 +7,18 @@ const read = (page: Page) =>
   page.evaluate(() =>
     (window as unknown as { __dreadkeep: { state: () => Run } }).__dreadkeep.state(),
   );
+const ACTION_TIMEOUT_MS = 6000;
 /** A result overlay may replace the board between choosing and tapping a cell. */
-async function boundedClick(page: Page, selector: string) {
+async function boundedClick(page: Page, selector: string, label: string) {
   try {
-    await page.locator(selector).click({ timeout: 2000 });
+    await page.locator(selector).click({ timeout: ACTION_TIMEOUT_MS });
     return true;
   } catch (error) {
     const phase = await read(page)
       .then((g) => g.phase)
       .catch(() => undefined);
     if (phase === 'won' || phase === 'lost') return false;
-    throw error;
+    throw new Error(`${label}: ${selector} did not complete within ${ACTION_TIMEOUT_MS}ms (phase ${phase}): ${error}`);
   }
 }
 async function begin(page: Page) {
@@ -31,20 +32,26 @@ async function begin(page: Page) {
 async function build(page: Page, g: Run) {
   const choice = plan(g);
   if (!choice) return false;
-  if (!(await boundedClick(page, `[data-tool="${choice.id}"]`))) return false;
-  return boundedClick(page, `[data-floor="${choice.floor}"][data-x="${choice.x}"]`);
+  if (!(await boundedClick(page, `[data-tool="${choice.id}"]`, 'select build tool'))) return false;
+  return boundedClick(page, `[data-floor="${choice.floor}"][data-x="${choice.x}"]`, 'place build tool');
 }
 async function defendUI(page: Page, label: string) {
   const start = Date.now();
   let actions = 0,
     captured = false;
   const speed = (await read(page)).stage.id >= 75 ? 1 : 3;
+  let lastPhase = '';
   if (speed === 3) {
     await page.locator('[data-action="speed"]').click();
     await page.locator('[data-action="speed"]').click();
   }
   defense: while (Date.now() - start < 480000) {
     const g = await read(page);
+    const phase = `${g.phase}:${g.wave}`;
+    if (phase !== lastPhase) {
+      console.log(`[defend] ${label} ${phase} heroes=${g.heroes.length} fixtures=${g.fixtures.length}`);
+      lastPhase = phase;
+    }
     if (g.phase === 'won' || g.phase === 'lost') break;
     if (!captured && g.phase === 'wave' && g.time >= 15) {
       await page.screenshot({ path: `evidence/${label}-battle.png`, fullPage: true });
@@ -57,7 +64,7 @@ async function defendUI(page: Page, label: string) {
         if (!(await build(page, current))) break;
         actions++;
       }
-      if (!(await boundedClick(page, '[data-testid="release"]'))) break;
+      if (!(await boundedClick(page, '[data-testid="release"]', `release party ${g.wave + 1}`))) break;
       actions++;
       continue;
     }
@@ -80,9 +87,9 @@ async function defendUI(page: Page, label: string) {
         g.fear >= TOOL[id].cost &&
         (target.hs.length >= 2 || target.hs.some((h) => h.carrier || h.kind.startsWith('boss')))
       ) {
-        if (!(await boundedClick(page, `[data-tool="${id}"]`))) break defense;
+        if (!(await boundedClick(page, `[data-tool="${id}"]`, `select manual ${id}`))) break defense;
         if (['won', 'lost'].includes((await read(page)).phase)) break defense;
-        if (!(await boundedClick(page, `[data-floor="${target.floor}"][data-x="2"]`)))
+        if (!(await boundedClick(page, `[data-floor="${target.floor}"][data-x="2"]`, `target manual ${id}`)))
           break defense;
         actions++;
         acted = true;
@@ -186,28 +193,36 @@ test('leaving the keep undefended causes a real captive escape', async ({ page }
   expect(g.captive).toBe('escaped');
   expect(g.phase).toBe('lost');
 });
-test('live build controls stay attached while selecting a trap and opening the gate', async ({
+test('arsenal stays attached and fixed through real fixture and phase changes at portrait widths', async ({
   page,
 }) => {
-  await page.goto('/');
-  await begin(page);
-  const stable = await page.evaluate(async () => {
-    const tool = document.querySelector('[data-tool="teeth"]');
-    const release = document.querySelector('[data-testid="release"]');
-    await new Promise((resolve) => window.setTimeout(resolve, 1100));
-    return {
-      tool: document.querySelector('[data-tool="teeth"]') === tool,
-      release: document.querySelector('[data-testid="release"]') === release,
-    };
-  });
-  expect(stable).toEqual({ tool: true, release: true });
-
-  await page.locator('[data-tool="teeth"]').click();
-  await expect(page.locator('[data-tool="teeth"]')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('[data-floor="0"][data-x="2"]').click();
-  await expect.poll(() => read(page).then((g) => g.fixtures.length)).toBe(1);
-  await page.getByTestId('release').click();
-  await expect.poll(() => read(page).then((g) => g.phase)).toBe('wave');
+  for (const width of [320, 440]) {
+    await page.setViewportSize({ width, height: 956 });
+    await page.goto('/');
+    await begin(page);
+    const tool = page.locator('[data-tool="teeth"]');
+    const before = await tool.boundingBox();
+    expect(before).not.toBeNull();
+    await page.evaluate(() => {
+      (window as unknown as { __arsenalTool?: Element }).__arsenalTool = document.querySelector(
+        '[data-tool="teeth"]',
+      )!;
+    });
+    await tool.click();
+    await page.locator('[data-floor="0"][data-x="2"]').click();
+    await expect.poll(() => read(page).then((g) => g.fixtures.length)).toBe(1);
+    expect(
+      await page.evaluate(
+        () => document.querySelector('[data-tool="teeth"]') === (window as unknown as { __arsenalTool: Element }).__arsenalTool,
+      ),
+    ).toBe(true);
+    const afterFixture = await tool.boundingBox();
+    expect(afterFixture?.y).toBe(before?.y);
+    await page.getByTestId('release').click();
+    await expect.poll(() => read(page).then((g) => g.phase)).toBe('wave');
+    const afterPhase = await tool.boundingBox();
+    expect(afterPhase?.y).toBe(before?.y);
+  }
 });
 test('surface stacking, upgrades, recycling and workshop purchases use touch controls', async ({
   page,
