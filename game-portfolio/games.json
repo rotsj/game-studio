@@ -159,5 +159,12 @@
     "port": 4332,
     "background": "#102d30",
     "foreground": "#ee5138"
+  },
+  {
+    "slug": "24-switchback-links",
+    "name": "Switchback Links",
+    "port": 4333,
+    "background": "#eee6bb",
+    "foreground": "#173b76"
   }
 ]
