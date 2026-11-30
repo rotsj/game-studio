@@ -1,0 +1,9 @@
+# Brine & Brass — validation
+
+Verified on 2026-11-30. The current rules suite contains 16 tests. It checks actual seeded fish positions, all current profiles and species effects, spatial capture/capacity, tension failure, all four warrant kinds, bank/redive accounting, rig slot/economy rules, strict saves and daily isolation.
+
+All 48 warrants have legally landed solutions using normal steering/release/reel actions without gifted equipment or inventory. Sequentially banking twelve distinct warrants unlocks all six regions. A separate 180-trip matrix (30 seeds in every region) lands all trips with at least two specimens. Across 120 equal seeds, a visible-target/shear-aware policy banks 537 distinct tags, compared with 316 for a centered-line policy using the same tension threshold. These are policy probes, not measured human retention or win rates.
+
+Browser acceptance covers complete early, middle and final-region voyages through actual pointer steering and held reel inputs, banked rewards and reload; a full late-game overheat loss and retry; rescue-release warrants and equipment swapping; interactive onboarding; pause/restart and independent audio settings; 320×740 and 440×956 touch layout; corrupt/incompatible/denied storage; background suspension; offline reload; waiting updates; missing/corrupt cache repair. Later-region fixtures are earned by legal simulated prior voyages, not fabricated unlocks. Diagnostics are read-only.
+
+Generated screenshots, simulation traces, timings and browser results remain in ignored local evidence and are not uploaded as GitHub artifacts. Build size, final browser totals and hosted CI status are recorded in the parent expansion report. No physical iPhone, battery/thermal test or multi-hour human play study is claimed. No deployment was triggered.

@@ -140,6 +140,13 @@
     "foreground": "#ca55df"
   },
   {
+    "slug": "22-brine-and-brass",
+    "name": "Brine & Brass",
+    "port": 4331,
+    "background": "#071e2d",
+    "foreground": "#edbd45"
+  },
+  {
     "slug": "23-vellum-oath",
     "name": "Vellum Oath",
     "port": 4332,
