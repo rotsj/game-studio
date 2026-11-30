@@ -166,5 +166,19 @@
     "port": 4333,
     "background": "#eee6bb",
     "foreground": "#173b76"
+  },
+  {
+    "slug": "25-velvet-vault",
+    "name": "Velvet Vault",
+    "port": 4334,
+    "background": "#f8e9c9",
+    "foreground": "#163637"
+  },
+  {
+    "slug": "26-ember-choir",
+    "name": "Ember Choir",
+    "port": 4335,
+    "background": "#160b27",
+    "foreground": "#ff3c9e"
   }
 ]

@@ -1,4 +1,4 @@
-# Small Worlds — twenty-four independent portrait games
+# Small Worlds — twenty-six independent portrait games
 
 Volume II adds ten complete games (11–20), with distinct App Store category references, original art and separate runtimes. See [the Volume II quality report](VOLUME-TWO-QUALITY-REPORT.md), [current verification status](VOLUME-TWO-STATUS.md) and [reference research](VOLUME-TWO-REFERENCES.md). The [first-volume report](QUALITY-REPORT.md) remains historical evidence for games 01–10; their production source was preserved.
 
@@ -31,6 +31,15 @@ Each URL is an independent PWA. Load online once, then use Safari → Share → 
 | [Brine & Brass](games/22-brine-and-brass/README.md) | Six regions, 36 specimens, 48 warrants, 18 rig sidegrades; daily/redive |
 | [Vellum Oath](games/23-vellum-oath/README.md) | 72 clauses, four schools, 48 duels, eight edicts/ascensions; seeded/daily/endless |
 | [Switchback Links](games/24-switchback-links/README.md) | 48 holes with alternate tees, six terrains, six club techniques and a three-slot bag; six-hole daily |
+
+## Volume IV
+
+| Game | Category |
+| --- | --- |
+| [Velvet Vault](games/25-velvet-vault/README.md) | Dice-heist strategy |
+| [Ember Choir](games/26-ember-choir/README.md) | Tactical colour-chain puzzle |
+
+See the [Volume IV quality report](VOLUME-FOUR-QUALITY-REPORT.md) for verified content, playtests and CI.
 
 ## Develop one game
 
@@ -70,6 +79,8 @@ For production/offline behavior, run `npm run build` then `npm run preview -- --
 | [22-brine-and-brass](games/22-brine-and-brass/README.md) | 4331 | Canvas 2D + TypeScript |
 | [23-vellum-oath](games/23-vellum-oath/README.md) | 4332 | React + TypeScript |
 | [24-switchback-links](games/24-switchback-links/README.md) | 4333 | Canvas 2D + TypeScript |
+| [25-velvet-vault](games/25-velvet-vault/README.md) | 4334 | DOM/SVG + TypeScript |
+| [26-ember-choir](games/26-ember-choir/README.md) | 4335 | DOM/SVG + TypeScript |
 
 ## Verification
 

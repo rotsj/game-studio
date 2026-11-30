@@ -32,6 +32,8 @@ on:
           - 22-brine-and-brass
           - 23-vellum-oath
           - 24-switchback-links
+          - 25-velvet-vault
+          - 26-ember-choir
       deploy:
         description: 'Deploy to Cloudflare after verification (main only)'
         type: boolean
