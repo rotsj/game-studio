@@ -2,7 +2,11 @@ import { Application, Graphics } from 'pixi.js';
 import { position, pathX, routeFor, blockedSlots, type Garden } from './rules';
 export class Conservatory {
   private app = new Application();
-  private ink = new Graphics();
+  private ground = new Graphics();
+  private lamps = new Graphics();
+  private moths = new Graphics();
+  private garden = -1;
+  private lampState = '';
   private disposed = false;
   async init(host: HTMLElement, g: Garden, selected: number) {
     await this.app.init({
@@ -20,12 +24,27 @@ export class Conservatory {
       return;
     }
     host.prepend(this.app.canvas);
-    this.app.stage.addChild(this.ink);
+    this.app.stage.addChild(this.ground, this.lamps, this.moths);
     this.draw(g, selected);
   }
   draw(g: Garden, selected: number) {
     if (this.disposed || !this.app.renderer) return;
-    const d = this.ink;
+    if (this.garden !== g.garden) {
+      this.garden = g.garden;
+      this.drawGround(g);
+    }
+    const lampState = `${g.garden}/${selected}/${g.lamps
+      .map((lamp) => `${lamp.slot}:${lamp.kind}:${lamp.level}:${lamp.branch}`)
+      .join('|')}`;
+    if (this.lampState !== lampState) {
+      this.lampState = lampState;
+      this.drawLamps(g, selected);
+    }
+    this.drawMoths(g);
+    this.app.renderer.render(this.app.stage);
+  }
+  private drawGround(g: Garden) {
+    const d = this.ground;
     d.clear();
     d.rect(0, 0, 400, 470).fill(0x72c94d);
     for (let i = 0; i < 45; i++) {
@@ -61,6 +80,10 @@ export class Conservatory {
       d.moveTo(0, y).lineTo(400, y).stroke({ width: 1, color: 0x147c5b, alpha: 0.12 });
     d.roundRect(12, 8, 376, 452, 32).stroke({ width: 4, color: 0xffd32f, alpha: 0.9 });
     d.moveTo(20, 440).lineTo(380, 440).stroke({ width: 7, color: 0x12a9e8, alpha: 0.9 });
+  }
+  private drawLamps(g: Garden, selected: number) {
+    const d = this.lamps;
+    d.clear();
     for (let i = 0; i < 16; i++) {
       const p = position(i),
         x = p.x * 100,
@@ -105,6 +128,10 @@ export class Conservatory {
       }
       if (i === selected) d.circle(x, y, 25).stroke({ width: 4, color: 0xffffff });
     }
+  }
+  private drawMoths(g: Garden) {
+    const d = this.moths;
+    d.clear();
     for (const m of g.moths) {
       if (m.y < 0) continue;
       const x = m.x * 100,
@@ -133,7 +160,6 @@ export class Conservatory {
         .lineTo(x, y + 7)
         .stroke({ width: 3, color: 0xffffff });
     }
-    this.app.renderer.render(this.app.stage);
   }
   dispose() {
     this.disposed = true;
