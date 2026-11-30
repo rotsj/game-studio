@@ -19,6 +19,15 @@ These are automated reachability/strategy measurements, not estimates of human c
 
 Saffron Shift passed 10 unit/session checks, lint/types/build and 24 Chromium/WebKit cases, including all 48 shifts in both engines and the campaign ending. Eight focused browser checks passed after final artwork and save validation changes; 14 platform checks passed with the final onboarding screenshots. Its full distribution is 52,718 bytes (game JavaScript 10,543 bytes gzip).
 
-Junction Bloom passed nine rules/mechanics checks and lint/types/build. Its full distribution is 44,486 bytes (game JavaScript 8,724 bytes gzip). All 18 Chromium/WebKit cases passed, including both complete 48-sheet touch campaigns, four-service daily rollover, exact saves, endless loss/retry and offline update/cache recovery. Hosted CI is the remaining verification gate. Both games have 320/440 touch layouts, offline/waiting-update/cache tests, and generated screenshots/reports kept outside Git.
+Junction Bloom passed nine rules/mechanics checks and lint/types/build. Its full distribution is 44,486 bytes (game JavaScript 8,724 bytes gzip). All 18 Chromium/WebKit cases passed, including both complete 48-sheet touch campaigns, four-service daily rollover, exact saves, endless loss/retry and offline update/cache recovery. Hosted CI passed on source commit `fd3c1fd28c49df3923bfc25d4fbdc24f5fab5088`. Both games have 320/440 touch layouts, offline/waiting-update/cache tests, and generated screenshots/reports kept outside Git.
 
 The game manifest, isolated path-filtered workflows and shared manual game selector now include 28 games. The 52 shared-tooling checks pass. Deployments remain manual and false by default; no deployment has been triggered and no workflow artifacts are created.
+
+## Hosted result — passed
+
+| Workflow | Unit checks | Chromium/WebKit cases | Deployment |
+| --- | ---: | ---: | --- |
+| [27 — Junction Bloom](https://github.com/rotsj/game-studio/actions/runs/46531449433) | 9 | 18 | Skipped |
+| [28 — Saffron Shift](https://github.com/rotsj/game-studio/actions/runs/46531449515) | 10 | 24 | Skipped |
+
+[Repository policy passed](https://github.com/rotsj/game-studio/actions/runs/46531449334). The final repository audit matched all **28 game directories** to their latest successful hosted run, confirmed all 28 deployment jobs were skipped, and found **zero GitHub Actions artifacts**. No generated output is tracked. Local screenshot review covered menu, onboarding, active play, progression, settings and victory; the railway's final combined timetable was inspected too. Final tap-to-pause observations across both browsers and 320/440 layouts were 28–56 ms for Junction Bloom and 24–54 ms for Saffron Shift. These measurements include automation overhead and are browser-emulation evidence, not physical-device benchmarks.

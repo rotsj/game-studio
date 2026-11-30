@@ -42,3 +42,13 @@ The shared deployment workflow now exposes a manual game selector through `workf
 | 26 — Ember Choir | [Passed](https://github.com/rotsj/game-studio/actions/runs/46514895698); deploy skipped |
 
 Final audit on source commit `fb0bfe12717a39f1b60ee5d991ebb744522ad745`: all 26 game directories match their latest successful hosted run; all deployment jobs skipped; repository policy passed; zero GitHub Actions artifacts. Both new games have complete Chromium/WebKit playthroughs and offline/update checks. [Volume Four quality report](VOLUME-FOUR-QUALITY-REPORT.md) records content, decision-policy evidence and verification limits.
+
+
+## Volume Five — completed
+
+| Additional game | Hosted CI |
+| --- | --- |
+| 27 — Junction Bloom | [Passed](https://github.com/rotsj/game-studio/actions/runs/46531449433): 9 unit and 18 browser cases; deploy skipped |
+| 28 — Saffron Shift | [Passed](https://github.com/rotsj/game-studio/actions/runs/46531449515): 10 unit and 24 browser cases; deploy skipped |
+
+Both 48-stage campaigns completed through touch input in Chromium and WebKit. Repository policy passed with 52 tooling tests. The final audit on source commit `fd3c1fd28c49df3923bfc25d4fbdc24f5fab5088` matched all 28 game directories to successful hosted runs, all deployments were skipped, and Actions artifact count remained zero. No generated output is tracked. See [Volume Five quality report](VOLUME-FIVE-QUALITY-REPORT.md) for mechanics, reference palettes, distribution sizes and verification limits.
