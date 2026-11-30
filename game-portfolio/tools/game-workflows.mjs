@@ -37,6 +37,20 @@ jobs:
       CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 `;
+export const manualTriggerFor = (entries) => `  workflow_dispatch:
+    inputs:
+      game:
+        description: 'Select the game to verify or deploy'
+        type: choice
+        required: true
+        options:
+${entries.map((g) => `          - ${g.slug}`).join('\n')}
+      deploy:
+        description: 'Deploy to Cloudflare after verification (main only)'
+        type: boolean
+        required: false
+        default: false
+`;
 if (import.meta.main) {
   const write = process.argv.includes('--write');
   for (const game of games) {
@@ -45,6 +59,11 @@ if (import.meta.main) {
     if (write) writeFileSync(file, expected);
     else if (readFileSync(file, 'utf8') !== expected) throw new Error(`Workflow drift: ${game.slug}`);
   }
+  const sharedFile = path.join(root, '.github/workflows/_game-ci.yml');
+  const shared = readFileSync(sharedFile, 'utf8');
+  const generated = shared.replace(/\n  workflow_dispatch:[\s\S]*?(?=\n  workflow_call:)/, '').replace('on:\n', 'on:\n' + manualTriggerFor(games));
+  if (write) writeFileSync(sharedFile, generated);
+  else if (shared !== generated) throw new Error('Manual game dropdown drift');
   const known = new Set(games.map(g => `${g.slug}.yml`));
   for (const file of readdirSync(path.join(root, '.github/workflows')))
     if (/^\d\d-.*\.yml$/.test(file) && !known.has(file)) throw new Error(`Unregistered game workflow: ${file}`);

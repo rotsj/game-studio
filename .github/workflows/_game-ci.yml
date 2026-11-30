@@ -1,6 +1,42 @@
-name: Reusable game verification and manual deployment
+name: Deploy or verify one game
 
 on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: 'Select the game to verify or deploy'
+        type: choice
+        required: true
+        options:
+          - 01-tideglass
+          - 02-kilnkeeper
+          - 03-rookwake
+          - 04-bramble-atlas
+          - 05-countercurrent
+          - 06-bellwether
+          - 07-mothline
+          - 08-cairnfall
+          - 09-the-ninth-seal
+          - 10-foldgarden
+          - 11-redline-descent
+          - 12-ashen-expedition
+          - 13-lucky-factory
+          - 14-crown-and-consequence
+          - 15-corebound
+          - 16-tint-tactics
+          - 17-sunward-city
+          - 18-clockwork-house
+          - 19-wordweft
+          - 20-dreadkeep
+          - 21-ricochet-radio
+          - 22-brine-and-brass
+          - 23-vellum-oath
+          - 24-switchback-links
+      deploy:
+        description: 'Deploy to Cloudflare after verification (main only)'
+        type: boolean
+        required: false
+        default: false
   workflow_call:
     inputs:
       game:

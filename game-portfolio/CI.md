@@ -1,6 +1,6 @@
 # Continuous integration and manual releases
 
-Every registered game has `.github/workflows/<game-slug>.yml`. Push and pull-request path filters contain exactly `game-portfolio/games/<game-slug>/**`. The shared `_game-ci.yml` runs only when called. `repository-policy.yml` tests shared scripts, ignore rules, action pins and workflow contracts. Shared workflow/tooling changes require manually verifying the affected games; they deliberately do not broaden game path filters.
+Every registered game has `.github/workflows/<game-slug>.yml`. Push and pull-request path filters contain exactly `game-portfolio/games/<game-slug>/**`. The shared `_game-ci.yml` also has a manual game-selection entry point. `repository-policy.yml` tests shared scripts, ignore rules, action pins and workflow contracts. Shared workflow/tooling changes require manually verifying the affected games; they deliberately do not broaden game path filters.
 
 ## Verify
 
@@ -27,6 +27,12 @@ node tools/game-workflows.mjs
 ```
 
 `node tools/game-workflows.mjs --write` regenerates wrappers after adding manifest entries. Each new game must own a package/lockfile, tests and Wrangler config, and pass the same gates.
+
+## Where the Run workflow button lives
+
+Open [Deploy or verify one game](https://github.com/rotsj/game-studio/actions/workflows/_game-ci.yml) in Actions, then choose **Run workflow**. Select **main**, choose a game, and enable **deploy** when you want to publish it. Leaving deploy unchecked runs verification only. The numbered game workflows still offer their own manual deploy checkbox.
+
+Previously the shared workflow had only `workflow_call`, so GitHub did not show a Run workflow button on that entry. It now also declares `workflow_dispatch`; the game dropdown is generated from `games.json` to stay current.
 
 ## Deploy one game
 

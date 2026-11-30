@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { format } from 'prettier';
-import { workflowFor } from './game-workflows.mjs';
+import { workflowFor, manualTriggerFor } from './game-workflows.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const workflowDir = path.join(root, '.github', 'workflows');
@@ -76,4 +76,15 @@ test('reusable job pins actions, avoids package caches, and gates Cloudflare on 
   assert.ok(refs.length > 0, 'reusable workflow must use pinned GitHub actions');
   for (const { action, ref } of refs)
     assert.match(ref, /^[a-f0-9]{40}$/, `${action} must be pinned by full commit SHA`);
+});
+
+
+test('shared entry exposes a manual game dropdown with deployment off by default', () => {
+  const source = readWorkflow('_game-ci.yml');
+  assert.ok(source.includes(manualTriggerFor(games)));
+  assert.match(source, /workflow_dispatch:[\s\S]*?game:[\s\S]*?type: choice/);
+  assert.match(source, /workflow_dispatch:[\s\S]*?deploy:[\s\S]*?default: false/);
+  assert.match(source, /workflow_call:/);
+  const choices = [...source.matchAll(/^          - (\d\d-[a-z-]+)$/gm)].map(m=>m[1]);
+  assert.deepEqual(choices, games.map(g=>g.slug));
 });
