@@ -15,7 +15,13 @@ The two complete distributions are approximately 45 KB and 47 KB respectively. E
 
 The shared workflow now has `workflow_dispatch` as well as `workflow_call`. Its **Run workflow** control accepts a game choice and a `deploy` checkbox that defaults to false. A hosted manual verification on commit `0abebedf5d107a3e64a878458208a59a697ed4f6` succeeded with deployment skipped: [run 46508853314](https://github.com/rotsj/game-studio/actions/runs/46508853314).
 
-The chooser and per-game wrappers now include all 26 games. New-game hosted CI is being verified before delivery. No deployment was triggered.
+The chooser and per-game wrappers now include all 26 games. Hosted CI passed on source commit `fb0bfe12717a39f1b60ee5d991ebb744522ad745`:
+
+- [Velvet Vault — run 46514895348](https://github.com/rotsj/game-studio/actions/runs/46514895348): 6 rules/session tests and 22 Chromium/WebKit checks; deployment skipped.
+- [Ember Choir — run 46514895698](https://github.com/rotsj/game-studio/actions/runs/46514895698): 11 rules/policy tests and 22 Chromium/WebKit checks; deployment skipped.
+- [Repository policy — run 46514895345](https://github.com/rotsj/game-studio/actions/runs/46514895345): 50 tooling checks passed.
+
+The final API/source audit found 26/26 game directories identical to their latest successful hosted run, all 26 deployment jobs skipped, and repository-wide GitHub Actions artifact count zero. The 27 ignore files match, and no generated output is tracked. No deployment was triggered.
 
 ## Evidence boundaries
 

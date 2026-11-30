@@ -30,3 +30,15 @@ Cloudflare jobs follow Munchies' verify-before-release/current-main pattern and 
 | 24 — Switchback Links | [Passed](https://github.com/rotsj/game-studio/actions/runs/46502942848); deploy skipped |
 
 Final audit passed: all 24 game directories match their latest successful hosted run, all 24 deployment jobs were skipped, repository policy passed, and repository-wide GitHub Actions artifact count is zero. No generated output is tracked. [Volume III's quality report](VOLUME-THREE-QUALITY-REPORT.md) records references, content, actual playthroughs, limitations and size/performance measurements.
+
+
+## Volume Four and manual trigger — completed
+
+The shared deployment workflow now exposes a manual game selector through `workflow_dispatch`, retaining reusable `workflow_call` behavior. The verification-only manual run passed with deployment skipped: [46508853314](https://github.com/rotsj/game-studio/actions/runs/46508853314).
+
+| Additional game | Hosted CI |
+| --- | --- |
+| 25 — Velvet Vault | [Passed](https://github.com/rotsj/game-studio/actions/runs/46514895348); deploy skipped |
+| 26 — Ember Choir | [Passed](https://github.com/rotsj/game-studio/actions/runs/46514895698); deploy skipped |
+
+Final audit on source commit `fb0bfe12717a39f1b60ee5d991ebb744522ad745`: all 26 game directories match their latest successful hosted run; all deployment jobs skipped; repository policy passed; zero GitHub Actions artifacts. Both new games have complete Chromium/WebKit playthroughs and offline/update checks. [Volume Four quality report](VOLUME-FOUR-QUALITY-REPORT.md) records content, decision-policy evidence and verification limits.
