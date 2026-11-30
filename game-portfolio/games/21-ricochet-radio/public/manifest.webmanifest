@@ -1,0 +1,26 @@
+{
+  "id": "/ricochet-radio",
+  "name": "Ricochet Radio",
+  "short_name": "Radio",
+  "description": "An original offline signal-routing pinball campaign.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5e8bb",
+  "theme_color": "#062d3b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

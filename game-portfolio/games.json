@@ -140,6 +140,13 @@
     "foreground": "#ca55df"
   },
   {
+    "slug": "21-ricochet-radio",
+    "name": "Ricochet Radio",
+    "port": 4330,
+    "background": "#f5e8bb",
+    "foreground": "#ef5139"
+  },
+  {
     "slug": "22-brine-and-brass",
     "name": "Brine & Brass",
     "port": 4331,
