@@ -2,6 +2,10 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { campaignRoutes as routes, memoryRoutes as memories } from './routes';
 
+// Long functional campaigns use one backing pixel per CSS pixel on software
+// graphics CI. The separate smoke/layout/interaction suites still exercise 2×.
+test.use({ deviceScaleFactor: process.env.CI ? 1 : 2 });
+
 const rooms = JSON.parse(readFileSync('src/rooms.json', 'utf8'));
 import {
   newGame,
@@ -59,12 +63,16 @@ test('actual controls escapeall60rooms, persist campaign completion, then recove
   // on Linux CI. Chromium needs additional headroom but every control action
   // is individually bounded, so a stalled button fails with room/action detail.
   test.setTimeout(420000);
+  console.log(
+    `[campaign] ${info.project.name} ${process.env.CI ? '1× software-rendered CI' : '2× local'}; all 60 rooms plus earned workshop memories`,
+  );
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await begin(page);
   for (let id = 0; id < 60; id++) {
-    if (id % 10 === 0) console.log(`[campaign] ${info.project.name} begins wing ${Math.floor(id / 10) + 1}`);
+    if (id % 10 === 0)
+      console.log(`[campaign] ${info.project.name} begins wing ${Math.floor(id / 10) + 1}`);
     await follow(page, routes[id].solution, `wing ${Math.floor(id / 10) + 1}, room ${id + 1}`);
     const saved = await read(page);
     expect(saved.run.room.id).toBe(id);
@@ -77,7 +85,8 @@ test('actual controls escapeall60rooms, persist campaign completion, then recove
         fullPage: true,
       });
     if (id < 59) await page.getByTestId('next-room').click({ timeout: ACTION_TIMEOUT_MS });
-    if (id % 10 === 9) console.log(`[campaign] ${info.project.name} completed wing ${Math.floor(id / 10) + 1}`);
+    if (id % 10 === 9)
+      console.log(`[campaign] ${info.project.name} completed wing ${Math.floor(id / 10) + 1}`);
   }
   expect((await read(page)).unlocked).toBe(59);
   expect((await read(page)).escapes).toBe(60);

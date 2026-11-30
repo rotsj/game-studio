@@ -14,6 +14,8 @@ gh run view <run-id> --log-failed
 
 Each clean Ubuntu runner uses Node 26.13.0 and the game's lockfile, then runs lint, typecheck, unit/content tests, production build and real touch-browser tests in Chromium and WebKit. Browser coverage includes gameplay/progression, persistence, portrait layouts, offline loading and service-worker updates. A failed gate prevents deployment. Tests emit console logs; temporary screenshots/reports remain on the runner and disappear with it.
 
+The long Mothline and Clockwork House campaign suites use 1× backing resolution on CI's software graphics runners while preserving the 440×956 CSS viewport, both browser engines, every real input and all campaign assertions. Their separate smoke, portrait-layout and interaction suites retain 2× high-DPI coverage. This avoids thousands of accelerated-clock frames or an entire 60-room campaign saturating software rasterization; it does not change the shipped games. Local default runs remain 2×. Per-wave/wing console diagnostics identify slow advances or stuck controls without uploaded traces.
+
 Local shared checks:
 
 ```sh
