@@ -138,5 +138,12 @@
     "port": 4329,
     "background": "#201234",
     "foreground": "#ca55df"
+  },
+  {
+    "slug": "23-vellum-oath",
+    "name": "Vellum Oath",
+    "port": 4332,
+    "background": "#102d30",
+    "foreground": "#ee5138"
   }
 ]

@@ -1,0 +1,7 @@
+# Original rival atlas
+
+Shipped file: `public/oath-houses.webp` (four columns × two rows). Generated original PNG was converted to WebP quality 82 for the installed asset cache. Source icon: `public/icon.svg`; PNG app icons are intentional source assets.
+
+Image-generation prompt:
+
+> Use case: stylized-concept. Asset type: a single 4-column by 2-row illustrated enemy portrait atlas for the original portrait card-combat game Vellum Oath. Exactly eight equally sized rectangular cells, no spacing, each portrait fully inside its cell. Original folklore rivals in reading order: a bronze stag magistrate with scroll antlers; a red fox duelist wearing vermilion lacquer; an owl archivist with ivory paper wings; a jade serpent alchemist; an armored tortoise sentinel with brass seal; a white moth oracle with ink eyes; a scarlet crane executioner carrying a long folded-paper blade; a regal black lion whose mane is made of golden calligraphy ribbons. Painted premium indie card-game illustration, bold angular silhouettes, ink outlines, expressive faces, layered screenprint texture, strong lighting, richly detailed but readable at small sizes. Palette dominated by saturated vermilion, deep jade, ivory and wax gold, black-blue shadows; each cell has a distinct richly colored atmospheric backdrop. Tight head-and-shoulders framing. Consistent art direction, visually sophisticated. No text, numbers, logos, UI borders or watermarks. This is original game artwork, not a mockup.
