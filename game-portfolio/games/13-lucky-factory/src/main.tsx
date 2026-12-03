@@ -168,9 +168,8 @@ function App() {
           </h1>
           <div className="cabinet-art" dangerouslySetInnerHTML={{ __html: cabinet }} />
           <p className="tagline">
-            Make a little luck.
-            <br />
-            Build a ridiculous machine.
+            Choose parts and run your factory. Earn enough coins to fill each contract before the
+            deadline.
           </p>
           {r && (
             <button data-testid="continue" className="primary" onClick={() => go('game')}>
@@ -178,7 +177,7 @@ function App() {
             </button>
           )}
           <button data-testid="new-game" className="lime" onClick={() => start()}>
-            Open the factory <b>↗</b>
+            Start a factory <b>↗</b>
           </button>
           <div className="duo">
             <button onClick={() => start('daily')}>Daily shift</button>

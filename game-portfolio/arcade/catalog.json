@@ -1,0 +1,198 @@
+[
+  {
+    "slug": "01-tideglass",
+    "genre": "Pipe puzzle",
+    "category": "Think",
+    "description": "Turn the pipe tiles to connect the water supply to every harbour and island.",
+    "art": "tide"
+  },
+  {
+    "slug": "02-kilnkeeper",
+    "genre": "Pottery workshop",
+    "category": "Build",
+    "description": "Make pottery to fill customer orders. Choose what to craft and manage your clay, fuel and kiln heat.",
+    "art": "kiln"
+  },
+  {
+    "slug": "03-rookwake",
+    "genre": "Chess rescue puzzle",
+    "category": "Think",
+    "description": "Move your rook to rescue lanterns and cargo before the storm catches up. Every move counts.",
+    "art": "rook"
+  },
+  {
+    "slug": "04-bramble-atlas",
+    "genre": "Card adventure",
+    "category": "Build",
+    "description": "Choose cards to explore the forest, fight enemies and defeat the guardians. Build a stronger deck as you go.",
+    "art": "bramble"
+  },
+  {
+    "slug": "05-countercurrent",
+    "genre": "Boat racing",
+    "category": "Move",
+    "description": "Steer your boat through the river gates. Ride the fast water and avoid crashes to reach the finish.",
+    "art": "current"
+  },
+  {
+    "slug": "06-bellwether",
+    "genre": "Rhythm and memory",
+    "category": "Move",
+    "description": "Listen to a short bell tune, then tap it back. Match the notes and timing to clear each stage.",
+    "art": "bell"
+  },
+  {
+    "slug": "07-mothline",
+    "genre": "Garden defense",
+    "category": "Build",
+    "description": "Place lamps beside the path to stop moths reaching your garden gate. Build, upgrade, then start the next wave.",
+    "art": "moth"
+  },
+  {
+    "slug": "08-cairnfall",
+    "genre": "Stacking puzzle",
+    "category": "Think",
+    "description": "Aim and drop stones to build a stable stack. Keep it balanced while reaching the level’s target.",
+    "art": "cairn"
+  },
+  {
+    "slug": "09-the-ninth-seal",
+    "genre": "Detective mystery",
+    "category": "Story",
+    "description": "Read the records, compare clues and choose three correct conclusions to solve each case.",
+    "art": "seal"
+  },
+  {
+    "slug": "10-foldgarden",
+    "genre": "Garden puzzle",
+    "category": "Think",
+    "description": "Turn bridges and raise platforms to guide a seed through the garden and wake every tree.",
+    "art": "fold"
+  },
+  {
+    "slug": "11-redline-descent",
+    "genre": "Action platformer",
+    "category": "Move",
+    "description": "Steer and shoot your way down a dangerous shaft. Land to reload, avoid enemies and keep descending.",
+    "art": "redline"
+  },
+  {
+    "slug": "12-ashen-expedition",
+    "genre": "Dungeon adventure",
+    "category": "Adventure",
+    "description": "Explore a dungeon one turn at a time. Fight monsters, find supplies and keep enough food and light to survive.",
+    "art": "ashen"
+  },
+  {
+    "slug": "13-lucky-factory",
+    "genre": "Factory builder",
+    "category": "Build",
+    "description": "Choose parts for your factory and run production. Earn enough to fill each contract before the deadline.",
+    "art": "factory"
+  },
+  {
+    "slug": "14-crown-and-consequence",
+    "genre": "Kingdom choices",
+    "category": "Story",
+    "description": "Answer requests as the ruler of a kingdom. Balance money, public support and rival groups to keep your dynasty alive.",
+    "art": "crown"
+  },
+  {
+    "slug": "15-corebound",
+    "genre": "Brick-breaking puzzle",
+    "category": "Think",
+    "description": "Aim a volley of bouncing balls to break through rock. Reach the buried core before you run out of shots.",
+    "art": "core"
+  },
+  {
+    "slug": "16-tint-tactics",
+    "genre": "Colour tile puzzle",
+    "category": "Think",
+    "description": "Slide and combine coloured tiles to meet each board’s target. Plan around tiles that cannot move.",
+    "art": "tint"
+  },
+  {
+    "slug": "17-sunward-city",
+    "genre": "City builder",
+    "category": "Build",
+    "description": "Lay roads, build homes and add services. Keep your city supplied with power while staying within budget.",
+    "art": "sunward"
+  },
+  {
+    "slug": "18-clockwork-house",
+    "genre": "Stealth puzzle",
+    "category": "Adventure",
+    "description": "Move through guarded rooms one step at a time. Watch the patrols, use switches and find a safe way out.",
+    "art": "clock"
+  },
+  {
+    "slug": "19-wordweft",
+    "genre": "Word puzzle",
+    "category": "Think",
+    "description": "Fit words into a crossing grid using the available letters. Check both directions to finish the puzzle.",
+    "art": "word"
+  },
+  {
+    "slug": "20-dreadkeep",
+    "genre": "Castle defense",
+    "category": "Build",
+    "description": "Place traps in castle rooms. Spend fear wisely and stop heroes escaping with your captive.",
+    "art": "dread"
+  },
+  {
+    "slug": "21-ricochet-radio",
+    "genre": "Pinball",
+    "category": "Move",
+    "description": "Launch a ball and use the flippers to hit the numbered targets in order. Complete the mission before losing your balls.",
+    "art": "radio"
+  },
+  {
+    "slug": "22-brine-and-brass",
+    "genre": "Fishing and salvage",
+    "category": "Adventure",
+    "description": "Steer your hook to catch a haul, then reel it in carefully. Too much tension can snap the line.",
+    "art": "brine"
+  },
+  {
+    "slug": "23-vellum-oath",
+    "genre": "Card duels",
+    "category": "Adventure",
+    "description": "Play cards to attack and defend. Keep or break your promises to change how each duel plays out.",
+    "art": "vellum"
+  },
+  {
+    "slug": "24-switchback-links",
+    "genre": "Mini golf",
+    "category": "Move",
+    "description": "Aim for the cup, choose a shot and set its power. Allow for slopes and wind, and stay out of the water.",
+    "art": "links"
+  },
+  {
+    "slug": "25-velvet-vault",
+    "genre": "Dice puzzle",
+    "category": "Think",
+    "description": "Keep useful dice and reroll the rest to match a target. Clear the case before too many misses get you caught.",
+    "art": "vault"
+  },
+  {
+    "slug": "26-ember-choir",
+    "genre": "Match-and-chain puzzle",
+    "category": "Think",
+    "description": "Link neighbouring creatures of the same colour, then collect the chain. Reach the board’s goal before your moves run out.",
+    "art": "ember"
+  },
+  {
+    "slug": "27-junction-bloom",
+    "genre": "Train puzzle",
+    "category": "Think",
+    "description": "Set the track switches and send trains to their stops. Watch for freight and finish the route on time.",
+    "art": "junction"
+  },
+  {
+    "slug": "28-saffron-shift",
+    "genre": "Cooking strategy",
+    "category": "Build",
+    "description": "Cook orders on the grill, in the oven and in the pot. Time your dishes so customers get fed before food burns.",
+    "art": "saffron"
+  }
+]

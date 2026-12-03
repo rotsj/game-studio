@@ -155,12 +155,15 @@
       <div class="edition">A CHRONICLE OF TWELVE PROMISES</div>
       <h1>CROWN<span>&amp;</span>CONSEQUENCE</h1>
       <div class="city-art">{@html crown}</div>
-      <p class="tagline">The throne is temporary.<br />The city remembers.</p>
+      <p class="tagline">
+        Answer requests as ruler of a kingdom. Balance money, public support and rival groups to
+        keep your dynasty alive.
+      </p>
       <div class="menu-actions">
         {#if run}<button class="primary" data-testid="continue" onclick={resume}>
             Continue the dynasty <small>Year {run.year} · {ERAS[run.era].name}</small>
           </button>{/if}<button class:primary={!run} data-testid="new-game" onclick={() => start()}>
-          Take the crown <span>↗</span>
+          Start ruling <span>↗</span>
         </button>
         <div class="duo">
           <button onclick={() => start('daily')}>Today’s throne</button><button

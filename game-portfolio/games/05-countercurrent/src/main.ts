@@ -1,6 +1,7 @@
 import './style.css';
 import { initial, step, courses, hulls, medal, validRace, type Hull, type Race } from './rules';
 import { River } from './river';
+import { CanvasRiver } from './canvas-river';
 import {
   Sound,
   defaultAudio,
@@ -68,7 +69,7 @@ let selected = save.unlocked,
   selectedHull: Hull = 'drifter',
   steer = 0,
   target: number | null = null,
-  river: River | null = null,
+  river: (River | CanvasRiver) | null = null,
   raf = 0,
   last = 0,
   acc = 0,
@@ -108,7 +109,7 @@ function render() {
   app.className = save.settings.reducedMotion ? 'reduced' : '';
   if (screen === 'menu') {
     sound.stop();
-    app.innerHTML = `<main class="shell cover">${header('HYDROFOIL / STREET LEAGUE', '<button data-testid="settings" class="icon" aria-label="Settings">☷</button>')}<div class="headline"><p class="micro">WAKE. STEEL. VELOCITY.</p><h1>Counter<br>current<span>™</span></h1></div>${coverArt()}<div class="course-select"><div><span class="micro">HEAT ${String(selected + 1).padStart(2, '0')} / ${courses.length} · ${courses[selected].grammar.toUpperCase()}</span><h2>${courses[selected].name}</h2></div><div class="selectors">${courses.map((_, i) => `<button data-course="${i}" ${i > save.unlocked ? 'disabled' : ''} class="${selected === i ? 'selected' : ''}" aria-label="Course ${i + 1}">${i + 1}</button>`).join('')}</div><p>${courses[selected].subtitle}</p><div class="hulls">${(Object.keys(hulls) as Hull[]).map((h) => `<button data-hull="${h}" class="${selectedHull === h ? 'selected' : ''}"><b>${hulls[h].label}</b><small>${hulls[h].detail}</small></button>`).join('')}</div><button data-testid="new-game" class="primary">Launch the foil</button>${save.race?.status === 'race' ? '<button data-testid="continue" class="secondary">Resume this run</button>' : ''}<div class="links"><button data-action="daily">Seeded night heat</button><button data-testid="credits">Crew ledger</button></div><p class="micro records">${save.medals.reduce((a, b) => a + b, 0)} / ${courses.length * 3} medals · ${save.runs} launches${save.best[selected] ? ` · best ${save.best[selected].toFixed(1)}s` : ''}</p></div></main>`;
+    app.innerHTML = `<main class="shell cover">${header('HYDROFOIL / STREET LEAGUE', '<button data-testid="settings" class="icon" aria-label="Settings">☷</button>')}<div class="headline"><p class="micro">WAKE. STEEL. VELOCITY.</p><h1>Counter<br>current<span>™</span></h1></div>${coverArt()}<div class="course-select"><div><span class="micro">HEAT ${String(selected + 1).padStart(2, '0')} / ${courses.length} · ${courses[selected].grammar.toUpperCase()}</span><h2>${courses[selected].name}</h2></div><div class="selectors">${courses.map((_, i) => `<button data-course="${i}" ${i > save.unlocked ? 'disabled' : ''} class="${selected === i ? 'selected' : ''}" aria-label="Course ${i + 1}">${i + 1}</button>`).join('')}</div><p>Steer through the river gates and reach the finish without wrecking your boat.</p><p>${courses[selected].subtitle}</p><div class="hulls">${(Object.keys(hulls) as Hull[]).map((h) => `<button data-hull="${h}" class="${selectedHull === h ? 'selected' : ''}"><b>${hulls[h].label}</b><small>${hulls[h].detail}</small></button>`).join('')}</div><button data-testid="new-game" class="primary">Start the race</button>${save.race?.status === 'race' ? '<button data-testid="continue" class="secondary">Resume this run</button>' : ''}<div class="links"><button data-action="daily">Daily race</button><button data-testid="credits">How to play & credits</button></div><p class="micro records">${save.medals.reduce((a, b) => a + b, 0)} / ${courses.length * 3} medals · ${save.runs} launches${save.best[selected] ? ` · best ${save.best[selected].toFixed(1)}s` : ''}</p></div></main>`;
   } else if (screen === 'settings') {
     app.innerHTML = `<main class="shell settings">${header('HELM SETTINGS')}<h1>Find your<br>frequency.</h1><label>Current drone<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Hull signals<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label><label>Low render resolution<input data-setting="low" type="checkbox" ${save.low ? 'checked' : ''}></label><p>Drag in the rudder zone, or hold the port and starboard controls. The pale seam builds speed. Missing gates affects your qualification.</p><button data-testid="back" class="primary">Back to the helm</button></main>`;
   } else if (screen === 'credits') {
@@ -120,9 +121,7 @@ function render() {
     try {
       river = new River(app.querySelector('#world')!, r, save.low);
     } catch {
-      app.querySelector('#world')!.innerHTML =
-        '<p class="webgl-error">This course needs WebGL graphics. Enable hardware acceleration and reload to sail.</p>';
-      screen = 'pause';
+      river = new CanvasRiver(app.querySelector('#world')!, r);
     }
     if (screen === 'tutorial')
       overlay(

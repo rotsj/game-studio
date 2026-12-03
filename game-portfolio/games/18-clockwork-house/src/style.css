@@ -224,6 +224,64 @@ header button {
   touch-action: none;
   outline: none;
 }
+.house-plan {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  padding: 14px;
+  background: #092b31;
+}
+.plan-label,
+.plan-key {
+  margin: 0 0 9px;
+  text-align: center;
+  font: 700 9px/1.4 system-ui;
+  letter-spacing: 1px;
+  color: #d3b35b;
+}
+.plan-key {
+  margin: 9px 0 0;
+  color: #b6c2b3;
+  letter-spacing: 0;
+}
+.room-floors {
+  display: grid;
+  gap: 10px;
+}
+.room-floor {
+  opacity: 0.65;
+}
+.room-floor.current-floor {
+  opacity: 1;
+}
+.room-floor > p {
+  margin: 0 0 4px;
+  text-align: center;
+  font: 700 9px system-ui;
+  color: #d3b35b;
+  letter-spacing: 1px;
+}
+.room-plan {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(28px, 48px));
+  gap: 3px;
+}
+.room-plan span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  font: 700 clamp(14px, 4vw, 22px)/1 system-ui;
+}
+.room-plan .wall {
+  background: #143e45;
+}
+.room-plan .tile {
+  background: #426967;
+  color: #f1d77f;
+}
+.room-plan .sight {
+  background: #8a443d;
+}
 .objective {
   font: 700 12px/1.5 system-ui;
   color: #e0bd69;

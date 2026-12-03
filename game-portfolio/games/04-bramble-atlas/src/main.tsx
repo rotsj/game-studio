@@ -183,9 +183,8 @@ function App() {
         </div>
         <Botanical />
         <p className="intro">
-          Roll the atlas, bend the route,
-          <br />
-          answer every guardian.
+          Choose cards to explore the forest and fight enemies. Build your deck and defeat the
+          guardians to finish the journey.
         </p>
         <div className="style-choice">
           <span className="micro">STARTING FOLIO</span>
@@ -202,7 +201,7 @@ function App() {
           ))}
         </div>
         <button data-testid="new-game" onClick={begin}>
-          Open a new atlas
+          Start a card adventure
         </button>
         {run && !['won', 'lost'].includes(run.phase) && (
           <button

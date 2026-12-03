@@ -1,8 +1,14 @@
 # Small Worlds — twenty-eight independent portrait games
 
+## Play the whole arcade
+
+The [Small Worlds arcade](https://small-worlds-arcade.rogiervdwel.workers.dev) combines all 28 games into one Cloudflare Workers deployment with a visual library, search, categories, saved favorites and recently played games. Each game keeps a separate URL and offline cache. This Worker is the only deployment target; legacy standalone Pages projects can be deleted. Browser saves from those old origins do not migrate automatically.
+
+From `game-portfolio/arcade`, run `npm ci`, then `npm run build` and `npm run dev` for a local preview. The **Small Worlds arcade** workflow automatically deploys relevant commits to `main` after verification; pull requests only run checks. See [the arcade release guide](ARCADE.md) for GitHub secrets and required Cloudflare permissions.
+
 Volume II adds ten complete games (11–20), with distinct App Store category references, original art and separate runtimes. See [the Volume II quality report](VOLUME-TWO-QUALITY-REPORT.md), [current verification status](VOLUME-TWO-STATUS.md) and [reference research](VOLUME-TWO-REFERENCES.md). The [first-volume report](QUALITY-REPORT.md) remains historical evidence for games 01–10; their production source was preserved.
 
-Volume III adds four games (21–24) after all twenty existing game workflows passed. See the [Volume III quality report](VOLUME-THREE-QUALITY-REPORT.md) for content, visual references, actual playthroughs, size and hosted CI. These four games have not been deployed.
+Volume III adds four games (21–24) after all twenty existing game workflows passed. See the [Volume III quality report](VOLUME-THREE-QUALITY-REPORT.md) for content, visual references, actual playthroughs, size and hosted CI. All four are now available in the combined arcade.
 
 Generated screenshots, reports, logs and builds stay local or on the disposable CI runner. They are excluded from Git and are never uploaded as Actions artifacts.
 
@@ -12,18 +18,18 @@ Each URL is an independent PWA. Load online once, then use Safari → Share → 
 
 | Game | Content and replay modes | Play |
 | --- | --- | --- |
-| [Redline Descent](games/11-redline-descent/README.md) | 30 rooms, six guardians, 12 weapons, 24 modules; daily/endless | [Open game](https://small-worlds-redline-descent.pages.dev) |
-| [Ashen Expedition](games/12-ashen-expedition/README.md) | 25 floors, four classes, 48 items, 18 talents; seeded expeditions | [Open game](https://small-worlds-ashen-expedition.pages.dev) |
-| [Lucky Factory](games/13-lucky-factory/README.md) | 72 parts, 40 machines, 20 contracts; 12 charters and endless | [Open game](https://small-worlds-lucky-factory.pages.dev) |
-| [Crown & Consequence](games/14-crown-and-consequence/README.md) | 120 petitions, 12 arcs, 16 legacies; dynasty and daily | [Open game](https://small-worlds-crown-and-consequence.pages.dev) |
-| [Corebound](games/15-corebound/README.md) | 64 sectors, eight planets, 12 upgradeable tools; daily/endless | [Open game](https://small-worlds-corebound.pages.dev) |
-| [Tint Tactics](games/16-tint-tactics/README.md) | 48 contracts, six rule families; three difficulties and endless | [Open game](https://small-worlds-tint-tactics.pages.dev) |
-| [Sunward City](games/17-sunward-city/README.md) | 36 charters, 24 buildings, 12 policies; daily and sandbox | [Open game](https://small-worlds-sunward-city.pages.dev) |
-| [The Clockwork House](games/18-clockwork-house/README.md) | 60 rooms, six wings, five guard behaviors; memory workshop | [Open game](https://small-worlds-clockwork-house.pages.dev) |
-| [Wordweft](games/19-wordweft/README.md) | 120 crossing puzzles, six constraint families; remix/daily/sprint | [Open game](https://small-worlds-wordweft.pages.dev) |
-| [Dreadkeep](games/20-dreadkeep/README.md) | 90 sieges, 36 traps, 144 upgrades, 72 branches; four modes | [Open game](https://small-worlds-dreadkeep.pages.dev) |
+| [Redline Descent](games/11-redline-descent/README.md) | 30 rooms, six guardians, 12 weapons, 24 modules; daily/endless | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/redline-descent/) |
+| [Ashen Expedition](games/12-ashen-expedition/README.md) | 25 floors, four classes, 48 items, 18 talents; seeded expeditions | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/ashen-expedition/) |
+| [Lucky Factory](games/13-lucky-factory/README.md) | 72 parts, 40 machines, 20 contracts; 12 charters and endless | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/lucky-factory/) |
+| [Crown & Consequence](games/14-crown-and-consequence/README.md) | 120 petitions, 12 arcs, 16 legacies; dynasty and daily | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/crown-and-consequence/) |
+| [Corebound](games/15-corebound/README.md) | 64 sectors, eight planets, 12 upgradeable tools; daily/endless | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/corebound/) |
+| [Tint Tactics](games/16-tint-tactics/README.md) | 48 contracts, six rule families; three difficulties and endless | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/tint-tactics/) |
+| [Sunward City](games/17-sunward-city/README.md) | 36 charters, 24 buildings, 12 policies; daily and sandbox | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/sunward-city/) |
+| [The Clockwork House](games/18-clockwork-house/README.md) | 60 rooms, six wings, five guard behaviors; memory workshop | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/clockwork-house/) |
+| [Wordweft](games/19-wordweft/README.md) | 120 crossing puzzles, six constraint families; remix/daily/sprint | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/wordweft/) |
+| [Dreadkeep](games/20-dreadkeep/README.md) | 90 sieges, 36 traps, 144 upgrades, 72 branches; four modes | [Open game](https://small-worlds-arcade.rogiervdwel.workers.dev/games/dreadkeep/) |
 
-## Volume III — ready for individual deployment
+## Volume III
 
 | Game | Content and replay modes |
 | --- | --- |
@@ -52,7 +58,7 @@ See the [Volume V quality report](VOLUME-FIVE-QUALITY-REPORT.md) for verified co
 
 ## Develop one game
 
-Every directory owns its package, lockfile, renderer, rules, assets, sound, save format, tests, worker and deployment configuration. No launcher or common runtime is required. Use Node 26.13.0 (the CI version).
+Every directory owns its package, lockfile, renderer, rules, assets, sound, save format and tests. The arcade owns the combined Worker deployment; use Node 26.13.0 (the CI version).
 
 ```sh
 cd game-portfolio/games/20-dreadkeep
@@ -113,8 +119,6 @@ The strict type/unused-symbol checks are the lint gate. Svelte also runs its tem
 
 Workers verify cached assets against build hashes, repair missing or corrupt entries online and normalize redirected HTML for offline navigation. Updates wait until old clients close; they do not force a gameplay reload or delete saves. Storage denial keeps an in-memory game playable.
 
-Each game has its own [GitHub Actions workflow](../.github/workflows), triggered only by changes inside that game's directory. Verification covers locked installation, lint, types, unit/content checks, production build and Chromium/WebKit touch playtests. The separate repository policy workflow checks shared tooling, ignore rules and workflow definitions. See [CI and manual deployment](CI.md) for commands and release gates.
+Each game has its own [GitHub Actions workflow](../.github/workflows), triggered only by changes inside that game's directory. These workflows verify locked installation, lint, types, unit/content checks, production build and Chromium/WebKit touch playtests; they do not publish. The separate repository policy workflow checks shared tooling, ignore rules and workflow definitions. The combined arcade workflow is the only release path and automatically deploys verified relevant `main` commits. See [CI](CI.md) and [the arcade guide](ARCADE.md) for release gates.
 
-Deployment requires manually running the individual game's workflow on `main` with `deploy=true`. Verification runs first; the deployment job independently rebuilds and retests the same commit, checks it is still current on `main`, deploys with pinned Wrangler and verifies the published build/worker bytes. Ordinary pushes, pull requests and default manual runs never deploy. No GitHub Actions artifacts are created.
-
-Existing projects deploy with `npm run deploy -- --project-name <name> --branch main`. Wrangler 4.169.1 requires `--force` on the initial `pages project create` to retain Pages rather than delegating to Workers; subsequent commands do not need it. Dreadkeep additionally owns a Pages Function and KV binding for its replay-verified daily scorebook; [deployment details](games/20-dreadkeep/DEPLOYMENT.md) explain that boundary. All gameplay remains offline-capable.
+Dreadkeep's replay-verified daily scorebook continues to use the existing `LEADERBOARD` KV namespace through the combined Worker. Deleting obsolete Pages projects must preserve that namespace and its Worker binding. All gameplay remains offline-capable, and no GitHub Actions artifacts are created.

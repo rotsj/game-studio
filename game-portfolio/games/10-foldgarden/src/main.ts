@@ -93,6 +93,14 @@ let screen: Screen = 'menu',
   visited: number[] = [],
   message = '';
 const persist = () => writeStored('foldgarden-save', save);
+const webglAvailable = () => {
+  const canvas = document.createElement('canvas');
+  try {
+    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
 function header(play = false) {
   return `<header><button class="wordmark" data-action="menu" aria-label="Foldgarden home">f<span>g</span>✦</button><span class="micro">${play ? 'GARDEN ' + String(save.garden!.level + 1).padStart(2, '0') : 'FORTY-EIGHT FLOATING WORLDS'}</span><button data-testid="${play ? 'pause' : 'settings'}" class="icon" aria-label="${play ? 'Pause' : 'Settings'}">${play ? 'Ⅱ' : '☷'}</button></header>`;
 }
@@ -166,7 +174,7 @@ function render() {
   document.body.style.background = p.sky;
   if (screen === 'menu') {
     sound.stop();
-    app.innerHTML = `<main class="shell cover">${header()}<div class="cover-title"><p class="micro">THE ART OF FINDING A WAY</p><h1>FOLD<span>GARDEN</span></h1></div>${art()}<section class="chapter"><nav class="chapter-tabs" aria-label="Chapters">${chapters.map((_, i) => `<button data-chapter="${i}" class="${chapter === i ? 'selected' : ''}" aria-label="Chapter ${i + 1}">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</button>`).join('')}</nav><p class="micro">CHAPTER ${chapter + 1}</p><h2>${p.name}</h2><p class="chapter-rule">${p.rule}</p><div class="gardens">${Array.from(
+    app.innerHTML = `<main class="shell cover">${header()}<div class="cover-title"><p class="micro">THE ART OF FINDING A WAY</p><h1>FOLD<span>GARDEN</span></h1></div>${art()}<section class="chapter"><nav class="chapter-tabs" aria-label="Chapters">${chapters.map((_, i) => `<button data-chapter="${i}" class="${chapter === i ? 'selected' : ''}" aria-label="Chapter ${i + 1}">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</button>`).join('')}</nav><p class="micro">CHAPTER ${chapter + 1}</p><h2>${p.name}</h2><p>Turn bridges and raise platforms to guide a seed to every tree.</p><p class="chapter-rule">${p.rule}</p><div class="gardens">${Array.from(
       { length: 8 },
       (_, j) => {
         const i = chapter * 8 + j;
@@ -174,32 +182,34 @@ function render() {
       },
     ).join(
       '',
-    )}</div><button data-testid="new-game" class="primary" ${level > save.unlocked ? 'disabled' : ''}>Enter garden ${level + 1} <span>↗</span></button>${save.garden?.status === 'playing' ? '<button data-testid="continue" class="secondary">Return to your arrangement</button>' : ''}<div class="links"><button data-action="daily">Daily constellation</button><button data-action="remix">Remix chapter</button><button data-testid="credits">About</button></div><p class="micro tally">${save.medals.filter((n) => n > 0).length} / ${GARDENS} GARDENS RESTORED</p></section></main>`;
+    )}</div><button data-testid="new-game" class="primary" ${level > save.unlocked ? 'disabled' : ''}>Play garden ${level + 1} <span>↗</span></button>${save.garden?.status === 'playing' ? '<button data-testid="continue" class="secondary">Return to your arrangement</button>' : ''}<div class="links"><button data-action="daily">Daily puzzle</button><button data-action="remix">Remix chapter</button><button data-testid="credits">About</button></div><p class="micro tally">${save.medals.filter((n) => n > 0).length} / ${GARDENS} GARDENS RESTORED</p></section></main>`;
   } else if (screen === 'settings' || screen === 'credits') {
     app.innerHTML = `<main class="shell sheet">${header()}<p class="micro">${screen === 'settings' ? 'YOUR POINT OF VIEW' : 'FOLDGARDEN'}</p><h1>${screen === 'settings' ? 'Make space.' : 'Impossible paths.'}</h1>${screen === 'settings' ? `<label>Garden music<input type="checkbox" data-testid="music" ${save.settings.music ? 'checked' : ''}></label><label>Stone sounds<input type="checkbox" data-testid="sfx" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input type="checkbox" data-setting="reducedMotion" ${save.settings.reducedMotion ? 'checked' : ''}></label><label>Lower render resolution<input type="checkbox" data-setting="lowQuality" ${save.lowQuality ? 'checked' : ''}></label><p>The world renders when you make a move. There is no clock to race.</p>` : '<p>Forty-eight gardens in six constellations. Portals bend the route, runes open gates, lifts change the terrain and paired hinges share each turn.</p><p>Original architecture, puzzles and sound. The violet, coral and sunlit chapter palettes take inspiration from Monument Valley 2’s App Store screenshots.</p><p>Remix unlocked chapters for fresh seeded arrangements, or return for a daily constellation.</p>'}<button data-testid="back" class="primary">Return</button></main>`;
   } else {
     const g = save.garden!;
     app.innerHTML = `<main class="shell game">${header(true)}<div class="level-title"><p class="micro">${g.daily ? 'A NEW CONSTELLATION' : 'CHAPTER ' + (Math.floor(g.level / 8) + 1)}</p><h2>${p.name}</h2></div><div class="status"><span><b>${g.budget - g.moves}</b> turns</span><span><b>${g.attempts}</b> seeds</span><span><b>${g.trees.filter((i) => visited.includes(i)).length}/${g.trees.length}</b> trees</span></div><div class="scene"><canvas data-testid="game-board" aria-label="Floating terraces; tap a terrace to select it"></canvas><div class="camera"><button data-action="camera-left" aria-label="View from left">↶</button><span class="micro">VIEW ${angle + 1}</span><button data-action="camera-right" aria-label="View from right">↷</button></div></div><div class="terrace-strip" aria-label="Select a terrace">${g.directions.map((d, i) => `<button data-terrace="${i}" class="${selected === i ? 'selected' : ''} ${g.trees.includes(i) ? 'tree' : ''}" aria-label="Terrace ${i + 1}: ${special(g, i)}, height ${g.heights[i]}, ${['north', 'east', 'south', 'west'][d]}">${i === g.start ? '●' : i === g.end ? '◎' : g.trees.includes(i) ? '♣' : i + 1}<small>${['↑', '→', '↓', '←'][d]}</small></button>`).join('')}</div><div class="selected-terrace"><span>Terrace ${selected + 1}<small>Height ${g.heights[selected]} · ${g.locked[selected] ? 'fixed' : ['north', 'east', 'south', 'west'][g.directions[selected]]}</small><small>${special(g, selected) || 'Bridge'}</small></span><button data-action="turn" ${g.locked[selected] || g.status !== 'playing' ? 'disabled' : ''}>Turn ↻</button>${g.lifts.includes(selected) ? `<button data-action="lift" ${g.status !== 'playing' ? 'disabled' : ''}>Raise ↥</button>` : ''}</div><p class="feedback" role="status">${message}</p><button data-action="release" class="primary" ${g.status !== 'playing' ? 'disabled' : ''}>Let the seed walk <span>✦</span></button><p class="micro guide">${p.rule}</p></main>`;
-    if (screen !== 'tutorial')
-      try {
-        view = new GardenView(
-          app.querySelector('canvas')!,
-          g,
-          selected,
-          angle,
-          (i) => {
-            if (screen === 'play' && g.status === 'playing') {
-              selected = i;
-              render();
-            }
-          },
-          save.lowQuality,
-          visited,
-        );
-      } catch {
+    if (screen !== 'tutorial') {
+      if (webglAvailable())
+        try {
+          view = new GardenView(
+            app.querySelector('canvas')!,
+            g,
+            selected,
+            angle,
+            (i) => {
+              if (screen === 'play' && g.status === 'playing') {
+                selected = i;
+                render();
+              }
+            },
+            save.lowQuality,
+            visited,
+          );
+        } catch {}
+      if (!view)
         app.querySelector('.scene')!.innerHTML =
           `<div data-testid="game-board" class="fallback"><p>Use the terrace plan. Blue arches travel IN → OUT; runes unlock matching gates.</p><div class="plan" style="grid-template-columns:repeat(${g.size},1fr)">${g.directions.map((d, i) => `<button data-terrace="${i}" class="${i === selected ? 'selected' : ''}" aria-label="Terrace ${i + 1}">${['↑', '→', '↓', '←'][d]}<small>${i + 1} · H${g.heights[i]}</small><small>${special(g, i)}</small></button>`).join('')}</div></div>`;
-      }
+    }
     if (screen === 'tutorial')
       overlay(
         `<p class="micro">YOUR FIRST SMALL TURN</p><h2>Find a way<br>through the sky.</h2><p>Touch a terrace, then turn its bridge. The gold seed follows the arrows, waking every tree before coming home.</p><p>It can climb one height step. Later chapters introduce blue portals, numbered runes and gates, lifts and linked hinges.</p><button class="lesson" data-action="lesson" aria-label="Turn practice bridge">↱</button><button data-testid="tutorial-start" class="primary" disabled>Try a bridge first</button>`,

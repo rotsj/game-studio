@@ -1,10 +1,10 @@
-name: Deploy or verify one game
+name: Verify one game
 
 on:
   workflow_dispatch:
     inputs:
       game:
-        description: 'Select the game to verify or deploy'
+        description: 'Select the game to verify'
         type: choice
         required: true
         options:
@@ -36,31 +36,17 @@ on:
           - 26-ember-choir
           - 27-junction-bloom
           - 28-saffron-shift
-      deploy:
-        description: 'Deploy to Cloudflare after verification (main only)'
-        type: boolean
-        required: false
-        default: false
   workflow_call:
     inputs:
       game:
         type: string
         required: true
-      deploy:
-        type: boolean
-        default: false
-    secrets:
-      CLOUDFLARE_API_TOKEN:
-        required: false
-      CLOUDFLARE_ACCOUNT_ID:
-        required: false
 
 permissions:
   contents: read
 
 env:
   CI: 'true'
-  CLOUDFLARE_SEND_METRICS: 'false'
   GAME_SLUG: ${{ inputs.game }}
 
 jobs:
@@ -105,61 +91,3 @@ jobs:
       - name: Confirm generated output remains ignored
         working-directory: .
         run: node game-portfolio/tools/repository-hygiene.mjs
-
-  deploy:
-    name: Deploy verified current main
-    needs: verify
-    if: inputs.deploy && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    concurrency:
-      group: pages-production-${{ inputs.game }}
-      cancel-in-progress: false
-    environment:
-      name: production
-    defaults:
-      run:
-        working-directory: game-portfolio/games/${{ inputs.game }}
-    env:
-      RELEASE_SHA: ${{ github.sha }}
-    steps:
-      - name: Checkout exactly the verified commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.RELEASE_SHA }}
-          persist-credentials: false
-      - name: Set up pinned Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: '26.13.0'
-          package-manager-cache: false
-      - name: Validate selected game
-        working-directory: .
-        run: node game-portfolio/tools/ci-release.mjs validate
-      - name: Rebuild and retest without transferred build output
-        run: |
-          npm ci
-          mkdir -p evidence
-          npm run lint
-          npm run typecheck
-          npm test
-          npm run build
-          npx --no-install playwright install --with-deps chromium webkit
-          xvfb-run --auto-servernum npm run test:e2e -- --reporter=line
-      - name: Check verified commit is still current on main
-        id: current
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node game-portfolio/tools/ci-release.mjs current
-      - name: Deploy to Cloudflare Pages
-        if: steps.current.outputs.current == 'true'
-        working-directory: .
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node game-portfolio/tools/ci-release.mjs deploy
-      - name: Verify production serves this build
-        if: steps.current.outputs.current == 'true'
-        working-directory: .
-        run: node game-portfolio/tools/ci-release.mjs verify

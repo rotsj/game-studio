@@ -15,6 +15,7 @@ import {
   type Action,
 } from './city';
 import { CityView } from './city-view';
+import { CanvasCityView } from './canvas-city-view';
 import {
   Sound,
   defaultAudio,
@@ -81,7 +82,7 @@ const app = document.getElementById('app')!,
   sound = new Sound(save.audio, [196, 246.94, 293.66, 392, 329.63, 293.66], 'sine');
 let screen = 'menu',
   back = 'menu',
-  view: CityView | undefined,
+  view: CityView | CanvasCityView | undefined,
   kind: Kind = 'road',
   erase = false,
   selected = -1,
@@ -197,7 +198,7 @@ function dashboard(c: City) {
 }
 function tools(c: City) {
   if (c.status !== 'active')
-    return `<section class="result"><span class="eyebrow">${c.status === 'won' ? 'A CITY WORTH CALLING HOME' : 'A CHARTER TO LEARN FROM'}</span><h2>${c.status === 'won' ? 'Charter fulfilled' : 'Treasury exhausted'}</h2><p>${c.month} months · ${stats(c).res} residents · civic score ${stats(c).score}</p>${c.status === 'won' ? btn('Next charter →', 'next', 'class="primary"') : ''}${btn('Plan this charter again', 'restart', 'data-testid="restart"')}${btn('Charter atlas', 'atlas')}${btn('Back to the coast', 'home')}</section>`;
+    return `<section class="result"><span class="eyebrow">${c.status === 'won' ? 'A CITY WORTH CALLING HOME' : 'A CHARTER TO LEARN FROM'}</span><h2>${c.status === 'won' ? 'Charter fulfilled' : 'Treasury exhausted'}</h2><p>${c.month} months · ${stats(c).res} residents · civic score ${stats(c).score}</p>${c.status === 'won' ? btn('Next charter →', 'next', 'class="primary"') : ''}${btn('Plan this charter again', 'restart', 'data-testid="restart"')}${btn('Choose a city challenge', 'atlas')}${btn('Back to the coast', 'home')}</section>`;
   return `<section class="planning"><div class="categories">${Object.keys(groups)
     .map((k) => btn(k, 'category:' + k, 'aria-pressed="' + (category === k) + '"'))
     .join('')}</div><div class="buildings">${BUILDINGS.filter((b) =>
@@ -221,7 +222,11 @@ function render() {
       view?.dispose();
       app.innerHTML =
         '<main class="game"><div id="game-head"></div><div class="city-window" data-testid="game-board"><canvas data-testid="city-canvas" aria-label="Three dimensional city. Tap a parcel to build the selected structure."></canvas><span class="map-label">GOLD = ENTRANCE · TAP A PARCEL</span></div><div id="dashboard"></div><div id="planning"></div></main>';
-      view = new CityView(app.querySelector('canvas')!, pick);
+      try {
+        view = new CityView(app.querySelector('canvas')!, pick);
+      } catch {
+        view = new CanvasCityView(app.querySelector('canvas')!, pick);
+      }
     }
     app.querySelector('#game-head')!.innerHTML = header(c);
     app.querySelector('#dashboard')!.innerHTML = dashboard(c);
@@ -234,7 +239,7 @@ function render() {
   view = undefined;
   app.innerHTML = `<main class="${screen === 'menu' ? 'menu' : 'sheet'}">${
     screen === 'menu'
-      ? `<p class="eyebrow">THIRTY-SIX PLACES TO BEGIN</p><h1>SUNWARD<br><span>CITY</span></h1><div class="cover">${cover}</div><p class="tagline">A coast full of possibility.<br>A city shaped by you.</p>${c ? btn('Continue your city', 'continue', 'class="primary" data-testid="continue"') : ''}${btn('New charter', 'new', 'class="gold" data-testid="new-game"')}<div class="duo">${btn('Charter atlas', 'atlas')}${btn('Daily coast', 'daily')}</div>${btn('Open a sandbox city', 'sandbox')}<div class="duo">${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Credits', 'credits', 'data-testid="credits"')}</div><p class="fine">${save.cleared.filter(Boolean).length}/36 charters · 24 buildings · no purchases</p>`
+      ? `<p class="eyebrow">THIRTY-SIX PLACES TO BEGIN</p><h1>SUNWARD<br><span>CITY</span></h1><div class="cover">${cover}</div><p class="tagline">Build roads, homes and services to meet your city’s goals. Keep the power on and stay within budget.</p>${c ? btn('Continue your city', 'continue', 'class="primary" data-testid="continue"') : ''}${btn('Build a new city', 'new', 'class="gold" data-testid="new-game"')}<div class="duo">${btn('Choose a city challenge', 'atlas')}${btn('Daily coast', 'daily')}</div>${btn('Open a sandbox city', 'sandbox')}<div class="duo">${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Credits', 'credits', 'data-testid="credits"')}</div><p class="fine">${save.cleared.filter(Boolean).length}/36 charters · 24 buildings · no purchases</p>`
       : screen === 'tutorial'
         ? `<span class="eyebrow">YOUR FIRST PLANNING MEETING</span><h2>Everything begins<br>with a connection.</h2><p>Extend roads from the golden entrance. Every building needs an adjacent connected road. Water, health and safety also depend on service coverage.</p><div class="lesson"><span>ENTRANCE</span><i>${lesson ? '━ ━ ━' : '· · ·'}</i><span>${lesson ? 'CONNECTED' : 'COTTAGE'}</span></div>${btn(lesson ? 'The road reaches your neighborhood.' : 'Practice: connect the road', 'lesson', 'data-action="lesson"')}<p>Give homes power, water and food before advancing a month. Residents move in when they are happy. High tax raises the rate but can reduce growth and income.</p><p>Different terrain supports different districts. Check your charter objectives and build a research lab to adopt policies.</p>${btn('Open planning table', 'tutorial', 'class="gold" data-testid="tutorial-start" ' + (lesson ? '' : 'disabled'))}`
         : screen === 'atlas'

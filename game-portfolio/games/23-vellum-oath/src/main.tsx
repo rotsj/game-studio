@@ -254,9 +254,8 @@ function App() {
             </div>
           </div>
           <p className="tagline">
-            Write a law.
-            <br />
-            Pay for breaking it.
+            Play cards to attack and defend. Keep or break your promises to change how each duel
+            plays out.
           </p>
           <div className="oath-picker" aria-label="Choose an oath">
             {SCHOOLS.map((s) => (
@@ -279,7 +278,7 @@ function App() {
               { 'data-testid': 'continue', className: 'continue' },
             )}
           <button className="primary" data-testid="new-game" onClick={() => start('campaign')}>
-            Enter chapter {chapter + 1} <span>→</span>
+            Start chapter {chapter + 1} <span>→</span>
           </button>
           <button className="chapter-link" onClick={() => change('chapters')}>
             {HOUSES[chapter].name} · choose chapter

@@ -1,3 +1,5 @@
+// Keep Pixi usable under the arcade's strict script-src policy.
+import 'pixi.js/unsafe-eval';
 import { Application, Graphics } from 'pixi.js';
 import { position, pathX, routeFor, blockedSlots, type Garden } from './rules';
 export class Conservatory {
@@ -17,13 +19,17 @@ export class Conservatory {
       resolution: Math.min(devicePixelRatio, 2),
       autoDensity: true,
       autoStart: false,
-      preference: 'webgl',
+      // WebGL context creation can fail on iOS under memory pressure. Pixi's
+      // Canvas renderer preserves the same interactive garden when that occurs.
+      preference: ['webgl', 'canvas'],
     });
     if (this.disposed) {
       this.app.destroy(true);
       return;
     }
     host.prepend(this.app.canvas);
+    this.app.canvas.dataset.renderer = 'pixi';
+    this.app.canvas.dataset.ready = 'true';
     this.app.stage.addChild(this.ground, this.lamps, this.moths);
     this.draw(g, selected);
   }

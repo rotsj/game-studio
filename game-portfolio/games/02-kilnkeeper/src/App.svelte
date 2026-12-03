@@ -184,9 +184,12 @@
             />
           </g>
         </svg>
-        <p class="blurb">Four markets. Twenty-four contracts. One bright name.</p>
+        <p class="blurb">
+          Make pottery to fill customer orders. Choose what to craft and watch your clay, fuel and
+          kiln heat.
+        </p>
         <button data-testid="new-game" on:click={start}>
-          Begin spring
+          Start the workshop
         </button>{#if profile.started && !state.ended}<button
             data-testid="continue"
             class="quiet"

@@ -24,6 +24,7 @@ export type Kind =
   | 'dam'
   | 'shelter';
 export type Terrain = 'land' | 'water' | 'ridge' | 'marsh' | 'clay' | 'coast';
+export const CITY_WIDTH = 6;
 export type Cell = { kind?: Kind; terrain?: Terrain };
 export type Mode = 'campaign' | 'sandbox' | 'daily';
 export type City = {

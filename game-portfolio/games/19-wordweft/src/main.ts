@@ -247,12 +247,12 @@ createApp({
           h('div', { innerHTML: titleArt }),
           h('p', { class: 'cover-caption' }, [
             h('b', '120'),
-            ' crossing-word weaves. One lovely tangle.',
+            ' word puzzles. Fill the grid with the supplied letters so every word fits across and down.',
           ]),
         ]),
         h('nav', { class: 'menu-actions' }, [
           b(
-            ['Pick up a thread', h('small', `Campaign · weave ${save.unlocked + 1}`)],
+            ['Start a word puzzle', h('small', `Campaign · weave ${save.unlocked + 1}`)],
             () => start(),
             'primary',
             { 'data-testid': 'new-game' },
@@ -588,7 +588,7 @@ createApp({
               : 'Tap a letter to place it in the selected cell.',
           ),
           b(
-            'Start weaving',
+            'Start the word puzzle',
             () => {
               save.tutorial = true;
               persist();

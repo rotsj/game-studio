@@ -135,9 +135,9 @@ createApp({
             h(
               'p',
               { class: 'intro' },
-              'Twelve small impossibilities. Three conclusions in every file.',
+              'Read records, compare clues and choose three correct conclusions to solve each case.',
             ),
-            button('Open a new docket', 'new-game', start),
+            button('Start a new case', 'new-game', start),
             save.value.started && !save.value.ended
               ? button('Resume investigation', 'continue', resume, 'plain')
               : null,
@@ -195,13 +195,13 @@ createApp({
               h('h2', 'Nothing is impossible. It is merely misfiled.'),
               h(
                 'p',
-                'Open records. Put any two on the desk to read their relationship. Each dossier asks for three distinct conclusions; record a conclusion as soon as its supporting records have been read.',
+                'Solve each dossier by recording three correct conclusions. First, open two records and put them on the desk to read their relationship. Then choose a conclusion once its supporting records agree.',
               ),
               h(
                 'p',
                 'A false conclusion is crossed out with a reason. It costs distinction, but it does not erase the conclusions you have already earned.',
               ),
-              button('Enter the archive', 'tutorial-start', resume),
+              button('Open the first dossier', 'tutorial-start', resume),
             ])
           : view.value === 'settings' || view.value === 'credits'
             ? h('main', { class: 'folio' }, [

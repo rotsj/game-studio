@@ -138,7 +138,7 @@ function render() {
   if (view !== 'play' || paused || notes) sound.stop();
   if (view === 'home')
     return card(
-      `<section class="cover"><p class="kicker">THE POCKET GOLF SOCIETY</p><h1>SWITCHBACK<br><span>LINKS</span></h1>${coverArt()}<p class="lede">Read the green. Keep your nerve.</p><button data-a="new" class="primary">START COURSE</button>${save.active ? `<button data-a="continue">CONTINUE ROUND<small>${save.active.mode === 'daily' ? 'DAILY · ' + save.active.daily : 'HOLE ' + (save.active.hole + 1)}</small></button>` : ''}<button data-a="daily">UTC DAILY · SIX HOLES</button><nav><button data-a="map">COURSE MAP</button><button data-a="bag">CLUB BAG</button><button data-a="stats">SCORECARD</button><button data-a="settings">SETTINGS</button><button data-a="credits">CREDITS</button></nav><small>${save.medals.length}/48 medals · ${save.coins} tokens · ${save.holes.length}/48 unlocked</small></section>`,
+      `<section class="cover"><p class="kicker">THE POCKET GOLF SOCIETY</p><h1>SWITCHBACK<br><span>LINKS</span></h1>${coverArt()}<p class="lede">Get the ball into the cup in as few shots as possible. Aim, choose a shot and set its power; watch the slopes and wind.</p><button data-a="new" class="primary">START COURSE</button>${save.active ? `<button data-a="continue">CONTINUE ROUND<small>${save.active.mode === 'daily' ? 'DAILY · ' + save.active.daily : 'HOLE ' + (save.active.hole + 1)}</small></button>` : ''}<button data-a="daily">UTC DAILY · SIX HOLES</button><nav><button data-a="map">COURSE MAP</button><button data-a="bag">CLUB BAG</button><button data-a="stats">SCORECARD</button><button data-a="settings">SETTINGS</button><button data-a="credits">CREDITS</button></nav><small>${save.medals.length}/48 medals · ${save.coins} tokens · ${save.holes.length}/48 unlocked</small></section>`,
     );
   if (view === 'map')
     return card(
@@ -173,7 +173,7 @@ function render() {
     );
   if (view === 'learn')
     return card(
-      `${homeButton}<p class="kicker">FIRST TEE</p><h2>PULL BACK.<br>LET IT ROLL.</h2>${coverArt()}<p>Touch near the ball, pull away from the cup, and release. A longer pull adds power. Wait for the ball to settle, choose a club, then play from its new lie.</p><p>Water and the outer boundary cost the hole. Retry, find a safer line, then bank your score at the cup. A slow ball within the cup rim sinks.</p><button data-a="practice" class="primary">PRACTICE THE SWING</button><button data-a="skiplearn">I KNOW THE LINKS</button>`,
+      `${homeButton}<p class="kicker">FIRST TEE</p><h2>REACH THE CUP.<br>USE FEWER STROKES.</h2>${coverArt()}<p>Touch near the ball, pull away from the cup, and release. A longer pull adds power. Wait for the ball to settle, choose a club, then play from its new lie.</p><p>Sink the ball slowly inside the cup rim to finish the hole. Water and the outer boundary cost a stroke and reset the ball, so choose a safer line.</p><button data-a="practice" class="primary">Practice one swing</button><button data-a="skiplearn">Start the first hole</button>`,
     );
   if (view === 'career-result')
     return card(

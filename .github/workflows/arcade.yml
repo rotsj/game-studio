@@ -1,0 +1,153 @@
+name: Small Worlds arcade
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy the verified arcade to Cloudflare Workers (main only)"
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "game-portfolio/arcade/**"
+      - "game-portfolio/games/**"
+      - "game-portfolio/games.json"
+      - "game-portfolio/tools/**"
+      - "game-portfolio/package*.json"
+      - ".gitignore"
+      - ".github/workflows/arcade.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "game-portfolio/arcade/**"
+      - "game-portfolio/games/**"
+      - "game-portfolio/games.json"
+      - "game-portfolio/tools/**"
+      - "game-portfolio/package*.json"
+      - ".gitignore"
+      - ".github/workflows/arcade.yml"
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  CLOUDFLARE_SEND_METRICS: "false"
+
+jobs:
+  verify:
+    name: Verify whole arcade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "26.13.0"
+          package-manager-cache: false
+      - name: Install locked repository, game, and arcade dependencies
+        run: |
+          cd game-portfolio
+          npm ci
+          for game in games/*; do
+            (cd "$game" && npm ci)
+          done
+          cd arcade
+          npm ci
+      - name: Verify every game, build the combined site, and validate release configuration
+        working-directory: game-portfolio/arcade
+        run: |
+          node ../tools/arcade-build.mjs --check
+          node ../tools/arcade-release.mjs validate
+      - name: Verify repository policy and release tooling
+        working-directory: game-portfolio
+        run: |
+          node tools/repository-hygiene.mjs
+          node tools/game-workflows.mjs
+          npm run test:tooling
+      - name: Check arcade code and release checks
+        working-directory: game-portfolio/arcade
+        run: npm run check
+      - name: Install browser engines
+        working-directory: game-portfolio/arcade
+        run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Test library navigation and all game entry points
+        working-directory: game-portfolio/arcade
+        run: xvfb-run --auto-servernum npm run test:e2e -- --reporter=line
+      - name: Validate Worker deployment without publishing
+        working-directory: game-portfolio/arcade
+        run: npx --no-install wrangler deploy --dry-run
+
+  deploy:
+    name: Deploy verified current main
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    concurrency:
+      group: workers-production-small-worlds-arcade
+      cancel-in-progress: false
+    environment:
+      name: production
+    env:
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - name: Require Cloudflare deployment credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository or production environment secrets. See game-portfolio/ARCADE.md."
+            exit 1
+          fi
+      - name: Checkout exactly the verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          persist-credentials: false
+      - name: Set up pinned Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "26.13.0"
+          package-manager-cache: false
+      - name: Rebuild and retest without transferred output
+        run: |
+          cd game-portfolio
+          npm ci
+          node tools/repository-hygiene.mjs
+          node tools/game-workflows.mjs
+          npm run test:tooling
+          for game in games/*; do
+            (cd "$game" && npm ci)
+          done
+          cd arcade
+          npm ci
+          node ../tools/arcade-build.mjs --check
+          node ../tools/arcade-release.mjs validate
+          npm run check
+          npx --no-install playwright install --with-deps chromium webkit
+          xvfb-run --auto-servernum npm run test:e2e -- --reporter=line
+      - name: Check verified commit is still current on main
+        id: current
+        working-directory: game-portfolio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci-release.mjs current
+      - name: Deploy to Cloudflare Workers
+        if: steps.current.outputs.current == 'true'
+        working-directory: game-portfolio/arcade
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ../tools/arcade-release.mjs deploy
+      - name: Verify production serves this combined build
+        if: steps.current.outputs.current == 'true'
+        working-directory: game-portfolio/arcade
+        run: node ../tools/arcade-release.mjs verify

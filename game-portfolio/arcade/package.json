@@ -1,0 +1,23 @@
+{
+  "name": "small-worlds-arcade",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node ../tools/arcade-build.mjs",
+    "dev": "wrangler dev --ip 127.0.0.1 --port 4340",
+    "check": "tsc --noEmit && npm test",
+    "test": "node --test ../tools/arcade-build.test.mjs ../tools/arcade-release.test.mjs && vitest run",
+    "test:e2e": "playwright test",
+    "deploy": "node ../tools/arcade-release.mjs deploy",
+    "publish-local": "node ../tools/arcade-release.mjs publish-local"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.169.1"
+  }
+}

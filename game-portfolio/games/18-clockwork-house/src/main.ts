@@ -12,6 +12,7 @@ import {
   type Action,
 } from './rules';
 import { HouseView } from './house-view';
+import { HousePlanView } from './house-plan-view';
 import {
   Sound,
   defaultAudio,
@@ -85,7 +86,7 @@ let screen = 'menu',
   back = 'menu',
   lesson = false,
   bookMode: State['mode'] = 'campaign',
-  view: HouseView | undefined,
+  view: HouseView | HousePlanView | undefined,
   hint = '',
   worker: Worker | undefined;
 const button = (text: string, action: string, attrs = '') =>
@@ -94,6 +95,14 @@ const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const day = () => Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
 const persist = () => writeStored('clockwork-house-save', data);
+const webglAvailable = () => {
+  const canvas = document.createElement('canvas');
+  try {
+    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+};
 const cover = `<svg viewBox="0 0 380 350" aria-hidden="true"><path fill="#183a43" d="M40 332V90L190 9 340 90V332Z"/><path fill="#2d6870" d="M72 120H308V332H72Z"/><path fill="#102e37" d="M93 139H171V214H93ZM210 139H288V214H210ZM93 237H171V312H93ZM210 237H288V312H210Z"/><circle cx="191" cy="79" r="48" fill="#bd9343"/><circle cx="191" cy="79" r="37" fill="#153e48"/><path d="M191 51V79L215 93" fill="none" stroke="#ebcc77" stroke-width="6"/><path d="M58 226H321M181 123V330" fill="none" stroke="#bd9343" stroke-width="9"/><path fill="#d0aa3e" d="M222 312L232 268H250L264 312Z"/><circle cx="241" cy="261" r="12" fill="#dbba8e"/><path fill="#a84135" d="M229 268H252V277H229Z"/><path fill="#e8c356" d="M267 281H278V298H267Z"/><path fill="#a74938" d="M111 202V177L126 163 143 178V202Z"/><circle cx="127" cy="177" r="4" fill="#f8d36b"/><path fill="#c19240" d="M235 158H244V185H235ZM230 182H253V189H230Z"/></svg>`;
 function go(to: string) {
   screen = to;
@@ -161,7 +170,16 @@ function render() {
       view?.dispose();
       app.innerHTML =
         '<main class="game"><div id="game-head"></div><div class="dollhouse"><canvas id="house-canvas" data-testid="game-board" aria-label="Three dimensional clockwork room"></canvas></div><div id="game-info"></div><div id="game-controls"></div></main>';
-      view = new HouseView(app.querySelector('canvas')!);
+      if (webglAvailable())
+        try {
+          view = new HouseView(app.querySelector('canvas')!);
+        } catch {}
+      if (!view) {
+        const dollhouse = app.querySelector<HTMLElement>('.dollhouse')!;
+        dollhouse.innerHTML =
+          '<div id="house-plan" class="house-plan" data-testid="game-board"></div>';
+        view = new HousePlanView(dollhouse.querySelector('#house-plan')!);
+      }
     }
     app.querySelector('#game-head')!.innerHTML = head(s);
     app.querySelector('#game-info')!.innerHTML = info(s);
@@ -174,7 +192,7 @@ function render() {
   view = undefined;
   app.innerHTML = `<main class="${data.settings.reducedMotion ? 'quiet' : ''}">${
     screen === 'menu'
-      ? `<section class="title"><p class="eyebrow">EVERY ROOM HAS A SECRET RHYTHM</p><h1>THE CLOCKWORK<br><span>HOUSE</span></h1><div class="cover">${cover}</div><p class="tagline">A small light.<br>A very watchful house.</p>${s ? button(`Continue · room ${s.room.id + 1}`, 'continue', 'data-testid="continue" class="primary"') : ''}${button('Enter the house', 'new', 'data-testid="new-game" class="gold"')}<div class="duo">${button('Daily room', 'daily')}${button('The house map', 'book')}</div>${button('Memory workshop', 'workshop')}<div class="duo">${button('Settings', 'settings', 'data-testid="settings"')}${button('Credits', 'credits', 'data-testid="credits"')}</div><p class="fine">60 rooms · 6 wings · no purchases</p></section>`
+      ? `<section class="title"><p class="eyebrow">EVERY ROOM HAS A SECRET RHYTHM</p><h1>THE CLOCKWORK<br><span>HOUSE</span></h1><div class="cover">${cover}</div><p class="tagline">Move through guarded rooms one step at a time. Watch the patrols, use switches and reach the exit unseen.</p>${s ? button(`Continue · room ${s.room.id + 1}`, 'continue', 'data-testid="continue" class="primary"') : ''}${button('Start the first room', 'new', 'data-testid="new-game" class="gold"')}<div class="duo">${button('Daily room', 'daily')}${button('The house map', 'book')}</div>${button('Memory workshop', 'workshop')}<div class="duo">${button('Settings', 'settings', 'data-testid="settings"')}${button('Credits', 'credits', 'data-testid="credits"')}</div><p class="fine">60 rooms · 6 wings · no purchases</p></section>`
       : screen === 'tutorial'
         ? `<section class="paper"><span class="eyebrow">LISTEN BEFORE YOU STEP</span><h2>The house takes<br>one turn with you.</h2><p>Move one tile at a time. Push a crate onto its brass plate to hold a door open. Use a switch from the same or neighboring tile. Stand on a powered lift and use it to change floors.</p><div class="practice"><span>▣</span><span>${lesson ? '▣' : '◇'}</span><span>${lesson ? 'OPEN' : 'CLOSED'}</span></div>${button(lesson ? 'The plate holds. The door opens.' : 'Practice: push onto the brass plate', 'lesson', 'data-action="lesson"')}<p>Red tiles show a keeper’s sightline. Wait for its rhythm, close your lamp in shadows, or ring a bell to distract a Listener. Your lamp must be open to collect a key or memory.</p><p>Reach the door with the key. Rewind freely; a memory and an unassisted escape earn three stars.</p>${button('Keep the lantern low', 'tutorial', 'data-testid="tutorial-start" class="gold" ' + (lesson ? '' : 'disabled'))}</section>`
         : screen === 'pause'

@@ -37,40 +37,43 @@ test('generator produces exactly one isolated wrapper for every manifest game', 
       [`game-portfolio/games/${game.slug}/**`],
     ]);
     assert.equal(source.includes('.github/workflows/'), true, 'wrapper calls the reusable job');
-    assert.match(source, /workflow_dispatch:\n    inputs:\n      deploy:[\s\S]*?default: false/);
-    assert.match(
-      source,
-      /deploy: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.deploy == true \}\}/,
-    );
+    assert.match(source, /workflow_dispatch:\s*\n\npermissions:/);
+    assert.match(source, /cancel-in-progress: true/);
+    assert.doesNotMatch(source, /deploy|secrets:/i);
   }
 });
 
 test('workflows parse as YAML and never use artifact actions', async () => {
-  for (const name of [...wrappers, '_game-ci.yml', 'repository-policy.yml']) {
+  for (const name of [...wrappers, '_game-ci.yml', 'repository-policy.yml', 'arcade.yml']) {
     const source = readWorkflow(name);
     await format(source, { parser: 'yaml' });
     assert.doesNotMatch(source, /actions\/(?:upload|download)-artifact@/);
   }
 });
 
-test('reusable job pins actions, avoids package caches, and gates Cloudflare on verified current main', () => {
+test('reusable game job retains every verification gate without deployment access', () => {
   const source = readWorkflow('_game-ci.yml');
-  assert.match(source, /needs: verify/);
-  assert.match(
-    source,
-    /if: inputs\.deploy && github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main/,
+  const jobs = source.split('\njobs:\n')[1];
+  assert.deepEqual(
+    [...jobs.matchAll(/^  ([a-z-]+):$/gm)].map((match) => match[1]),
+    ['verify'],
   );
+  assert.doesNotMatch(source, /deploy|secrets:|CLOUDFLARE|environment:/i);
+  assert.match(source, /ci-release\.mjs validate/);
+  for (const command of [
+    'npm ci',
+    'mkdir -p evidence',
+    'npm run lint',
+    'npm run typecheck',
+    'npm test',
+    'npm run build',
+  ])
+    assert.ok(source.includes(`run: ${command}\n`), `${command} remains required`);
+  assert.match(source, /playwright install --with-deps chromium webkit/);
+  assert.match(source, /xvfb-run --auto-servernum npm run test:e2e -- --reporter=line/);
+  assert.match(source, /Confirm generated output remains ignored[\s\S]*?repository-hygiene\.mjs/);
   assert.match(source, /package-manager-cache: false/);
   assert.doesNotMatch(source, /^\s*cache:/m);
-  assert.match(source, /id: current[\s\S]*?ci-release\.mjs current/);
-  assert.match(
-    source,
-    /Deploy to Cloudflare Pages[\s\S]*?steps\.current\.outputs\.current == 'true'/,
-  );
-  assert.match(
-    source,
-    /Verify production serves this build[\s\S]*?steps\.current\.outputs\.current == 'true'/,
-  );
 
   const refs = actionRefs(source);
   assert.ok(refs.length > 0, 'reusable workflow must use pinned GitHub actions');
@@ -78,13 +81,31 @@ test('reusable job pins actions, avoids package caches, and gates Cloudflare on 
     assert.match(ref, /^[a-f0-9]{40}$/, `${action} must be pinned by full commit SHA`);
 });
 
-
-test('shared entry exposes a manual game dropdown with deployment off by default', () => {
+test('shared entry exposes a verification-only game dropdown', () => {
   const source = readWorkflow('_game-ci.yml');
   assert.ok(source.includes(manualTriggerFor(games)));
   assert.match(source, /workflow_dispatch:[\s\S]*?game:[\s\S]*?type: choice/);
-  assert.match(source, /workflow_dispatch:[\s\S]*?deploy:[\s\S]*?default: false/);
+  assert.doesNotMatch(source, /deploy/i);
   assert.match(source, /workflow_call:/);
-  const choices = [...source.matchAll(/^          - (\d\d-[a-z-]+)$/gm)].map(m=>m[1]);
-  assert.deepEqual(choices, games.map(g=>g.slug));
+  const choices = [...source.matchAll(/^          - (\d\d-[a-z-]+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(
+    choices,
+    games.map((g) => g.slug),
+  );
+});
+
+test('only the combined arcade workflow can publish to Cloudflare', () => {
+  for (const name of fs.readdirSync(workflowDir).filter((file) => /\.ya?ml$/.test(file))) {
+    const source = readWorkflow(name);
+    assert.doesNotMatch(source, /ci-release\.mjs (?:deploy|verify)|wrangler pages/);
+    if (name === 'arcade.yml') {
+      assert.match(source, /arcade-release\.mjs deploy/);
+      assert.match(source, /secrets\.CLOUDFLARE_API_TOKEN/);
+    } else {
+      assert.doesNotMatch(
+        source,
+        /secrets\.CLOUDFLARE_|arcade-release\.mjs deploy|wrangler deploy/,
+      );
+    }
+  }
 });

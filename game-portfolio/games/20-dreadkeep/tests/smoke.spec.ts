@@ -15,6 +15,13 @@ async function begin(page: Page) {
   }
   await expect(page.getByTestId('game-board')).toBeVisible();
 }
+async function beginDaily(page: Page) {
+  await page.locator('[data-action="daily"]').click();
+  while (await page.locator('[data-action-lesson]').count())
+    await page.locator('[data-action-lesson]').click();
+  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
+}
 test('new game, onboarding, pause, resume, restart, and saved continuation', async ({
   page,
 }, info) => {
@@ -186,4 +193,27 @@ test('measures browser startup and presentation cadence', async ({ page }, info)
     ),
   );
   expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
+});
+
+test('daily remains playable with a Canvas renderer when WebGL context creation fails', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (contextId: string, options?: unknown) {
+      if (['webgl', 'webgl2', 'experimental-webgl'].includes(contextId)) return null;
+      return Reflect.apply(originalGetContext, this, [contextId, options]);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto('/');
+  await beginDaily(page);
+  const canvas = page.getByTestId('game-board').locator('canvas');
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate((element) => element.getContext('2d'))).not.toBeNull();
+  for (let cycle = 0; cycle < 3; cycle++) {
+    await page.getByTestId('pause').click();
+    await expect(page.getByTestId('resume')).toBeVisible();
+    await page.getByTestId('resume').click();
+  }
+  await expect(canvas).toBeVisible();
 });

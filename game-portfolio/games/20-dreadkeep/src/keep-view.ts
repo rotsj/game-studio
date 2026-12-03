@@ -1,3 +1,6 @@
+// Pixi's strict-CSP adapter replaces generated uniform sync functions before
+// renderer initialization; the arcade deliberately disallows unsafe-eval.
+import 'pixi.js/unsafe-eval';
 import { Application, Container, Graphics } from 'pixi.js';
 import { BIOMES, HERO, TOOL } from './content';
 import { symbol } from './art';
@@ -27,13 +30,18 @@ export class KeepView {
       resolution: Math.min(devicePixelRatio, 2),
       autoDensity: true,
       autoStart: false,
-      preference: 'webgl',
+      // iOS can temporarily refuse a WebGL context (for example after returning
+      // to a standalone PWA). Pixi's Canvas renderer uses the same scene API,
+      // so keep the playable board available instead of failing the whole view.
+      preference: ['webgl', 'canvas'],
     });
     if (this.disposed) {
       this.app.destroy(true);
       return;
     }
     host.prepend(this.app.canvas);
+    this.app.canvas.dataset.renderer = 'pixi';
+    this.app.canvas.dataset.ready = 'true';
     this.app.stage.addChild(this.scenery, this.world, this.tokens);
     this.draw(g, selected);
   }
@@ -51,7 +59,8 @@ export class KeepView {
       d.rect(0, 0, 360, 430).fill(b.sky);
       d.circle(300, 36, 31).fill({ color: 0x8de7de, alpha: 0.85 });
       d.circle(314, 29, 25).fill(b.sky);
-      for (let i = 0; i < 30; i++) d.circle((i * 73 + 7) % 360, (i * 31 + 3) % 80, 1).fill(0xf6e4b8);
+      for (let i = 0; i < 30; i++)
+        d.circle((i * 73 + 7) % 360, (i * 31 + 3) % 80, 1).fill(0xf6e4b8);
       d.poly([8, 425, 8, 37, 25, 22, 42, 37, 42, 425]).fill(skin.tower);
       d.poly([318, 425, 318, 37, 335, 22, 352, 37, 352, 425]).fill(skin.tower);
       for (let x = 8; x < 360; x += 22)
@@ -84,9 +93,16 @@ export class KeepView {
         for (let x = 0; x < 6; x++) {
           const c = cellPosition(g, floor, x);
           if (g.stage.blocked.some((b) => b.floor === floor && b.x === x)) {
-            d.poly([c.x - 16, c.y - 3, c.x - 4, c.y - 16, c.x + 12, c.y - 7, c.x + 21, c.y - 2]).fill(
-              0x685376,
-            );
+            d.poly([
+              c.x - 16,
+              c.y - 3,
+              c.x - 4,
+              c.y - 16,
+              c.x + 12,
+              c.y - 7,
+              c.x + 21,
+              c.y - 2,
+            ]).fill(0x685376);
             d.moveTo(c.x - 10, c.y - 15)
               .lineTo(c.x + 8, c.y - 2)
               .stroke({ color: 0xc5a1b4, width: 2 });

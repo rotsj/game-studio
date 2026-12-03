@@ -185,3 +185,24 @@ test('measures browser startup and presentation cadence', async ({ page }, info)
   );
   expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
 });
+
+test('keeps the garden playable with Canvas when WebGL context creation fails', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (contextId: string, options?: unknown) {
+      if (['webgl', 'webgl2', 'experimental-webgl'].includes(contextId)) return null;
+      return Reflect.apply(originalGetContext, this, [contextId, options]);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto('/');
+  await begin(page);
+  const canvas = page.getByTestId('game-board').locator('canvas');
+  await expect(canvas).toBeVisible();
+  expect(await canvas.evaluate((element) => element.getContext('2d'))).not.toBeNull();
+  await page.getByTestId('pause').click();
+  await expect(page.getByTestId('resume')).toBeVisible();
+  await page.getByTestId('resume').click();
+  await expect(canvas).toBeVisible();
+});

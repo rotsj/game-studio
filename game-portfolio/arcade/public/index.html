@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121310" />
+    <meta name="small-worlds-version" content="__ARCADE_VERSION__" />
+    <meta name="description" content="Small Worlds: a library of original browser games." />
+    <title>Small Worlds — an arcade of little games</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      :focus-visible {
+        outline: 3px solid #d7ff37;
+        outline-offset: 4px;
+      }
+      .library :focus-visible {
+        outline-color: #ff5c39;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#library">Skip to library</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Small Worlds home"
+        ><span aria-hidden="true">✳</span> SMALL WORLDS</a
+      >
+      <nav aria-label="Library">
+        <a href="#library" data-view="all">All games</a
+        ><a href="#recent" data-view="recent">Recently played</a
+        ><a href="#favorites" data-view="favorites">Saved <span class="saved-count">0</span></a>
+      </nav>
+    </header>
+    <main>
+      <section class="masthead" aria-labelledby="page-title">
+        <div class="mast-copy">
+          <p class="eyebrow">PICK A GAME AND START PLAYING</p>
+          <h1 id="page-title">Small games.<br /><em>Big worlds.</em></h1>
+          <p class="lede">
+            28 free games to play right here. Solve a puzzle, build something, or try an adventure.
+            No account or download needed. Each game shows you how to begin.
+          </p>
+          <a class="button lime" href="#library">Browse the arcade</a>
+        </div>
+        <div class="mast-art" aria-hidden="true">
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          <div class="arcade-mark">FIND<br />YOUR NEXT<br />FAVORITE</div>
+          <div class="spark s1">✦</div>
+          <div class="spark s2">✳</div>
+        </div>
+      </section>
+      <section class="feature" aria-labelledby="feature-title">
+        <div class="feature-art" id="feature-art" aria-hidden="true"></div>
+        <div class="feature-copy">
+          <p class="eyebrow">TRY THIS GAME</p>
+          <h2 id="feature-title">Loading a featured game</h2>
+          <p id="feature-description">Finding something for you to play…</p>
+          <div class="feature-meta">
+            <span id="feature-genre"></span><span>•</span><span>PLAY IN YOUR BROWSER</span>
+          </div>
+          <a class="button light" id="feature-link" href="#library">Play this game</a>
+        </div>
+      </section>
+      <section class="library" id="library" aria-labelledby="library-title">
+        <div class="library-head">
+          <div>
+            <p class="eyebrow">ALL 28 GAMES</p>
+            <h2 id="library-title">What would you like to play?</h2>
+          </div>
+          <p class="result-count" aria-live="polite"></p>
+        </div>
+        <div class="controls">
+          <label class="search"
+            ><span class="visually-hidden">Search games</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search by name or type of game…"
+              autocomplete="off"
+            /><span aria-hidden="true">⌕</span></label
+          >
+          <div class="filters" role="group" aria-label="Filter games">
+            <button class="filter active" data-filter="All" aria-pressed="true">All</button
+            ><button class="filter" data-filter="Think" aria-pressed="false">Think</button
+            ><button class="filter" data-filter="Move" aria-pressed="false">Move</button
+            ><button class="filter" data-filter="Build" aria-pressed="false">Build</button
+            ><button class="filter" data-filter="Adventure" aria-pressed="false">Adventure</button
+            ><button class="filter" data-filter="Story" aria-pressed="false">Story</button>
+          </div>
+        </div>
+        <div class="collection-notice" hidden></div>
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+        <div class="empty" hidden>
+          <p>No games match your search. Try another name or clear the filters.</p>
+          <button class="text-button" id="clear-search">Clear filters</button>
+        </div>
+      </section>
+      <section class="closing">
+        <p class="eyebrow">TAKE YOUR TIME</p>
+        <h2>There’s always<br />one more door.</h2>
+        <a href="#library" class="button lime">See all games</a>
+      </section>
+      <section class="updates" aria-labelledby="updates-title">
+        <h2 id="updates-title">Game updates</h2>
+        <p>
+          We check when you open the arcade, when you come back, and every five minutes while it’s
+          open. Your game won’t restart while you’re playing.
+        </p>
+        <p id="update-status" role="status">Checking for updates…</p>
+        <div class="update-actions">
+          <button type="button" class="button light" id="check-updates">Check for updates</button>
+          <button type="button" class="button lime" id="refresh-arcade" hidden>
+            Refresh arcade
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer><span>SMALL WORLDS / 2026</span><span>MADE TO BE PLAYED IN A BROWSER</span></footer>
+    <template id="game-card"
+      ><article class="game-card">
+        <a class="card-link"
+          ><div class="card-art"><img alt="" loading="lazy" /></div>
+          <div class="card-body">
+            <div class="card-top"><p class="card-genre"></p></div>
+            <h3></h3>
+            <p class="card-description"></p>
+            <span class="play-label">Play</span>
+          </div></a
+        ><button class="favorite" type="button" aria-label="Save game" aria-pressed="false">
+          <span aria-hidden="true">☆</span>
+        </button>
+      </article></template
+    >
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

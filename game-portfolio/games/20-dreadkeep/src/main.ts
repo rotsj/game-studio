@@ -131,7 +131,7 @@ let screen: Screen = 'menu',
   speed = 1,
   lesson = 0,
   lessonRun = createRun(freshCareer()),
-  message = 'Select a tool, then a castle cell.',
+  message = 'Choose a trap below, then tap a castle room. Each trap costs fear.',
   returnToPlay = false;
 let onlineMessage = '',
   onlineRows: { name: string; score: number; seconds: number; kills: number; crown: boolean }[] =
@@ -199,14 +199,14 @@ function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
   } else change('play');
 }
 function menu() {
-  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">A very bad place to be a hero</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 wicked tools · zero purchases</span></div></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Defend the keep <span>Campaign</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>How long can you hold?</small>', 'endless')}${button('Nightmare<br><small>A castle that grows</small>', 'rogue')}${button('Daily<br><small>One seed. Equal tools.</small>', 'daily')}</div><div class="menu-links">${button('Stage books', 'campaign')}${button('Workshop', 'workshop')}${button('Chronicle', 'chronicle')}${button('Wardrobe', 'wardrobe')}${button('Online scorebook', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
+  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">A very bad place to be a hero</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 traps and powers · no purchases</span></div><p class="help">Build traps to stop heroes climbing your castle and escaping with your captive. Choose a trap, tap a room, then start the wave when you’re ready.</p></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Start campaign <span>Learn to defend your castle</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>How long can you hold?</small>', 'endless')}${button('Nightmare<br><small>A castle that grows</small>', 'rogue')}${button('Daily<br><small>The same challenge for everyone.</small>', 'daily')}</div><div class="menu-links">${button('Choose a level', 'campaign')}${button('Upgrade traps', 'workshop')}${button('Achievements', 'chronicle')}${button('Castle appearance', 'wardrobe')}${button('Daily leaderboard', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
 }
 function campaign() {
   const stages = STAGES.slice(book * 15, book * 15 + 15);
   return `${top('THE SIX STAGE BOOKS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="book-heading" style="--chapter:${BIOMES[book].color}"><p class="eyebrow">BOOK ${book + 1} OF SIX</p><h1>${BIOMES[book].name}</h1><p>${BIOMES[book].rule}</p><div class="book-tabs">${BIOMES.map((b, i) => button(String(i + 1), 'book', '', 'data-book="' + i + '" aria-label="' + b.name + '" aria-pressed="' + (book === i) + '"')).join('')}</div></section><section class="stage-list">${stages.map((s) => `<button class="stage ${chosen === s.id ? 'chosen' : ''}" data-stage="${s.id}" ${s.id > save.career.unlocked ? 'disabled' : ''}><span class="stage-number">${s.id + 1}</span><span><b>${s.name.split(' · ')[1]}</b><small>${s.floors} floors · ${s.waves.length} parties${s.entry ? ' · upper breach' : ''}</small></span><span class="medals">${'◆'.repeat(save.career.medals[s.id])}${'◇'.repeat(3 - save.career.medals[s.id])}</span></button>`).join('')}</section><p class="help">Each siege has a clear, an untouched-captive crown and a distinct bonus objective. Earn coins here; invest them in the workshop.</p>`;
 }
 function tutorial() {
-  return `${top('YOUR FIRST WICKED IDEA')}<section class="lesson"><p class="eyebrow">LEARN BY BUILDING · ${lesson + 1}/3</p><h1>${['A ceiling with teeth', 'Stack the ambush', 'Time your interference'][lesson]}</h1><p>${['Place a Pendulum Scythe in the glowing room. Ceiling tools catch flyers and grounded heroes.', 'Add a Grinning Floor under it. Different surfaces share a cell; identical surfaces cannot.', 'Manual devices need fear and a target floor. Your Falling Star is ready when the first party arrives.'][lesson]}</p><div class="practice">${symbol(lesson === 0 ? 'scythe' : lesson === 1 ? 'teeth' : 'meteor')}<div class="practice-cell">${lesson > 0 ? symbol('scythe') : ''}${lesson > 1 ? symbol('teeth') : ''}<span>FLOOR 1</span></div></div>${lesson < 2 ? button(lesson === 0 ? 'Place the scythe' : 'Add the floor jaw', 'lesson', 'primary', 'data-action-lesson="true"') : button('Defend my keep', 'tutorial-start', 'primary', 'data-testid="tutorial-start"')}<p class="help">${lesson < 2 ? 'Tap to make this placement.' : 'Scout armor, flight and healers before committing your eight arsenal slots. You can pause at any time.'}</p></section>`;
+  return `${top('YOUR FIRST WICKED IDEA')}<section class="lesson"><p class="eyebrow">LEARN BY BUILDING · ${lesson + 1}/3</p><h1>${['Protect the captive', 'Build one trap per surface', 'Start the hero wave'][lesson]}</h1><p>${['Heroes are climbing your castle to free the captive at the top. Tap the button below to try a ceiling trap: the Pendulum Scythe.', 'Tap the button below to add a floor trap to the same room. A floor trap and a ceiling trap can share a room; two floor traps cannot.', 'In the castle, select a trap from the bar, then tap a room to place it. Traps cost fear: the number at the top. When your defenses are ready, tap Start wave to let the heroes in.'][lesson]}</p><div class="practice">${symbol(lesson === 0 ? 'scythe' : lesson === 1 ? 'teeth' : 'meteor')}<div class="practice-cell">${lesson > 0 ? symbol('scythe') : ''}${lesson > 1 ? symbol('teeth') : ''}<span>FLOOR 1</span></div></div>${lesson < 2 ? button(lesson === 0 ? 'Place the scythe' : 'Add the floor trap', 'lesson', 'primary', 'data-action-lesson="true"') : button('Build my defenses', 'tutorial-start', 'primary', 'data-testid="tutorial-start"')}<p class="help">${lesson < 2 ? 'This practice placement cannot fail.' : 'Survive all waves to win. If a hero takes the captive, stop them before they escape through the gate. You can pause at any time.'}</p></section>`;
 }
 function toolButton(id: string) {
   const g = save.run!,
@@ -272,7 +272,7 @@ function play() {
 function phaseControls() {
   const g = save.run!;
   if (g.phase === 'build')
-    return `${wavePreview()}${button(g.wave ? 'Open the gate · next party' : 'Open the gate', 'release', 'release', 'data-testid="release"')}`;
+    return `${wavePreview()}${button(g.wave ? 'Start next wave' : 'Start wave', 'release', 'release', 'data-testid="release"')}`;
   if (g.phase === 'wave')
     return `<div class="live-progress"><span>HEROES DEFEATED <b data-live-kills>${g.stats.kills}</b></span><span>ARRIVED <b data-live-spawn>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div>`;
   return '';
@@ -412,6 +412,8 @@ function wardrobe() {
   return `${top('DRESSED TO DISTRESS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="wardrobe"><h1>EVIL HAS<br><span>STYLE.</span></h1><p>Earn every look by defending the keep. Costumes change its appearance without changing battle rules.</p><h2>Six castle facades</h2><div class="costume-grid">${FACADES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M12 114V25H34V10H49V25H111V10H126V25H148V114Z" fill="#${s.tower.toString(16).padStart(6, '0')}"/><path d="M30 45H130V114H30Z" fill="#${s.wall.toString(16).padStart(6, '0')}"/><path d="M25 57H135M25 83H135" stroke="#${s.trim.toString(16).padStart(6, '0')}" stroke-width="7"/></svg><h3>${s.name}</h3>${button(save.appearance.facade === s.id ? 'Wearing' : c.medals.filter(Boolean).length >= s.clears ? 'Wear facade' : s.clears + ' sieges defended', 'wear', '', `data-kind="facade" data-id="${s.id}" ${c.medals.filter(Boolean).length < s.clears ? 'disabled' : ''}`)}</article>`).join('')}</div><h2>Six distinguished captives</h2><div class="costume-grid">${CAPTIVES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M47 115L59 47H101L113 115Z" fill="#${s.color.toString(16).padStart(6, '0')}"/><circle cx="80" cy="42" r="19" fill="#ffd59f"/><path d="M58 22L60 8 75 15 81 3 88 15 102 8 102 22Z" fill="#f5d278"/></svg><h3>${s.name}</h3>${button(save.appearance.captive === s.id ? 'Wearing' : c.crowns.filter(Boolean).length >= s.crowns ? 'Wear costume' : s.crowns + ' untouched crowns', 'wear', '', `data-kind="captive" data-id="${s.id}" ${c.crowns.filter(Boolean).length < s.crowns ? 'disabled' : ''}`)}</article>`).join('')}</div></section>`;
 }
 function render() {
+  view?.destroy();
+  view = null;
   document.documentElement.classList.toggle('reduced-motion', save.settings.reducedMotion);
   root.className = 'screen-' + screen;
   if (screen === 'menu') root.innerHTML = menu();
@@ -485,7 +487,9 @@ function updatePanel() {
       `${tool.name}, ${tool.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}`,
     );
     const cost = button.querySelector('[data-tool-cost]');
-    if (cost) cost.textContent = tool.surface === 'manual' && cool > 0 ? `${Math.ceil(cool)}s` : `${buildCost(g, id)} ◈`;
+    if (cost)
+      cost.textContent =
+        tool.surface === 'manual' && cool > 0 ? `${Math.ceil(cool)}s` : `${buildCost(g, id)} ◈`;
   }
   const tool = TOOL[selectedTool],
     selectedToolName = panel.querySelector('[data-selected-tool]'),
@@ -600,7 +604,7 @@ root.addEventListener('click', (e) => {
         : (g.manual[t.id] ?? 0) > 0
           ? 'This device is recharging.'
           : g.phase !== 'wave'
-            ? 'Open the gate before using a manual device.'
+            ? 'Start the wave before using this power.'
             : 'Choose a floor with heroes and keep enough fear.';
       if (ok) {
         record({ kind: 'cast', id: t.id, floor: selectedCell.floor });
