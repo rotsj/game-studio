@@ -60,6 +60,10 @@ See the [Volume V quality report](VOLUME-FIVE-QUALITY-REPORT.md) for verified co
 
 Every directory owns its package, lockfile, renderer, rules, assets, sound, save format and tests. The arcade owns the combined Worker deployment; use Node 26.13.0 (the CI version).
 
+For shared simulation helpers, consult the [vendored nullbound guide](../vendor/README.md).
+It routes to a capability overview and tested examples so you can choose a small,
+useful integration for one game. No game is required to adopt the engine.
+
 ```sh
 cd game-portfolio/games/20-dreadkeep
 npm ci
