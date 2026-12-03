@@ -89,8 +89,10 @@ test('actual road removal disconnects the network and empty-city neglect loses, 
 test('sandbox does not auto-complete and daily uses a repeatable UTC charter', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-action="sandbox"]').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
+  if (await page.getByTestId('tutorial-start').count()) {
+    await page.locator('[data-action="lesson"]').click();
+    await page.getByTestId('tutorial-start').click();
+  }
   expect((await read(page)).mode).toBe('sandbox');
   await page.getByTestId('pause').click();
   await page.locator('[data-action="home"]').click();

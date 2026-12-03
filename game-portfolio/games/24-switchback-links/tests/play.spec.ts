@@ -5,7 +5,6 @@ test('onboarding, held-shot controls, pause and retry are touch-operable', async
   await page.clock.pauseAt(time);
   await page.goto('/');
   await page.locator('[data-a=new]').tap();
-  await page.locator('[data-a=practice]').tap();
   const c = page.getByTestId('course'),
     box = (await c.boundingBox())!;
   await page.mouse.move(box.x + (52 / 320) * box.width, box.y + (374 / 430) * box.height);

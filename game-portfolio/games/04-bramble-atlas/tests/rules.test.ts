@@ -11,14 +11,17 @@ import {
   bossPattern,
   bossIndex,
   ENCOUNTERS,
+  retryEncounter,
+  turnLimit,
+  preview,
 } from '../src/rules';
 import { policy } from './policy';
 describe('living deck', () => {
   it('completes twelve-encounter volumes with all three asymmetric starters', () => {
     for (const [seed, style] of [
-      [83685, 0],
+      [83491, 0],
       [83588, 1],
-      [83685, 2],
+      [83491, 2],
     ]) {
       let r = fresh(seed, style);
       const guardians = new Set<string>();
@@ -63,6 +66,58 @@ describe('living deck', () => {
         sorted(r.collection),
       );
     }
+  });
+  it('deals a valid three-family guided opening without inventing cards for every starter', () => {
+    const sorted = (pages: string[]) => pages.slice().sort();
+    for (const style of [0, 1, 2]) {
+      const r = fresh(83491, style);
+      expect(
+        new Set(r.hand.slice(0, 3).map((id) => cards.find((card) => card.id === id)?.kind)).size,
+      ).toBe(3);
+      expect(sorted([...r.hand, ...r.deck])).toEqual(sorted(r.collection));
+    }
+  });
+  it('rewards three distinct page families and makes repeat families reset the weave', () => {
+    const opening = fresh(83491, 0);
+    expect(opening.hand).toContain('fern');
+    expect(opening.hand).toContain('briar');
+    expect(opening.hand).toContain('elm');
+    const two = play(play(opening, 'fern'), 'briar');
+    expect(two.chain).toEqual(['trail', 'thorn']);
+    const bloom = play(two, 'elm');
+    expect(bloom.blooms).toBe(1);
+    expect(bloom.lastBloom).toBe(true);
+    expect(bloom.chain).toEqual([]);
+    expect(preview(two, 'elm')).toMatchObject({ blooms: 1, damage: 4, guard: 12, light: 0 });
+    expect(play(play(opening, 'briar'), 'briar').chain).toEqual(['thorn']);
+  });
+  it('closes encounters at dusk and reopens the identical checkpoint immediately', () => {
+    const entry = fresh(71, 2);
+    const entryHand = [...entry.hand],
+      entryDeck = [...entry.deck];
+    let r = {
+      ...entry,
+      foe: 99,
+      maxFoe: 99,
+      score: 41,
+      blooms: 3,
+      checkpointScore: 7,
+      checkpointBlooms: 1,
+    };
+    for (let i = 0; i < turnLimit(r); i++) r = endTurn(r);
+    expect(r.phase).toBe('lost');
+    const first = retryEncounter(r);
+    const second = retryEncounter(r);
+    expect(first.phase).toBe('battle');
+    expect(first.foe).toBe(99);
+    expect(first.spirit).toBe(32);
+    expect(first.score).toBe(7);
+    expect(first.blooms).toBe(1);
+    expect(first.hand).toEqual(entryHand);
+    expect(first.deck).toEqual(entryDeck);
+    expect(first.hand).toEqual(second.hand);
+    expect(first.deck).toEqual(second.deck);
+    expect([...first.hand, ...first.deck].sort()).toEqual(first.collection.slice().sort());
   });
   it('limits rewards to one offered card and prepares the next route', () => {
     const r = { ...fresh(), phase: 'reward' as const, offered: ['sage', 'elm', 'moss'] };

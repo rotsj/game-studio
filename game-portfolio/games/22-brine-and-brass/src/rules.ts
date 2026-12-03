@@ -219,7 +219,13 @@ export const RIGS = [
     mod: { vision: 1, capacity: -1 },
   },
 ].map((r, id) => ({ ...r, id, mod: r.mod as Partial<Mod> }));
-export type Catch = { species: number; weight: number; damaged: boolean };
+export type Catch = {
+  species: number;
+  weight: number;
+  damaged: boolean;
+  /** Fixed at hook time so a later miss cannot rewrite a haul's earned value. */
+  value?: number;
+};
 export type Fish = {
   id: number;
   species: number;
@@ -249,6 +255,8 @@ export type Expedition = {
   gear: Mod;
   fish: Fish[];
   chain: number;
+  catchCombo: number;
+  bestCatchCombo: number;
   mode: 'survey' | 'daily' | 'endless';
 };
 export type Save = {
@@ -343,6 +351,8 @@ export function valid(x: unknown): x is Save {
       'tick',
       'chain',
     ].every((k) => finite(r[k as 'depth'])) &&
+    (r.catchCombo === undefined || finite(r.catchCombo, 0, 9)) &&
+    (r.bestCatchCombo === undefined || finite(r.bestCatchCombo, 0, 9)) &&
     r.line <= 1 &&
     r.target <= 1 &&
     typeof r.banked === 'boolean' &&
@@ -355,7 +365,8 @@ export function valid(x: unknown): x is Save {
         Number.isInteger(c.species) &&
         finite(c.species, 0, 35) &&
         finite(c.weight, 1, 3) &&
-        typeof c.damaged === 'boolean',
+        typeof c.damaged === 'boolean' &&
+        (c.value === undefined || finite(c.value, 0, 1e6)),
     ) &&
     !!r.gear &&
     Object.keys(base()).every((k) => finite(r.gear[k as keyof Mod], 0, 200)) &&
@@ -419,6 +430,8 @@ export function start(
     commission,
     gear,
     chain: 1,
+    catchCombo: 0,
+    bestCatchCombo: 0,
     mode,
     fish: Array.from({ length: count }, (_, id) => ({
       id,
@@ -462,6 +475,10 @@ export function steer(r: Expedition, position: number) {
   if (['landed', 'lost'].includes(r.phase) || !Number.isFinite(position)) return;
   r.target = Math.max(0.04, Math.min(0.96, position));
 }
+export const comboMultiplier = (combo: number) => Math.min(3, 1 + Math.max(0, combo - 1) * 0.25);
+export function breakCombo(r: Expedition) {
+  r.catchCombo = 0;
+}
 export function release(r: Expedition) {
   if (!r.catches.length || r.banked || r.phase === 'lost') return false;
   r.catches.pop();
@@ -478,6 +495,9 @@ export function turn(r: Expedition) {
 }
 export function step(r: Expedition, hold = false) {
   if (['landed', 'lost'].includes(r.phase)) return;
+  // Version 2 saves made before catch chains omit these fields.
+  r.catchCombo ??= 0;
+  r.bestCatchCombo ??= 0;
   r.tick++;
   r.line = Math.max(
     0.04,
@@ -489,6 +509,7 @@ export function step(r: Expedition, hold = false) {
     r.maxDepth = Math.max(r.maxDepth, r.depth);
     if (Math.floor(r.depth / 8) !== Math.floor(old / 8) && Math.abs(r.line - hazardX(r)) < 0.08) {
       r.integrity -= REGION_RULES[r.region].shear;
+      breakCombo(r);
       r.message = 'CORAL STRIKE. The moving red shear cuts the rig.';
     }
     for (const f of r.fish) {
@@ -497,14 +518,24 @@ export function step(r: Expedition, hold = false) {
         weight = s.shape === 'crown' ? 3 : s.shape === 'ray' ? 2 : 1;
       if (Math.abs(r.line - fishX(r, f)) <= r.gear.radius && cargo(r) + weight <= r.gear.capacity) {
         f.taken = true;
-        r.catches.push({ species: f.species, weight, damaged: false });
+        r.catchCombo = Math.min(9, r.catchCombo + 1);
+        r.bestCatchCombo = Math.max(r.bestCatchCombo, r.catchCombo);
+        const multiplier = comboMultiplier(r.catchCombo);
+        r.catches.push({
+          species: f.species,
+          weight,
+          damaged: false,
+          value: Math.round(s.value * weight * r.gear.value * multiplier),
+        });
         if (!r.tagged.includes(f.species)) r.tagged.push(f.species);
-        r.score += Math.round(s.value * r.gear.value);
+        r.score += Math.round(s.value * r.gear.value * multiplier);
         if (s.shape === 'eel') r.tension += 18;
         if (s.shape === 'ray') r.line = Math.max(0.04, Math.min(0.96, r.line + 0.15));
         if (s.shape === 'orb') r.tension = Math.max(0, r.tension - 18);
         if (s.shape === 'crab') r.integrity = Math.min(r.gear.strength, r.integrity + 7);
-        r.message = `${s.name.toUpperCase()} · ${s.trait}`;
+        r.message = `${s.name.toUpperCase()} · ${multiplier.toFixed(2)}× catch chain · ${s.trait}`;
+      } else {
+        breakCombo(r);
       }
     }
     if (r.depth >= REGION_RULES[r.region].depth) turn(r);
@@ -517,6 +548,7 @@ export function step(r: Expedition, hold = false) {
     if (r.tension > 90) {
       r.integrity -= 7;
       r.catches.forEach((c) => (c.damaged = true));
+      breakCombo(r);
       r.message = 'LINE SCREAMING. Release the reel!';
     }
     if (r.depth === 0) {
@@ -533,10 +565,19 @@ export function step(r: Expedition, hold = false) {
 export function haulValue(r: Expedition) {
   return Math.floor(
     r.catches.reduce(
-      (n, c) => n + SPECIES[c.species].value * c.weight * (c.damaged ? 0.45 : 1) * r.gear.value,
+      (n, c) =>
+        n +
+        (c.value ?? SPECIES[c.species].value * c.weight * r.gear.value) * (c.damaged ? 0.45 : 1),
       0,
     ) *
       (1 + (r.chain - 1) * 0.15),
+  );
+}
+/** Awarded only for a cool, intact return; redive leaves the whole amount at risk. */
+export function safeReturnBonus(r: Expedition) {
+  if (r.phase !== 'landed' || r.tension > 28 || !r.catches.length || r.maxDepth <= 0) return 0;
+  return (
+    Math.floor(Math.max(0, r.integrity) / 10) * 2 + Math.max(0, (r.bestCatchCombo ?? 0) - 1) * 8
   );
 }
 export function progress(r: Expedition, c = COMMISSIONS[r.commission]) {
@@ -552,7 +593,7 @@ export function settle(s: Save, bank = true) {
   const r = s.run;
   if (!r || r.phase !== 'landed' || r.banked || !bank) return 0;
   r.banked = true;
-  let earned = haulValue(r),
+  let earned = haulValue(r) + safeReturnBonus(r),
     c = COMMISSIONS[r.commission];
   if (r.mode === 'survey' && !s.completed.includes(c.id) && progress(r, c) >= c.goal) {
     earned += c.reward;
@@ -576,18 +617,21 @@ export function settle(s: Save, bank = true) {
   return earned;
 }
 export function redive(r: Expedition) {
-  if (r.phase !== 'landed' || r.banked) return null;
+  if (r.phase !== 'landed' || r.banked || r.integrity <= 12 || !r.fish.some((fish) => fish.taken))
+    return null;
   const n = start(r.seed + 7919, r.region, [], r.commission, r.mode);
   n.gear = { ...r.gear };
-  n.integrity = Math.min(r.gear.strength, r.integrity + 10);
+  n.integrity = r.integrity - 12;
   n.catches = structuredClone(r.catches);
   n.tagged = [...r.tagged];
   n.released = r.released;
   n.chain = r.chain + 1;
   n.maxDepth = r.maxDepth;
   n.score = r.score;
-  n.gear.heat += 0.1;
-  n.message = `Descent ${n.chain}: the entire haul stays at risk.`;
+  n.gear.heat += 0.2;
+  n.catchCombo = r.catchCombo ?? 0;
+  n.bestCatchCombo = r.bestCatchCombo ?? 0;
+  n.message = `Descent ${n.chain}: the haul stays at risk; the winch starts hotter.`;
   return n;
 }
 export function buy(s: Save, id: number) {

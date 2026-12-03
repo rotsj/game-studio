@@ -89,6 +89,11 @@ export class Sound {
       gain.disconnect();
     };
   }
+  comboTone(step: number, baseHz = 293.66, duration = 0.13, volume = 0.08) {
+    const semitones = Math.max(0, Math.min(16, step));
+    const freq = baseHz * Math.pow(2, semitones / 12);
+    this.tone(freq, duration, volume, false);
+  }
   start() {
     this.active = true;
     if (this.timer) return;

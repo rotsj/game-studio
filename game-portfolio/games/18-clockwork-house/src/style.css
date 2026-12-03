@@ -1,222 +1,320 @@
 :root {
+  --bg: #141d1c;
+  --surface: #212f2d;
+  --ink: #f2e7d0;
+  --accent: #d49a3a;
+  --alert: #c94438;
+  --hairline: rgba(212, 154, 58, 0.35);
   font:
-    16px/1.45 Georgia,
-    serif;
-  background: #092e38;
-  color: #ead9a7;
+    16px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
   font-synthesis: none;
 }
+
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
 }
+
 button,
 select,
 input {
   font: inherit;
 }
+
 button {
-  min-height: 48px;
-  background: #205361;
-  color: #ead9a7;
-  border: 1px solid #9a864b;
-  border-radius: 2px;
-  padding: 12px 14px;
-  font-weight: bold;
+  min-height: 46px;
+  min-width: 46px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 10px 14px;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   text-align: left;
   gap: 8px;
+  touch-action: manipulation;
+  transition:
+    transform 110ms ease-out,
+    box-shadow 110ms ease-out,
+    background-color 110ms ease-out;
 }
-button:active {
-  background: #326a72;
+
+button:active:not(:disabled) {
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(212, 154, 58, 0.35);
 }
+
 button:disabled {
   opacity: 0.35;
   cursor: default;
 }
+
 button:focus-visible {
-  outline: 3px solid #ecc45c;
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
+
 main {
-  max-width: 520px;
+  max-width: 500px;
   min-height: 100svh;
   margin: auto;
-  padding: max(22px, env(safe-area-inset-top)) 18px max(25px, env(safe-area-inset-bottom));
-  background: #103d48;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--bg);
 }
+
+.milled-panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+}
+
 .title {
   text-align: center;
 }
+
 .eyebrow {
-  font: 800 9px system-ui;
-  letter-spacing: 1.7px;
-  color: #c3a55b;
+  font: 700 10px/1.2 system-ui, -apple-system, sans-serif;
+  letter-spacing: 1.6px;
+  color: var(--accent);
+  text-transform: uppercase;
 }
+
 .title h1 {
-  font-size: 24px;
-  line-height: 1.12;
-  letter-spacing: 0.4px;
-  margin: 25px 0 5px;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: 1.5px;
+  margin: 14px 0 6px;
+  color: var(--ink);
 }
+
 .title h1 span {
   display: block;
-  font-size: 70px;
-  letter-spacing: 7px;
+  font-size: 56px;
+  letter-spacing: 6px;
   line-height: 1;
 }
+
 .cover {
-  max-width: 330px;
-  margin: auto;
+  max-width: 280px;
+  margin: 6px auto;
 }
+
 .cover svg {
   width: 100%;
   display: block;
 }
+
 .tagline {
-  font-size: 21px;
-  line-height: 1.25;
-  margin: 18px 0 26px;
-  color: #e5d4a1;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 10px 0 16px;
+  color: rgba(242, 231, 208, 0.85);
 }
+
 .title > button {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 10px;
+  justify-content: center;
 }
+
 .primary {
-  background: #ae4e39;
-  border-color: #df8c59;
-  color: #fff1c5;
+  background: var(--alert);
+  border-color: rgba(242, 231, 208, 0.4);
+  color: var(--ink);
 }
+
 .gold {
-  background: #d3ac4b;
-  color: #183b42;
-  border-color: #f1d77f;
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 700;
 }
+
 .duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 10px;
 }
+
 .duo button {
   justify-content: center;
   font-size: 14px;
 }
+
 .fine {
-  font: 10px system-ui;
-  color: #9baea2;
+  font: 10px system-ui, -apple-system, sans-serif;
+  color: rgba(242, 231, 208, 0.6);
   letter-spacing: 1px;
-  margin-top: 24px;
+  margin-top: 16px;
+  text-transform: uppercase;
 }
+
 .paper {
-  border-top: 3px solid #b79a50;
-  background: #164752;
-  padding: 25px 16px;
-  margin: 35px 0;
+  padding: 20px 16px;
+  margin: 18px 0;
 }
+
 .paper h2 {
-  font-size: 37px;
-  letter-spacing: -1.5px;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 32px;
+  letter-spacing: -0.5px;
   line-height: 1.1;
-  margin: 18px 0 27px;
+  margin: 12px 0 18px;
 }
+
 .paper p {
-  color: #b9c8ba;
-  line-height: 1.7;
+  color: rgba(242, 231, 208, 0.82);
+  line-height: 1.6;
 }
+
 .paper > button {
   width: 100%;
-  margin-top: 14px;
+  margin-top: 12px;
+  justify-content: center;
 }
+
 .paper h3 {
-  font-size: 20px;
-  color: #d9be71;
-  margin-top: 28px;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 18px;
+  color: var(--accent);
+  margin-top: 22px;
 }
+
 .toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 65px;
-  border-bottom: 1px solid #526c64;
+  min-height: 58px;
+  border-bottom: 1px solid var(--hairline);
   gap: 10px;
 }
+
 .toggle input {
-  width: 25px;
-  height: 25px;
-  accent-color: #d3ac4b;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
 }
-.practice {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.5fr;
-  gap: 7px;
-}
-.practice span {
-  background: #30616a;
-  display: grid;
-  place-items: center;
-  min-height: 65px;
-  font-size: 23px;
-  color: #e5c166;
-}
-.practice span:last-child {
-  font: 12px system-ui;
-}
+
+/* --- Gameplay HUD: Top Escapement Bar + 3D Stage + Pocket-Watch Dial --- */
 .game {
-  padding-top: max(12px, env(safe-area-inset-top));
-}
-header {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.escapement-bar {
+  display: flex;
   align-items: center;
-  padding-bottom: 10px;
-}
-header strong {
-  display: block;
-  font-size: 24px;
-  margin-top: 3px;
-  letter-spacing: 1px;
-}
-header small {
-  font: 12px system-ui;
-  color: #9fb1a6;
-}
-header button {
-  width: 48px;
-  padding: 4px;
-  justify-content: center;
-  font-size: 25px;
-}
-.room-status {
-  display: flex;
   justify-content: space-between;
-  gap: 10px;
-  font: 10px system-ui;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+}
+
+.room-id strong {
+  display: block;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 20px;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.room-id small {
+  font-size: 12px;
+  color: rgba(242, 231, 208, 0.65);
+}
+
+.escapement-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.beat-pill,
+.alert-pill,
+.pip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  font-size: 10px;
   letter-spacing: 0.8px;
-  color: #9caeaa;
-  margin: 0 0 9px;
+  color: rgba(242, 231, 208, 0.8);
 }
-.room-status b {
-  font-size: 15px;
-  color: #efd081;
+
+.beat-pill b {
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 14px;
+  color: var(--accent);
 }
-.room-status .found {
-  color: #efd081;
+
+.alert-pill.is-alert {
+  background: var(--alert);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
 }
+
+.alert-pill.is-combo {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pip-pill.found {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 700;
+}
+
+.dial-mini {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0;
+  justify-content: center;
+  font-size: 16px;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  color: var(--accent);
+}
+
 .dollhouse {
-  height: 440px;
-  margin: 0 -18px;
-  background: #092b31;
-  border-top: 1px solid #466259;
-  border-bottom: 1px solid #466259;
+  height: 420px;
+  margin: 0 -16px;
+  background: var(--bg);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
   position: relative;
 }
+
 .dollhouse canvas {
   height: 100%;
   width: 100%;
@@ -224,198 +322,361 @@ header button {
   touch-action: none;
   outline: none;
 }
+
+.dispatch {
+  margin: 0;
+  padding: 5px 10px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: rgba(242, 231, 208, 0.9);
+  text-align: center;
+  min-height: 28px;
+}
+
+/* --- Bottom-Center Circular Pocket-Watch Action Dial --- */
+.cockpit {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.gadget-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milled-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  justify-content: center;
+  text-align: center;
+}
+
+.milled-btn.is-lit {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.score-chip {
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.score-chip span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+
+.score-chip strong {
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.watch-dial {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: 999px;
+  background: radial-gradient(circle at center, var(--surface) 0%, var(--bg) 78%);
+  border: 1.5px solid var(--hairline);
+  box-shadow:
+    inset 0 0 18px rgba(20, 29, 28, 0.9),
+    0 4px 16px rgba(20, 29, 28, 0.65);
+  display: grid;
+  place-items: center;
+}
+
+.dial-ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dial-dir,
+.dial-crown {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  border-radius: 999px;
+  padding: 0;
+  justify-content: center;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dial-dir {
+  background: var(--accent);
+  color: var(--bg);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(20, 29, 28, 0.85);
+}
+
+.dial-dir.dir-n {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dial-dir.dir-n:active:not(:disabled) {
+  transform: translateX(-50%) scale(1.06);
+}
+
+.dial-dir.dir-s {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.dial-dir.dir-s:active:not(:disabled) {
+  transform: translateX(-50%) scale(1.06);
+}
+
+.dial-dir.dir-w {
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dial-dir.dir-w:active:not(:disabled) {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.dial-dir.dir-e {
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dial-dir.dir-e:active:not(:disabled) {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.dial-crown {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--hairline);
+  font-size: 20px;
+}
+
+/* Zero-text frame-1 onboarding pulse & ghost hand */
+.onboarding-target {
+  box-shadow: 0 0 0 4px rgba(242, 231, 208, 0.45), 0 0 18px rgba(212, 154, 58, 0.8);
+  animation: dial-pulse 1.2s ease-in-out infinite;
+}
+
+.ghost-hand {
+  position: absolute;
+  bottom: -14px;
+  right: -12px;
+  pointer-events: none;
+  animation: ghost-tap 1.2s ease-in-out infinite;
+}
+
+@keyframes dial-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(242, 231, 208, 0.35), 0 0 12px rgba(212, 154, 58, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(242, 231, 208, 0.15), 0 0 22px rgba(212, 154, 58, 0.95);
+  }
+}
+
+@keyframes ghost-tap {
+  0%, 100% {
+    transform: translate(4px, 6px) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(-2px, -2px) scale(0.9);
+    opacity: 1;
+  }
+}
+
+/* --- 2D Fallback Plan --- */
 .house-plan {
   min-height: 100%;
   display: grid;
   place-content: center;
-  padding: 14px;
-  background: #092b31;
+  padding: 12px;
+  background: var(--bg);
 }
-.plan-label,
-.plan-key {
-  margin: 0 0 9px;
+
+.plan-label {
+  margin: 0 0 8px;
   text-align: center;
-  font: 700 9px/1.4 system-ui;
-  letter-spacing: 1px;
-  color: #d3b35b;
+  font: 700 10px/1.4 system-ui, sans-serif;
+  letter-spacing: 1.2px;
+  color: var(--accent);
 }
-.plan-key {
-  margin: 9px 0 0;
-  color: #b6c2b3;
-  letter-spacing: 0;
-}
+
 .room-floors {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
+
 .room-floor {
   opacity: 0.65;
 }
+
 .room-floor.current-floor {
   opacity: 1;
 }
+
 .room-floor > p {
   margin: 0 0 4px;
   text-align: center;
-  font: 700 9px system-ui;
-  color: #d3b35b;
+  font: 700 9px system-ui, sans-serif;
+  color: var(--accent);
   letter-spacing: 1px;
 }
+
 .room-plan {
   display: grid;
-  grid-template-columns: repeat(7, minmax(28px, 48px));
+  grid-template-columns: repeat(7, minmax(26px, 44px));
   gap: 3px;
 }
+
 .room-plan span {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  font: 700 clamp(14px, 4vw, 22px)/1 system-ui;
+  border-radius: 2px;
+  font: 700 clamp(13px, 4vw, 20px)/1 system-ui, sans-serif;
 }
+
 .room-plan .wall {
-  background: #143e45;
+  background: var(--bg);
+  border: 1px solid rgba(212, 154, 58, 0.15);
 }
+
 .room-plan .tile {
-  background: #426967;
-  color: #f1d77f;
+  background: var(--surface);
+  color: var(--accent);
 }
+
 .room-plan .sight {
-  background: #8a443d;
+  background: rgba(201, 68, 56, 0.55);
+  color: var(--ink);
 }
-.objective {
-  font: 700 12px/1.5 system-ui;
-  color: #e0bd69;
-  margin: 14px 0 8px;
+
+.room-plan .hint-tile {
+  outline: 2px solid var(--accent);
 }
-.dispatch {
-  font-size: 15px;
-  line-height: 1.4;
-  margin: 8px 0;
+
+.room-plan .preview-safe {
+  outline: 2px solid var(--ink);
 }
-.guard-note {
-  font: 11px/1.5 system-ui;
-  color: #b6c2b3;
-  margin: 7px 0;
+
+.room-plan .preview-danger {
+  outline: 2px solid var(--alert);
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font: 9px system-ui;
-  color: #94aaa3;
-  margin: 10px 0;
-}
-.directions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: 15px;
-}
-.directions button {
-  font-size: 28px;
-  justify-content: center;
-  padding: 3px;
-  background: #ceaa4e;
-  color: #143945;
-  border: 0;
-  box-shadow: 0 4px 0 #846931;
-}
-.mechanisms {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-  margin-top: 15px;
-}
-.mechanisms button {
-  padding: 6px 4px;
-  font: 700 11px system-ui;
-  justify-content: center;
-  text-align: center;
-}
-.tools button {
-  font-size: 12px;
-}
-.hint {
-  font: 11px/1.5 system-ui;
-  color: #a5b5aa;
-  text-align: center;
-  margin: 14px 0;
-}
+
+/* --- Result & Room Map --- */
 .result {
   text-align: center;
-  padding: 22px 0;
+  padding: 16px 14px;
 }
+
 .result h2 {
-  font-size: 32px;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 28px;
   line-height: 1.1;
-  margin: 12px 0;
+  margin: 8px 0;
 }
-.result p {
-  font-size: 14px;
-  line-height: 1.6;
+
+.result-meta {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(242, 231, 208, 0.85);
+  margin: 6px 0 12px;
 }
-.result > button {
+
+.result-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.result-actions button {
   width: 100%;
-  margin-top: 11px;
+  justify-content: center;
 }
+
 .epilogue {
   font-style: italic;
-  color: #d4c391;
-  border-top: 1px solid #687459;
-  padding-top: 17px;
+  color: var(--ink);
+  border-top: 1px solid var(--hairline);
+  padding-top: 12px;
+  margin-top: 12px;
+  font-size: 13px;
 }
+
 .room-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
+
 .room-grid button {
   display: grid;
   justify-content: center;
   text-align: center;
-  padding: 9px 3px;
-  font-size: 18px;
-  background: #245c66;
+  padding: 8px 3px;
+  font-family: Georgia, 'Baskerville', serif;
+  font-size: 17px;
+  background: var(--bg);
 }
+
 .room-grid small {
   display: block;
-  font: 9px system-ui;
-  min-height: 13px;
-  color: #eccb70;
+  font: 9px system-ui, sans-serif;
+  min-height: 12px;
+  color: var(--accent);
 }
+
 .quiet * {
   animation: none !important;
 }
-@media (max-width: 350px) {
+
+@media (max-width: 360px) {
   main {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-  .title h1 {
-    font-size: 21px;
-  }
-  .title h1 span {
-    font-size: 59px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .dollhouse {
-    margin: 0 -12px;
-    height: 355px;
+    margin: 0 -10px;
+    height: 310px;
   }
-  .paper {
-    padding: 23px 12px;
+  .watch-dial {
+    width: 176px;
+    height: 176px;
   }
-  .paper h2 {
-    font-size: 32px;
-  }
-  .mechanisms button {
-    font-size: 10px;
-  }
-  .room-status {
-    font-size: 9px;
+  .dial-dir,
+  .dial-crown {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 18px;
   }
 }
+
 @media (min-height: 900px) {
   .dollhouse {
-    height: 470px;
+    height: 490px;
   }
 }

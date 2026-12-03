@@ -47,9 +47,6 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-    await page.locator('[data-action=learn]').click();
-    await page.locator('[data-lesson=lock]').click();
-    await page.locator('[data-lesson=roll]').click();
     await page.locator('[data-action=start]').click();
     await expect(page.locator('.board')).toBeVisible();
     const saved = await page.evaluate(() => localStorage.getItem('velvet-vault-save-v2'));

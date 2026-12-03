@@ -26,12 +26,10 @@ const snap = (p: Page) =>
 async function onboarding(p: Page) {
   await p.goto('/');
   await p.locator('[data-a=new]').tap();
-  await p.locator('[data-a=practice-dispatch]').tap();
-  await p.locator('[data-a=practice-toggle]').tap();
-  await p.locator('[data-a=start]').tap();
 }
 async function act(p: Page, a: Action) {
   if (a.kind === 'toggle') await p.locator(`[data-l="${a.lever}"]`).tap();
+  else if (a.kind === 'dispatch') await p.locator('.actions [data-a=dispatch]').tap();
   else await p.locator(`[data-a=${a.kind}]`).tap();
 }
 test('all 48 legal graph policies complete through actual touch controls and reach the ending', async ({
@@ -94,6 +92,7 @@ test('active board persists exactly, background pauses, and settings persist', a
   });
   expect((await snap(page)).paused).toBe(true);
   await page.locator('[data-a=resume]').tap();
+  await page.locator('[data-a=pause]').tap();
   await page.locator('[data-a=home]').tap();
   await page.locator('[data-a=settings]').tap();
   for (const key of ['music', 'sfx', 'reduced']) await page.locator(`[data-t=${key}]`).tap();

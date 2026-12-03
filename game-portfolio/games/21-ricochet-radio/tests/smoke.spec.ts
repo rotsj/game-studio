@@ -2,8 +2,6 @@ import { test, expect } from '@playwright/test';
 test('broadcast tutorial launches a physical carrier and persists a pause', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('new-game').click();
-  await page.getByRole('button', { name: 'TAP A FLIPPER' }).click();
-  await page.getByTestId('tutorial-start').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
   await page.getByRole('button', { name: 'Launch carrier' }).click();
   await page.getByRole('button', { name: 'Left flipper' }).click();

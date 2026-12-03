@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Tideglass",
   "short_name": "Tideglass",
-  "description": "Tideglass \u2014 an original offline mobile game.",
+  "description": "Tideglass — an original offline coastal waterworks puzzle.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#102d2b",
+  "theme_color": "#102d2b",
   "icons": [
     {
       "src": "icon-192.png",

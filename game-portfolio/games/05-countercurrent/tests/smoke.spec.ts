@@ -1,80 +1,76 @@
 import { test, expect, type Page } from '@playwright/test';
 async function begin(page: Page) {
-  await page.getByTestId('new-game').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    await page.screenshot({ path: 'evidence/onboarding.png', fullPage: true });
-    if (await tutorial.isDisabled()) {
-      const practice = page.locator('[data-action="lesson"]');
-      if (await practice.count()) await practice.click();
-      for (const bell of await page.locator('[data-try]').all()) await bell.click();
-    }
-    await tutorial.click();
-  }
+  await page.getByTestId('new-game').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 }
-test('new game, onboarding, pause, resume, restart, and saved continuation', async ({
-  page,
-}, info) => {
+test('launch, pointer feedback, pause, restart and saved continuation', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
-  });
-  const failures: string[] = [];
-  page.on('response', (r) => {
-    if (r.status() >= 400) failures.push(r.url() + ': ' + r.status());
-  });
   await page.goto('/');
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
   await begin(page);
-  await page.screenshot({ path: `evidence/${info.project.name}-game.png`, fullPage: true });
-  await page.getByTestId('pause').click();
+  await expect(page.locator('.ghost-gesture')).toBeVisible();
+  await page.locator('#rudder').tap();
+  await expect(page.locator('.ghost-gesture')).toHaveCount(0);
+  await expect(page.locator('.race')).not.toHaveClass(/ready/);
+  await page.getByTestId('pause').tap();
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-pause.png`, fullPage: true });
-  await page.getByTestId('resume').click();
-  await expect(page.getByTestId('game-board')).toBeVisible();
-  await page.getByTestId('pause').click();
-  await page.getByTestId('restart').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    if (await tutorial.isDisabled()) {
-      for (const item of await page.locator('[data-action=lesson],[data-try]').all())
-        await item.click();
-    }
-    await tutorial.click();
-  }
-  await expect(page.getByTestId('game-board')).toBeVisible();
+  await page.getByTestId('resume').tap();
+  await page.getByTestId('pause').tap();
+  await page.getByTestId('restart').tap();
+  await expect(page.locator('.race')).toHaveClass(/ready/);
   await page.reload();
-  await expect(page.getByTestId('continue')).toBeVisible();
-  await page.getByTestId('continue').click();
-  await expect(page.getByTestId('game-board')).toBeVisible();
+  await page.getByTestId('continue').tap();
+  await expect(page.getByTestId('resume')).toBeVisible();
   expect(errors).toEqual([]);
-  expect(failures).toEqual([]);
 });
-test('independent audio settings survive reload and credits are reachable', async ({
+test('an untouched heat keeps its first-move affordance through pause and reload', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/');
-  await page.getByTestId('settings').click();
-  const music = page.getByTestId('music'),
-    sfx = page.getByTestId('sfx');
-  await expect(music).toBeVisible();
-  const originalMusic = await music.isChecked(),
-    originalSfx = await sfx.isChecked();
-  await music.setChecked(!originalMusic);
-  await sfx.setChecked(!originalSfx);
-  await page.screenshot({ path: `evidence/${info.project.name}-settings.png`, fullPage: true });
+  await begin(page);
+  await expect(page.locator('.race')).toHaveClass(/ready/);
+  await expect(page.locator('.ghost-gesture')).toBeVisible();
+
+  // A player can check the pause control before starting. That must not leave a
+  // frozen course without its visual first-move cue when they resume.
+  await page.getByTestId('pause').tap();
+  await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+  expect(await page.locator('.shell').evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+  await page.getByTestId('resume').tap();
+  await expect(page.locator('.race')).toHaveClass(/ready/);
+  await expect(page.locator('.ghost-gesture')).toBeVisible();
+
+  // The just-created, untouched heat is saved, so reopening it must restore the
+  // same frozen first frame rather than silently starting its timer.
   await page.reload();
-  await page.getByTestId('settings').click();
-  await expect(music).toBeChecked({ checked: !originalMusic });
-  await expect(sfx).toBeChecked({ checked: !originalSfx });
-  await page.getByTestId('back').click();
-  await page.getByTestId('credits').click();
+  await page.getByTestId('continue').tap();
+  await page.getByTestId('resume').tap();
+  await expect(page.locator('.race')).toHaveClass(/ready/);
+  await expect(page.locator('.ghost-gesture')).toBeVisible();
+  await page.locator('#rudder').tap();
+  await expect(page.locator('.race')).not.toHaveClass(/ready/);
+});
+test('independent audio, reduced motion and hull selection survive reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap();
+  await page.getByTestId('music').uncheck();
+  await page.getByTestId('sfx').uncheck();
+  await page.locator('[data-setting=reducedMotion]').check();
+  await page.reload();
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap();
+  await expect(page.getByTestId('music')).not.toBeChecked();
+  await expect(page.getByTestId('sfx')).not.toBeChecked();
+  await expect(page.locator('[data-setting=reducedMotion]')).toBeChecked();
+  await page.getByTestId('back').tap();
+  await page.locator('[data-action=fleet]').tap();
+  await page.locator('[data-hull=dart]').tap();
+  await page.reload();
+  await expect(page.locator('[data-action=fleet]')).toContainText('DART');
+  await page.locator('[data-action=credits]').tap();
   await expect(page.getByTestId('back')).toBeVisible();
 });
-test('portrait viewports retain visible touch controls', async ({ page }) => {
+test('all critical controls fit portrait safe areas and narrow devices', async ({ page }) => {
   for (const size of [
     { width: 320, height: 640 },
     { width: 390, height: 844 },
@@ -82,109 +78,95 @@ test('portrait viewports retain visible touch controls', async ({ page }) => {
   ]) {
     await page.setViewportSize(size);
     await page.goto('/');
-    await expect(page.getByTestId('new-game')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    const launch = await page.getByTestId('new-game').boundingBox();
+    expect(launch!.y + launch!.height).toBeLessThanOrEqual(size.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     await begin(page);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
-      true,
-    );
-    const pause = await page.getByTestId('pause').boundingBox();
-    expect(pause?.x).toBeGreaterThanOrEqual(0);
-    expect(pause?.y).toBeGreaterThanOrEqual(0);
+    for (const locator of [
+      page.locator('#rudder'),
+      page.getByLabel('Hold to surge'),
+      page.getByTestId('pause'),
+    ]) {
+      const box = (await locator.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1),
+    ).toBe(true);
   }
 });
-test('production service worker precaches a complete offline launch', async ({ page, context }) => {
+test('production offline launch and saved run remain playable', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  const manifest = await page.evaluate(async () => {
-    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!;
-    return fetch(link.href).then((r) => r.json());
-  });
+  const manifest = await page.evaluate(() =>
+    fetch(document.querySelector<HTMLLinkElement>('link[rel=manifest]')!.href).then((r) =>
+      r.json(),
+    ),
+  );
   expect(manifest.display).toBe('standalone');
-  expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
+  expect(manifest.scope).toBe('./');
+  await begin(page);
+  await page.locator('#rudder').tap();
+  await page.getByTestId('pause').tap();
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await begin(page);
+  await page.getByTestId('continue').tap();
+  await page.getByTestId('resume').tap();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   await context.setOffline(false);
 });
-test('corrupt saves recover without uncaught exceptions', async ({ page }) => {
+test('corrupt and denied saves recover and suspension releases input', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('countercurrent-save', '{bad json'));
   await page.goto('/');
   await begin(page);
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys.length).toBeGreaterThan(0);
-  await page.evaluate((keys) => {
-    for (const key of keys) localStorage.setItem(key, '{bad json');
-  }, keys);
-  await page.reload();
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await begin(page);
-  expect(errors).toEqual([]);
-});
-
-test('storage denial is recoverable and resumed screens survive suspension', async ({ page }) => {
-  await page.addInitScript(() => {
-    Storage.prototype.setItem = function () {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
   });
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
-  await begin(page);
+  await page.locator('#rudder').tap();
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.getByTestId('resume').click();
+  await page.getByTestId('resume').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('measures browser startup and presentation cadence', async ({ page }, info) => {
+test('cancelled touch releases the helm, and keyboard remains usable', async ({ page }) => {
   await page.goto('/');
   await begin(page);
-  const measurements = await page.evaluate(async () => {
-    const timings: number[] = [];
-    let previous = performance.now();
-    await new Promise<void>((resolve) => {
-      const frame = (t: number) => {
-        timings.push(t - previous);
-        previous = t;
-        if (timings.length < 90) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
-    const sorted = timings.slice(1).sort((a, b) => a - b);
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    return {
-      browser: navigator.userAgent,
-      viewport: [innerWidth, innerHeight],
-      domInteractiveMs: navigation.domInteractive,
-      rafMedianMs: sorted[Math.floor(sorted.length * 0.5)],
-      rafP95Ms: sorted[Math.floor(sorted.length * 0.95)],
-      samples: sorted.length,
-      note: 'Desktop browser emulation. RAF cadence, not physical-device GPU/frame time.',
-    };
-  });
-  await import('node:fs/promises').then((fs) =>
-    fs.writeFile(
-      `evidence/${info.project.name}-performance.json`,
-      JSON.stringify(measurements, null, 2),
-    ),
+  const rudder = page.locator('#rudder');
+  await rudder.evaluate((el) =>
+    el.addEventListener('pointerdown', (e) => {
+      (el as HTMLElement).dataset.pointer = String((e as PointerEvent).pointerId);
+    }),
   );
-  expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
+  const box = (await rudder.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(rudder).toHaveClass(/held/);
+  const pointerId = Number(await rudder.getAttribute('data-pointer'));
+  await rudder.dispatchEvent('pointercancel', { pointerId, pointerType: 'mouse' });
+  await page.mouse.up();
+  await expect(rudder).not.toHaveClass(/held/);
+  await rudder.focus();
+  await page.keyboard.down('ArrowRight');
+  await expect(rudder).toHaveClass(/held/);
+  await page.keyboard.up('ArrowRight');
+  await expect(rudder).not.toHaveClass(/held/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('resume')).toBeVisible();
 });

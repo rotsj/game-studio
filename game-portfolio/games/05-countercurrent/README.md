@@ -1,12 +1,16 @@
 # Countercurrent
 
-3D precision river racing. Steer a hydrofoil through gates and away from banks and rocks. Following the pale current seam builds speed. Slalom and fork heats require 70% of gates; fork heats also require 50% fast-lane commitments; rapids require 55% while preserving two hull bars.
+An offline portrait river racer for the Small Worlds arcade. Drag the helm to launch, steer through gates, build a clean chain, and hold Surge with a second finger after charging it. Eighteen authored heats escalate from readable slalom lines through fast/safe forks to hull-preserving rapids.
 
-**Content:** Eighteen courses across slalom, fork and rapids grammars, with 8–16 gates, moving hazards and deterministic daily variation. **Typical session:** 25–100 seconds per race (design estimate, not a measured player study).
+## Play and progression
 
-## Run independently
+Each heat has a hard countdown, a visible gate target, and a finish condition. Slalom and fork heats require 82% of gates; forks also require fast-line clears. Rapids require 70% of gates and two intact hull bars. Clean and perfect gates build score, chain, and charge. Missing a gate or striking a bank breaks the chain. Surge spends charge for speed while narrowing the safe bank margin.
 
-Requires Node 22.18+ and npm. No parent package or other game is required.
+The first frame teaches by showing the pulsing next gate and a fading drag gesture on the helm; there is no instruction modal. The Canvas river draws a steering preview while the helm is held. Saves retain unlocked heats, medals, times, scores, selected foil, and preferences on this device. Version 3 saves preserve eligible campaign records while discarding the incompatible active race.
+
+## Develop locally
+
+Requires Node 22.18+ and npm.
 
 ```sh
 cd game-portfolio/games/05-countercurrent
@@ -14,7 +18,7 @@ npm ci
 npm run dev -- --port 4314
 ```
 
-Open `http://localhost:4314`. For the installable/offline production build:
+For the production PWA and its offline cache:
 
 ```sh
 npm run lint
@@ -24,44 +28,21 @@ npm run build
 npm run preview -- --port 4314
 ```
 
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
+Open `http://localhost:4314`. The manifest is portrait standalone with `viewport-fit=cover`; production builds generate the content-hashed service worker. Development mode does not register it.
 
-## Browser checks
+## Verification
 
 ```sh
 npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+Browser checks use touch portrait viewports, including 440×956. Generated screenshots and reports remain ignored local evidence. See [TEST-REPORT.md](TEST-REPORT.md) for current measured checks and limits.
 
-## Play and progress
+## Architecture
 
-Drag in the rudder zone or hold port/starboard buttons. Pointer cancellation releases steering. No acceleration button is needed.
+`src/rules.ts` is the pure deterministic race model. `src/steering.ts` shares the helm controller and physics-based forecast between live input and the preview. `src/main.ts` owns screens, input, persistence, and sound; `src/canvas-river.ts` is the primary illustrated renderer; `src/platform.ts` provides local storage, Web Audio, and PWA registration; and `src/save.ts` validates and migrates v4 saves. `scripts/finalize.mjs` creates the integrity-checked offline service worker from the production build.
 
-Unlock courses in order, earn medals for clean complete-gate runs and speed, record personal best times. Daily seed offsets gates without altering the course list.
-
-Current v3 profile; incompatible earlier drafts reset. Race bounds, counters and course records are checked on load. Storage failures leave the current session playable and display a notice. Clearing browser/app storage removes local progress; there is no account or cloud save.
-
-## Implementation
-
-Three.js perspective makes approaching gates readable. Fixed-step independent rules drive velocity, seam acceleration, collisions and time; renderer state is disposable.
-
-Capped DPR, optional lower resolution, reusable scene geometry and no postprocessing. RAF and audio stop while paused. Low sawtooth current drone and short hull/gate signals. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
-
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
-
-## Cloudflare Pages
-
-The independent project is **ten-worlds-countercurrent**, production branch `main`, output directory `dist`. Create that Pages project once, then deploy a validated build:
-
-```sh
-npx wrangler pages project create ten-worlds-countercurrent --production-branch main
-npm run deploy -- --project-name ten-worlds-countercurrent --branch main
-```
-
-Authenticate Wrangler locally or supply `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The repository workflow uses GitHub Secrets and validates only affected games. No Cloudflare dashboard Git integration is needed. No live deployment has been performed in this workspace.
-
-For iPhone installation, open the deployed HTTPS URL in Safari and use Share → Add to Home Screen. Actual installed iPhone behavior remains a physical-device verification step.
+Countercurrent is released with the combined [Small Worlds arcade](../../README.md), where `/games/countercurrent/` has a scoped offline cache and a game-specific save key on the shared arcade origin. Use the [arcade release guide](../../ARCADE.md) for deployment; the package retains its legacy Pages configuration for compatibility.
 
 Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visuals: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).

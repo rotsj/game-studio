@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Kilnkeeper",
   "short_name": "Kilnkeeper",
-  "description": "Kilnkeeper \u2014 an original offline mobile game.",
+  "description": "Kilnkeeper: a tactile kiln studio for one-handed play.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#245cb5",
-  "theme_color": "#245cb5",
+  "background_color": "#211b18",
+  "theme_color": "#211b18",
   "icons": [
     {
       "src": "icon-192.png",

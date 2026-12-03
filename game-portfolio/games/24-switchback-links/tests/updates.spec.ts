@@ -48,7 +48,6 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.locator('[data-a=new]').click();
-    await page.locator('[data-a=practice]').click();
     await expect(page.getByTestId('course')).toBeVisible();
     await page.evaluate(() => localStorage.setItem('qa-session', 'kept'));
     revision = true;

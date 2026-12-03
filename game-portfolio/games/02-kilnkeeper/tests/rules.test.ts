@@ -1,82 +1,84 @@
-import { describe, it, expect } from 'vitest';
-import { fresh, act, choose, valid, commissions, recipeNeeds, marketFor } from '../src/rules';
-describe('pottery economy', () => {
-  it('supports a complete multi-market strategy and rejects a single-contract policy', () => {
+import { describe, expect, it } from 'vitest';
+import { act, fresh, preview, select, stages, valid } from '../src/rules';
+describe('kiln puzzle rules', () => {
+  it('opens with an exact two-pair combo that clears the first commission', () => {
     let s = fresh();
-    for (let n = 0; n < 40 && !s.ended; n++) {
-      const id =
-        s.market
-          .filter((id) => !s.completed[id])
-          .sort(
-            (a, b) =>
-              commissions[a].clay +
-              commissions[a].glaze -
-              commissions[b].clay -
-              commissions[b].glaze,
-          )[0] ?? s.market[0];
-      s = choose(s, id);
-      const order = commissions[s.order];
-      s = act(
-        s,
-        s.clay < order.clay
-          ? 'dig'
-          : s.glaze < order.glaze
-            ? 'glaze'
-            : s.fuel < 1
-              ? 'split'
-              : s.heat < order.heat
-                ? 'stoke'
-                : s.heat > order.heat + 3
-                  ? 'cool'
-                  : 'fire',
-      );
-    }
-    expect(s.ended).toBe('won');
-    expect(s.renown).toBeGreaterThanOrEqual(34);
-    expect(s.fired).toBeGreaterThanOrEqual(8);
-    expect(new Set(s.families).size).toBeGreaterThanOrEqual(3);
+    s = select(select(s, 0), 1);
+    expect(preview(s)).toMatchObject({ points: 9, perfect: true, synergy: 3, chain: 1 });
+    s = act(s, 'fire');
+    s = select(select(s, 2), 3);
+    s = act(s, 'fire');
+    expect(s.status).toBe('won');
+    expect(s.score).toBe(19);
+    expect(s.moves).toBe(3);
+    expect(s.bonus).toBe(6);
   });
-  it('cannot overspend resources even on repeated invalid actions', () => {
-    let s = fresh();
-    for (let i = 0; i < 100; i++) {
-      s = act(s, (['fire', 'upgrade', 'glaze', 'stoke'] as const)[i % 4]);
-      expect(valid(s)).toBe(true);
-    }
+  it('makes triple glaze value and rising exact chain explicit', () => {
+    let s = fresh(2);
+    s = select(select(select(s, 0), 1), 2);
+    expect(preview(s)).toMatchObject({ points: 18, synergy: 9, perfect: true, chain: 1 });
+    expect(preview(s).fired).toEqual([0, 1, 2]);
   });
-  it('ends four markets on gathering and fails an unproductive year', () => {
-    let s = fresh();
-    for (let i = 0; i < 40; i++) s = act(s, 'dig');
-    expect(s.ended).toBe('lost');
-    expect(s.season).toBe(4);
+  it('cracks an off-temperature vessel and has no free boundary moves', () => {
+    const cracked = act(select({ ...fresh(), heat: 0 }, 4), 'fire');
+    expect(cracked.cracked).toEqual([4]);
+    expect(cracked.score).toBe(0);
+    const low = { ...fresh(), heat: 0 };
+    expect(act(low, 'vent')).toEqual(low);
+    const high = { ...fresh(), heat: 9 };
+    expect(act(high, 'stoke')).toEqual(high);
   });
-  it('requires correct heat, uses commission quantities and cracks overfired pots', () => {
-    let s = { ...fresh(), heat: 12 };
-    const n = act(s, 'fire');
-    expect(n.fired).toBe(0);
-    expect(n.clay).toBe(s.clay - commissions[s.order].clay);
-    expect(n.renown).toBe(0);
-    expect(act(fresh(), 'fire').day).toBe(1);
+  it('keeps twelve authored boards and rejects malformed saves', () => {
+    expect(stages).toHaveLength(12);
+    const s = fresh();
+    expect(valid(s)).toBe(true);
+    expect(valid({ ...s, heat: NaN })).toBe(false);
+    expect(valid({ ...s, selected: [0, 0] })).toBe(false);
+    expect(valid({ ...s, selected: [99] })).toBe(false);
+    expect(valid({ ...s, selected: [0, 1, 2, 3] })).toBe(false);
+    expect(valid({ ...s, remaining: s.remaining.slice(1) })).toBe(false);
+    expect(valid({ ...s, status: 'won', score: 1 })).toBe(false);
+    expect(valid({ ...s, stage: '0' })).toBe(false);
+    expect(valid({ ...s, turn: 1 })).toBe(false);
+    expect(valid({ ...s, status: 'lost', bonus: 1, moves: 0 })).toBe(false);
   });
-  it('rotates four finite seeded contracts per market and validates saves', () => {
-    const s = fresh(99);
-    expect(s.market).toHaveLength(4);
-    expect(choose(s, s.market[2]).order).toBe(s.market[2]);
-    expect(choose(s, 23).order).toBe(s.order);
-    expect(valid({ ...fresh(), clay: -1 })).toBe(false);
-    expect(valid({ ...fresh(), completed: [] })).toBe(false);
-    expect(marketFor(99, 2)).toEqual(marketFor(99, 2));
-    expect(marketFor(99, 2)).not.toEqual(marketFor(100, 2));
-    expect(recipeNeeds({ ...commissions[1], recipe: 'smoke' }).glaze).toBe(
-      commissions[1].glaze - 1,
-    );
+  it('plays the banked heat shelf', () => {
+    let s = fresh(4);
+    s = act(s, 'stoke');
+    s = select(select(s, 0), 1);
+    s = act(s, 'fire');
+    s = act(s, 'stoke');
+    s = select(select(s, 2), 3);
+    s = act(s, 'fire');
+    s = act(s, 'stoke');
+    s = select(select(s, 4), 5);
+    s = act(s, 'fire');
+    expect(s).toMatchObject({ status: 'won', score: 30, moves: 0 });
   });
-  it('contains 24 contracts across four craft families, so a cup-only plan cannot cover a year', () => {
-    expect(commissions).toHaveLength(24);
-    expect(new Set(commissions.map((c) => c.family)).size).toBe(4);
-    const s = fresh(77);
-    expect(s.market.every((id) => commissions[id].family === 'table')).toBe(true);
-    let next = s;
-    for (let i = 0; i < 10; i++) next = act(next, 'dig');
-    expect(next.market.some((id) => commissions[id].family !== 'table')).toBe(true);
+  it('plays the strong-draft shelf', () => {
+    let s = fresh(8);
+    s = act(s, 'stoke');
+    s = act(s, 'stoke');
+    s = act(s, 'stoke');
+    s = act(s, 'vent');
+    s = select(select(select(s, 0), 1), 2);
+    s = act(s, 'fire');
+    s = select(select(s, 3), 4);
+    s = act(s, 'fire');
+    s = select(s, 5);
+    s = act(s, 'fire');
+    expect(s).toMatchObject({ status: 'won', score: 33, moves: 0 });
   });
+});
+
+it('previews without mutation and rejects incomplete last-event saves', () => {
+  const original = fresh();
+  const selected = select(select(select(original, 0), 1), 2);
+  expect(original.selected).toEqual([]);
+  expect(select(selected, 3).selected).toEqual([0, 1, 2]);
+  const before = JSON.stringify(selected);
+  preview(selected);
+  expect(JSON.stringify(selected)).toBe(before);
+  expect(valid({ ...original, last: undefined })).toBe(false);
+  expect(valid({ ...original, last: 42 })).toBe(false);
 });

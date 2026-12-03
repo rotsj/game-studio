@@ -1,82 +1,99 @@
 import { describe, it, expect } from 'vitest';
-import {
-  start,
-  move,
-  endTurn,
-  flare,
-  validState,
-  missions,
-  missionFor,
-  reach,
-  threats,
-} from '../src/rules';
+import { start, move, endTurn, missions, preview, validState, threats, medal } from '../src/rules';
 import { solve, apply } from './solver';
-describe('rescue, ordered relays, and heavy cargo', () => {
-  it('completes all 30 operations using legal tactical actions', () => {
-    for (let m = 0; m < missions.length; m++) {
-      const result = solve(start(m));
-      expect(result, `mission ${m + 1}`).not.toBeNull();
-      let s = start(m);
-      for (const a of result!.actions) s = apply(s, a);
+describe('Rookwake campaign', () => {
+  it('has eighteen distinct, solvable charts', () => {
+    expect(missions).toHaveLength(18);
+    for (let i = 0; i < missions.length; i++) {
+      const result = solve(start(i));
+      expect(result, `chart ${i + 1}`).not.toBeNull();
+      let s = start(i);
+      for (const action of result!.actions) s = apply(s, action);
       expect(s.status).toBe('win');
       expect(validState(s)).toBe(true);
     }
   }, 30000);
-  it('offers distinct objective orders and three hazard patterns', () => {
-    expect(new Set(missions.map((m) => m.objective)).size).toBe(3);
-    expect(
-      new Set(missions.map((m) => JSON.stringify([m.walls, m.lanterns, m.relays, m.exit, m.flood])))
-        .size,
-    ).toBe(30);
-    expect(threats({ ...start(10), turn: 2 }).length).toBeGreaterThan(1);
-    expect(threats({ ...start(20), turn: 4 }).length).toBeGreaterThan(
-      threats({ ...start(20), turn: 1 }).length,
-    );
+  it('teaches the first chain through its bright opening and banks spare tide moves', () => {
+    let s = start();
+    expect(preview(s, { x: 2, y: 3 })).toMatchObject({
+      legal: true,
+      pickup: true,
+      chain: 1,
+      danger: false,
+      gain: 100,
+    });
+    s = move(s, { x: 2, y: 3 });
+    s = move(s, { x: 4, y: 3 });
+    s = move(s, { x: 4, y: 1 });
+    expect(s).toMatchObject({ chain: 3, bestChain: 3, ward: 1, score: 600 });
+    s = move(s, { x: 4, y: 0 });
+    expect(s).toMatchObject({ status: 'win', score: 750, lastGain: 150 });
+    expect(medal(s)).toBe(3);
   });
-  it('relay missions require all numbered relays in order, then the specified dock', () => {
-    const m = missionFor(1);
-    let s = { ...start(1), rook: m.relays[1] };
+  it('makes chains an earned resource and preserves risk', () => {
+    let s = start(6);
+    s = { ...s, rook: { x: 2, y: 3 }, lanterns: [{ x: 2, y: 3 }], chain: 2 };
+    const before = s.health;
     s = endTurn(s);
-    expect(s.relayIndex).toBe(0);
-    s = endTurn({ ...s, rook: m.relays[0] });
-    expect(s.relayIndex).toBe(1);
-    s = endTurn({ ...s, rook: m.exit });
-    expect(s.status).toBe('play');
-    s = endTurn({ ...s, rook: m.relays[1] });
-    expect(s.relayIndex).toBe(2);
-    s = endTurn({ ...s, rook: m.relays[2] });
-    expect(s.relayIndex).toBe(3);
-    s = endTurn({ ...s, rook: m.exit });
-    expect(s.status).toBe('win');
+    expect(s.health).toBeLessThanOrEqual(before);
+    const won = {
+      ...start(),
+      status: 'win' as const,
+      lanterns: [],
+      rook: { x: 4, y: 0 },
+      health: 3,
+      bestChain: 3,
+      turn: 4,
+      bonusTurns: 1,
+    };
+    expect(medal(won)).toBe(3);
   });
-  it('heavy cargo slows even scouts and cannot leave a locked or wrong dock', () => {
-    const m = missionFor(2);
-    let s = endTurn({ ...start(2, 'scout'), rook: m.lanterns[0] });
-    expect(s.carrying).toBe(true);
-    expect(reach(s)).toBe(1);
-    expect(move(s, { x: s.rook.x + 2, y: s.rook.y })).toBe(s);
-    s = endTurn({ ...s, rook: m.exit });
-    expect(s.rescued).toBe(0);
-    s = endTurn({ ...s, rook: m.switch! });
-    expect(s.doorOpen).toBe(true);
-    s = endTurn({ ...s, rook: m.exit });
-    expect(s.status).toBe('win');
+  it('has escalating visible hazard fields', () => {
+    expect(threats(start()).length).toBe(0);
+    expect(threats(start(7)).length).toBe(4);
+    expect(threats(start(13)).length).toBeGreaterThan(6);
   });
-  it('scout trades one shield for longer range; waits consume the action budget', () => {
-    expect(reach(start(0, 'scout'))).toBe(3);
-    expect(start(0, 'scout').flares).toBe(1);
-    let s = flare(start());
-    expect(s.flares).toBe(1);
-    for (let i = 0; i < 40; i++) s = endTurn(s);
-    expect(s.status).toBe('loss');
+  it('breaks an unwarded chain before resolving a dangerous lantern, while a ward preserves and refreshes it', () => {
+    const base = { ...start(6), lanterns: [{ x: 2, y: 2 }], chain: 2, bestChain: 2 };
+    const struck = move(base, { x: 2, y: 2 });
+    expect(struck).toMatchObject({ health: 2, chain: 1, bestChain: 2, ward: 0, lastGain: 100 });
+    expect(preview(base, { x: 2, y: 2 })).toMatchObject({ chain: 1, gain: 100 });
+    const shielded = move({ ...base, ward: 1 }, { x: 2, y: 2 });
+    expect(shielded).toMatchObject({ health: 3, chain: 3, bestChain: 3, ward: 1, lastGain: 300 });
+    expect(preview(base, { x: 3, y: 4 })).toMatchObject({
+      legal: false,
+      chain: 0,
+      gain: 0,
+      win: false,
+    });
   });
-  it('validates conservation, legal positions and true objective completion', () => {
-    expect(validState(start(11))).toBe(true);
+  it('rejects impossible saves and leaves terminal states immutable', () => {
+    expect(validState(start(10))).toBe(true);
+    const s = start(),
+      bad = move(s, { x: 3, y: 4 });
+    expect(bad).toBe(s);
     expect(validState({ ...start(), rescued: 1 })).toBe(false);
-    expect(validState({ ...start(), rook: { x: NaN, y: 2 } })).toBe(false);
-    expect(validState({ ...start(1), status: 'win' })).toBe(false);
+    expect(validState({ ...start(), status: 'win' })).toBe(false);
     expect(validState({ ...start(), lanterns: [...start().lanterns, ...start().lanterns] })).toBe(
       false,
     );
+    expect(
+      validState({
+        ...start(),
+        lanterns: [
+          { x: 0, y: 0 },
+          { x: 1, y: 1 },
+          { x: 2, y: 2 },
+        ],
+      }),
+    ).toBe(false);
+    expect(validState({ ...start(), health: 0 })).toBe(false);
+    expect(validState({ ...start(), turn: 99, status: 'play' })).toBe(false);
+    const win = move(move(move(move(start(), { x: 2, y: 3 }), { x: 4, y: 3 }), { x: 4, y: 1 }), {
+      x: 4,
+      y: 0,
+    });
+    expect(move(win, { x: 4, y: 1 })).toBe(win);
+    expect(endTurn(win)).toBe(win);
   });
 });

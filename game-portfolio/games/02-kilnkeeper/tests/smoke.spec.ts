@@ -1,77 +1,72 @@
 import { test, expect, type Page } from '@playwright/test';
+
 async function begin(page: Page) {
   await page.getByTestId('new-game').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    await page.screenshot({ path: 'evidence/onboarding.png', fullPage: true });
-    if (await tutorial.isDisabled()) {
-      const practice = page.locator('[data-action="lesson"]');
-      if (await practice.count()) await practice.click();
-      for (const bell of await page.locator('[data-try]').all()) await bell.click();
-    }
-    await tutorial.click();
-  }
   await expect(page.getByTestId('game-board')).toBeVisible();
 }
-test('new game, onboarding, pause, resume, restart, and saved continuation', async ({
+
+test('starts directly at the kiln, fires a selected pair, then pauses, retries, and continues a save', async ({
   page,
-}, info) => {
+}) => {
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
   const failures: string[] = [];
-  page.on('response', (r) => {
-    if (r.status() >= 400) failures.push(r.url() + ': ' + r.status());
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) failures.push(`${response.url()}: ${response.status()}`);
   });
+
   await page.goto('/');
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
   await begin(page);
-  await page.screenshot({ path: `evidence/${info.project.name}-game.png`, fullPage: true });
+  await expect(page.getByTestId('ghost-gesture')).toBeVisible();
+  await page.getByTestId('pot-0').click();
+  await page.getByTestId('pot-1').click();
+  await expect(page.getByTestId('fire')).toContainText('2 pieces');
+  await page.getByTestId('fire').click();
+  await expect(page.getByTestId('score')).toHaveText('9');
+  await expect(page.getByTestId('combo')).toContainText('×1');
+  await expect(page.getByTestId('ghost-gesture')).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('kilnkeeper-save')!).version))
+    .toBe(5);
+
   await page.getByTestId('pause').click();
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-pause.png`, fullPage: true });
   await page.getByTestId('resume').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
   await page.getByTestId('pause').click();
   await page.getByTestId('restart').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    if (await tutorial.isDisabled()) {
-      for (const item of await page.locator('[data-action=lesson],[data-try]').all())
-        await item.click();
-    }
-    await tutorial.click();
-  }
   await expect(page.getByTestId('game-board')).toBeVisible();
-  await page.reload();
+  await page.getByTestId('pause').click();
+  await page.locator('button').filter({ hasText: 'Workshop door' }).click();
   await expect(page.getByTestId('continue')).toBeVisible();
+  await page.reload();
   await page.getByTestId('continue').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
   expect(errors).toEqual([]);
   expect(failures).toEqual([]);
 });
-test('independent audio settings survive reload and credits are reachable', async ({
-  page,
-}, info) => {
+
+test('sound and motion settings persist, and maker notes are reachable', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('settings').click();
-  const music = page.getByTestId('music'),
-    sfx = page.getByTestId('sfx');
-  await expect(music).toBeVisible();
-  const originalMusic = await music.isChecked(),
-    originalSfx = await sfx.isChecked();
-  await music.setChecked(!originalMusic);
-  await sfx.setChecked(!originalSfx);
-  await page.screenshot({ path: `evidence/${info.project.name}-settings.png`, fullPage: true });
+  const music = page.getByTestId('music');
+  const sfx = page.getByTestId('sfx');
+  const motion = page.getByTestId('motion');
+  const initial = [await music.isChecked(), await sfx.isChecked(), await motion.isChecked()];
+  await music.setChecked(!initial[0]);
+  await sfx.setChecked(!initial[1]);
+  await motion.setChecked(!initial[2]);
   await page.reload();
   await page.getByTestId('settings').click();
-  await expect(music).toBeChecked({ checked: !originalMusic });
-  await expect(sfx).toBeChecked({ checked: !originalSfx });
+  await expect(music).toBeChecked({ checked: !initial[0] });
+  await expect(sfx).toBeChecked({ checked: !initial[1] });
+  await expect(motion).toBeChecked({ checked: !initial[2] });
   await page.getByTestId('back').click();
   await page.getByTestId('credits').click();
   await expect(page.getByTestId('back')).toBeVisible();
 });
-test('portrait viewports retain visible touch controls', async ({ page }) => {
+
+test('portrait play remains touch-safe without horizontal overflow', async ({ page }) => {
   for (const size of [
     { width: 320, height: 640 },
     { width: 390, height: 844 },
@@ -80,18 +75,35 @@ test('portrait viewports retain visible touch controls', async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto('/');
     await expect(page.getByTestId('new-game')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
-      true,
-    );
     await begin(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
     );
-    const pause = await page.getByTestId('pause').boundingBox();
-    expect(pause?.x).toBeGreaterThanOrEqual(0);
-    expect(pause?.y).toBeGreaterThanOrEqual(0);
+    for (const target of [
+      page.getByTestId('pot-0'),
+      page.getByTestId('stoke'),
+      page.getByTestId('fire'),
+    ]) {
+      const box = await target.boundingBox();
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+    }
+    if (size.width === 440) {
+      for (const target of [
+        page.getByTestId('pause'),
+        page.getByTestId('pot-0'),
+        page.getByTestId('stoke'),
+        page.getByTestId('fire'),
+      ]) {
+        const box = await target.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(size.width);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
+      }
+    }
   }
 });
+
 test('production service worker precaches a complete offline launch', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(async () => {
@@ -101,40 +113,37 @@ test('production service worker precaches a complete offline launch', async ({ p
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   const manifest = await page.evaluate(async () => {
     const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!;
-    return fetch(link.href).then((r) => r.json());
+    return fetch(link.href).then((response) => response.json());
   });
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByTestId('new-game')).toBeVisible();
   await begin(page);
   await context.setOffline(false);
 });
-test('corrupt saves recover without uncaught exceptions', async ({ page }) => {
+
+test('corrupt saves recover without uncaught errors', async ({ page }) => {
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await begin(page);
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys.length).toBeGreaterThan(0);
-  await page.evaluate((keys) => {
-    for (const key of keys) localStorage.setItem(key, '{bad json');
-  }, keys);
+  await page.evaluate(() => localStorage.setItem('kilnkeeper-save', '{bad json'));
   await page.reload();
-  await expect(page.getByTestId('new-game')).toBeVisible();
   await begin(page);
   expect(errors).toEqual([]);
 });
 
-test('storage denial is recoverable and resumed screens survive suspension', async ({ page }) => {
+test('storage denial remains playable and a suspended firing opens the pause sheet', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = function () {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
   });
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await begin(page);
   await page.evaluate(() => {
@@ -142,46 +151,22 @@ test('storage denial is recoverable and resumed screens survive suspension', asy
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
   await page.getByTestId('resume').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('measures browser startup and presentation cadence', async ({ page }, info) => {
+
+test('standalone safe areas leave the entire action deck above the home indicator', async ({
+  page,
+}) => {
   await page.goto('/');
-  await begin(page);
-  const measurements = await page.evaluate(async () => {
-    const timings: number[] = [];
-    let previous = performance.now();
-    await new Promise<void>((resolve) => {
-      const frame = (t: number) => {
-        timings.push(t - previous);
-        previous = t;
-        if (timings.length < 90) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
-    const sorted = timings.slice(1).sort((a, b) => a - b);
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    return {
-      browser: navigator.userAgent,
-      viewport: [innerWidth, innerHeight],
-      domInteractiveMs: navigation.domInteractive,
-      rafMedianMs: sorted[Math.floor(sorted.length * 0.5)],
-      rafP95Ms: sorted[Math.floor(sorted.length * 0.95)],
-      samples: sorted.length,
-      note: 'Desktop browser emulation. RAF cadence, not physical-device GPU/frame time.',
-    };
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--safe-top', '62px');
+    document.documentElement.style.setProperty('--safe-bottom', '34px');
   });
-  await import('node:fs/promises').then((fs) =>
-    fs.writeFile(
-      `evidence/${info.project.name}-performance.json`,
-      JSON.stringify(measurements, null, 2),
-    ),
-  );
-  expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
+  await begin(page);
+  const pause = (await page.getByTestId('pause').boundingBox())!;
+  const fire = (await page.getByTestId('fire').boundingBox())!;
+  expect(pause.y).toBeGreaterThanOrEqual(62);
+  expect(fire.y + fire.height).toBeLessThanOrEqual(956 - 34);
 });

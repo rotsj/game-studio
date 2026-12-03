@@ -15,6 +15,7 @@ export type Save = {
   unlocked: number;
   wins: number;
   best: number[];
+  scores?: number[];
   badges: string[];
   music: boolean;
   sfx: boolean;
@@ -28,6 +29,7 @@ export const fresh = (): Save => ({
   unlocked: 0,
   wins: 0,
   best: Array(48).fill(0),
+  scores: Array(48).fill(0),
   badges: [],
   music: true,
   sfx: true,
@@ -47,6 +49,8 @@ export function valid(x: unknown): x is Save {
     !Array.isArray(s.best) ||
     s.best.length !== 48 ||
     !s.best.every((x) => n(x, 100)) ||
+    (s.scores !== undefined &&
+      (!Array.isArray(s.scores) || s.scores.length !== 48 || !s.scores.every((x) => n(x)))) ||
     !Array.isArray(s.badges) ||
     !s.badges.every(
       (x) =>

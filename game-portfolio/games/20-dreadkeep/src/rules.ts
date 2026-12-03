@@ -90,6 +90,9 @@ export type Run = {
   log: string[];
   rewarded: boolean;
   draft: string[];
+  combo?: number;
+  comboClock?: number;
+  maxCombo?: number;
 };
 export type Career = {
   version: 1;
@@ -239,6 +242,9 @@ export function createRun(c: Career, stageId = 0, mode: Mode = 'campaign', seed 
     log: ['Scout the party. Stack compatible surfaces; leave fear for manual devices.'],
     rewarded: false,
     draft: [],
+    combo: 0,
+    comboClock: 0,
+    maxCombo: 0,
   };
 }
 const equip = (g: Run, id: string) => g.equipment.includes(id),
@@ -316,6 +322,15 @@ export function place(g: Run, id: string, floor: number, x: number) {
     temporary: 0,
   });
   flash(g, x, floor, t.color, 'cast');
+  const surfaces = new Set(
+    g.fixtures
+      .filter((f) => f.floor === floor && Math.round(f.x) === x)
+      .map((f) => TOOL[f.id].surface),
+  );
+  if (surfaces.size >= 2) {
+    flash(g, x, floor, '#a855f7', 'cast');
+    log(g, `Killbox synergy (${surfaces.size}×) armed on Floor ${floor + 1}.`);
+  }
   return true;
 }
 export function improve(g: Run, uid: number) {
@@ -827,7 +842,10 @@ function dead(g: Run) {
   const fallen = g.heroes.filter((h) => h.hp <= 0);
   for (const h of fallen) {
     g.stats.kills++;
-    g.fear += 7 + (equip(g, 'purse') ? 2 : 0);
+    g.combo = Math.min(8, (g.combo ?? 0) + 1);
+    g.comboClock = 4;
+    g.maxCombo = Math.max(g.maxCombo ?? 0, g.combo);
+    g.fear += 7 + (equip(g, 'purse') ? 2 : 0) + (g.combo > 1 ? Math.min(8, g.combo) : 0);
     recover(g, h);
     for (const f of g.fixtures) if (f.floor === h.floor && f.id === 'necromancer') f.souls++;
     if (power(g, 'revenge'))
@@ -842,7 +860,7 @@ function dead(g: Run) {
         child.x = clamp(h.x + i * 0.3, 0, 5);
         child.hp = child.max *= 0.6;
       }
-    flash(g, h.x, h.floor, '#d6f36e', 'coin');
+    flash(g, h.x, h.floor, '#a855f7', 'coin');
   }
   g.heroes = g.heroes.filter((h) => h.hp > 0);
   g.fixtures = g.fixtures.filter((f) => f.hp > 0);
@@ -851,6 +869,10 @@ export function step(g: Run, dt = 0.1) {
   if (g.phase !== 'wave') return;
   dt = clamp(dt, 0, 0.2);
   g.time += dt;
+  if ((g.comboClock ?? 0) > 0) {
+    g.comboClock = Math.max(0, (g.comboClock ?? 0) - dt);
+    if (g.comboClock <= 0) g.combo = 0;
+  }
   g.fear = Math.min(
     9999,
     g.fear + dt * 3 * (equip(g, 'mask') ? 1.2 : 1) * (power(g, 'scream') ? 1.4 : 1),
@@ -1036,6 +1058,7 @@ export function reward(c: Career, g: Run) {
       if (g.mode === 'rogue' && g.round === 9) c.stats.rogue++;
     }
     if (equip(g, 'crown')) coins = Math.ceil(coins * 1.2);
+    coins += Math.floor(g.fear / 30);
     c.coins += coins;
     c.earned += coins;
     const add = (id: string) => {

@@ -5,6 +5,7 @@ build/
 
 # Local verification output; never commit or upload these from CI
 evidence/
+screenshots/
 coverage/
 .nyc_output/
 test-results/

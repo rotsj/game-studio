@@ -1,10 +1,10 @@
 # Redline Descent
 
-Descend a living drill shaft using recoil, landing reloads and route-risk decisions.
+A mobile-first, offline-capable drill-shaft roguelike built around recoil braking, landing reloads and bank-or-risk combo cargo.
 
-Status: in production; the current 23-test model suite and 24-check dual-engine browser run are green. See `TEST-REPORT.md` for their exact evidence boundary and the absence of a physical-device claim.
+The game has a 30-sector campaign across six strata, seeded daily and endless modes, three suits, twelve weapons and twenty-four perk modules. Its first move is shown in the shaft through a ghost hand, pulsing target and landing trajectory; no text tutorial is required.
 
-## Run independently
+## Run locally
 
 Requires Node 22.18+ and npm.
 
@@ -13,14 +13,12 @@ npm ci
 npm run dev -- --port 4320
 ```
 
-Production/PWA: `npm run build` then `npm run preview -- --port 4320`.
+Build the PWA with `npm run build`, then preview it with `npm run preview -- --port 4320`.
 
 ## Verify
 
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`. Local browser tests use installed Google Chrome and cached Playwright WebKit; CI uses downloaded Chromium. Install browsers with `npx playwright install chromium webkit` when required.
+Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:e2e`. Browser checks emulate a 440×956 touch viewport. `TEST-REPORT.md` records the current verification boundary.
 
-## Deployment
+## Design references
 
-Cloudflare Pages project: `small-worlds-redline-descent`. Static output: `dist`. It is deployed at [small-worlds-redline-descent.pages.dev](https://small-worlds-redline-descent.pages.dev). For normal installation, load it online in Safari, then choose Share → Add to Home Screen.
-
-See GAME-DESIGN.md, ART-DIRECTION.md and TEST-REPORT.md for current scope and evidence.
+See `ART-DIRECTION.md` for the strict five-colour CRT rig system, `GAME-DESIGN.md` for actual rules and progression, and `ASSET-LICENSES.md` for provenance.

@@ -9,6 +9,7 @@ import {
   restore,
   stars,
   neighbor,
+  suggestedTurn,
 } from '../src/game';
 import { solveVisible } from './solver';
 describe('six different water-network disciplines', () => {
@@ -91,8 +92,9 @@ describe('six different water-network disciplines', () => {
     const bad = { ...c, rotations: [...c.rotations] };
     bad.rotations[c.pairs[0][0]] = (bad.rotations[c.pairs[0][0]] + 1) % 4;
     expect(restore(bad)).toBeNull();
-    c.tiles = Array(c.tiles.length).fill(1);
-    const lost = release(release(release(c)));
+    const almostOut = makeChart(48);
+    almostOut.budget = 1;
+    const lost = turn(almostOut, almostOut.pairs[0][0]);
     expect(lost.status).toBe('lost');
     expect(turn(lost, 1)).toBe(lost);
     expect(stars(lost)).toBe(0);
@@ -102,5 +104,67 @@ describe('six different water-network disciplines', () => {
     expect(makeChart(57, 20261131, true).solution).not.toEqual(
       makeChart(57, 20261130, true).solution,
     );
+  });
+  it('opens with a visible three-step surge, then resolves the clutch turn automatically', () => {
+    let c = makeChart(0);
+    expect(c.tiles.filter(Boolean)).toHaveLength(5);
+    expect(suggestedTurn(c)).toBe(11);
+    c = turn(c, 11);
+    expect(trace(c).wet).toEqual(expect.arrayContaining([10, 11]));
+    expect(c.combo).toBe(1);
+    expect(c.status).toBe('playing');
+    c = turn(c, 12);
+    expect(c.combo).toBe(2);
+    expect(c.status).toBe('playing');
+    c = turn(c, 13);
+    expect(c.status).toBe('won');
+    expect(c.bestCombo).toBe(3);
+    expect(c.score).toBeGreaterThan(0);
+    expect(c.lastGain).toBeGreaterThan(0);
+  });
+  it('rewards reading the live route over filling pipes in an arbitrary order', () => {
+    const play = (moves: number[]) => moves.reduce((chart, i) => turn(chart, i), makeChart(0));
+    const flowing = play([11, 12, 13]);
+    const backwards = play([13, 12, 11]);
+    expect(flowing.status).toBe('won');
+    expect(backwards.status).toBe('won');
+    expect(flowing.score).toBe(975);
+    expect(backwards.score).toBe(475);
+    expect(stars(flowing)).toBe(3);
+    expect(stars(backwards)).toBe(2);
+  });
+  it('resets a surge on dry preparation and caps it at five', () => {
+    const c = makeChart(0);
+    const dry = turn(c, 12);
+    expect(dry.combo).toBe(0);
+    const synthetic = { ...c, combo: 5, bestCombo: 5 };
+    const capped = turn(synthetic, 11);
+    expect(capped.combo).toBeLessThanOrEqual(5);
+  });
+  it('does not reward disconnecting and reconnecting the same water', () => {
+    const opening = { ...makeChart(0), budget: 6 };
+    const released = turn(opening, 11);
+    const firstScore = released.score;
+    const disconnected = turn(released, 11);
+    expect(disconnected.score).toBe(firstScore);
+    const reconnected = turn(disconnected, 11);
+    expect(reconnected.score).toBe(firstScore);
+    expect(reconnected.rewarded).toEqual(expect.arrayContaining([10, 11]));
+  });
+  it('repairs incomplete restored reward history with live water', () => {
+    const live = turn(makeChart(0), 11);
+    const restored = restore({ ...live, rewarded: [10] });
+    expect(restored?.rewarded).toEqual(expect.arrayContaining([10, 11]));
+  });
+  it('allows one forgiving turn, then reports a true one-tile near-miss loss', () => {
+    let c = makeChart(0);
+    c = turn(c, 11);
+    c = turn(c, 11);
+    c = turn(c, 11);
+    c = turn(c, 12);
+    expect(c.used).toBe(c.budget);
+    expect(c.status).toBe('lost');
+    expect(trace(c).wet).toEqual(expect.arrayContaining([10, 11, 12]));
+    expect(trace(c).wet).not.toContain(13);
   });
 });

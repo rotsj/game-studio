@@ -87,7 +87,6 @@ test('all 48 career cups, earned clubs and six alternate terrains through real d
   await freeze(page);
   await page.goto('/');
   await page.locator('[data-a=new]').tap();
-  await page.locator('[data-a=skiplearn]').tap();
   const played = [];
   for (let i = 0; i < 48; i++) {
     const s = await win(page, i);

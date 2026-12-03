@@ -1,67 +1,49 @@
 # Rookwake
 
-Rescue lanterns one at a time, activate numbered relays in order and reach a specified exit, or open a lock and carry heavy cargo at one square per move. Every action advances visible storm threats.
+A portrait coastal rescue game. Sail a carved rook through an engraved harbour chart, link lantern pickups, and reach the lighthouse before the tide. The first watch is immediately playable; its glowing target and ghost gesture teach the opening move without a tutorial screen.
 
-**Content:** 30 operations across three districts, six terrain templates and three distinct objective families; two playable loadouts.
+## Run
 
-## Run independently
-
-Requires Node 22.18+ and npm. No parent package or other game is required.
+Requires Node 22.18+ and npm. This game runs independently of the portfolio.
 
 ```sh
-cd game-portfolio/games/03-rookwake
 npm ci
 npm run dev -- --port 4312
 ```
 
-Open `http://localhost:4312`. For the installable/offline production build:
+Production/offline verification:
 
 ```sh
 npm run lint
 npm run typecheck
 npm test
 npm run build
-npm run preview -- --port 4312
-```
-
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
-
-## Browser checks
-
-```sh
-npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+Playwright uses installed Chrome locally and downloaded Chromium in CI, plus WebKit. Install browsers with `npx playwright install chromium webkit` if needed. Production preview runs at `http://127.0.0.1:4312`; service workers are production-only.
 
-## Play and progress
+## The voyage
 
-Cobalt Quay teaches targeted strikes; Signal Heights adds sweeping rows; Redwater Works adds pulsing floods. Thirty unique combinations of terrain, objectives, routes and exit placement are verified. Guard carries two shields with two-square movement; Scout trades a shield for three-square reach. Replay for fewer actions, better survival and three-star citations.
+18 authored watches across Salt Quay, Gale Reach, and Storm Shelf. Three storm patterns, distinct later routes, increasing lantern counts, finite move budgets, three-star citations, and a final campaign ending.
 
-Tap a legal straight-line destination. Wait or spend a shield when a telegraphed strike blocks the route. Select a loadout before deployment.
+- Move up to four clear squares along a rank or file. Tap a destination, or drag from the rook. Holding a target previews the route and consequence; release commits, moving off the board or cancellation leaves the turn untouched.
+- Land on lanterns consecutively for ×1, ×2, then ×3 points. The third pickup earns one extra tide move and a ward. An empty move breaks the chain. An unprotected storm strike breaks the chain before the pickup; a ward absorbs one strike.
+- Storm hatching marks the destination tiles that will be hit on the next action. Time passes only when you move or wait. Sailing through a threatened tile is safe; landing on it takes the strike.
+- Collect every lantern and reach the lighthouse. Each spare move contributes 50 bonus points. Three stars require an efficient rescue with at least two hull remaining and a three-lantern chain.
 
-v4 profile; v2/v3 settings, medals and unlocks retained while incompatible active operations reset.
+Every action saves locally. Reopening restores the current chart or result. Older v2–v4 profiles retain settings, unlocked watches (capped to the new campaign), and medal values; incompatible active missions restart at the new opening watch. No accounts, telemetry, runtime CDNs, downloaded fonts, or external media.
 
 ## Implementation
 
-Phaser owns interactive board rendering and scene lifecycle. A standalone deterministic module owns moves, threats, evacuation and scoring, enabling exhaustive search verification.
+`src/rules.ts` owns deterministic rules and campaign data. `src/save.ts` validates and migrates profiles. `src/main.ts` owns input, navigation and DOM/SVG presentation; `src/art.ts` contains original vector artwork. A full canvas engine is unnecessary for this small turn-based board, so the former Phaser dependency has been removed. Rendering occurs only on state changes; short Web Animations move the rook.
 
-Small board with 30 Hz presentation. Paused/result scenes sleep after the first render; asynchronous Phaser destruction wakes only to complete cleanup. Low triangle storm chant and short rescue signals. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
+WebAudio unlocks on the first pointer press. Short brass bells rise one semitone per chain step; background ambience is opt-in. Sound and music are independent. Reduced motion follows the system by default. Keyboard focus, named tiles, modal focus containment, and live status updates supplement touch controls.
 
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
+## PWA and release
 
-## Cloudflare Pages
+`viewport-fit=cover`, safe-area padding, a portrait standalone manifest and local icons support iPhone installation. The existing content-hashed service worker precaches the complete game, verifies cached asset integrity, and keeps updates waiting until the running app closes. Saves remain separate from caches.
 
-The independent project is **ten-worlds-rookwake**, production branch `main`, output directory `dist`. Create that Pages project once, then deploy a validated build:
+Build output, screenshots, traces and reports are ignored by Git. This work does not publish or deploy the game. The existing Small Worlds arcade release path remains in place. Physical iPhone installation, hardware audio and Home Screen behavior require device verification.
 
-```sh
-npx wrangler pages project create ten-worlds-rookwake --production-branch main
-npm run deploy -- --project-name ten-worlds-rookwake --branch main
-```
-
-Authenticate Wrangler locally or supply `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The repository workflow uses GitHub Secrets and validates only affected games. No Cloudflare dashboard Git integration is needed. No live deployment has been performed in this workspace.
-
-For iPhone installation, open the deployed HTTPS URL in Safari and use Share → Add to Home Screen. Actual installed iPhone behavior remains a physical-device verification step.
-
-Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visuals: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).
+See [GAME-DESIGN.md](GAME-DESIGN.md), [ART-DIRECTION.md](ART-DIRECTION.md), [TEST-REPORT.md](TEST-REPORT.md), and [ASSET-LICENSES.md](ASSET-LICENSES.md).

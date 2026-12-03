@@ -20,12 +20,22 @@ export type Trial = {
   target: number;
   gust: number;
   score: number;
+  combo?: number;
+  maxCombo?: number;
+  spareBonus?: number;
   plinth: number;
   bodies: BodySave[];
   unlocked: number;
   medals: number[];
   objective: Objective;
   ended?: 'won' | 'lost';
+};
+export type PhysicsEvent = {
+  type: 'settle' | 'fall' | 'impact' | 'win' | 'loss';
+  x: number;
+  y: number;
+  combo?: number;
+  points?: number;
 };
 export type TrialConfig = {
   title: string;
@@ -59,7 +69,7 @@ export const trials: TrialConfig[] = [
     0,
     300,
     ['pillar', 'pillar', 'slab'],
-    'Two uprights and a cap cross cyan.',
+    'Two uprights and a cap cross the target gap.',
   ],
   ['Counterweight', 'lean', 3, 7, 0, 260, ['wedge', 'pillar', 'slab'], 'Hold a deliberate lean.'],
   ['East Wind', 'stack', 3, 7, 1, 280, ['slab', 'pillar'], 'A broad base survives the breeze.'],
@@ -237,6 +247,12 @@ export const trials: TrialConfig[] = [
 }));
 export const config = (trial: number) =>
   trials[Math.max(0, Math.min(trials.length - 1, trial - 1))];
+export const chapter = (trial: number) => {
+  if (trial <= 6) return { index: 1, name: 'BASALT FOOTING' };
+  if (trial <= 12) return { index: 2, name: 'CROSSWIND RIDGE' };
+  if (trial <= 18) return { index: 3, name: 'CANTILEVER PASS' };
+  return { index: 4, name: 'SUMMIT SPIRE' };
+};
 // A deterministic QA plan, expressed in player inputs, proves every authored family has a
 // concrete solution route. It is not shown to players and does not alter simulation rules.
 export const adaptedPlan = (trial: number): [number, number][] => {
@@ -281,6 +297,9 @@ export const fresh = (trial = 1): Trial => {
     target: c.target,
     gust: c.gust,
     score: 0,
+    combo: 0,
+    maxCombo: 0,
+    spareBonus: 0,
     plinth: c.plinth,
     bodies: [],
     unlocked: trial,
@@ -307,7 +326,10 @@ export function valid(value: unknown): value is Trial {
     s.stable <= c.stones &&
     Number.isInteger(s.score) &&
     s.score >= 0 &&
-    s.score <= c.stones * 10 &&
+    s.score <= c.stones * 250 &&
+    (s.combo === undefined || (Number.isInteger(s.combo) && s.combo >= 0)) &&
+    (s.maxCombo === undefined || (Number.isInteger(s.maxCombo) && s.maxCombo >= 0)) &&
+    (s.spareBonus === undefined || (Number.isInteger(s.spareBonus) && s.spareBonus >= 0)) &&
     Number.isInteger(s.unlocked) &&
     s.unlocked >= s.trial &&
     s.unlocked <= trials.length &&
@@ -341,6 +363,9 @@ export class CairnPhysics {
   floor: Matter.Body;
   stones: Matter.Body[] = [];
   rests = new Map<number, number>();
+  settled = new Set<number>();
+  events: PhysicsEvent[] = [];
+  private impacted = new Set<number>();
   constructor(public state: Trial) {
     this.floor = Matter.Bodies.rectangle(210, 440, state.plinth, 16, {
       isStatic: true,
@@ -393,6 +418,49 @@ export class CairnPhysics {
         ? Matter.Bodies.trapezoid(x, y, d.w, d.h, -0.3, options)
         : Matter.Bodies.rectangle(x, y, d.w, d.h, options);
   }
+  nextShapes(count = 4): Shape[] {
+    const c = config(this.state.trial);
+    const out: Shape[] = [];
+    const total = Math.min(count, this.state.stones);
+    for (let i = 0; i < total; i++) {
+      out.push(c.shapes[(c.stones - this.state.stones + i) % c.shapes.length]);
+    }
+    return out;
+  }
+  landingY(x: number, angle: number): number {
+    const c = config(this.state.trial);
+    const shape = c.shapes[(c.stones - this.state.stones) % c.shapes.length];
+    const d = this.dims(shape);
+    const cos = Math.abs(Math.cos(angle));
+    const sin = Math.abs(Math.sin(angle));
+    const halfW = (d.w * cos + d.h * sin) / 2;
+    const halfH = (d.w * sin + d.h * cos) / 2;
+    let surfaceY = 520;
+    const checkStatic = (bx: number, bw: number, by: number, bh: number) => {
+      if (x + halfW > bx - bw / 2 && x - halfW < bx + bw / 2) {
+        surfaceY = Math.min(surfaceY, by - bh / 2);
+      }
+    };
+    if (this.state.objective === 'span') {
+      const gapW = this.state.plinth / 2 - 36;
+      checkStatic(210 - this.state.plinth / 4 - 18, gapW, 440, 16);
+      checkStatic(210 + this.state.plinth / 4 + 18, gapW, 440, 16);
+    } else {
+      const tiltOffset =
+        this.state.objective === 'lean'
+          ? Math.tan((this.state.trial % 2 ? 1 : -1) * 0.12) * (x - 210)
+          : 0;
+      if (Math.abs(x - 210) < this.state.plinth / 2 + halfW) {
+        surfaceY = Math.min(surfaceY, 432 + tiltOffset);
+      }
+    }
+    for (const b of this.stones) {
+      if (x + halfW > b.bounds.min.x && x - halfW < b.bounds.max.x) {
+        surfaceY = Math.min(surfaceY, b.bounds.min.y);
+      }
+    }
+    return Math.max(72, Math.min(480, surfaceY - halfH));
+  }
   private ghost?: Matter.Body;
   preview(x: number, y: number, angle: number) {
     const c = config(this.state.trial),
@@ -428,10 +496,18 @@ export class CairnPhysics {
       Matter.Body.applyForce(b, b.position, { x: this.state.gust * 0.000004, y: 0 });
     Matter.Engine.update(this.engine, 1000 / 60);
     for (const b of [...this.stones]) {
+      if (!this.impacted.has(b.id) && b.position.y > 160 && b.speed < 1.2 && b.velocity.y < 1.0) {
+        this.impacted.add(b.id);
+        this.events.push({ type: 'impact', x: b.position.x, y: b.position.y });
+      }
       if (b.position.y > 530) {
         Matter.Composite.remove(this.engine.world, b);
         this.stones = this.stones.filter((x) => x !== b);
         this.rests.delete(b.id);
+        this.settled.delete(b.id);
+        this.impacted.delete(b.id);
+        this.state.combo = 0;
+        this.events.push({ type: 'fall', x: b.position.x, y: 500 });
       }
     }
     let stable = 0;
@@ -439,7 +515,26 @@ export class CairnPhysics {
       const ok = b.position.y < 435 && b.speed < 0.15 && Math.abs(b.angularSpeed) < 0.02;
       const n = ok ? (this.rests.get(b.id) ?? 0) + 1 : 0;
       this.rests.set(b.id, n);
-      if (n >= 120) stable++;
+      if (n === 0) this.settled.delete(b.id);
+      if (n >= 120) {
+        stable++;
+        if (!this.settled.has(b.id)) {
+          this.settled.add(b.id);
+          const nextCombo = (this.state.combo ?? 0) + 1;
+          this.state.combo = nextCombo;
+          this.state.maxCombo = Math.max(this.state.maxCombo ?? 0, nextCombo);
+          const windBonus = Math.abs(this.state.gust) * 5;
+          const pts = 10 * nextCombo + windBonus;
+          this.state.score += pts;
+          this.events.push({
+            type: 'settle',
+            x: b.position.x,
+            y: b.position.y,
+            combo: nextCombo,
+            points: pts,
+          });
+        }
+      }
     }
     this.state.stable = stable;
     this.state.score = Math.max(this.state.score, stable * 10);
@@ -472,13 +567,19 @@ export class CairnPhysics {
 
     if (objective) {
       this.state.ended = 'won';
+      const spare = this.state.stones * 25;
+      this.state.spareBonus = spare;
+      this.state.score += spare;
       this.state.unlocked = Math.max(
         this.state.unlocked,
         Math.min(trials.length, this.state.trial + 1),
       );
       if (!this.state.medals.includes(this.state.trial)) this.state.medals.push(this.state.trial);
-    } else if (this.state.stones === 0 && this.stones.every((b) => this.rests.get(b.id)! >= 120))
+      this.events.push({ type: 'win', x: 210, y: 260, points: spare });
+    } else if (this.state.stones === 0 && this.stones.every((b) => this.rests.get(b.id)! >= 120)) {
       this.state.ended = 'lost';
+      this.events.push({ type: 'loss', x: 210, y: 260 });
+    }
   }
   dispose() {
     Matter.Composite.clear(this.engine.world, false);

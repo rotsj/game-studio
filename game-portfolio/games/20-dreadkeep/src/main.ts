@@ -36,7 +36,7 @@ import {
   type Mode,
   type Run,
 } from './rules';
-import { KeepView, cellPosition, HEIGHT, WIDTH } from './keep-view';
+import { KeepView, cellPosition, HEIGHT, WIDTH, type PlacementPreview } from './keep-view';
 import { cover, symbol } from './art';
 import {
   Sound,
@@ -121,6 +121,8 @@ let screen: Screen = 'menu',
   chosen = save.career.unlocked,
   selectedTool = save.career.loadout[0],
   selectedCell: { floor: number; x: number } | null = null,
+  preview: PlacementPreview | null = null,
+  lastCombo = 0,
   detail: string | null = null,
   view: KeepView | null = null,
   raf = 0,
@@ -190,16 +192,14 @@ function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
   if (mode === 'daily')
     save.dailyReplay = { version: 1, seed: save.run.seed, ticks: 0, events: [] };
   selectedCell = null;
+  preview = null;
+  lastCombo = 0;
   selectedTool = save.run.loadout[0];
   persist();
-  if (!save.tutorial) {
-    lesson = 0;
-    lessonRun = createRun(freshCareer());
-    change('tutorial');
-  } else change('play');
+  change('play');
 }
 function menu() {
-  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">A very bad place to be a hero</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 traps and powers · no purchases</span></div><p class="help">Build traps to stop heroes climbing your castle and escaping with your captive. Choose a trap, tap a room, then start the wave when you’re ready.</p></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Start campaign <span>Learn to defend your castle</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>How long can you hold?</small>', 'endless')}${button('Nightmare<br><small>A castle that grows</small>', 'rogue')}${button('Daily<br><small>The same challenge for everyone.</small>', 'daily')}</div><div class="menu-links">${button('Choose a level', 'campaign')}${button('Upgrade traps', 'workshop')}${button('Achievements', 'chronicle')}${button('Castle appearance', 'wardrobe')}${button('Daily leaderboard', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
+  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">Gothic Crypt Defense</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 traps · offline PWA</span></div></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Start campaign <span>Defend the keep</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>Hold the crypt</small>', 'endless')}${button('Nightmare<br><small>Growing keep</small>', 'rogue')}${button('Daily<br><small>Shared seed</small>', 'daily')}</div><div class="menu-links">${button('Levels', 'campaign')}${button('Workshop', 'workshop')}${button('Feats', 'chronicle')}${button('Facades', 'wardrobe')}${button('Scorebook', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
 }
 function campaign() {
   const stages = STAGES.slice(book * 15, book * 15 + 15);
@@ -211,8 +211,10 @@ function tutorial() {
 function toolButton(id: string) {
   const g = save.run!,
     t = TOOL[id],
-    cool = g.manual[id] ?? 0;
-  return `<button class="tool ${selectedTool === id ? 'selected' : ''} ${cool > 0 ? 'cooling' : ''}" data-tool="${id}" aria-pressed="${selectedTool === id}" aria-label="${t.name}, ${t.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}">${symbol(id)}<b>${t.name}</b><span data-tool-cost>${t.surface === 'manual' && cool > 0 ? Math.ceil(cool) + 's' : buildCost(g, id) + ' ◈'}</span></button>`;
+    cool = g.manual[id] ?? 0,
+    cost = buildCost(g, id),
+    unaffordable = g.fear < cost;
+  return `<button class="tool ${selectedTool === id ? 'selected' : ''} ${cool > 0 ? 'cooling' : ''} ${unaffordable ? 'unaffordable' : ''}" data-tool="${id}" aria-pressed="${selectedTool === id}" aria-label="${t.name}, ${t.surface}, ${cost} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}">${symbol(id)}<b>${t.name}</b><span data-tool-cost>${t.surface === 'manual' && cool > 0 ? Math.ceil(cool) + 's' : cost + '◈'}</span></button>`;
 }
 function selectedFixtures(g = save.run!) {
   return selectedCell
@@ -256,18 +258,35 @@ function wavePreview() {
     );
   return `<div class="scout"><b>Party ${g.wave + 1}/${g.stage.waves.length}</b><span>${counts.map(([id, n]) => `${n} ${HERO[id].name}`).join(' · ')}</span>${g.stage.entry ? `<strong>Upper breach: floor ${g.stage.entry + 1}</strong>` : ''}</div>`;
 }
+function onboardingActive(g = save.run!) {
+  return !save.tutorial && g.phase === 'build' && g.wave === 0 && g.fixtures.length === 0;
+}
+function ghostHandMarkup(g: Run) {
+  if (!onboardingActive(g)) return '';
+  const target = cellPosition(g, 0, 2);
+  return `<svg class="ghost-hand" data-ghost-hand viewBox="0 0 40 40" style="left:${(target.x / WIDTH) * 100}%;top:${((target.y - target.h * 0.45) / HEIGHT) * 100}%" aria-hidden="true"><path d="M16 4v18l-4-4a3 3 0 0 0-4 4l9 11a4 4 0 0 0 3 1.5h9a4 4 0 0 0 4-4V18a2.5 2.5 0 0 0-5 0v-2a2.5 2.5 0 0 0-5 0v-2a2.5 2.5 0 0 0-5 0V4a2 2 0 0 0-4 0Z" fill="#eae2f0" stroke="#09060e" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
 function play() {
-  const g = save.run!;
-  return `${top(g.mode === 'campaign' ? g.stage.name : `${g.mode.toUpperCase()} · ${g.round + 1}`, button('Pause', 'pause', '', 'data-testid="pause"'))}<div class="hud"><span><small>FEAR</small><b id="fear">${Math.floor(g.fear)}</b></span><span><small>CAPTIVE</small><b id="captive">${g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE IN PROGRESS' : 'Escaped'}</b></span><span><small>PARTY</small><b id="wave">${g.wave + 1}/${g.stage.waves.length}</b></span><button data-action="speed" aria-label="Change simulation speed">${speed}×</button></div><div class="keep-wrap" style="--floor-count:${g.stage.floors}" data-testid="game-board" aria-label="Castle cutaway"><div id="keep-view"></div><div class="cell-layer" style="--floors:${g.stage.floors}">${Array.from(
+  const g = save.run!,
+    onboard = onboardingActive(g),
+    combo = g.combo ?? 0,
+    manualReady = TOOL[selectedTool]?.surface === 'manual' && (g.manual[selectedTool] ?? 0) <= 0 && g.phase === 'wave';
+  return `${top(g.mode === 'campaign' ? g.stage.name : `${g.mode.toUpperCase()} · ${g.round + 1}`, button('Pause', 'pause', '', 'data-testid="pause"'))}<div class="hud"><span><small>FEAR</small><b id="fear">${Math.floor(g.fear)}</b></span><span><small>CAPTIVE</small><b id="captive" class="captive-val ${g.captive !== 'safe' ? 'danger' : ''}">${g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE!' : 'Escaped'}</b></span><span><small>PARTY</small><b id="wave">${g.wave + 1}/${g.stage.waves.length}</b></span><span class="combo-pill ${combo > 1 ? 'hot' : ''}" id="combo-pill">${Math.max(1, combo)}×</span><button data-action="speed" aria-label="Change simulation speed">${speed}×</button></div><div class="keep-wrap" style="--floor-count:${g.stage.floors}" data-testid="game-board" aria-label="Castle cutaway"><div id="keep-view"></div><div class="combo-banner ${combo >= 2 ? 'visible' : ''}" id="combo-banner">DREAD COMBO ${combo}×</div><div class="cell-layer" style="--floors:${g.stage.floors}">${Array.from(
     { length: g.stage.floors },
     (_, f) =>
       Array.from({ length: 6 }, (_, x) => {
-        const p = cellPosition(g, f, x);
-        return `<button class="cell" data-floor="${f}" data-x="${x}" aria-label="Floor ${f + 1}, cell ${x + 1}" style="left:${((p.x - 26) / WIDTH) * 100}%;top:${((p.y - p.h + 12) / HEIGHT) * 100}%;width:${(52 / WIDTH) * 100}%;height:${((p.h - 10) / HEIGHT) * 100}%"></button>`;
+        const p = cellPosition(g, f, x),
+          isTarget = onboard && f === 0 && x === 2,
+          isValid = onboard && f === 0 && !canPlace(g, selectedTool, f, x);
+        return `<button class="cell ${isTarget ? 'hint-target' : isValid ? 'hint-valid' : ''}" data-floor="${f}" data-x="${x}" aria-label="Floor ${f + 1}, cell ${x + 1}" style="left:${((p.x - 26) / WIDTH) * 100}%;top:${((p.y - p.h + 12) / HEIGHT) * 100}%;width:${(52 / WIDTH) * 100}%;height:${((p.h - 10) / HEIGHT) * 100}%"></button>`;
       }).join(''),
-  ).join(
-    '',
-  )}</div><div id="terminal"></div></div><div id="phase-controls" data-phase="${g.phase}:${g.wave}">${phaseControls()}</div><div id="build-panel" data-structure="${panelStructure(g)}">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
+  ).join('')}${ghostHandMarkup(g)}</div><div class="floor-triggers">${Array.from(
+    { length: g.stage.floors },
+    (_, f) => {
+      const p = cellPosition(g, f, 5);
+      return `<button class="floor-btn ${manualReady ? 'manual-ready' : ''}" data-floor-trigger="${f}" aria-label="Trigger floor ${f + 1}" style="top:${((p.y - p.h * 0.58) / HEIGHT) * 100}%">F${f + 1}</button>`;
+    },
+  ).join('')}</div><div id="terminal"></div></div><div id="phase-controls" data-phase="${g.phase}:${g.wave}">${phaseControls()}</div><div id="build-panel" data-structure="${panelStructure(g)}">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
 }
 function phaseControls() {
   const g = save.run!;
@@ -297,7 +316,8 @@ function terminal() {
       })
       .join('')}</section>`;
   if (!['won', 'lost'].includes(g.phase)) return '';
-  return `<section class="result ${g.phase}" data-testid="result" data-outcome="${g.phase}"><p class="eyebrow">${g.phase === 'won' ? 'THE VILLAIN PREVAILS' : 'A HERO GOT AWAY'}</p><h2>${g.phase === 'won' ? (g.mode === 'rogue' && g.round === 9 ? 'Nightmare mastered' : 'Keep defended') : 'Binding broken'}</h2><p>${g.phase === 'won' ? `${'◆'.repeat(medals(g))} · ${g.stats.kills} heroes routed` : 'The captive crossed the gate. Change your countermeasures and try again.'}</p><p class="result-detail">${g.crown ? 'Crown intact' : g.recoveries ? 'Captive recovered once' : 'Crown lost'} · ${Math.floor(g.time)}s · ${g.stats.manual} manual hits</p>${g.phase === 'won' && ((g.mode === 'campaign' && g.stage.id < 89) || g.mode === 'endless' || (g.mode === 'rogue' && g.round < 9)) ? button(g.mode === 'campaign' ? 'Next siege' : g.mode === 'rogue' ? 'Expand the nightmare' : 'Another endless siege', 'next', 'primary', 'data-testid="next-stage"') : ''}${g.mode === 'daily' && g.phase === 'won' ? button('Share this daily run', 'leaderboard', 'secondary') : ''}${button('Try this siege again', 'restart', 'secondary', 'data-testid="restart"')}${button('Return to keep', 'menu')}</section>`;
+  const remaining = g.heroes.length + Math.max(0, (g.stage.waves[g.wave]?.length ?? 0) - g.spawn);
+  return `<section class="result ${g.phase}" data-testid="result" data-outcome="${g.phase}"><p class="eyebrow">${g.phase === 'won' ? 'THE VILLAIN PREVAILS' : 'SO CLOSE — BINDING BROKEN'}</p><h2>${g.phase === 'won' ? (g.mode === 'rogue' && g.round === 9 ? 'Nightmare mastered' : 'Keep defended') : 'Breached'}</h2><p>${g.phase === 'won' ? `${'◆'.repeat(medals(g))} · ${g.stats.kills} heroes routed` : `Party ${g.wave + 1}/${g.stage.waves.length} · Just ${Math.max(1, remaining)} hero${remaining === 1 ? '' : 'es'} left!`}</p><p class="result-detail">${g.crown ? 'Crown intact' : g.recoveries ? 'Captive recovered once' : 'Crown lost'} · ${Math.floor(g.time)}s · Max combo ${Math.max(1, g.maxCombo ?? 1)}×</p>${g.phase === 'won' && ((g.mode === 'campaign' && g.stage.id < 89) || g.mode === 'endless' || (g.mode === 'rogue' && g.round < 9)) ? button(g.mode === 'campaign' ? 'Next siege' : g.mode === 'rogue' ? 'Expand the nightmare' : 'Another endless siege', 'next', 'primary', 'data-testid="next-stage"') : ''}${g.mode === 'daily' && g.phase === 'won' ? button('Share this daily run', 'leaderboard', 'secondary') : ''}${button('Retry siege', 'restart', g.phase === 'lost' ? 'primary' : 'secondary', 'data-testid="restart"')}${button('Return to keep', 'menu')}</section>`;
 }
 function toolDetail(id: string) {
   const t = TOOL[id];
@@ -477,19 +497,21 @@ function updatePanel() {
   for (const id of g.loadout) {
     const button = panel.querySelector<HTMLButtonElement>(`[data-tool="${id}"]`),
       tool = TOOL[id],
-      cool = g.manual[id] ?? 0;
+      cool = g.manual[id] ?? 0,
+      costVal = buildCost(g, id);
     if (!button) continue;
     button.classList.toggle('selected', selectedTool === id);
     button.classList.toggle('cooling', cool > 0);
+    button.classList.toggle('unaffordable', g.fear < costVal);
     button.setAttribute('aria-pressed', String(selectedTool === id));
     button.setAttribute(
       'aria-label',
-      `${tool.name}, ${tool.surface}, ${buildCost(g, id)} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}`,
+      `${tool.name}, ${tool.surface}, ${costVal} fear${cool > 0 ? ', cooldown ' + Math.ceil(cool) + ' seconds' : ''}`,
     );
     const cost = button.querySelector('[data-tool-cost]');
     if (cost)
       cost.textContent =
-        tool.surface === 'manual' && cool > 0 ? `${Math.ceil(cool)}s` : `${buildCost(g, id)} ◈`;
+        tool.surface === 'manual' && cool > 0 ? `${Math.ceil(cool)}s` : `${costVal}◈`;
   }
   const tool = TOOL[selectedTool],
     selectedToolName = panel.querySelector('[data-selected-tool]'),
@@ -527,9 +549,35 @@ function updatePhaseControls() {
 function updateLive() {
   const g = save.run!;
   document.querySelector('#fear')!.textContent = String(Math.floor(g.fear));
-  document.querySelector('#captive')!.textContent =
-    g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE IN PROGRESS' : 'Escaped';
+  const cap = document.querySelector('#captive')!;
+  cap.textContent =
+    g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE!' : 'Escaped';
+  cap.classList.toggle('danger', g.captive !== 'safe');
   document.querySelector('#wave')!.textContent = `${g.wave + 1}/${g.stage.waves.length}`;
+  const combo = g.combo ?? 0;
+  const pill = document.querySelector('#combo-pill');
+  if (pill) {
+    pill.textContent = `${Math.max(1, combo)}×`;
+    pill.classList.toggle('hot', combo > 1);
+  }
+  const banner = document.querySelector('#combo-banner');
+  if (banner) {
+    banner.textContent = `DREAD COMBO ${combo}×`;
+    banner.classList.toggle('visible', combo >= 2);
+  }
+  const manualReady =
+    TOOL[selectedTool]?.surface === 'manual' &&
+    (g.manual[selectedTool] ?? 0) <= 0 &&
+    g.phase === 'wave';
+  document.querySelectorAll<HTMLElement>('.floor-btn').forEach((btn) => {
+    btn.classList.toggle('manual-ready', manualReady);
+  });
+  if (!onboardingActive(g)) {
+    document.querySelector('[data-ghost-hand]')?.remove();
+    document.querySelectorAll('.hint-target, .hint-valid').forEach((el) => {
+      el.classList.remove('hint-target', 'hint-valid');
+    });
+  }
   updatePhaseControls();
   document.querySelector('#log')!.textContent = g.log[0];
   updatePanel();
@@ -548,6 +596,11 @@ function frame(now: number) {
     step(g, 0.1);
     acc -= 0.1;
   }
+  const combo = g.combo ?? 0;
+  if (combo > lastCombo && combo >= 1) {
+    sound.tone(220 * Math.pow(2, (combo - 1) / 12), 0.14, 0.08);
+  }
+  lastCombo = combo;
   if (g.phase !== before) {
     updateTerminal();
     updateLive();
@@ -562,7 +615,7 @@ function frame(now: number) {
     saveClock = 0;
     persist();
   }
-  view?.draw(g, selectedCell);
+  view?.draw(g, selectedCell, preview);
   raf = requestAnimationFrame(frame);
 }
 root.addEventListener('change', (e) => {
@@ -577,6 +630,48 @@ root.addEventListener('change', (e) => {
     sound.tone(220);
   }
 });
+root.addEventListener('pointerdown', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.tool, .cell');
+  if (btn && !btn.disabled) btn.classList.add('pressing');
+  const cell = (e.target as HTMLElement).closest<HTMLButtonElement>('.cell');
+  const g = save.run;
+  if (cell && g && screen === 'play') {
+    const floor = Number(cell.dataset.floor),
+      x = Number(cell.dataset.x);
+    preview = { floor, x, id: selectedTool, valid: !canPlace(g, selectedTool, floor, x) };
+    view?.draw(g, selectedCell, preview);
+  }
+});
+root.addEventListener('pointermove', (e) => {
+  if (screen !== 'play' || !save.run) return;
+  const cell = (e.target as HTMLElement).closest<HTMLButtonElement>('.cell');
+  if (cell) {
+    const floor = Number(cell.dataset.floor),
+      x = Number(cell.dataset.x);
+    if (!preview || preview.floor !== floor || preview.x !== x || preview.id !== selectedTool) {
+      preview = {
+        floor,
+        x,
+        id: selectedTool,
+        valid: !canPlace(save.run, selectedTool, floor, x),
+      };
+      view?.draw(save.run, selectedCell, preview);
+    }
+  } else if (preview) {
+    preview = null;
+    view?.draw(save.run, selectedCell, null);
+  }
+});
+const clearPress = () => {
+  root.querySelectorAll('.pressing').forEach((el) => el.classList.remove('pressing'));
+  if (preview && screen === 'play' && save.run) {
+    preview = null;
+    view?.draw(save.run, selectedCell, null);
+  }
+};
+root.addEventListener('pointerup', clearPress);
+root.addEventListener('pointercancel', clearPress);
+root.addEventListener('pointerleave', clearPress);
 root.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!b || b.disabled) return;
@@ -594,8 +689,33 @@ root.addEventListener('click', (e) => {
     updatePanel();
     return;
   }
+  if (b.dataset.floorTrigger !== undefined && g) {
+    const floor = Number(b.dataset.floorTrigger);
+    selectedCell = { floor, x: 2 };
+    const t = TOOL[selectedTool];
+    if (t.surface === 'manual') {
+      const ok = cast(g, t.id, floor);
+      message = ok
+        ? `${t.name} unleashed on Floor ${floor + 1}.`
+        : (g.manual[t.id] ?? 0) > 0
+          ? 'This device is recharging.'
+          : g.phase !== 'wave'
+            ? 'Start the wave before using this power.'
+            : 'Choose a floor with heroes and keep enough fear.';
+      if (ok) {
+        record({ kind: 'cast', id: t.id, floor });
+        sound.tone(110, 0.2);
+      }
+    } else {
+      message = `Floor ${floor + 1} selected. Tap a room cell to place ${t.name}.`;
+    }
+    persist();
+    updateLive();
+    return;
+  }
   if (b.dataset.floor !== undefined && g) {
     selectedCell = { floor: Number(b.dataset.floor), x: Number(b.dataset.x) };
+    preview = null;
     const t = TOOL[selectedTool];
     if (t.surface === 'manual') {
       const ok = cast(g, t.id, selectedCell.floor);
@@ -613,8 +733,10 @@ root.addEventListener('click', (e) => {
     } else {
       const error = canPlace(g, t.id, selectedCell.floor, selectedCell.x);
       if (!error) {
-        if (place(g, t.id, selectedCell.floor, selectedCell.x))
+        if (place(g, t.id, selectedCell.floor, selectedCell.x)) {
+          save.tutorial = true;
           record({ kind: 'place', id: t.id, floor: selectedCell.floor, x: selectedCell.x });
+        }
         message = `${t.name} placed. Different surfaces can share this cell.`;
         sound.tone(164.81, 0.1);
       } else message = error;

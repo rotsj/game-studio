@@ -60,16 +60,13 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.getByTestId('new-game').click();
-    while (await page.getByTestId('practice').count()) {
-      await page.getByTestId('practice').tap();
-      if (await page.getByTestId('lesson-next').count())
-        await page.getByTestId('lesson-next').tap();
-      else {
-        await page.getByTestId('tutorial-start').tap();
-        break;
-      }
-    }
     await expect(page.getByTestId('game-board')).toBeVisible();
+    const board = await page.getByTestId('game-board').boundingBox();
+    if (!board) throw Error('Missing abyss board');
+    await page.mouse.move(board.x + board.width / 2, board.y + board.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(board.x + board.width * 0.62, board.y + board.height / 2);
+    await page.mouse.up();
     await page.evaluate(() => {
       localStorage.setItem('qa-update-sentinel', 'still here');
       (window as unknown as Record<string, unknown>).qaMarker = 'active session';

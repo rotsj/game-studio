@@ -1,12 +1,10 @@
 # Kilnkeeper
 
-Choose finite market contracts, manage clay, fuel, glaze and heat, and fire before the market closes. Smoke recipes save glaze; bright recipes earn more. Cracked or finished contracts cannot be repeated.
+Kilnkeeper is a portrait pottery-batching game: select up to three vessels, set the kiln heat, and commit a firing inside a small action budget. Twelve authored commissions form one persistent workshop journey.
 
-**Content:** 24 authored commissions in four craft families; four ten-day markets offer four finite contracts each; two mutually exclusive workshop specialties.
+## Run locally
 
-## Run independently
-
-Requires Node 22.18+ and npm. No parent package or other game is required.
+Requires Node 22.18+ and npm.
 
 ```sh
 cd game-portfolio/games/02-kilnkeeper
@@ -14,7 +12,7 @@ npm ci
 npm run dev -- --port 4311
 ```
 
-Open `http://localhost:4311`. For the installable/offline production build:
+Open `http://127.0.0.1:4311`. To build and validate the installable production version:
 
 ```sh
 npm run lint
@@ -22,46 +20,26 @@ npm run typecheck
 npm test
 npm run build
 npm run preview -- --port 4311
-```
-
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
-
-## Browser checks
-
-```sh
 npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+Service workers register only from the production build. See [TEST-REPORT.md](TEST-REPORT.md) for current results and limits.
 
-## Play and progress
+## Play
 
-Earn at least 34 renown, deliver eight successful commissions and work in three families during a forty-day year. Choose a Goldwood flue for stronger stoking or a Clay press for richer clay gathering. New years change the seeded contract order; timing and resource decisions must account for expiring markets and weather.
+Each commission sets a renown goal, a move budget, starting heat, draft strength, and cooling modifier. An exact-temperature vessel earns 3 renown; one step away earns 2; anything farther cracks. All-intact same-glaze batches add +3 for a pair or +9 for a trio. Perfect firings build a chain worth an additional +1 per step, capped at +4. Each firing then applies that stage's cooling modifier.
 
-Select an unsealed commission and tap work actions. Recipe, stock, target heat, cracking threshold, market deadline and specialty are visible. A practice wheel introduces the workshop.
+Clearing a commission grants a base seal; no cracked work adds a second; a perfect combo finish adds the third. Spare actions become a 2-per-action finishing bonus. The opening board silently highlights its first pair and shows a ghost tap path; the affordance disappears on first touch. Pot presses lift and preview the batch before release. There is no text tutorial.
 
-v4 profile retains earlier preferences and aggregate records while retiring incompatible active economies.
+## Persistence and offline play
 
-## Implementation
+The v5 profile saves the current commission, unlocked path, seals, audio and reduced-motion settings in local storage. v4 saves migrate by retaining valid settings and starting a clean v5 workshop. Invalid or unavailable storage falls back to a playable in-memory session.
 
-Svelte binds a compact turn-based economy to native controls without an animation loop. A pure rules module owns transactions, weather, heat quality and seasonal resolution.
+The scoped manifest, icons, and generated integrity-checked service worker cache the complete game shell for offline launch after an initial online visit. The game has no accounts, analytics, runtime CDN dependencies, or external gameplay services.
 
-Event-driven rendering; CSS flame feedback respects reduced motion. Low triangular kiln pulses and higher fired-pot chimes. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
+## Hosting scope
 
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
+Kilnkeeper remains an independently buildable game within the portfolio. The aggregate arcade build places it at `/games/kilnkeeper/`; this document does not claim that a deployment was made. Install from its deployed HTTPS route in Safari with Share → Add to Home Screen. Physical iPhone behavior has not been verified.
 
-## Cloudflare Pages
-
-The independent project is **ten-worlds-kilnkeeper**, production branch `main`, output directory `dist`. Create that Pages project once, then deploy a validated build:
-
-```sh
-npx wrangler pages project create ten-worlds-kilnkeeper --production-branch main
-npm run deploy -- --project-name ten-worlds-kilnkeeper --branch main
-```
-
-Authenticate Wrangler locally or supply `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The repository workflow uses GitHub Secrets and validates only affected games. No Cloudflare dashboard Git integration is needed. No live deployment has been performed in this workspace.
-
-For iPhone installation, open the deployed HTTPS URL in Safari and use Share → Add to Home Screen. Actual installed iPhone behavior remains a physical-device verification step.
-
-Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visuals: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).
+Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visual system: [ART-DIRECTION.md](ART-DIRECTION.md). Asset provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).

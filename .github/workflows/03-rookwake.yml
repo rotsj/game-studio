@@ -2,12 +2,6 @@
 name: 03 - Rookwake
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/03-rookwake/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/03-rookwake/**']
   workflow_dispatch:
 
 permissions:

@@ -10,9 +10,8 @@ async function freeze(p: Page) {
   await p.clock.install({ time });
   await p.clock.pauseAt(time);
 }
-async function tutorial(p: Page) {
-  await p.getByRole('button', { name: 'TAP A FLIPPER' }).tap();
-  await p.getByTestId('tutorial-start').tap();
+async function tutorial(_p: Page) {
+  // Zero-text frame-1 onboarding: new-game enters the live playfield directly.
 }
 async function prepared(p: Page, id: number) {
   let prior = fresh();
@@ -140,10 +139,6 @@ for (const width of [320, 440])
       fullPage: true,
     });
     await page.getByTestId('new-game').tap();
-    await page.screenshot({
-      path: `evidence/${info.project.name}-tutorial-${width}.png`,
-      fullPage: true,
-    });
     await tutorial(page);
     await page.getByTestId('pause').tap();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

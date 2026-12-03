@@ -1,5 +1,7 @@
-# Redline Descent — provenance
+# Redline Descent — asset provenance
 
-Game code, original SVG/canvas/engine art, level layouts, writing and synthesized sound were authored for this portfolio. No reference game's art, code, music or dialogue is bundled.
+All game artwork is authored native Canvas drawing and custom SVG interface geometry. All copy, room layouts and rules are original to this portfolio.
 
-Primary engine and framework licenses remain in package-lock.json and their installed package LICENSE files. All runtime dependencies bundle locally; no external asset CDN is required. Add any additional licensed assets here before shipping.
+The game bundles no external images, fonts, music, sound effects, sprite sheets or CDN-hosted assets. Audio feedback is synthesized in-browser after player interaction.
+
+Runtime and build dependencies are recorded in `package-lock.json`; their upstream license texts remain with their installed packages. Add attribution here before introducing any third-party asset.

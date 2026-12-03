@@ -23,7 +23,7 @@ export type Weave = {
   puzzle: Puzzle;
   board: string[];
   selected: number;
-  status: 'playing' | 'won';
+  status: 'playing' | 'won' | 'lost';
   moves: number;
   hints: number;
   checks: number;
@@ -33,6 +33,23 @@ export type Weave = {
   message: string;
   mistakes: number[];
   pencil: boolean;
+  /** Points are permanently banked when a newly completed dictionary word is made. */
+  score: number;
+  combo: number;
+  bestCombo: number;
+  /** Slot indexes already scored, including words later corrected. */
+  rewarded: number[];
+  /** Awarded only on a successful finish for unused moves. */
+  bonus: number;
+  /** Migration-only grace for saves made before stages had a move budget. */
+  budgetAllowance: number;
+};
+export type StageRule = {
+  name: string;
+  slack: number;
+  wordMultiplier: number;
+  crossingBonus: number;
+  description: string;
 };
 export const FAMILIES = [
   {
@@ -68,6 +85,40 @@ export const FAMILIES = [
 ];
 export const DICTIONARY = new Set<string>(lexicon),
   COMMON = new Set<string>(common);
+/** A three-beat loom rhythm repeats through each book, while later books narrow the spare thread. */
+export function stageRule(puzzle: Puzzle): StageRule {
+  const variant = puzzle.id % 3;
+  const names = ['Open Shed', 'Tight Warp', 'High Tension'];
+  const descriptions = [
+    'A generous loom: finish words cleanly and carry spare thread onward.',
+    'A close weave: completed crossings are worth more, but spare thread is scarce.',
+    'A taut weave: make long chains before every last stitch is spent.',
+  ];
+  return {
+    name: names[variant],
+    slack: Math.max(1, [5, 3, 2][variant] - Math.floor(puzzle.family / 2)),
+    wordMultiplier: 1 + variant + Math.floor(puzzle.family / 3),
+    crossingBonus: 20 + variant * 15 + puzzle.family * 5,
+    description: descriptions[variant],
+  };
+}
+export function moveBudget(puzzle: Puzzle) {
+  return puzzle.answer.filter((letter, i) => letter !== '#' && !puzzle.anchors[i]).length + stageRule(puzzle).slack;
+}
+export function remaining(w: Weave) {
+  return Math.max(0, moveBudget(w.puzzle) + w.budgetAllowance - w.moves);
+}
+export function completedWords(w: Weave) {
+  return w.puzzle.slots
+    .map((slot, index) => ({ index, slot, word: slot.map((i) => w.board[i]).join('') }))
+    .filter(({ slot, word }) => slot.every((i) => !!w.board[i]) && DICTIONARY.has(word));
+}
+function hasCompletedContradiction(w: Weave) {
+  return w.puzzle.slots.some((slot) => {
+    const word = slot.map((i) => w.board[i]).join('');
+    return slot.every((i) => !!w.board[i]) && !DICTIONARY.has(word);
+  });
+}
 const hash = (n: number) => {
   let x = n | 0;
   x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
@@ -240,6 +291,12 @@ export function createWeave(puzzle = makePuzzle()): Weave {
     message: 'Touch a cell, then choose a letter from its spool.',
     mistakes: [],
     pencil: false,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    rewarded: [],
+    bonus: 0,
+    budgetAllowance: 0,
   };
 }
 export function regionOf(p: Puzzle, cell: number) {
@@ -257,13 +314,46 @@ export function bank(w: Weave, cell = w.selected) {
   return available;
 }
 export function select(w: Weave, cell: number) {
-  if (w.status === 'won' || cell < 0 || cell >= w.board.length || w.board[cell] === '#')
+  if (w.status !== 'playing' || cell < 0 || cell >= w.board.length || w.board[cell] === '#')
     return false;
   w.selected = cell;
   w.mistakes = [];
   return true;
 }
-export function put(w: Weave, letter: string) {
+function breakCombo(w: Weave) {
+  w.combo = 0;
+}
+function finishMove(w: Weave, reward = true) {
+  // A fully written non-word is a snag in the loom: no chain can continue through it.
+  if (hasCompletedContradiction(w)) {
+    breakCombo(w);
+    reward = false;
+  }
+  const completed = completedWords(w);
+  for (const { index, slot } of completed) {
+    if (w.rewarded.includes(index)) continue;
+    // A hint, check, or move made while a contradiction exists settles any completed
+    // words without scoring them, so assisted words cannot be scored later.
+    w.rewarded.push(index);
+    if (!reward) continue;
+    w.combo++;
+    w.bestCombo = Math.max(w.bestCombo, w.combo);
+    const crossings = slot.filter((cell) => w.puzzle.slots.filter((candidate) => candidate.includes(cell)).length > 1).length;
+    w.score += 100 * stageRule(w.puzzle).wordMultiplier * w.combo + crossings * stageRule(w.puzzle).crossingBonus;
+    w.message = `${w.combo}× weave chain — word secured.`;
+  }
+  const result = inspect(w);
+  if (result.ok) {
+    w.status = 'won';
+    w.bonus = remaining(w) * 50 * stageRule(w.puzzle).wordMultiplier;
+    w.score += w.bonus;
+    w.message = `Weave sealed. ${remaining(w)} spare stitches become a ${w.bonus} thread bonus.`;
+  } else if (remaining(w) === 0) {
+    w.status = 'lost';
+    w.message = 'The shuttle is empty. This weave was one thread short.';
+  }
+}
+export function put(w: Weave, letter: string, assisted = false) {
   letter = letter.toUpperCase();
   if (w.status !== 'playing' || w.puzzle.anchors[w.selected] || !bank(w).includes(letter))
     return false;
@@ -283,6 +373,7 @@ export function put(w: Weave, letter: string) {
     return true;
   }
   if (w.board[w.selected] === letter) return false;
+  if (w.board[w.selected]) breakCombo(w);
   w.history.push(w.board.slice());
   if (w.history.length > 120) w.history.shift();
   w.board[w.selected] = letter;
@@ -290,13 +381,7 @@ export function put(w: Weave, letter: string) {
   w.moves++;
   w.mistakes = [];
   w.message = 'Thread placed. Across and down must both read as words.';
-  if (w.board.every((c) => !!c)) {
-    const result = inspect(w);
-    if (result.ok) {
-      w.status = 'won';
-      w.message = 'Every thread fits. A beautiful weave.';
-    }
-  }
+  finishMove(w, !assisted);
   return true;
 }
 export function erase(w: Weave) {
@@ -309,15 +394,19 @@ export function erase(w: Weave) {
   w.history.push(w.board.slice());
   w.board[w.selected] = '';
   w.moves++;
+  breakCombo(w);
   w.mistakes = [];
+  finishMove(w, false);
   return true;
 }
 export function undo(w: Weave) {
-  if (!w.history.length || w.status === 'won') return false;
+  if (!w.history.length || w.status !== 'playing') return false;
   w.board = w.history.pop()!;
   w.moves++;
+  breakCombo(w);
   w.mistakes = [];
   w.message = 'One stitch undone.';
+  finishMove(w, false);
   return true;
 }
 export function inspect(w: Weave) {
@@ -364,16 +453,21 @@ export function inspect(w: Weave) {
   return { ok: reasons.length === 0, bad: [...bad], reasons: [...new Set(reasons)] };
 }
 export function check(w: Weave) {
-  if (w.status === 'won') return true;
+  if (w.status !== 'playing') return w.status === 'won';
   const result = inspect(w);
   w.checks++;
+  w.moves++;
+  breakCombo(w);
   w.mistakes = result.bad;
   if (result.ok) {
     w.status = 'won';
-    w.message = 'Every thread fits. A beautiful weave.';
+    w.bonus = remaining(w) * 50 * stageRule(w.puzzle).wordMultiplier;
+    w.score += w.bonus;
+    w.message = `Weave sealed. ${remaining(w)} spare stitches become a ${w.bonus} thread bonus.`;
     return true;
   }
   w.message = result.reasons.slice(0, 2).join(' ');
+  finishMove(w, false);
   return false;
 }
 // Constraint solver: accepts any dictionary solution. It does not compare proposed words to the authored answer.
@@ -459,7 +553,7 @@ export function solve(p: Puzzle, starting?: string[], limit = 2, nodeLimit = 100
   return { solutions, nodes, exhausted };
 }
 export function hint(w: Weave) {
-  if (w.status === 'won') return false;
+  if (w.status !== 'playing') return false;
   const solution = solve(w.puzzle, w.board, 1, 18000).solutions[0];
   if (!solution) {
     w.message =
@@ -474,7 +568,8 @@ export function hint(w: Weave) {
   w.selected = cell;
   const pencil = w.pencil;
   w.pencil = false;
-  const placed = put(w, solution[cell]);
+  breakCombo(w);
+  const placed = put(w, solution[cell], true);
   w.pencil = pencil;
   if (placed) {
     w.hints++;
@@ -514,7 +609,7 @@ export function validWeave(v: unknown): v is Weave {
     w.selected >= 0 &&
     w.selected < w.board.length &&
     w.board[w.selected] !== '#' &&
-    ['playing', 'won'].includes(w.status) &&
+    ['playing', 'won', 'lost'].includes(w.status) &&
     ['moves', 'hints', 'checks', 'seconds'].every(
       (k) =>
         typeof w[k as keyof Weave] === 'number' &&
@@ -530,6 +625,68 @@ export function validWeave(v: unknown): v is Weave {
     Array.isArray(w.mistakes) &&
     w.mistakes.every((n) => Number.isInteger(n) && n >= 0 && n < w.board.length) &&
     typeof w.pencil === 'boolean' &&
-    (w.status !== 'won' || inspect(w).ok)
+    Number.isInteger(w.score) &&
+    w.score >= 0 &&
+    Number.isInteger(w.combo) &&
+    w.combo >= 0 &&
+    Number.isInteger(w.bestCombo) &&
+    w.bestCombo >= w.combo &&
+    Array.isArray(w.rewarded) &&
+    w.rewarded.every((n) => Number.isInteger(n) && n >= 0 && n < p.slots.length) &&
+    new Set(w.rewarded).size === w.rewarded.length &&
+    Number.isInteger(w.bonus) &&
+    w.bonus >= 0 &&
+    Number.isInteger(w.budgetAllowance) &&
+    w.budgetAllowance >= 0 &&
+    (w.status !== 'won' || inspect(w).ok) &&
+    (w.status !== 'lost' || remaining(w) === 0) &&
+    (w.status === 'won'
+      ? w.bonus === remaining(w) * 50 * stageRule(p).wordMultiplier
+      : w.bonus === 0)
   );
+}
+
+/** Adds the progression fields to saves written before the move-budget overhaul. */
+export function upgradeWeave(value: unknown): Weave | null {
+  if (!value || typeof value !== 'object') return null;
+  const legacy = value as Record<string, unknown>;
+  const progression = ['score', 'combo', 'bestCombo', 'rewarded', 'bonus', 'budgetAllowance'];
+  // Never reinterpret a partially written current save as an old save: doing so could
+  // silently erase its progression fields instead of surfacing it as invalid.
+  if (progression.some((key) => key in legacy)) return validWeave(legacy) ? legacy : null;
+  const puzzle = legacy.puzzle;
+  if (
+    !puzzle ||
+    typeof puzzle !== 'object' ||
+    Array.isArray(puzzle) ||
+    !Number.isInteger((puzzle as Puzzle).id) ||
+    !Number.isInteger((puzzle as Puzzle).seed) ||
+    !['campaign', 'daily', 'remix', 'sprint'].includes((puzzle as Puzzle).mode)
+  )
+    return null;
+  const expected = makePuzzle((puzzle as Puzzle).id, (puzzle as Puzzle).seed, (puzzle as Puzzle).mode);
+  if (JSON.stringify(puzzle) !== JSON.stringify(expected) || !Array.isArray(legacy.board)) return null;
+  const board = legacy.board as unknown[];
+  const moves = typeof legacy.moves === 'number' && Number.isFinite(legacy.moves) ? legacy.moves : 0;
+  const emptyCells = expected.answer.filter(
+    (letter, i) => letter !== '#' && !expected.anchors[i] && board[i] === '',
+  ).length;
+  const budgetAllowance = Math.max(0, Math.ceil(moves) + emptyCells - moveBudget(expected));
+  const status: 'playing' | 'won' = legacy.status === 'won' ? 'won' : 'playing';
+  const upgraded = {
+    ...legacy,
+    status,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    rewarded: [],
+    bonus: 0,
+    budgetAllowance,
+  };
+  if (status === 'won') {
+    const w = upgraded as unknown as Weave;
+    w.bonus = remaining(w) * 50 * stageRule(expected).wordMultiplier;
+    w.score = w.bonus;
+  }
+  return validWeave(upgraded) ? upgraded : null;
 }

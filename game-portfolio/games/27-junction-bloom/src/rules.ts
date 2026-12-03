@@ -15,6 +15,8 @@ export type Stage = {
   bridgeRequired: boolean;
   bridgeWindow: number;
   ordered: boolean;
+  /** Optional stops award points when a route has enough slack to visit them. */
+  bonusStops: string[];
 };
 const families: Family[] = ['crossing', 'order', 'bridge', 'depot', 'branch', 'turns'];
 const familyNames = [
@@ -135,6 +137,12 @@ function make(id: number): Stage {
     traffic[(id + 2) % traffic.length] = 'cross';
     if (n >= 6) traffic[(id + 3) % traffic.length] = 'cross';
   }
+  const requiredStops = [...new Set(required)];
+  // A detour is never mandatory for a timetable.  It is a tempting score line
+  // for dispatchers who can afford the extra routing, not another checklist.
+  const bonusStops = ['seed', 'red', 'bell', 'cream', 'stamp'].filter(
+    (kind, index) => !requiredStops.includes(kind) && (id + index) % 2 === 0,
+  );
   return {
     id,
     family,
@@ -144,11 +152,12 @@ function make(id: number): Stage {
     limit: family === 'turns' ? 18 + n * 2 : 23 + n * 3,
     note: `${[...new Set(required)].map((x) => x.toUpperCase()).join(' → ')}. ${bridgeRequired ? 'BELL opens BRIDGE for 5 beats. ' : ''}${ordered ? 'RED before CREAM. ' : ''}Check crossing traffic before dispatch.`,
     traffic,
-    required: [...new Set(required)],
+    required: requiredStops,
     levers: 4,
     bridgeRequired,
     bridgeWindow: 5,
     ordered,
+    bonusStops,
   };
 }
 export const STAGES = Array.from({ length: 48 }, (_, id) => make(id));
@@ -164,6 +173,15 @@ export type Board = {
   visits: string[];
   train: number;
   history: string[];
+  /** The current consecutive, non-repeating dispatch chain. */
+  combo: number;
+  peakCombo: number;
+  /** Run score.  This is deliberately board state so retrying cannot farm it. */
+  score: number;
+  /** Detour and leftover-beat awards included in score. */
+  bonus: number;
+  /** Station ids already paid out as optional stops. */
+  bonusStops: string[];
   failure?: string;
   won: boolean;
 };
@@ -178,10 +196,24 @@ export const freshBoard = (s: Stage = STAGES[0]): Board => ({
   visits: [],
   train: 0,
   history: ['start'],
+  combo: 0,
+  peakCombo: 0,
+  score: 0,
+  bonus: 0,
+  bonusStops: [],
   won: false,
 });
 export type Action = { kind: 'toggle' | 'dispatch' | 'wait'; lever?: number };
 export type Result = { board: Board; win: boolean; loss: boolean; message: string };
+/** Read older saved boards safely while giving every new mechanic a stable base. */
+const normalizeBoard = (b: Board): Board => ({
+  ...b,
+  combo: Number.isSafeInteger(b.combo) && b.combo >= 0 ? b.combo : 0,
+  peakCombo: Number.isSafeInteger(b.peakCombo) && b.peakCombo >= 0 ? b.peakCombo : 0,
+  score: Number.isSafeInteger(b.score) && b.score >= 0 ? b.score : 0,
+  bonus: Number.isSafeInteger(b.bonus) && b.bonus >= 0 ? b.bonus : 0,
+  bonusStops: Array.isArray(b.bonusStops) ? [...b.bonusStops] : [],
+});
 export function legalActions(s: Stage, b: Board): Action[] {
   if (b.failure || b.won) return [];
   return [
@@ -194,6 +226,7 @@ export function legalActions(s: Stage, b: Board): Action[] {
   ];
 }
 export function apply(s: Stage, b: Board, a: Action): Result {
+  b = normalizeBoard(b);
   if (b.failure || b.won)
     return { board: b, win: b.won, loss: !!b.failure, message: b.failure ?? 'Timetable kept.' };
   if (
@@ -213,6 +246,7 @@ export function apply(s: Stage, b: Board, a: Action): Result {
     arrivals: [...b.arrivals],
     visits: [...b.visits],
     history: [...b.history],
+    bonusStops: [...b.bonusStops],
   };
   if (a.kind === 'toggle') {
     board.levers[a.lever!] ^= 1;
@@ -230,23 +264,27 @@ export function apply(s: Stage, b: Board, a: Action): Result {
   if (a.kind === 'wait') {
     board.moves++;
     board.history.push('wait');
-    if (board.moves >= s.limit) return fail('Last light: the timetable expired.');
-    return { board, win: false, loss: false, message: 'Held for one traffic beat.' };
+    board.combo = 0;
+    if (board.moves >= s.limit)
+      return fail('Last light: the timetable expired. Restart and protect your timetable slack.');
+    return { board, win: false, loss: false, message: 'Held for one traffic beat. Chain reset.' };
   }
   const edge = s.edges.find(
     (e) => e.from === board.node && (e.lever === undefined || board.levers[e.lever] === e.value),
   );
   if (!edge) return fail('No outbound rail.');
+  const uniqueStation = !board.history.includes(edge.to);
   board.moves += edge.cost ?? 1;
   board.train++;
   board.node = edge.to;
   board.history.push(edge.to);
-  if (board.moves > s.limit) return fail('Last light: the timetable expired.');
+  if (board.moves > s.limit)
+    return fail('Last light: the timetable expired. Restart and protect your timetable slack.');
   const node = s.nodes.find((n) => n.id === edge.to)!;
   if (node.kind === 'crossing' && s.traffic[board.moves % s.traffic.length] === node.id)
     return fail('Freight collision at the crossing. Wait at a signal next time.');
   if (node.kind === 'cream' && s.ordered && !board.arrivals.includes('red'))
-    return fail('The cream platform needs the red service first.');
+    return fail('The ivory platform needs the red service first.');
   if (node.kind === 'seed') board.cargo = true;
   if (node.kind === 'depot') {
     if (!board.cargo) return fail('The depot needs a loaded seed train.');
@@ -263,12 +301,48 @@ export function apply(s: Stage, b: Board, a: Action): Result {
   if (!board.visits.includes(node.kind)) board.visits.push(node.kind);
   if (node.kind === 'goal') {
     const missing = s.required.filter((x) => !board.visits.includes(x));
-    if (missing.length) return fail(`Terminal refused: missing ${missing.join(', ')}.`);
+    if (missing.length)
+      return fail(
+        `Terminal refused: missing ${missing.join(', ')} — ${missing.length} stop${missing.length === 1 ? '' : 's'} short. Route via them before BLOOM.`,
+      );
+    if (uniqueStation) {
+      board.combo++;
+      board.peakCombo = Math.max(board.peakCombo, board.combo);
+      board.score += 10 * board.combo;
+    } else board.combo = 0;
+    const leftoverBonus = Math.max(0, s.limit - board.moves) * 25;
+    board.bonus += leftoverBonus;
+    board.score += leftoverBonus;
     board.won = true;
-    return { board, win: true, loss: false, message: `Timetable kept in ${board.moves} beats!` };
+    return {
+      board,
+      win: true,
+      loss: false,
+      message: `Timetable kept in ${board.moves} beats — ${board.peakCombo} chain, +${leftoverBonus} slack bonus.`,
+    };
   }
-  if (board.moves >= s.limit) return fail('Last light: the timetable expired.');
-  return { board, win: false, loss: false, message: `Arrived at ${node.label}.` };
+  if (board.moves >= s.limit)
+    return fail('Last light: the timetable expired. Restart and protect your timetable slack.');
+  if (uniqueStation) {
+    board.combo++;
+    board.peakCombo = Math.max(board.peakCombo, board.combo);
+    board.score += 10 * board.combo;
+  } else board.combo = 0;
+  if (s.bonusStops.includes(node.kind) && !board.bonusStops.includes(node.id)) {
+    board.bonusStops.push(node.id);
+    board.bonus += 30;
+    board.score += 30;
+  }
+  const detour =
+    s.bonusStops.includes(node.kind) && board.bonusStops.includes(node.id)
+      ? ' +30 route bonus.'
+      : '';
+  return {
+    board,
+    win: false,
+    loss: false,
+    message: `Arrived at ${node.label}. Chain ×${board.combo}.${detour}`,
+  };
 }
 export const dispatch = (s: Stage, b: Board) => apply(s, b, { kind: 'dispatch' });
 export function solve(s: Stage, initial = freshBoard(s)): Action[] {
@@ -288,6 +362,7 @@ export function solve(s: Stage, initial = freshBoard(s)): Action[] {
       b.bellUntil,
       b.arrivals,
       b.visits.slice().sort(),
+      b.bonusStops.slice().sort(),
     ]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -334,6 +409,18 @@ export function validBoard(s: Stage, x: unknown): x is Board {
     b.history.length <= s.limit + 2 &&
     b.history.every((n) => n === 'wait' || s.nodes.some((x) => x.id === n)) &&
     typeof b.won === 'boolean' &&
+    // Fields introduced after v2 saves are optional at the boundary and get
+    // normalized on the first action, keeping existing local progress usable.
+    (b.combo === undefined || (Number.isSafeInteger(b.combo) && b.combo >= 0 && b.combo <= 100)) &&
+    (b.peakCombo === undefined ||
+      (Number.isSafeInteger(b.peakCombo) && b.peakCombo >= 0 && b.peakCombo <= 100)) &&
+    (b.score === undefined ||
+      (Number.isSafeInteger(b.score) && b.score >= 0 && b.score <= 100000)) &&
+    (b.bonus === undefined ||
+      (Number.isSafeInteger(b.bonus) && b.bonus >= 0 && b.bonus <= 100000)) &&
+    (b.bonusStops === undefined ||
+      (Array.isArray(b.bonusStops) &&
+        b.bonusStops.every((id) => typeof id === 'string' && s.nodes.some((n) => n.id === id)))) &&
     (b.failure === undefined || typeof b.failure === 'string')
   );
 }

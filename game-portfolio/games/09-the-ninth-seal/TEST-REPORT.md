@@ -1,35 +1,47 @@
-# The Ninth Seal — redesign verification
+# The Ninth Seal — overhaul verification
 
-2026-11-30. This report supersedes the original portfolio's shallow-content acceptance report.
+Verified 2026-12-03 against the local production build. This report supersedes the earlier teal redesign report.
 
 ## Executed checks
 
-| Check | Current result |
+| Check | Result |
 | --- | --- |
-| Strict unused-symbol lint and typecheck | Passed |
-| Model/platform tests | 9 passed |
-| Production build | Passed; cache `416221da34ea61cc` |
-| Complete Chromium + WebKit suite | 20 passed; no failures, flakes or skips |
-| Portrait layouts | 320×640, 390×844 and 440×956 CSS pixels |
+| TypeScript strict typecheck + unused-symbol checks (`npm run lint`) | Passed |
+| Unit suite (`npm test`) | 17 passed |
+| Production build (`npm run build`) | Passed; cache `a1d9e2e646f524ad` |
+| Mobile Playwright suite (`npm run test:e2e`) | 26 passed: 13 Chromium, 13 WebKit; 40.6 seconds |
+| Device emulation | 440×956 CSS pixels, `hasTouch: true`, `isMobile: true`, DPR 2 |
+| Additional portrait layouts | 320×640 and 390×844 |
+| Retry activation to next rendered frame | Chromium 5.7 ms; WebKit 4 ms; both below 300 ms |
+| Source preservation | Authored case definitions before the save/rules section exactly match the original checkout |
+| Generated-output hygiene | Screenshots, evidence, dist, browser reports and traces ignored; none tracked |
 
-Production browser tests cover offline launch, waiting-worker updates, missing/corrupt cache repair, settings, pause/resume, reload, denied/corrupt storage and visibility suspension. The browser JSON records exact tests and timestamps. `Vue 3 + TypeScript` remains independently installable and buildable.
+## Screenshots and visual inspection
 
-## Content, decisions and replay
+The four requested captures are in the game's `screenshots/` directory. They were captured from UI play without injected game state and visually inspected. PNG output is 880×1912 pixels because the 440×956 viewport uses DPR 2.
 
-12 finite authored dossiers, 72 evidence records and 36 separate conclusions, with authored relationships and contradictions.
+1. [Title](screenshots/01-title.png): mahogany archive cover, original correspondence and wax seal, one dominant brass launch control.
+2. [Onboarding](screenshots/02-onboarding.png): the first valid diary/ink pair has brass emphasis and a ghost-hand gesture; all six evidence records and the pinned deduction drawer are visible at the target viewport. No instructional modal.
+3. [Gameplay](screenshots/03-gameplay.png): two deductions recorded, 300 unbanked points, next multiplier ×3, wager armed, paired evidence in the Compare inspector.
+4. [Game over](screenshots/04-gameover.png): an actual failed wager followed by a contradiction produces a one-deduction near-miss and an immediate retry control.
 
-All twelve dossiers complete through three evidence-backed conclusions each in Chromium and WebKit. Tests reject unsupported claims, verify authored contradictions and varied answer positions, and preserve partial conclusions through reload. Earlier records migrate. Story replay is finite; no procedural-mystery or unlimited-replay claim is made.
+WebKit counterparts are saved under `evidence/webkit-overhaul/`. Automated geometry checks verify that the evidence scroll region ends before the pinned drawer, drawer controls remain within the viewport, primary controls are at least 44×44 CSS pixels, and there is no horizontal overflow. Narrow layouts intentionally scroll the upper evidence inspector.
 
-v4 case state preserves earlier best distinction and unlock records while retiring incompatible active deductions. Separate sound preferences remain intact. Only valid recorded conclusions restore.
+The palette test checks all authored hex colors in CSS, SVG art, platform notices, HTML and manifest against the five manifest colors. It also checks the computed LUT, 4px document radius, 1px inner outline, −5px outline offset, exact prescribed shadow, serif stack and three binder tabs. The declared translucent brass rules, black vignette shadow, normal compositing and text antialiasing create derived pixels; no additional base palette colors were introduced.
 
-## Evidence
+## Behavior covered
 
-[Unit JSON](evidence/unit-results.json), [complete browser JSON](evidence/browser-results.json). [Menu](evidence/chromium-menu.png), [gameplay](evidence/chromium-game.png), [settings](evidence/chromium-settings.png). The portfolio [quality report](../../QUALITY-REPORT.md) links the current comparison sheets and size measurements. Older unreferenced screenshots/logs may describe the prototype; the JSON and named redesign evidence govern this report.
+- Touch-driven completion of all 12 dossiers and 36 conclusions in both engines, with relationship inspection and stage reward screens.
+- Clean chains crossing dossiers into ×4 and ×5, wager payouts/penalties, bank protection against an ordinary mistake, and retained partial conclusions after reload.
+- First-frame visual cues, pointerdown lift and live evidence-slot preview before release, pointer cancellation, and ghost-hand dismissal.
+- Early, pressure and sealed act rules; uninspected-record/remaining-integrity bonuses; failure invariants; checkpoint retry preventing repeat-score farming.
+- v4 save migration, corrupt-save recovery, storage denial, independent audio preferences, pause/resume and background suspension.
+- Production offline launch/reload and playable first moves, waiting-worker updates preserving active play, missing cache repair and corrupted cache repair.
 
-## Size and measurement limits
+The complete browser results are in [evidence/browser-results.json](evidence/browser-results.json). Retry measurements are in [Chromium](evidence/chromium-retry.json) and [WebKit](evidence/webkit-retry.json).
 
-Current distribution: **123.8 KiB raw**, **58.7 KiB gzip estimate**. The estimate sums each built file compressed independently at level 9; it is not a measured hosted download. Source fingerprint and build/cache identity are in [build-measurements.json](../../evidence/build-measurements.json).
+## Size and limits
 
-Event-driven Vue interface with no continuous rendering or network data.
+The built distribution contains 11 files totaling 264,037 bytes (257.8 KiB). Compressing each file separately with gzip level 9 totals 176,606 bytes (172.5 KiB); this is a local estimate, not a measured hosted transfer.
 
-These are automated rule/policy comparisons and desktop-browser playthroughs using UI input. Controlled clocks make timed sequences reproducible; they do not measure human reaction or learning. RAF samples describe desktop callback cadence, not phone GPU time. No human replayability study, physical iPhone test or live deployment is claimed.
+Verification used desktop Chromium and WebKit mobile emulation. No physical iPhone test, human onboarding study, or live deployment was performed. The twelve authored cases remain a finite campaign.

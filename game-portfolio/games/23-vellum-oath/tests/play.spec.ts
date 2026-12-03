@@ -128,15 +128,23 @@ test('onboarding, touch seals, failure, restart, pause, settings and retained sa
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  mkdirSync('screenshots', { recursive: true });
   await page.goto('/');
+  await page.screenshot({ path: 'screenshots/01-title.png' });
   await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
   await page.getByTestId('new-game').tap();
-  await expect(page.locator('[data-action=lesson]')).toBeDisabled();
+  await expect(page.getByTestId('game-board')).toBeVisible();
+  await expect(page.locator('.onboarding-target')).toBeVisible();
+  await expect(page.locator('.ghost-hand')).toBeVisible();
+  await page.screenshot({ path: 'screenshots/02-onboarding.png' });
   await page.screenshot({ path: `evidence/${info.project.name}-tutorial.png`, fullPage: true });
-  await lesson(page);
   await page.locator('[data-hand="0"]').tap();
+  await expect(page.locator('.ghost-hand')).toHaveCount(0);
   await page.getByTestId('seal').tap();
   expect((await state(page)).laws.length).toBe(1);
+  await page.locator('[data-hand="0"]').tap();
+  await page.getByTestId('write').tap();
+  await page.screenshot({ path: 'screenshots/03-gameplay.png' });
   await page.locator('[data-break="0"]').tap();
   expect((await state(page)).debt).toBe(2);
   await page.getByTestId('pause').tap();
@@ -155,6 +163,7 @@ test('onboarding, touch seals, failure, restart, pause, settings and retained sa
   for (let n = 0; n < 40 && (await state(page)).status === 'battle'; n++)
     await page.getByTestId('end-beat').tap();
   await expect(page.locator('[data-outcome=lost]')).toBeVisible();
+  await page.screenshot({ path: 'screenshots/04-gameover.png' });
   await page.getByTestId('restart').tap();
   expect((await state(page)).hp).toBe((await state(page)).maxHp);
   await page.getByTestId('pause').tap();

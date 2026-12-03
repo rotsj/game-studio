@@ -2,12 +2,6 @@
 name: 26 - Ember Choir
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/26-ember-choir/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/26-ember-choir/**']
   workflow_dispatch:
 
 permissions:

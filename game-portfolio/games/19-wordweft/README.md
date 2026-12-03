@@ -1,10 +1,10 @@
 # Wordweft
 
-Repair letter tapestries using crossing words, region inventories and progressively changing letter constraints.
+An offline portrait word loom: weave exact regional letter spools into crossing dictionary words, build word chains, and finish before the stitch budget runs out.
 
-Status: in production.
+Wordweft preserves all 120 authored campaign puzzles, six constraint books, Daily, Remix, and Sprint. It is a standalone local PWA with saved progress and no keyboard requirement.
 
-## Run independently
+## Run
 
 Requires Node 22.18+ and npm.
 
@@ -13,14 +13,16 @@ npm ci
 npm run dev -- --port 4328
 ```
 
-Production/PWA: `npm run build` then `npm run preview -- --port 4328`.
+Build the local PWA with `npm run build`, then serve it with `npm run preview -- --port 4328`.
 
-## Verify
+## Checks
 
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`. Local browser tests use installed Google Chrome and cached Playwright WebKit; CI uses downloaded Chromium. Install browsers with `npx playwright install chromium webkit` when required.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
 
-## Deployment
-
-Cloudflare Pages project: `small-worlds-wordweft`. Static output: `dist`. It is deployed at [small-worlds-wordweft.pages.dev](https://small-worlds-wordweft.pages.dev). For normal installation, load it online in Safari, then choose Share → Add to Home Screen.
-
-See GAME-DESIGN.md, ART-DIRECTION.md and TEST-REPORT.md for current scope and evidence.
+Playwright uses the 440×956 touch viewport in `playwright.config.ts`. See [GAME-DESIGN.md](GAME-DESIGN.md) for mechanics, [ART-DIRECTION.md](ART-DIRECTION.md) for the locked visual system, and [TEST-REPORT.md](TEST-REPORT.md) for recorded verification.

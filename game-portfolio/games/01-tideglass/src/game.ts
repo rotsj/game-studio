@@ -6,33 +6,33 @@ export const CHARTS = 60;
 export const districts = [
   {
     name: 'Harbour lines',
-    color: '#1672dc',
-    rule: 'Seal a route from the blue pump to every red harbour.',
+    color: '#d6a64d',
+    rule: 'Turn the brass channels until the lighthouse water reaches each harbour.',
   },
   {
     name: 'Island deliveries',
-    color: '#f4b91e',
-    rule: 'Supply every numbered island as well as the harbour.',
+    color: '#72c7b7',
+    rule: 'Carry sea-glass water through every diamond island and harbour.',
   },
   {
     name: 'One-way water',
-    color: '#04a88a',
-    rule: 'Arrow valves carry water in one direction. Their inlet must face the pump.',
+    color: '#9ac6cf',
+    rule: 'Set every brass valve to carry the tide out from the lighthouse.',
   },
   {
     name: 'Split the supply',
-    color: '#ee4253',
-    rule: 'Junctions divide the tide. Every harbour needs water; every branch must be sealed.',
+    color: '#d87958',
+    rule: 'Split the tide through the manifold without spilling a single channel.',
   },
   {
     name: 'Linked machinery',
-    color: '#8c51cc',
-    rule: 'Matching gear letters turn together. Plan both ends of a linkage.',
+    color: '#bf8a54',
+    rule: 'Linked brass rotaries turn together; line up both ends before releasing water.',
   },
   {
     name: 'The whole network',
-    color: '#f27726',
-    rule: 'Deliveries, one-way valves, junctions and linked gears share one water network.',
+    color: '#e1bd72',
+    rule: 'Bind islands, valves, manifolds and rotaries into one sealed tideglass.',
   },
 ];
 export type Chart = {
@@ -54,7 +54,15 @@ export type Chart = {
   tides: number;
   status: 'playing' | 'won' | 'lost';
   daily: boolean;
-  version: 3;
+  /** Consecutive turns that visibly extend the live water network. */
+  combo: number;
+  bestCombo: number;
+  score: number;
+  /** Points awarded by the latest turn, used only for transient UI feedback. */
+  lastGain: number;
+  /** Waterworks already rewarded this chart; prevents disconnect/reconnect farming. */
+  rewarded: number[];
+  version: 4;
 };
 export function random(seed: number) {
   let s = seed >>> 0;
@@ -76,7 +84,84 @@ export function neighbor(i: number, d: number, size: number) {
 }
 const bitBetween = (a: number, b: number, n: number) =>
   b === a - n ? N : b === a + 1 ? E : b === a + n ? S : W;
+
+/** The first three campaign charts are composed, rather than generated, so the
+ * first touch always makes the water visibly travel.  Alternate seeds retain
+ * procedural variety for remixes and solver coverage. */
+function openingChart(level: number, seed: number): Chart | null {
+  if (level > 2 || seed !== 83471 + level * 97) return null;
+  const size = 5,
+    total = size * size;
+  const source = 10,
+    ends = [14];
+  const solution = Array<number>(total).fill(0);
+  solution[10] = E;
+  solution[11] = E | W;
+  solution[12] = E | W;
+  solution[13] = E | W;
+  solution[14] = W;
+  // Charts two and three add a bend and a dry pre-build: the player can set a
+  // downstream elbow before water reaches it, then cash in a longer release.
+  if (level === 1) {
+    solution[12] = S | W;
+    solution[17] = N | E;
+    solution[18] = E | W;
+    solution[19] = W;
+    ends[0] = 19;
+    solution[13] = 0;
+    solution[14] = 0;
+  }
+  if (level === 2) {
+    solution[12] = S | W;
+    solution[17] = N | E;
+    solution[18] = S | W;
+    solution[23] = N | E;
+    solution[24] = W;
+    ends[0] = 24;
+    solution[13] = 0;
+    solution[14] = 0;
+    solution[19] = 0;
+  }
+  const rotations = Array<number>(total).fill(0);
+  // First action is always a single clockwise rotation and releases a visible segment.
+  rotations[11] = 3;
+  rotations[12] = level === 0 ? 3 : 2;
+  if (level === 0) rotations[13] = 3;
+  if (level === 1) rotations[18] = 3;
+  if (level === 2) rotations[18] = 2;
+  const editable = level === 0 ? [11, 12, 13] : level === 1 ? [11, 12, 18] : [11, 12, 18];
+  const locked = solution.map((_, i) => !editable.includes(i));
+  const tiles = solution.map((v, i) => rotate(v, rotations[i]));
+  return {
+    version: 4,
+    level,
+    seed,
+    size,
+    source,
+    ends,
+    required: [],
+    tiles,
+    solution,
+    valves: Array(total).fill(0),
+    solutionValves: Array(total).fill(0),
+    locked,
+    pairs: [],
+    rotations,
+    budget: level === 0 ? 4 : level === 1 ? 5 : 6,
+    used: 0,
+    tides: 3,
+    status: 'playing',
+    daily: false,
+    combo: 0,
+    bestCombo: 0,
+    score: 0,
+    lastGain: 0,
+    rewarded: [source],
+  };
+}
 export function makeChart(level: number, seed = 83471 + level * 97, daily = false): Chart {
+  const opening = !daily && openingChart(level, seed);
+  if (opening) return opening;
   const pack = Math.floor(level / 10),
     rng = random(seed),
     size = pack >= 3 ? 6 : 5,
@@ -190,8 +275,8 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
       k++;
     cost += k;
   }
-  return {
-    version: 3,
+  const chart: Chart = {
+    version: 4,
     level,
     seed,
     size,
@@ -205,12 +290,21 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
     locked,
     pairs,
     rotations,
-    budget: cost + Math.max(3, 9 - pack),
+    budget: cost + Math.max(2, 5 - pack),
     used: 0,
     tides: 3,
     status: 'playing',
     daily,
+    combo: 0,
+    bestCombo: 0,
+    score: 0,
+    lastGain: 0,
+    rewarded: [],
   };
+  // Generated charts can begin with a short correctly aligned inlet. It is
+  // information, not a reward: only water newly released during play scores.
+  chart.rewarded = trace(chart).wet;
+  return chart;
 }
 export function turn(c: Chart, index: number): Chart {
   if (
@@ -230,7 +324,52 @@ export function turn(c: Chart, index: number): Chart {
     valves[i] = rotate(valves[i]);
     rotations[i] = (rotations[i] + 1) % 4;
   }
-  return { ...c, tiles, valves, rotations, used: c.used + 1 };
+  const moved = { ...c, tiles, valves, rotations, used: c.used + 1, lastGain: 0 };
+  const after = trace(moved);
+  const rewarded = new Set(c.rewarded);
+  const fresh = after.wet.filter((i) => !rewarded.has(i));
+  const combo = fresh.length ? Math.min(5, c.combo + 1) : 0;
+  let lastGain = fresh.length * 100 * combo;
+  let score = c.score + lastGain;
+  // A sealed network resolves immediately.  It is deliberately checked before
+  // the budget edge so a clutch last turn is always a win.
+  let status: Chart['status'] = after.connected
+    ? 'won'
+    : c.used + 1 >= c.budget
+      ? 'lost'
+      : 'playing';
+  if (status === 'won') {
+    const spareBonus = Math.max(0, c.budget - (c.used + 1)) * 75;
+    lastGain += spareBonus;
+    score += spareBonus;
+  }
+  return {
+    ...moved,
+    combo,
+    bestCombo: Math.max(c.bestCombo, combo),
+    score,
+    lastGain,
+    status,
+    rewarded: [...rewarded, ...fresh],
+  };
+}
+/** A non-mutating prediction for the touch preview; it shares the exact rule path. */
+export const previewTurn = turn;
+/** Finds a first move from the visible board only; no stored solution is consulted. */
+export function suggestedTurn(c: Chart) {
+  const before = new Set(trace(c).wet);
+  let best = -1,
+    gain = -1;
+  for (let i = 0; i < c.tiles.length; i++) {
+    if (c.locked[i]) continue;
+    const candidate = turn(c, i);
+    const added = trace(candidate).wet.filter((j) => !before.has(j)).length;
+    if (added > gain) {
+      gain = added;
+      best = i;
+    }
+  }
+  return best;
 }
 export function trace(c: Chart) {
   const wet = new Set<number>([c.source]),
@@ -268,25 +407,25 @@ export function trace(c: Chart) {
   };
 }
 export function release(c: Chart): Chart {
+  // Retained for callers from the previous UI. Turns now resolve immediately.
   if (c.status !== 'playing') return c;
   return trace(c).connected
     ? { ...c, status: 'won' }
-    : { ...c, tides: c.tides - 1, status: c.tides <= 1 ? 'lost' : 'playing' };
+    : c.used >= c.budget
+      ? { ...c, status: 'lost' }
+      : c;
 }
 export function stars(c: Chart) {
-  return c.status !== 'won'
-    ? 0
-    : c.tides === 3 && c.budget - c.used >= 3
-      ? 3
-      : c.tides >= 2
-        ? 2
-        : 1;
+  if (c.status !== 'won') return 0;
+  const spare = c.budget - c.used >= 1;
+  return c.bestCombo >= 2 && spare ? 3 : c.bestCombo >= 2 || spare ? 2 : 1;
 }
 export function restore(v: unknown): Chart | null {
   if (!v || typeof v !== 'object') return null;
   const s = v as Chart;
+  const storedVersion = (s as { version?: number }).version;
   if (
-    s.version !== 3 ||
+    (storedVersion !== 3 && storedVersion !== 4) ||
     !Number.isInteger(s.level) ||
     s.level < 0 ||
     s.level >= CHARTS ||
@@ -315,5 +454,24 @@ export function restore(v: unknown): Chart | null {
   c.used = s.used;
   c.tides = s.tides;
   c.status = s.status;
-  return c.status === 'won' && !trace(c).connected ? null : c;
+  c.combo =
+    s.version === 4 && Number.isInteger(s.combo) && s.combo >= 0 && s.combo <= 5 ? s.combo : 0;
+  c.bestCombo =
+    s.version === 4 && Number.isInteger(s.bestCombo) && s.bestCombo >= c.combo
+      ? s.bestCombo
+      : c.combo;
+  c.score = s.version === 4 && Number.isInteger(s.score) && s.score >= 0 ? s.score : 0;
+  const incomingRewarded = (s as unknown as { rewarded?: unknown }).rewarded;
+  const liveWater = trace(c).wet;
+  // A partial, old, or hand-edited ledger may never make currently wet pipes
+  // eligible again. Past disconnected pipes remain valid history.
+  c.rewarded =
+    Array.isArray(incomingRewarded) &&
+    incomingRewarded.every((i) => Number.isInteger(i) && i >= 0 && i < c.tiles.length)
+      ? [...new Set([...incomingRewarded, ...liveWater])]
+      : liveWater;
+  c.lastGain = 0;
+  return (c.status === 'won' && !trace(c).connected) || (c.status === 'lost' && c.used < c.budget)
+    ? null
+    : c;
 }

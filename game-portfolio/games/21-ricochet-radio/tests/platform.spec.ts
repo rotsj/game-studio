@@ -19,8 +19,6 @@ test('storage denial degrades without blocking tutorial or play', async ({ page 
   );
   await page.goto('/');
   await page.getByTestId('new-game').click();
-  await page.getByRole('button', { name: 'TAP A FLIPPER' }).click();
-  await page.getByTestId('tutorial-start').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
 });
 for (const payload of ['{broken', JSON.stringify({ v: 1, station: 99 })])
@@ -32,21 +30,17 @@ for (const payload of ['{broken', JSON.stringify({ v: 1, station: 99 })])
     await page.goto('/');
     await expect(page.getByTestId('new-game')).toBeVisible();
     await page.getByTestId('new-game').tap();
-    await page.getByRole('button', { name: 'TAP A FLIPPER' }).tap();
-    await page.getByTestId('tutorial-start').tap();
     await expect(page.getByTestId('game-board')).toBeVisible();
   });
 test('backgrounding pauses the real table without ongoing simulation', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
   await page.getByTestId('new-game').tap();
-  await page.getByRole('button', { name: 'TAP A FLIPPER' }).tap();
-  await page.getByTestId('tutorial-start').tap();
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(page.getByRole('dialog')).toContainText('Pause the dial.');
+  await expect(page.getByRole('dialog')).toContainText('Dial paused.');
   const ticks = await page.evaluate(
     () =>
       (

@@ -1,6 +1,6 @@
 # Countercurrent — asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+All game-specific text, Canvas illustrations, SVG cover and icon art, interface graphics, generated geometry and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original `public/icon.svg`.
 
 No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
 

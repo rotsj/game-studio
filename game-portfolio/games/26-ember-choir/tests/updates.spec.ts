@@ -48,8 +48,6 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.locator('[data-a=new]').click();
-    for (let i = 0; i < 3; i++) await page.locator(`[data-lesson="${i}"]`).click();
-    await page.locator('[data-a=start]').click();
     await expect(page.locator('.board')).toBeVisible();
     const saved = await page.evaluate(() => localStorage.getItem('ember-choir-save'));
     await page.evaluate(() => localStorage.setItem('qa-session', 'kept'));
@@ -95,7 +93,7 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     expect(corrupt).toBe(true);
     await context.setOffline(true);
     await after.reload();
-    await expect(after.getByRole('button', { name: 'BEGIN THE VIGIL' })).toBeVisible();
+    await expect(after.getByRole('button', { name: 'ENTER CATHEDRAL' })).toBeVisible();
     await context.setOffline(false);
     await after.close();
   } finally {

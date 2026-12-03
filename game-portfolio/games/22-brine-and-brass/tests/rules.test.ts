@@ -23,6 +23,8 @@ import {
   fallback,
   contentFingerprint,
   dailySeed,
+  comboMultiplier,
+  safeReturnBonus,
 } from '../src/rules';
 import { voyage, career } from './policy';
 describe('visible sea, banked progress and rig tradeoffs', () => {
@@ -72,6 +74,54 @@ describe('visible sea, banked progress and rig tradeoffs', () => {
     expect(missed.catches).toHaveLength(0);
     expect(cargo(r)).toBeLessThanOrEqual(r.gear.capacity);
   });
+  it('banks each specimen at its earned combo value and breaks a chain on a miss', () => {
+    const r = start(1, 0);
+    r.fish = [
+      { id: 0, species: 0, depth: 0.3, x: 0.5, phase: 0, taken: false },
+      { id: 1, species: 1, depth: 0.7, x: 0.5, phase: 0, taken: false },
+    ];
+    step(r);
+    expect(r.catchCombo).toBe(2);
+    expect(r.bestCatchCombo).toBe(2);
+    expect(r.catches[1].value).toBe(Math.round(SPECIES[1].value * 2 * 1.25));
+    expect(comboMultiplier(12)).toBe(3);
+    r.fish = [{ id: 2, species: 2, depth: r.depth + 0.2, x: 0.9, phase: 0, taken: false }];
+    step(r);
+    expect(r.catchCombo).toBe(0);
+    const stored = r.catches[0].value!;
+    expect(stored).toBe(SPECIES[0].value);
+  });
+  it('pays a safe-return bonus only for cool, intact stage exits', () => {
+    const r = start(1, 0);
+    r.phase = 'landed';
+    r.integrity = 80;
+    r.tension = 20;
+    r.bestCatchCombo = 3;
+    r.maxDepth = 20;
+    r.catches.push({ species: 0, weight: 1, damaged: false, value: 24 });
+    expect(safeReturnBonus(r)).toBe(32);
+    r.tension = 29;
+    expect(safeReturnBonus(r)).toBe(0);
+    r.tension = 0;
+    r.catches = [];
+    expect(safeReturnBonus(r)).toBe(0);
+  });
+  it('migrates a legacy version-2 expedition during play and banking', () => {
+    const s = fallback();
+    const r = start(1, 0);
+    r.fish = [{ id: 0, species: 0, depth: 0.3, x: 0.5, phase: 0, taken: false }];
+    delete (r as Partial<typeof r>).catchCombo;
+    delete (r as Partial<typeof r>).bestCatchCombo;
+    s.run = r;
+    expect(valid(s)).toBe(true);
+    step(r);
+    expect(r.catchCombo).toBe(1);
+    expect(r.bestCatchCombo).toBe(1);
+    r.phase = 'landed';
+    r.maxDepth = 20;
+    const credits = settle(s);
+    expect(credits).toBeGreaterThan(0);
+  });
   it('species have real tension, line, repair and weight consequences', () => {
     const rows = SPECIES.slice(0, 6).map((s) => {
       const r = start(1, 0);
@@ -113,6 +163,13 @@ describe('visible sea, banked progress and rig tradeoffs', () => {
     expect(next.catches).toEqual(r.catches);
     expect(next.chain).toBe(2);
     expect(next.gear.heat).toBeGreaterThan(r.gear.heat);
+    expect(next.integrity).toBe(r.integrity - 12);
+    turn(next);
+    step(next);
+    expect(next.phase).toBe('landed');
+    expect(redive(next)).toBe(null);
+    r.integrity = 12;
+    expect(redive(r)).toBe(null);
     expect(s.credits).toBe(75);
     const earned = settle(s);
     expect(earned).toBeGreaterThan(0);

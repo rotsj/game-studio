@@ -89,6 +89,57 @@ export class Sound {
       gain.disconnect();
     };
   }
+  bell(frequency = 440, duration = 0.42, comboStep = 0, perfect = true) {
+    if (!this.settings.sfx || !this.context || this.context.state !== 'running') return;
+    const c = this.context;
+    const now = c.currentTime;
+    const step = Math.min(Math.max(0, comboStep), 12);
+    const shimmer = frequency * 2 * Math.pow(2, step / 12);
+
+    const osc1 = c.createOscillator();
+    const osc2 = c.createOscillator();
+    const g1 = c.createGain();
+    const g2 = c.createGain();
+
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(frequency, now);
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.exponentialRampToValueAtTime(0.13, now + 0.01);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(shimmer, now);
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.exponentialRampToValueAtTime(perfect ? 0.055 : 0.025, now + 0.014);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.72);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(c.destination);
+    g2.connect(c.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.03);
+    osc2.stop(now + duration * 0.75 + 0.03);
+    osc1.onended = () => {
+      osc1.disconnect();
+      g1.disconnect();
+    };
+    osc2.onended = () => {
+      osc2.disconnect();
+      g2.disconnect();
+    };
+  }
+  missTone() {
+    this.tone(116.54, 0.16, 0.06, false);
+  }
+  fanfare(won: boolean) {
+    if (!this.settings.sfx || !this.context || this.context.state !== 'running') return;
+    const notes = won ? [293.66, 369.99, 440, 587.33] : [220, 196, 164.81];
+    notes.forEach((f, idx) => {
+      setTimeout(() => this.tone(f, 0.28, 0.08, false), idx * 75);
+    });
+  }
   start() {
     this.active = true;
     if (this.timer) return;

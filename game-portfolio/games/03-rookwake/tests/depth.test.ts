@@ -1,70 +1,33 @@
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
-import {
-  start,
-  missions,
-  move,
-  endTurn,
-  legal,
-  exits,
-  same,
-  type State,
-  type Pos,
-} from '../src/rules';
+import { missions, start, medal } from '../src/rules';
 import { solve } from './solver';
-function legacy(m: number) {
-  let s = start(m);
-  for (let turn = 0; turn < 50 && s.status === 'play'; turn++) {
-    const targets = s.carrying || !s.lanterns.length ? exits : s.lanterns,
-      queue: { p: Pos; first: Pos | null }[] = [{ p: s.rook, first: null }],
-      seen = new Set<string>();
-    let destination: Pos | null = null;
-    for (let h = 0; h < queue.length; h++) {
-      const { p, first } = queue[h],
-        key = p.x + ',' + p.y;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (targets.some((t) => same(t, p))) {
-        destination = first;
-        break;
-      }
-      for (const [dx, dy] of [
-        [0, 1],
-        [0, -1],
-        [1, 0],
-        [-1, 0],
-      ])
-        for (const n of [1, 2]) {
-          const to = { x: p.x + dx * n, y: p.y + dy * n };
-          if (legal({ ...s, rook: p }, to)) queue.push({ p: to, first: first ?? to });
-        }
-    }
-    s = destination ? move(s, destination) : endTurn(s);
-  }
-  return s.status;
-}
-it('records objective-aware routes and loadout trade-offs across all thirty missions', () => {
+it('keeps every chart tight, finite, and strategically distinct', () => {
   const rows = missions.map((m, i) => {
-    const guard = solve(start(i)),
-      scout = solve(start(i, 'scout'));
-    expect(guard).not.toBeNull();
-    expect(scout).not.toBeNull();
+    const result = solve(start(i));
+    expect(result, m.name).not.toBeNull();
+    const perfect = solve(start(i), (s) => s.status === 'win' && medal(s) === 3);
+    expect(perfect, `${m.name} three stars`).not.toBeNull();
     return {
-      mission: i + 1,
-      objective: m.objective,
-      district: m.district,
-      legacy: legacy(i),
-      guard: {
-        actions: guard!.actions.length,
-        health: guard!.state.health,
-        shieldSpent: 2 - guard!.state.flares,
-      },
-      scout: {
-        actions: scout!.actions.length,
-        health: scout!.state.health,
-        shieldSpent: 1 - scout!.state.flares,
-      },
+      moves: result!.actions.length,
+      limit: m.limit,
+      lanterns: m.lanterns.length,
+      modifier: m.modifier,
+      bestChain: result!.state.bestChain,
+      stars: medal(result!.state),
+      perfectMoves: perfect!.actions.length,
     };
   });
-  writeFileSync('evidence/depth-policy.json', JSON.stringify(rows, null, 2));
+  expect(new Set(rows.map((r) => r.modifier)).size).toBe(3);
+  expect(rows.every((r) => r.moves <= r.limit + Math.floor(r.lanterns / 3))).toBe(true);
+  expect(rows.some((r) => r.bestChain === 3)).toBe(true);
+  expect(rows.every((r) => r.perfectMoves <= r.limit + Math.floor(r.lanterns / 3))).toBe(true);
+  const later = missions.slice(6);
+  expect(new Set(later.map((m) => JSON.stringify([m.walls, m.lanterns, m.exit]))).size).toBe(
+    later.length,
+  );
+  expect(missions.every((m) => !m.lanterns.some((p) => p.x === m.exit.x && p.y === m.exit.y))).toBe(
+    true,
+  );
+  expect(later.every((m) => m.lanterns.length >= 4)).toBe(true);
+  expect(missions.slice(12).every((m) => m.lanterns.length >= 5)).toBe(true);
 }, 30000);

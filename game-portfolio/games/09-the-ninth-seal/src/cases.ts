@@ -825,7 +825,7 @@ export const cases: Case[] = [
 ];
 
 export type Save = {
-  version: 4;
+  version: 6;
   started: boolean;
   caseIndex: number;
   found: string[];
@@ -837,9 +837,61 @@ export type Save = {
   ended: boolean;
   best: number;
   unlocked: number;
+  /** Correct deductions in the current unbanked chain. */
+  chain: number;
+  /** Distinction currently at risk in this dossier. */
+  stake: number;
+  /** Distinction safely recorded in the archive. */
+  score: number;
+  /** Remaining objections before the dossier is lost. */
+  integrity: number;
+  /** Doubles the next deduction, but makes a contradiction cost two objections. */
+  risk: boolean;
+  /** True when a dossier ended by exhausting its objections. */
+  failed: boolean;
+  /** The close-out award shown after a dossier advances. */
+  lastBonus: number;
+  /** Score secured before this dossier began; retries cannot carry its wagers forward. */
+  stageStartScore: number;
 };
+export type StageRule = {
+  name: string;
+  integrity: number;
+  baseScore: number;
+  bonusMultiplier: number;
+  firstErrorCost: number;
+  description: string;
+};
+const stages: readonly StageRule[] = [
+  {
+    name: 'Open files',
+    integrity: 3,
+    baseScore: 100,
+    bonusMultiplier: 1,
+    firstErrorCost: 1,
+    description: 'Three objections; close a file with unused records and objections for a careful-reading award.',
+  },
+  {
+    name: 'Pressure files',
+    integrity: 3,
+    baseScore: 125,
+    bonusMultiplier: 1.25,
+    firstErrorCost: 2,
+    description: 'Three objections; the first false conclusion costs two objections, while each secured conclusion is worth more.',
+  },
+  {
+    name: 'Sealed files',
+    integrity: 2,
+    baseScore: 150,
+    bonusMultiplier: 1.5,
+    firstErrorCost: 1,
+    description: 'Two objections; late files pay highest distinction but leave little room for a false seal.',
+  },
+];
+export const stageRule = (caseIndex: number): StageRule =>
+  stages[Math.min(stages.length - 1, Math.max(0, Math.floor(caseIndex / 4)))]!;
 export const fresh = (best = 0, unlocked = 0): Save => ({
-  version: 4,
+  version: 6,
   started: false,
   caseIndex: 0,
   found: [],
@@ -851,10 +903,88 @@ export const fresh = (best = 0, unlocked = 0): Save => ({
   ended: false,
   best,
   unlocked,
+  chain: 0,
+  stake: 0,
+  score: 0,
+  integrity: stageRule(0).integrity,
+  risk: false,
+  failed: false,
+  lastBonus: 0,
+  stageStartScore: 0,
 });
+type V4Save = Omit<
+  Save,
+  'version' | 'chain' | 'stake' | 'score' | 'integrity' | 'risk' | 'failed' | 'lastBonus' | 'stageStartScore'
+> & {
+  version: 4;
+};
+type V5Save = Omit<Save, 'version' | 'stageStartScore'> & { version: 5 };
+const nonNegativeInteger = (value: unknown) => Number.isInteger(value) && Number(value) >= 0;
+const validV4 = (v: unknown): v is V4Save => {
+  if (!v || typeof v !== 'object') return false;
+  const s = v as V4Save;
+  return (
+    s.version === 4 &&
+    ['started', 'ended'].every((k) => typeof s[k as keyof V4Save] === 'boolean') &&
+    ['caseIndex', 'mistakes', 'totalMistakes', 'solved', 'hints', 'best', 'unlocked'].every((k) =>
+      nonNegativeInteger(s[k as keyof V4Save]),
+    ) &&
+    s.caseIndex < cases.length &&
+    s.unlocked < cases.length &&
+    s.solved <= cases.length &&
+    s.best <= 100 &&
+    Array.isArray(s.found) &&
+    new Set(s.found).size === s.found.length &&
+    s.found.every((id) => cases[s.caseIndex].clues.some((c) => c.id === id)) &&
+    !!s.conclusions &&
+    typeof s.conclusions === 'object' &&
+    Object.entries(s.conclusions).every(([id, value]) =>
+      cases[s.caseIndex].components.some((c) => c.id === id && c.answer === value),
+    )
+  );
+};
+const validV5 = (v: unknown): v is V5Save => {
+  if (!v || typeof v !== 'object') return false;
+  const s = v as V5Save;
+  return (
+    s.version === 5 &&
+    ['started', 'ended', 'risk', 'failed'].every((k) => typeof s[k as keyof V5Save] === 'boolean') &&
+    ['caseIndex', 'mistakes', 'totalMistakes', 'solved', 'hints', 'best', 'unlocked', 'chain', 'stake', 'score', 'integrity', 'lastBonus'].every(
+      (k) => nonNegativeInteger(s[k as keyof V5Save]),
+    ) &&
+    s.caseIndex < cases.length &&
+    s.unlocked < cases.length &&
+    s.solved <= cases.length &&
+    s.best <= 100 &&
+    s.integrity <= stageRule(s.caseIndex).integrity &&
+    Array.isArray(s.found) &&
+    new Set(s.found).size === s.found.length &&
+    s.found.every((id) => cases[s.caseIndex].clues.some((c) => c.id === id)) &&
+    !!s.conclusions &&
+    typeof s.conclusions === 'object' &&
+    Object.entries(s.conclusions).every(([id, value]) =>
+      cases[s.caseIndex].components.some((c) => c.id === id && c.answer === value),
+    )
+  );
+};
 export function migrate(value: unknown): unknown {
   if (!value || typeof value !== 'object') return value;
   const prior = value as Record<string, unknown>;
+  if (validV4(value)) {
+    return {
+      ...value,
+      version: 6,
+      chain: 0,
+      stake: 0,
+      score: 0,
+      integrity: stageRule(value.caseIndex).integrity,
+      risk: false,
+      failed: false,
+      lastBonus: 0,
+      stageStartScore: 0,
+    } satisfies Save;
+  }
+  if (validV5(value)) return { ...value, version: 6, stageStartScore: value.score } satisfies Save;
   if (![1, 2, 3].includes(Number(prior.version))) return value;
   const record = (key: string, limit: number) =>
     Number.isInteger(prior[key]) && Number(prior[key]) >= 0
@@ -873,43 +1003,125 @@ export function inspect(s: Save, id: string): Save {
     ? s
     : { ...s, found: [...s.found, id] };
 }
+export function toggleRisk(s: Save): Save {
+  return s.ended ? s : { ...s, risk: !s.risk };
+}
+/** Record the current stake before attempting another conclusion. */
+export function bank(s: Save): Save {
+  if (s.ended || s.stake === 0) return s;
+  return { ...s, score: s.score + s.stake, stake: 0, chain: 0, risk: false, lastBonus: 0 };
+}
+const closeBonus = (s: Save, caseIndex: number) => {
+  const rule = stageRule(caseIndex);
+  const unread = Math.max(0, cases[caseIndex].clues.length - s.found.length);
+  return Math.round((s.integrity * 35 + unread * 20) * rule.bonusMultiplier);
+};
 export function deduce(s: Save, componentId: string, answer: string): Save {
   const c = cases[s.caseIndex].components.find((x) => x.id === componentId);
-  if (s.ended || !c || !c.choices.includes(answer) || !componentReady(s, componentId)) return s;
-  if (answer !== c.answer)
-    return { ...s, mistakes: s.mistakes + 1, totalMistakes: s.totalMistakes + 1 };
+  if (
+    s.ended ||
+    !c ||
+    !!s.conclusions[componentId] ||
+    !c.choices.includes(answer) ||
+    !componentReady(s, componentId)
+  )
+    return s;
+  if (answer !== c.answer) {
+    const loss = s.risk ? 2 : s.mistakes === 0 ? stageRule(s.caseIndex).firstErrorCost : 1;
+    const integrity = Math.max(0, s.integrity - loss);
+    return {
+      ...s,
+      mistakes: s.mistakes + 1,
+      totalMistakes: s.totalMistakes + 1,
+      integrity,
+      stake: 0,
+      chain: 0,
+      risk: false,
+      failed: integrity === 0,
+      ended: integrity === 0,
+    };
+  }
   const conclusions = { ...s.conclusions, [componentId]: answer };
+  const rule = stageRule(s.caseIndex);
+  const multiplier = Math.min(5, s.chain + 1);
+  const earned = rule.baseScore * multiplier * (s.risk ? 2 : 1);
+  const next = { ...s, conclusions, stake: s.stake + earned, chain: s.chain + 1, risk: false };
   if (!cases[s.caseIndex].components.every((x) => conclusions[x.id] === x.answer))
-    return { ...s, conclusions };
+    return next;
   const ended = s.caseIndex === cases.length - 1;
+  const lastBonus = closeBonus(next, s.caseIndex);
+  const score = next.score + next.stake + lastBonus;
+  const nextIndex = ended ? s.caseIndex : s.caseIndex + 1;
   return {
-    ...s,
+    ...next,
     conclusions: ended ? conclusions : {},
     solved: s.solved + 1,
     ended,
-    caseIndex: ended ? s.caseIndex : s.caseIndex + 1,
+    caseIndex: nextIndex,
     found: ended ? s.found : [],
     mistakes: 0,
     unlocked: Math.max(s.unlocked, Math.min(cases.length - 1, s.caseIndex + 1)),
     best: ended ? Math.max(s.best, Math.max(1, 100 - s.totalMistakes * 5 - s.hints * 3)) : s.best,
+    score,
+    stake: 0,
+    // A clean dossier carries momentum into the next file; only banking, a contradiction,
+    // or a retry breaks the chain. This makes the x4 and x5 seals reachable.
+    chain: next.chain,
+    integrity: stageRule(nextIndex).integrity,
+    risk: false,
+    failed: false,
+    lastBonus,
+    stageStartScore: score,
   };
 }
 export function reopen(s: Save): Save {
-  return { ...s, found: [], conclusions: {}, mistakes: 0, ended: false };
+  if (s.ended && !s.failed) return s;
+  return {
+    ...s,
+    found: [],
+    conclusions: {},
+    mistakes: 0,
+    ended: false,
+    failed: false,
+    chain: 0,
+    stake: 0,
+    integrity: stageRule(s.caseIndex).integrity,
+    risk: false,
+    lastBonus: 0,
+    score: s.stageStartScore,
+  };
 }
 export function valid(v: unknown): v is Save {
   if (!v || typeof v !== 'object') return false;
   const s = v as Save;
   return (
-    s.version === 4 &&
-    ['started', 'ended'].every((k) => typeof s[k as keyof Save] === 'boolean') &&
-    ['caseIndex', 'mistakes', 'totalMistakes', 'solved', 'hints', 'best', 'unlocked'].every(
+    s.version === 6 &&
+    ['started', 'ended', 'risk', 'failed'].every((k) => typeof s[k as keyof Save] === 'boolean') &&
+    [
+      'caseIndex',
+      'mistakes',
+      'totalMistakes',
+      'solved',
+      'hints',
+      'best',
+      'unlocked',
+      'chain',
+      'stake',
+      'score',
+      'integrity',
+      'lastBonus',
+      'stageStartScore',
+    ].every(
       (k) => Number.isInteger(s[k as keyof Save]) && Number(s[k as keyof Save]) >= 0,
     ) &&
     s.caseIndex < cases.length &&
     s.unlocked < cases.length &&
     s.solved <= cases.length &&
     s.best <= 100 &&
+    s.integrity <= stageRule(s.caseIndex).integrity &&
+    s.stageStartScore <= s.score &&
+    (!s.failed || (s.ended && s.integrity === 0)) &&
+    (s.failed || s.integrity > 0) &&
     Array.isArray(s.found) &&
     new Set(s.found).size === s.found.length &&
     s.found.every((id) => cases[s.caseIndex].clues.some((c) => c.id === id)) &&

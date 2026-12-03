@@ -1,12 +1,10 @@
 # Mothline
 
-Choose tower locations around water obstacles, read the incoming moth preview, and combine amber burn, moon attraction/slowing and prism beams. Shades ignore amber; armored moths resist its damage. Buy, specialize or reclaim towers between waves.
+An offline portrait PWA tower defense set in a moonlit botanical garden. It contains 20 gardens over meadow, switchback, crosswind, and split routes. Build Amber, Moon, and Prism lights; combine their overlap for resonance chains, choose larger lured flights for higher reward, and balance upgrades against light held in reserve.
 
-**Content:** 20 gardens, four flight corridors and terrain layouts, five moth species, three towers with six selectable upgrade branches, and three to six waves per garden.
+Tap a socket then a tower card, or drag a card to an empty socket. Select an occupied tower for its two branch upgrades or Replant refund. The first valid move is shown by an in-world ghost-hand cue, without a tutorial dialog.
 
-## Run independently
-
-Requires Node 22.18+ and npm. No parent package or other game is required.
+## Run
 
 ```sh
 cd game-portfolio/games/07-mothline
@@ -14,7 +12,7 @@ npm ci
 npm run dev -- --port 4316
 ```
 
-Open `http://localhost:4316`. For the installable/offline production build:
+For a production build:
 
 ```sh
 npm run lint
@@ -24,44 +22,15 @@ npm run build
 npm run preview -- --port 4316
 ```
 
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
+The game uses a local Canvas2D garden renderer, local SVG artwork, local storage, WebAudio, and an offline service worker. It has no analytics, accounts, remote art, or runtime CDN dependency.
 
-## Browser checks
+## Mobile visual check
+
+Run the Playwright suite with the required browsers installed:
 
 ```sh
 npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
-
-## Play and progress
-
-Routes include meadows, switchbacks, crosswinds and split approaches. Later gardens introduce armored convoys, shade flights, fast swarms and mixed sieges. Terrain and enemy composition change the best layout; three-star clears reward intact defenses.
-
-Tap a free tower pad, choose a tower, then launch a wave. Upgrades expose two named branches with their effect and price. Incoming enemy counts appear before launch.
-
-v3 profile; v2 settings, medals and unlocks retained while the incompatible active garden resets.
-
-## Implementation
-
-PixiJS draws a compact accelerated graphics scene; deterministic positional simulation is separate. Moon attraction and spatial damage depend on placement, rather than aggregate attack values.
-
-Manual rendering while building; RAF only during waves. Pixi ticker is disabled; renderer and display objects are disposed when leaving. Low sine night tones, bright lamp clicks and moth-settling notes. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
-
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
-
-## Cloudflare Pages
-
-The independent project is **ten-worlds-mothline**, production branch `main`, output directory `dist`. Create that Pages project once, then deploy a validated build:
-
-```sh
-npx wrangler pages project create ten-worlds-mothline --production-branch main
-npm run deploy -- --project-name ten-worlds-mothline --branch main
-```
-
-Authenticate Wrangler locally or supply `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The repository workflow uses GitHub Secrets and validates only affected games. No Cloudflare dashboard Git integration is needed. No live deployment has been performed in this workspace.
-
-For iPhone installation, open the deployed HTTPS URL in Safari and use Share → Add to Home Screen. Actual installed iPhone behavior remains a physical-device verification step.
-
-Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visuals: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).
+The Chromium mobile audit uses a 440×956 touch viewport and writes local verification captures to `screenshots/01-title.png`, `screenshots/02-onboarding.png`, `screenshots/03-gameplay.png`, and `screenshots/04-gameover.png`. Generated screenshots are ignored by Git. See [GAME-DESIGN.md](GAME-DESIGN.md), [ART-DIRECTION.md](ART-DIRECTION.md), and [ASSET-LICENSES.md](ASSET-LICENSES.md).

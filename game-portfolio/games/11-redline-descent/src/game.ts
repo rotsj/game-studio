@@ -114,6 +114,14 @@ export type Run = {
   maxHp: number;
   gems: number;
   chain: number;
+  /** Airborne combat streak. It is deliberately separate from shot-chain perks. */
+  combo?: number;
+  /** Ore that is only secured by committing to a landing or clearing a sector. */
+  cargo?: number;
+  peakCombo?: number;
+  lastBank?: number;
+  stageBonus?: number;
+  roomDamage?: number;
   weapon: Weapon;
   perks: Perk[];
   status: 'play' | 'draft' | 'won' | 'lost';
@@ -145,6 +153,20 @@ export function roomFor(seed: number, id: number): Room {
       ? 'guardian'
       : (['shaft', 'crosswind', 'crumble', 'nest', 'vault'] as const)[q % 5],
     exit = (8 + biome) * 34 + 28;
+  if (id === 0)
+    return {
+      id,
+      biome: 0,
+      kind: 'shaft',
+      platforms: [50, ...Array.from({ length: 7 }, (_, i) => range(q + (i + 1) * 41, 20, 80))],
+      hazards: [],
+      enemies: [{ x: 50, y: 44, hp: 2, kind: 'drone', cool: 0, stun: 0 }],
+      exit,
+      guardian: false,
+      broken: [],
+      collected: [],
+      wind: 0,
+    };
   return {
     id,
     biome,
@@ -194,7 +216,24 @@ const stats: Record<Suit, [number, number, number]> = {
   drill: [10, 5, 0.74],
 };
 const has = (r: Run, p: Perk) => r.perks.includes(p);
-const cap = (r: Run) => stats[r.suit][1] + (has(r, 'reserve') ? 2 : 0) + (has(r, 'vault') ? 1 : 0);
+export const ammoCapacity = (r: Run) =>
+  stats[r.suit][1] + (has(r, 'reserve') ? 2 : 0) + (has(r, 'vault') ? 1 : 0);
+/** Each two airborne feats increase unbanked ore payout, to a maximum x5. */
+export const multiplier = (r: Run) => Math.min(5, 1 + Math.floor((r.combo ?? 0) / 2));
+export const stageName = (r: Pick<Run, 'room'>) =>
+  ['FOUNDRY', 'TURBINE', 'FRACTURE', 'HIVE', 'DEEP VAULT', 'RED CORE'][Math.floor(r.room / 5) % 6];
+export const stageModifier = (r: Run | Pick<Room, 'kind'>) => {
+  const kind = 'kind' in r ? r.kind : currentRoom(r).kind;
+  return {
+    shaft: 'CLEAR DROP',
+    crosswind: 'CROSSFLOW',
+    crumble: 'BRITTLE SHELVES',
+    nest: 'NEST PRESSURE',
+    vault: 'ORE VAULT',
+    guardian: 'CORE LOCK',
+  }[kind];
+};
+const cap = ammoCapacity;
 const addNote = (r: Run, s: string) => [s, ...r.notes].slice(0, 3);
 export function fresh(
   seed = 1,
@@ -217,6 +256,12 @@ export function fresh(
     maxHp: hp,
     gems: 0,
     chain: 0,
+    combo: 0,
+    cargo: 0,
+    peakCombo: 0,
+    lastBank: 0,
+    stageBonus: 0,
+    roomDamage: 0,
     weapon: 'burst',
     perks: [],
     status: 'play',
@@ -364,6 +409,10 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
     shots = r.shots,
     heat = Math.max(0, r.heat - (has(r, 'coolant') ? 0.35 : 0.15)),
     gems = r.gems,
+    combo = r.combo ?? 0,
+    cargo = r.cargo ?? 0,
+    peakCombo = r.peakCombo ?? combo,
+    lastBank = 0,
     fired = fire && ammo > 0;
   if (rm.wind) {
     vx = Math.max(-4, Math.min(4, vx + rm.wind));
@@ -404,6 +453,15 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
       y >= 34 + i * 34 &&
       Math.abs(x - p) < 11 + (has(r, 'magnet') ? 5 : 0),
   );
+  const skipped =
+    landing < 0 &&
+    rm.platforms.some(
+      (p, i) =>
+        !rm.collected?.includes(i) &&
+        r.y < 34 + i * 34 &&
+        y >= 34 + i * 34 &&
+        Math.abs(x - p) >= 11 + (has(r, 'magnet') ? 5 : 0),
+    );
   let hp = r.hp,
     armor = r.armor,
     landings = r.landings;
@@ -419,6 +477,10 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
         (has(r, 'interest') ? Math.floor(gems / 12) : 0) +
         (has(r, 'recycler') ? 1 : 0) +
         (has(r, 'lucky') && mix(r.seed + shots + landings) % 3 === 0 ? 2 : 0);
+    lastBank = cargo;
+    gems += cargo;
+    cargo = 0;
+    combo = 0;
     chain = 0;
     if (has(r, 'repair')) hp = Math.min(r.maxHp, hp + 1);
     if (has(r, 'plating')) armor = Math.min(3, armor + 1);
@@ -437,9 +499,17 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
     shots,
     landings,
     heat,
+    combo: skipped ? Math.min(8, combo + 1) : combo,
+    cargo,
+    peakCombo,
+    lastBank,
+    stageBonus: 0,
   };
   const strike = hit(out, rm.enemies, fired),
     enemy = pressure(out, strike.enemies);
+  const earned = Math.max(0, strike.gems - gems);
+  const earnedCombo = Math.min(8, (out.combo ?? 0) + strike.kills);
+  const bonusCargo = earned * Math.max(0, multiplier({ ...out, combo: earnedCombo }) - 1);
   out = {
     ...out,
     hp: strike.hp,
@@ -447,6 +517,9 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
     gems: strike.gems,
     kills: r.kills + strike.kills,
     heat: strike.heat,
+    combo: earnedCombo,
+    cargo: (out.cargo ?? 0) + bonusCargo,
+    peakCombo: Math.max(out.peakCombo ?? 0, earnedCombo),
     rooms: r.rooms.map((v) =>
       v.id === r.room
         ? {
@@ -459,10 +532,20 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
         : v,
     ),
   };
+  const hullBeforeDamage = out.hp;
   if (rm.hazards.some((z) => Math.abs(y - z) < 6 && Math.abs(x - 50) < 10))
     out = hurt(out, has(out, 'anchor') ? 0.12 : 0.24);
   out = hurt(out, enemy.taken);
   if (out.heat > 4) out = hurt(out, 0.08);
+  if (out.hp < hullBeforeDamage) {
+    out = {
+      ...out,
+      combo: 0,
+      cargo: 0,
+      roomDamage: (r.roomDamage ?? 0) + (hullBeforeDamage - out.hp),
+      notes: addNote(out, 'Impact vents unbanked ore. Touch down to secure the next haul.'),
+    };
+  }
   if (out.hp <= 0)
     return {
       ...out,
@@ -478,8 +561,23 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
       notes: addNote(out, 'Guardian core remains. Break it before descending.'),
     };
   if (y >= rm.exit) {
+    const clearBonus = Math.floor(out.ammo / 2) + ((out.roomDamage ?? 0) === 0 ? 2 : 0);
+    const secured = out.cargo ?? 0;
+    out = {
+      ...out,
+      gems: out.gems + secured + clearBonus,
+      cargo: 0,
+      combo: 0,
+      lastBank: secured,
+      stageBonus: clearBonus,
+      roomDamage: 0,
+    };
     if (r.room === 29 && r.mode !== 'endless')
-      return { ...out, status: 'won', notes: addNote(out, 'The redline core is breached.') };
+      return {
+        ...out,
+        status: 'won',
+        notes: addNote(out, `Core breached. ${clearBonus} sector bonus secured.`),
+      };
     const next = r.room + 1,
       rooms = out.rooms.some((q) => q.id === next)
         ? out.rooms
@@ -498,8 +596,8 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
       notes: addNote(
         out,
         r.mode === 'endless'
-          ? `Endless stratum ${next + 1}: pressure rises.`
-          : 'Safe chamber: choose one earned mutation.',
+          ? `Endless stratum ${next + 1}: ${clearBonus} sector bonus secured.`
+          : `${stageName({ room: next })} ${stageModifier(rooms.find((q) => q.id === next)!)}: ${clearBonus} sector bonus secured.`,
       ),
     };
   }
@@ -568,6 +666,9 @@ export function valid(v: unknown): v is Run {
     n(r.heat, 0, 1000) &&
     n(r.gems, 0, 1e9) &&
     [r.shots, r.landings, r.kills, r.chain].every((x) => integer(x, 0, 1e9)) &&
+    [r.combo, r.cargo, r.peakCombo, r.lastBank, r.stageBonus, r.roomDamage].every(
+      (x) => x === undefined || n(x, 0, 1e9),
+    ) &&
     integer(r.tuned ?? 0, 0, 3) &&
     (r.serviced === undefined || typeof r.serviced === 'boolean') &&
     Array.isArray(r.rooms) &&

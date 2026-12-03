@@ -1,6 +1,6 @@
 # Bramble Atlas
 
-Spend light on attacks, guard, travel, weakening, poison, thorns and healing. Build through card rewards and route choices. Ordinary encounters can be defeated or bypassed with travel; four mandatory guardians require distinct counters.
+Press a living field journal through twelve woodland trails. Spend light on attacks, guard, travel, weakening, poison, thorns and healing; then braid Trail, Thorn and Seed cards into decisive Blooms.
 
 **Content:** 30 distinct cards, three asymmetric starter decks, twelve encounters per run, four biomes and four guardian rule sets.
 
@@ -24,7 +24,7 @@ npm run build
 npm run preview -- --port 4313
 ```
 
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
+`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Service workers register only in production builds.
 
 ## Browser checks
 
@@ -37,17 +37,19 @@ Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. S
 
 ## Play and progress
 
-The Root Tyrant resists attacks until you build guard; the Glass Stag reflects attacks until weakened; the Thorn Choir is poison-immune; the Night Heron evades attacks until you travel during that turn. Every full run encounters all four. Keeper, Wayfarer and Herbalist start with different decks; all are available from the beginning. Seeded runs change draws, rewards and enemy order.
+Play three different card families in one turn to make a Bloom: +4 damage, +3 guard and +1 light. Repeating a family resets the weave, so sequence matters. The opening hand shows one of each family and uses a pulse plus a ghost hand to demonstrate the first action; it contains no text tutorial.
 
-Tap an affordable card, inspect visible enemy intent and the guardian rule, end a turn, choose a reward and choose a route. The hand scrolls within its own area. Health, light, travel and encounter progress remain visible.
+Press and hold a card to preview its result, release inside it to play, or slide off to cancel. The board shows enemy intent, guardian rule, dusk budget, health, guard, travel, light and weave state. Keyboard focus and activation work for the same controls. A trail lasts four turns at the opening, five normally and six against guardians. Loss offers an immediate retry with the same entry cards and a fresh 32 spirit; score and Bloom totals return to the encounter checkpoint.
 
-v4 profile preserves prior settings and records while resetting incompatible active expeditions. Saved card identities and phases are validated.
+The Root Tyrant requires guard before full strikes land; the Glass Stag wants weakening; the Thorn Choir ignores poison; and the Night Heron requires travel that turn. Keeper, Wayfarer and Herbalist remain distinct starter folios. A full volume contains all four guardians.
+
+v5 profiles preserve valid prior records and settings while retiring incompatible active expeditions. Saves include local progress, settings and records; card identities, phases and encounter bounds are validated.
 
 ## Implementation
 
 React expresses the hand, reward and route phases. A pure seeded rules module handles card effects and state transitions; no React state is authoritative outside that reducer flow.
 
-DOM rendering changes only on action; illustrations and card transitions are small, local assets. Gentle sine woodland arpeggios, leaf taps and reward tones. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
+DOM rendering changes only on action. The forest-ink, parchment and copper artwork is original local SVG geometry. Web Audio synthesizes local plucked card and Bloom cues after the first pointer interaction, with each successive card in a chain rising by one semitone. Music, effects and reduced motion have independent controls; there are no analytics, accounts or runtime CDNs.
 
 `src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
 

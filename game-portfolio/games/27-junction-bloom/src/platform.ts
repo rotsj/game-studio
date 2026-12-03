@@ -14,7 +14,7 @@ export function notice(message: string) {
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
     n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
+      'position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;z-index:100;padding:12px;background:#121212;color:#fafaf7;font:600 14px Arial,sans-serif;border:2px solid #0066cc;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;
@@ -88,6 +88,11 @@ export class Sound {
       osc.disconnect();
       gain.disconnect();
     };
+  }
+  /** A dispatch chain rises by one equal-tempered semitone per stop. */
+  combo(step: number) {
+    const safeStep = Math.max(0, Math.floor(Number.isFinite(step) ? step : 0));
+    this.tone(293.66 * Math.pow(2, safeStep / 12), 0.14, 0.085);
   }
   start() {
     this.active = true;

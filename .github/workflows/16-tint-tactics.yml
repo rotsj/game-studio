@@ -2,12 +2,6 @@
 name: 16 - Tint Tactics
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/16-tint-tactics/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/16-tint-tactics/**']
   workflow_dispatch:
 
 permissions:

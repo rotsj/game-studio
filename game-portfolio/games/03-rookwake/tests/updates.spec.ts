@@ -54,15 +54,6 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
     });
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-    await page.getByTestId('new-game').click();
-    const lesson = page.getByTestId('tutorial-start');
-    if (await lesson.count()) {
-      if (await lesson.isDisabled()) {
-        for (const item of await page.locator('[data-action=lesson],[data-try]').all())
-          await item.click();
-      }
-      await lesson.click();
-    }
     await expect(page.getByTestId('game-board')).toBeVisible();
     await page.evaluate(() => {
       localStorage.setItem('qa-update-sentinel', 'still here');

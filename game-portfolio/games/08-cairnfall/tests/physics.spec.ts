@@ -65,8 +65,7 @@ test('real-time gap bridging settles and failure exhausts a fresh supply', async
   await page.getByTestId('back').tap();
   await page.locator('[data-trial="1"]').tap();
   await page.getByTestId('new-game').tap();
-  await page.locator('[data-action=lesson]').tap();
-  await page.getByTestId('tutorial-start').tap();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   for (let i = 0; i < 13; i++) await page.locator('[data-action=right]').tap();
   for (let n = 0; n < 5; n++) {
     await page.locator('[data-action=drop]').tap();

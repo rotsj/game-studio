@@ -17,3 +17,15 @@ Banking commits notes, research and records exactly once. Rediving carries the a
 Canvas 2D owns rendering; a typed deterministic rules module owns simulation. A fixed 100 ms simulation step is independent of render rate. DOM telemetry updates without replacing the active reel or canvas, and phase changes expose bank/failure controls immediately. Canvas resolution changes only with its actual dimensions. Pause/background cancels RAF, suspends procedural audio and saves state. Read-only diagnostics support tests without mutating gameplay.
 
 Version 2 saves validate collections, run state, equipment, settings and bounds. Invalid version 1 drafts are rejected with a notice. Each game owns its platform helpers and complete, integrity-checked service-worker cache; there is no shared portfolio runtime.
+
+## Overhaul: catch chains and safe returns
+
+Consecutive spatial catches add 0.25 to the catch multiplier, starting at 1× and capping at 3× on the ninth catch. A missed fish, coral strike or overheated winch breaks the live chain. Each specimen stores its earned value when caught, so later mistakes do not rewrite previous rewards. Releasing a specimen removes its actual value and frees capacity for a new catch; a damaged specimen retains only 45% of that value.
+
+A cool landing (tension ≤28) with a real catch pays a safe-return bonus: two brass per ten remaining hull, plus eight per best-chain step beyond the first. Empty immediate returns earn nothing. All rewards are committed exactly once on banking. Redive adds 0.15 to the haul multiplier, costs 12 hull and raises the heat factor by 0.2. It requires sufficient hull and a fresh catch from the current dive, so immediately turning around cannot farm redive rewards.
+
+Warrants remain the stage goals; the HUD shows their capped progress and the active regional modifier. After banking, the next unfinished warrant in the furthest unlocked region is selected automatically. Two distinct completed warrants earn the next permit. The original six regions, 36 species, 48 warrants, 18 sidegrades, daily mode and endless mode remain available.
+
+The first run uses a deterministic opening sea. Input pauses that sea until the first gesture releases. The pressed hook and projected capture radius provide immediate feedback without advancing the simulation; a cancelled gesture does not start the dive. Subsequent steering is continuous. Canvas arrow keys and a Space/Enter winch provide keyboard equivalents. The loss screen reports distance from safety, lost cargo and best chain, with an immediate retry on the same seed.
+
+Existing version 2 saves without the new combo fields remain playable. Missing counters initialize safely; old catches retain the prior base-value calculation. New catches store their earned values.

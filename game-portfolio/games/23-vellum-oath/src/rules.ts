@@ -284,10 +284,24 @@ function damagePlayer(r: Run, n: number, piercing = false) {
 function victory(r: Run) {
   if (r.enemy.hp > 0) return false;
   r.status = 'reward';
-  r.coins += 8 + Math.floor(r.stage / 6) + (isBoss(r) ? 8 : 0) + (r.route === 'bold' ? 5 : 0);
+  const earnedPlay = r.turns > 0 || r.played > 0;
+  const inkBonus = earnedPlay ? r.energy * 2 : 0;
+  const unbrokenBonus = earnedPlay && r.breaks === 0 ? 3 : 0;
+  r.coins +=
+    8 +
+    Math.floor(r.stage / 6) +
+    (isBoss(r) ? 8 : 0) +
+    (r.route === 'bold' ? 5 : 0) +
+    inkBonus +
+    unbrokenBonus;
   r.history.push({ stage: r.stage, turns: r.beat + 1, hp: r.hp, breaks: r.breaks });
   r.offers = offers(r);
-  note(r, 'The rival yields. Choose one revision before the next duel.');
+  note(
+    r,
+    inkBonus || unbrokenBonus
+      ? `Rival yields! +${inkBonus + unbrokenBonus} bonus seals (cadence & ink).`
+      : 'The rival yields. Choose one revision before the next duel.',
+  );
   return true;
 }
 function loss(r: Run) {
@@ -295,6 +309,42 @@ function loss(r: Run) {
   r.status = 'lost';
   note(r, 'Your signature fades. The unlocked chapters and discoveries remain.');
   return true;
+}
+export function previewCard(r: Run, index: number) {
+  const id = r.hand[index];
+  if (!id) return null;
+  const c = CARD[id];
+  const e: Effect = { ...c.effect };
+  if (r.upgrades.includes(id))
+    for (const key of ['hit', 'guard', 'heal', 'burn', 'poison'] as const) if (e[key]) e[key]! += 2;
+  const cadence = r.played;
+  const resonance = r.laws.some((l) => CARD[l.id].school === c.school);
+  const rawForce =
+    (e.hit ?? 0) +
+    (e.bash ?? 0) * r.guard +
+    (e.rupture ?? 0) * (r.enemy.burn + r.enemy.poison) +
+    (e.chain && r.lastSchool === c.school ? e.chain : 0);
+  const force =
+    rawForce > 0
+      ? rawForce +
+        (r.school === 'ember' && r.firstAttack ? 3 : 0) +
+        cadence +
+        (resonance ? 2 : 0)
+      : 0;
+  const guard =
+    (e.guard ?? 0) > 0
+      ? (e.guard ?? 0) + (rawForce === 0 ? cadence : 0) + (resonance ? 2 : 0)
+      : 0;
+  const estimatedDamage = force > 0 ? Math.max(0, Math.floor(force * (r.enemy.expose > 0 ? 1.4 : 1))) : 0;
+  return {
+    cost: cost(r, id),
+    cadence,
+    resonance,
+    estimatedDamage,
+    guard,
+    sealCharges: r.upgrades.includes(id) ? 4 : 3,
+    sealLaw: c.law,
+  };
 }
 export function playCard(r: Run, index: number) {
   if (
@@ -312,21 +362,34 @@ export function playCard(r: Run, index: number) {
   const e: Effect = { ...c.effect };
   if (r.upgrades.includes(id))
     for (const key of ['hit', 'guard', 'heal', 'burn', 'poison'] as const) if (e[key]) e[key]! += 2;
+  const cadence = r.played;
+  const resonance = r.laws.some((l) => CARD[l.id].school === c.school);
   r.energy -= price;
   r.hand.splice(index, 1);
   r.discard.push(id);
   r.played++;
   if (e.dispel) r.enemy.guard = 0;
-  const force =
+  const rawForce =
     (e.hit ?? 0) +
     (e.bash ?? 0) * r.guard +
     (e.rupture ?? 0) * (r.enemy.burn + r.enemy.poison) +
     (e.chain && r.lastSchool === c.school ? e.chain : 0);
+  const force =
+    rawForce > 0
+      ? rawForce +
+        (r.school === 'ember' && r.firstAttack ? 3 : 0) +
+        cadence +
+        (resonance ? 2 : 0)
+      : 0;
   if (force) {
-    damageEnemy(r, force + (r.school === 'ember' && r.firstAttack ? 3 : 0));
+    damageEnemy(r, force);
     r.firstAttack = false;
   }
-  r.guard += e.guard ?? 0;
+  const guardGain =
+    (e.guard ?? 0) > 0
+      ? (e.guard ?? 0) + (rawForce === 0 ? cadence : 0) + (resonance ? 2 : 0)
+      : 0;
+  r.guard += guardGain;
   r.hp = Math.min(r.maxHp, r.hp + (e.heal ?? 0));
   r.enemy.burn += e.burn ?? 0;
   r.enemy.poison += (e.poison ?? 0) + Number(r.school === 'jade' && !!e.poison);
@@ -339,7 +402,10 @@ export function playCard(r: Run, index: number) {
   drawCards(r, e.draw ?? 0);
   r.lastSchool = c.school;
   if (houseOf(r).edict === 'riposte' && r.played % 3 === 0) damagePlayer(r, 2);
-  note(r, `${c.name}${r.upgrades.includes(id) ? ' +' : ''} written.`);
+  const tags = [cadence > 0 ? `Cadence +${cadence}` : '', resonance ? 'Resonance +2' : '']
+    .filter(Boolean)
+    .join(' · ');
+  note(r, `${c.name}${r.upgrades.includes(id) ? ' +' : ''} written.${tags ? ` (${tags})` : ''}`);
   if (!loss(r)) victory(r);
   return true;
 }
@@ -370,9 +436,14 @@ export function breakLaw(r: Run, index: number) {
   r.discard.push(law.id);
   r.debt += 2;
   r.breaks++;
+  const inkRefund = law.charges >= 2 ? 1 : 0;
+  if (inkRefund) r.energy = Math.min(6, r.energy + inkRefund);
   damageEnemy(r, 7 + law.charges * 2, true);
   if (houseOf(r).edict === 'fury') r.enemy.fury += 3;
-  note(r, `Law broken: piercing force, but +2 debt on the next attack.`);
+  note(
+    r,
+    `Law broken: ${7 + law.charges * 2} piercing${inkRefund ? ', +1 ink' : ''}, +2 debt next strike.`,
+  );
   victory(r);
   return true;
 }

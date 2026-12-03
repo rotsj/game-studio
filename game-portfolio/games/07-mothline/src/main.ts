@@ -12,10 +12,16 @@ import {
   validGarden,
   gardens,
   waves,
+  cost,
+  position,
+  modifierFor,
+  totalMoths,
+  multiplierFor,
   type Garden,
   type Lamp,
 } from './rules';
-import { Conservatory } from './garden-view';
+import { Conservatory, boardGeometry } from './garden-view';
+import { icon, coverArt } from './art';
 import {
   Sound,
   defaultAudio,
@@ -24,6 +30,7 @@ import {
   registerPWA,
   type AudioSettings,
 } from './platform';
+
 type Save = {
   version: 3;
   garden: Garden | null;
@@ -61,14 +68,8 @@ function valid(v: unknown): v is Save {
 }
 const save = readStored('mothline-save', blank, valid, (v) => {
   if (!v || typeof v !== 'object') return v;
-  const old = v as {
-    version?: number;
-    medals?: number[];
-    unlocked?: number;
-    settings?: AudioSettings;
-    tutorial?: boolean;
-  };
-  if (old.version === 2)
+  const old = v as Partial<Save> & { version?: number };
+  if (Number(old.version) === 2)
     return {
       ...blank(),
       settings: old.settings ?? defaultAudio(),
@@ -78,191 +79,252 @@ const save = readStored('mothline-save', blank, valid, (v) => {
     };
   return v;
 });
-const sound = new Sound(save.settings, [130.81, 196, 174.61, 261.63], 'sine');
+const sound = new Sound(save.settings, [130.81, 196, 146.83, 174.61], 'sine');
 const root = document.querySelector<HTMLDivElement>('#app')!;
-type Screen = 'menu' | 'play' | 'tutorial' | 'pause' | 'settings' | 'credits';
+type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
 let screen: Screen = 'menu',
   back: Screen = 'menu',
   chosen = save.unlocked,
   slot = 5;
-let renderedScreen: Screen | null = null;
 let view: Conservatory | null = null,
   raf = 0,
   last = 0,
   acc = 0,
   saveClock = 0,
-  message = 'Choose a socket. Amber burns, moon draws, prism cuts a lane.';
+  resize: ResizeObserver | null = null;
+let preview: Lamp['kind'] = 'amber',
+  risk = false,
+  firstTouch = false,
+  dragging = false;
 const persist = () => writeStored('mothline-save', save);
-function header(label: string, control = '') {
-  return `<header><span class="sigil">M.</span><span class="micro">${label}</span>${control}</header>`;
-}
-function art() {
-  return `<svg viewBox="0 0 420 240" aria-hidden="true" class="cover-art"><rect x="4" y="9" width="412" height="222" rx="28" fill="#61bd3e" stroke="#258a36" stroke-width="6"/><path d="M0 38Q130 110 230 20T440 48" fill="none" stroke="#3bcced" stroke-width="28"/><path d="M98 12V72Q100 100 155 102L286 102Q340 102 340 144Q340 180 280 180H126Q75 180 75 235" fill="none" stroke="#c4833f" stroke-width="35"/><path d="M98 12V72Q100 100 155 102L286 102Q340 102 340 144Q340 180 280 180H126Q75 180 75 235" fill="none" stroke="#efbe6b" stroke-width="27"/>${[
-    [170, 147, '#ff9b25'],
-    [270, 55, '#1ecfe7'],
-    [48, 104, '#ed48b7'],
-  ]
-    .map(
-      ([x, y, c]) =>
-        `<g transform="translate(${x},${y})"><ellipse cy="25" rx="29" ry="10" fill="#227d3344"/><path d="M-16 6H16L22 30H-22Z" fill="#804e2b"/><path d="M-20 7V-22L0-36 20-22V7Z" fill="${c}" stroke="#fff3a9" stroke-width="4"/><circle cy="-11" r="9" fill="#fff6c6"/></g>`,
-    )
-    .join('')}${[
-    [216, 108, '#fc5b92'],
-    [288, 180, '#ffdc35'],
-    [132, 179, '#9f55e8'],
-  ]
-    .map(
-      ([x, y, c]) =>
-        `<g transform="translate(${x},${y})"><path d="M0 0Q-30-25-28-1Q-22 19 0 4Q22 19 28-1Q30-25 0 0Z" fill="${c}" stroke="#fff5dc" stroke-width="3"/><path d="M0-7V11" stroke="#243773" stroke-width="4"/></g>`,
-    )
-    .join('')}</svg>`;
-}
-function branches(kind: Lamp['kind']): Lamp['branch'][] {
-  return kind === 'amber'
-    ? ['wide', 'hot']
-    : kind === 'moon'
-      ? ['pull', 'slow']
-      : ['beam', 'burst'];
-}
+const number = (n: number) => String(n).padStart(2, '0');
+const branches = (kind: Lamp['kind']): Lamp['branch'][] =>
+  kind === 'amber' ? ['wide', 'hot'] : kind === 'moon' ? ['pull', 'slow'] : ['beam', 'burst'];
 const branchCopy: Record<Lamp['branch'], string> = {
-  wide: 'Wider coverage',
-  hot: 'More burn damage',
-  pull: 'Stronger attraction',
-  slow: 'Longer slowing',
-  beam: 'Focused damage',
-  burst: 'Wider beam',
+  wide: 'Wide glow',
+  hot: 'Hot flame',
+  pull: 'Deep pull',
+  slow: 'Still wings',
+  beam: 'Long beam',
+  burst: 'Wide beam',
 };
-function wavePreview(g: Garden) {
-  const preview = release({
-    ...g,
-    status: 'build',
-    lamps: g.lamps.length ? g.lamps : [{ slot: 0, kind: 'moon', level: 1, branch: 'pull' }],
-  });
-  return ['scout', 'fast', 'tank', 'shade', 'armored']
-    .map((k) => {
-      const n = preview.moths.filter((m) => m.kind === k).length;
-      return n
-        ? `<span class="enemy-${k}">${k === 'shade' ? '◈' : k === 'armored' ? '⬟' : '●'} ${n} ${k}</span>`
-        : '';
-    })
-    .join('');
-}
-
+const hearts = (health: number) =>
+  Array.from({ length: 10 }, (_, i) => `<i class="${i < health ? 'alive' : ''}"></i>`).join('');
 function start(garden = chosen) {
   save.garden = initial(garden);
+  chosen = garden;
   slot = blockedSlots(garden).includes(5) ? 6 : 5;
-  screen = save.tutorial ? 'play' : 'tutorial';
+  preview = 'amber';
+  risk = false;
+  firstTouch = false;
+  screen = 'play';
   sound.resume();
   persist();
   render();
 }
 function mutate(fn: (g: Garden) => Garden) {
   if (screen !== 'play' || !save.garden) return;
-  const old = save.garden;
-  save.garden = fn(old);
-  message =
-    old === save.garden
-      ? 'That action needs a free socket, enough light, and a quiet wave.'
-      : save.garden.status === 'wave'
-        ? 'The wings are moving. Watch the pools of light.'
-        : 'The conservatory changes its shape.';
-  if (old !== save.garden) sound.tone(420, 0.13);
+  const old = save.garden,
+    next = fn(old);
+  if (old === next) return;
+  save.garden = next;
+  if (next.lamps.length > old.lamps.length) save.tutorial = true;
+  sound.tone(next.status === 'wave' ? 196 : 392, 0.16, 0.04);
   persist();
   render();
 }
+function menu() {
+  return `<main class="shell cover">
+    <header class="menu-top"><span class="eyebrow">A nocturnal garden</span><button data-testid="settings" class="icon-button" aria-label="Settings">${icon('settings')}</button></header>
+    <div class="wordmark"><p class="eyebrow">Tend the light. Keep the night.</p><h1>Mothline<span>— botanical nocturne —</span></h1></div>
+    <div class="cover-art">${coverArt()}</div>
+    <section class="journey"><div class="journey-meta"><span class="eyebrow">Garden ${number(chosen + 1)} / 20</span><span class="medal-count">${icon('leaf')}${save.medals.reduce((a, b) => a + b, 0)} / 60</span></div>
+      <h2>${gardens[chosen]}</h2><p class="route-caption">${routeFor(chosen)} · ${waves(initial(chosen))} waves until dawn</p>
+      <div class="garden-path" aria-label="Garden selection">${gardens.map((_, i) => `<button data-garden="${i}" ${i > save.unlocked ? 'disabled' : ''} class="${i === chosen ? 'chosen' : ''}" aria-label="Garden ${i + 1}: ${gardens[i]}"><span>${number(i + 1)}</span>${save.medals[i] ? '<i></i>' : ''}</button>`).join('')}</div>
+      <button data-testid="new-game" class="primary">Enter the garden ${icon('leaf')}</button>
+      ${save.garden && !['win', 'loss'].includes(save.garden.status) ? '<button data-testid="continue" class="text-button">Continue this night</button>' : '<p class="cover-note">Twenty gardens. One light to protect.</p>'}
+    </section><footer class="menu-footer"><span class="eyebrow">Small Worlds · No. 07</span><button data-testid="credits" class="text-button">Field notes</button></footer>
+  </main>`;
+}
+function dock(g: Garden) {
+  const lamp = g.lamps.find((l) => l.slot === slot),
+    build = g.status === 'build';
+  return `<div class="dock-area">
+    <div class="dock-caption"><span class="light-count">${icon('leaf')}<b id="energy">${g.energy}</b> light</span><span id="build-caption" role="status">${build ? (g.wave ? `Wave ${g.wave} clear · +${4 + (g.waveBonus ?? 0)} light` : 'Before the first wings') : `${g.risk ? 'Lured flight' : 'Night flight'} · <span id="moth-count">${g.moths.length}</span> wings`}</span></div>
+    <div class="tower-dock" aria-label="Tower and upgrade dock">
+      ${
+        lamp
+          ? branches(lamp.kind)
+              .map(
+                (branch, i) =>
+                  `<button class="tower-card ${lamp.kind}" data-action="${i ? 'branch-upgrade' : 'upgrade'}" data-branch="${branch}" ${!build || lamp.level >= 3 || g.energy < 3 ? 'disabled' : ''} aria-label="Upgrade ${lamp.kind}: ${branchCopy[branch]}, 3 light">${icon(lamp.kind)}<b>${branchCopy[branch]}</b><span>${lamp.level >= 3 ? 'Fully grown' : '↑ 3 light'}</span></button>`,
+              )
+              .join('') +
+            `<button class="tower-card sell" data-action="sell" ${!build ? 'disabled' : ''}>${icon('leaf')}<b>Replant</b><span>+${Math.max(1, cost(lamp.kind) - 1) + (lamp.level - 1) * 2} light</span></button>`
+          : (['amber', 'moon', 'prism'] as const)
+              .map(
+                (kind) =>
+                  `<button class="tower-card ${kind} ${!g.lamps.length && kind === 'amber' ? 'first-move' : ''}" data-lamp="${kind}" ${!build || g.energy < cost(kind) ? 'disabled' : ''} aria-label="Plant ${kind} at pad ${slot + 1}, ${cost(kind)} light">${icon(kind)}<b>${kind}</b><span>${cost(kind)} light · ${kind === 'amber' ? 'burn' : kind === 'moon' ? 'draw' : 'beam'}</span></button>`,
+              )
+              .join('')
+      }
+    </div>
+    ${!g.lamps.length && !firstTouch ? `<div class="ghost-hand" aria-hidden="true">${icon('hand')}</div>` : ''}
+    <div class="wave-actions"><button class="risk-toggle ${risk ? 'armed' : ''}" data-action="risk" aria-pressed="${risk}" ${!build || !g.lamps.length ? 'disabled' : ''}><b>${risk ? 'Lure lit' : 'Lure wings'}</b><span>+${totalMoths(g, true) - totalMoths(g, false)} wings · +3 light</span></button><button class="primary release" data-action="wave" ${!build || !g.lamps.length ? 'disabled' : ''}>${build ? `Release wave ${g.wave + 1}` : 'Wings in flight'}${icon('play')}</button></div>
+  </div>`;
+}
+function gameplay(g: Garden) {
+  return `<main class="shell play" data-phase="${g.status}">
+    <div id="garden" data-testid="game-board" aria-label="Moonlit garden"><div class="socket-inputs">${Array.from({ length: 16 }, (_, i) => `<button data-slot="${i}" class="socket ${i === slot ? 'selected' : ''}" aria-label="Select tower pad ${i + 1}${g.lamps.find((l) => l.slot === i) ? ', planted' : ', empty'}" ${g.status !== 'build' || blockedSlots(g.garden).includes(i) ? 'disabled' : ''}></button>`).join('')}</div></div>
+    <div class="wave-pill"><span class="eyebrow">Wave <b>${number(g.wave + 1)}</b><span class="wave-total"> / ${number(waves(g))}</span></span><div class="life-row">${icon('heart')}<span id="life-pips" class="life-pips" aria-label="${g.health} of 10 lives">${hearts(g.health)}</span><b id="glass">${g.health}</b></div></div>
+    <button data-testid="pause" class="icon-button pause" aria-label="Pause">${icon('pause')}</button>
+    <div class="garden-heading"><span class="eyebrow">${number(g.garden + 1)} / 20 · ${routeFor(g.garden)}</span><h2>${gardens[g.garden]}</h2><span class="modifier">${modifierFor(g.garden)}</span></div>
+    <div class="chain-bloom ${(g.chain ?? 0) > 0 ? 'visible' : ''}" aria-live="off"><span id="chain-count">${g.chain ?? 0}</span><div><b id="multiplier">×${multiplierFor(g.chain ?? 0)}</b><small>resonance</small></div></div>
+    <div class="score-label"><span class="eyebrow">Night score</span><b id="score">${g.score ?? 0}</b></div>
+    ${dock(g)}
+  </main>`;
+}
+function overlay(g: Garden) {
+  let content = '';
+  if (screen === 'pause')
+    content = `<span class="eyebrow">The garden is resting</span>${icon('moon', 'result-icon')}<h2>A little<br><i>stillness.</i></h2><button data-testid="resume" class="primary">Return to the night</button><button data-testid="restart" class="secondary">Start this garden again</button><div class="dialog-links"><button data-testid="settings" class="text-button">Sound & motion</button><button data-testid="menu" class="text-button">Gardens</button></div>`;
+  else if (['win', 'loss'].includes(g.status)) {
+    const win = g.status === 'win',
+      finalGarden = g.garden === gardens.length - 1;
+    content = `<span class="eyebrow">${win ? (finalGarden ? 'All twenty gardens defended' : 'Garden defended') : 'The last light faded'}</span>${icon(win ? 'leaf' : 'moon', 'result-icon')}<h2>${win ? 'Dawn is<br><i>yours.</i>' : 'One more<br><i>night.</i>'}</h2><p class="result-story">${win ? `${gardens[g.garden]} is safe until dusk.` : `${g.moths.length} wings remained in wave ${g.wave + 1}.<br>The garden is ready for another chance.`}</p><div class="result-stats"><div><b>${g.score ?? 0}</b><span>night score</span></div><div><b>${g.bestChain ?? 0}</b><span>best chain</span></div><div><b>${win ? medal(g) : `${g.wave + 1}/${waves(g)}`}</b><span>${win ? 'moon petals' : 'wave reached'}</span></div></div>${win ? `<p class="reserve-bonus">${g.health} lives saved · ${g.energy} light in reserve</p>` : ''}<button data-testid="${win && !finalGarden ? 'next' : 'restart'}" class="primary">${win && !finalGarden ? 'Next garden' : win ? 'Tend this garden again' : 'Try again'} ${icon(win ? 'leaf' : 'play')}</button><button data-testid="menu" class="text-button">Return to the gardens</button>`;
+  }
+  if (content)
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<div class="veil"><section class="dialog" role="dialog" aria-modal="true" aria-label="${screen === 'pause' ? 'Paused' : g.status === 'win' ? 'Garden defended' : 'Garden over'}">${content}</section></div>`,
+    );
+}
 function render() {
   cancelAnimationFrame(raf);
+  resize?.disconnect();
   view?.dispose();
   view = null;
   root.className = save.settings.reducedMotion ? 'reduced' : '';
   if (screen === 'menu') {
     sound.stop();
-    root.innerHTML = `<main class="shell cover">${header('MOTHLINE DEFENSE LEAGUE', '<button data-testid="settings" class="icon" aria-label="Settings">☷</button>')}<div class="headline"><p class="micro">CHOOSE A BUILD · DEFEND THE GARDEN</p><h1>MOTH<span>LINE</span></h1></div>${art()}<div class="garden-select"><span class="micro">GARDEN ${String(chosen + 1).padStart(2, '0')} / ${gardens.length}</span><h2>${gardens[chosen]}</h2><p class="route-info">${routeFor(chosen).toUpperCase()} ROUTE · ${3 + Math.floor(chosen / 5)} WAVES</p><div class="choices">${gardens.map((_, i) => `<button data-garden="${i}" ${i > save.unlocked ? 'disabled' : ''} class="${i === chosen ? 'chosen' : ''}" aria-label="Garden ${i + 1}">${i + 1}</button>`).join('')}</div><p>Place lamps along the path to stop moths reaching the gate. Build your defenses, then start each wave when you’re ready.</p><button data-testid="new-game" class="primary">Build my defenses</button>${save.garden && !['win', 'loss'].includes(save.garden.status) ? '<button data-testid="continue" class="secondary">Continue defense</button>' : ''}<div class="links"><span class="micro">${save.medals.reduce((a, b) => a + b, 0)} / ${gardens.length * 3} medals</span><button data-testid="credits">League guide</button></div></div></main>`;
+    root.innerHTML = menu();
   } else if (screen === 'settings' || screen === 'credits') {
-    root.innerHTML = `<main class="shell sheet">${header(screen === 'settings' ? 'LANTERN SETTINGS' : 'KEEPER’S NOTE')}<h1>${screen === 'settings' ? 'A quiet<br><i>night.</i>' : 'Wings of<br><i>paper.</i>'}</h1>${screen === 'settings' ? `<label>Night music<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Lamp sounds<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label><p>Shape and position identify every lamp. Every sound has a visible companion.</p>` : '<p>An original light-routing defense game from Ten Small Worlds. Twenty gardens across four routes, three lamp types with six upgrade branches, and five moth species. Paper-wing drawings and synthesized music are original; rendered with PixiJS.</p>'}<button data-testid="back" class="primary">Return</button></main>`;
+    root.innerHTML = `<main class="shell sheet"><header><span class="eyebrow">Mothline · ${screen === 'settings' ? 'Preferences' : 'Field notes'}</span>${icon('moon')}</header><h1>${screen === 'settings' ? 'A quiet<br><i>night.</i>' : 'A garden<br><i>of light.</i>'}</h1>${screen === 'settings' ? `<label>Night music<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Lantern sounds<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label>` : `<p>Amber burns. Moon draws wings inward. Prism cuts through shade and shell. Overlapping lights build resonance; every fourth chain step raises the score multiplier.</p><p>Lure a larger flight for more light. Keep a little light in reserve for the dawn bonus. Lured wings also double your score. Every escaped moth breaks the chain.</p><p>Twenty gardens, four winding routes, six lamp branches. An original Small Worlds game, illustrated in SVG and Canvas, with synthesized night music.</p>`}<button data-testid="back" class="primary">Return</button></main>`;
   } else {
-    const g = save.garden!,
-      lamp = g.lamps.find((l) => l.slot === slot);
-    root.innerHTML = `<main class="shell play">${header(`GARDEN ${g.garden + 1}/${gardens.length}`, '<button data-testid="pause" class="icon" aria-label="Pause">Ⅱ</button>')}<h2>${gardens[g.garden]} <small>${routeFor(g.garden)}</small></h2><div class="meters"><span><b id="energy">${g.energy}</b> sun</span><span><b id="glass">${g.health}</b> heart</span><span><b>${g.wave + 1}/${waves(g)}</b> waves</span></div><div id="garden" data-testid="game-board"><div class="socket-inputs">${Array.from({ length: 16 }, (_, i) => `<button data-slot="${i}" aria-label="Select tower pad ${i + 1}" ${g.status === 'wave' || blockedSlots(g.garden).includes(i) ? 'disabled' : ''}></button>`).join('')}</div></div><div class="lamp-label"><span>PAD ${slot + 1}</span><b>${lamp ? `${lamp.kind.toUpperCase()} / ${lamp.branch.toUpperCase()} ${lamp.level}` : 'EMPTY'}</b><span id="moth-count">${g.moths.length} moths</span></div><div class="tools">${
-      lamp
-        ? `${branches(lamp.kind)
-            .map(
-              (branch, i) =>
-                `<button data-action="${i ? 'branch-upgrade' : 'upgrade'}" data-branch="${branch}" ${lamp.level === 3 || g.status !== 'build' || g.energy < 3 ? 'disabled' : ''}>${branch.toUpperCase()}<small>${branchCopy[branch]} · 3 sun</small></button>`,
-            )
-            .join(
-              '',
-            )}<button data-action="sell" ${g.status !== 'build' ? 'disabled' : ''}>SELL<small>refund</small></button>`
-        : `${(['amber', 'moon', 'prism'] as const).map((k) => `<button data-lamp="${k}" ${g.status !== 'build' || blockedSlots(g.garden).includes(slot) ? 'disabled' : ''}>${k}<small>${k === 'amber' ? '3 · burn' : k === 'moon' ? '2 · pull' : '4 · laser'}</small></button>`).join('')}`
-    }</div><div class="wave-preview" aria-label="Incoming enemies">${g.status === 'build' ? wavePreview(g) : 'WAVE IN FLIGHT'}</div><p class="feedback" role="status">${message}</p><button data-action="wave" class="primary" ${g.status !== 'build' || !g.lamps.length ? 'disabled' : ''}>${g.status === 'wave' ? 'WAVE ACTIVE' : 'START WAVE ' + (g.wave + 1)}</button></main>`;
+    const g = save.garden!;
+    root.innerHTML = gameplay(g);
     view = new Conservatory();
-    void view.init(root.querySelector('#garden')!, g, slot).catch(() => {
-      message = 'Graphics could not start. Reload to restore the glasshouse.';
-      const el = root.querySelector('.feedback');
-      if (el) el.textContent = message;
-    });
-    if (screen === 'tutorial')
-      overlay(
-        `<p class="micro">YOUR FIRST GARDEN</p><h2>Keep moths<br>from the gate.</h2><p>Choose an empty socket, then install a lamp. Amber burns nearby moths. Moon pulls and slows them. Prism fires through one vertical lane.</p><p>Place lamps before a wave starts. Survive every wave to win. Moths that reach the gate cost health; the garden falls when health runs out. Later, shades ignore amber and armored moths resist it.</p><button data-action="lesson" class="secondary">Place a moon lamp</button><button data-testid="tutorial-start" class="primary" disabled>Start the first wave</button>`,
-      );
-    if (screen === 'pause')
-      overlay(
-        `<p class="micro">NIGHT, HELD STILL</p><h2>Leave a<br>light on.</h2><button data-testid="resume" class="primary">Return to the night</button><button data-testid="restart" class="secondary">Restart glasshouse</button><button data-testid="settings" class="secondary">Lantern settings</button><button data-action="menu" class="text">Close the conservatory</button>`,
-      );
-    if (screen === 'play' && (g.status === 'win' || g.status === 'loss'))
-      overlay(
-        `<p class="micro">${g.status === 'win' ? 'GARDEN DEFENDED' : 'THE LINE BROKE'}</p><h2>${g.status === 'win' ? 'Brilliant<br>defense.' : 'Try a new<br>build.'}</h2><div class="wings">${g.status === 'win' ? '★ '.repeat(medal(g)) : '∿'}</div><p>${g.kills} moths popped · ${g.health} heart remaining<br>${g.garden === gardens.length - 1 && g.status === 'win' ? 'All twenty gardens are safe.' : 'Armored moths need prism; shades ignore amber.'}</p>${g.status === 'win' && g.garden < gardens.length - 1 ? '<button data-action="next" class="primary">Next garden</button>' : ''}<button data-testid="restart" class="secondary">Replay garden</button><button data-action="menu" class="text">Return</button>`,
-      );
-    if (screen === 'play' && g.status === 'wave') {
+    const host = root.querySelector<HTMLElement>('#garden')!;
+    void view.init(host, g, slot);
+    view.draw(
+      g,
+      slot,
+      g.status === 'build' ? preview : undefined,
+      performance.now() / 1000,
+      save.settings.reducedMotion,
+    );
+    const layout = () => {
+      const area = boardGeometry(host.clientWidth, host.clientHeight);
+      root.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach((b) => {
+        const p = position(Number(b.dataset.slot));
+        b.style.left = `${area.left + (p.x / 4) * area.width}px`;
+        b.style.top = `${area.top + (p.y / 5) * area.height}px`;
+      });
+    };
+    layout();
+    resize = new ResizeObserver(layout);
+    resize.observe(host);
+    overlay(g);
+    if (screen === 'play' && !['win', 'loss'].includes(g.status)) {
       last = performance.now();
       acc = 0;
       raf = requestAnimationFrame(frame);
     }
   }
+  const dialog = root.querySelector('.dialog');
+  const main = root.querySelector<HTMLElement>('main');
+  if (main) main.inert = !!dialog;
   bind();
-  if (renderedScreen !== screen) window.scrollTo(0, 0);
-  renderedScreen = screen;
 }
 function frame(now: number) {
-  if (screen !== 'play' || !save.garden || save.garden.status !== 'wave') return;
-  acc += Math.min(0.1, (now - last) / 1000);
+  if (screen !== 'play' || !save.garden) return;
+  const elapsed = Math.min(0.1, (now - last) / 1000);
   last = now;
   const before = save.garden;
-  while (acc >= 0.05) {
-    save.garden = tick(save.garden, 0.05);
-    acc -= 0.05;
+  if (before.status === 'wave') {
+    acc += elapsed;
+    while (acc >= 0.05) {
+      save.garden = tick(save.garden, 0.05);
+      acc -= 0.05;
+    }
   }
   const g = save.garden;
-  view?.draw(g, slot);
-  if (before.health !== g.health) sound.tone(110, 0.2);
-  if (before.kills !== g.kills) sound.tone(500, 0.07, 0.03);
-  document.getElementById('glass')!.textContent = String(g.health);
-  document.getElementById('moth-count')!.textContent = g.moths.length + ' wings';
-  saveClock += 0.05;
+  view?.draw(
+    g,
+    slot,
+    g.status === 'build' ? preview : undefined,
+    now / 1000,
+    save.settings.reducedMotion,
+  );
+  if (before.health !== g.health) {
+    sound.tone(110, 0.2, 0.04);
+    document.getElementById('glass')!.textContent = String(g.health);
+    const pips = document.getElementById('life-pips')!;
+    pips.innerHTML = hearts(g.health);
+    pips.setAttribute('aria-label', `${g.health} of 10 lives`);
+  }
+  if (before.kills !== g.kills)
+    sound.tone(392 * 2 ** (Math.max(0, (g.chain ?? 1) - 1) / 12), 0.11, 0.035);
+  const set = (id: string, value: string) => {
+    const e = document.getElementById(id);
+    if (e) e.textContent = value;
+  };
+  set('moth-count', String(g.moths.length));
+  set('chain-count', String(g.chain ?? 0));
+  set('multiplier', `×${multiplierFor(g.chain ?? 0)}`);
+  set('score', String(g.score ?? 0));
+  root.querySelector('.chain-bloom')?.classList.toggle('visible', (g.chain ?? 0) > 0);
+  saveClock += elapsed;
   if (saveClock > 1) {
     saveClock = 0;
     persist();
   }
-  if (g.status !== 'wave') {
+  if (before.status === 'wave' && g.status !== 'wave') {
     if (g.status === 'win') {
       save.medals[g.garden] = Math.max(save.medals[g.garden], medal(g));
       save.unlocked = Math.max(save.unlocked, Math.min(gardens.length - 1, g.garden + 1));
     }
-    message =
-      g.status === 'build'
-        ? 'The room is quiet. Five light earned. Prepare the next wave.'
-        : message;
+    if (g.status === 'win' || g.status === 'loss') sound.stop();
+    risk = false;
     persist();
     render();
     return;
   }
   raf = requestAnimationFrame(frame);
 }
-function overlay(html: string) {
-  root.insertAdjacentHTML(
-    'beforeend',
-    `<div class="veil"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`,
-  );
+function pointSlot(x: number, y: number) {
+  const host = root.querySelector<HTMLElement>('#garden');
+  if (!host || !save.garden) return -1;
+  const rect = host.getBoundingClientRect(),
+    area = boardGeometry(rect.width, rect.height);
+  let closest = -1,
+    distance = 42;
+  for (let i = 0; i < 16; i++) {
+    const p = position(i),
+      d = Math.hypot(
+        x - rect.left - area.left - (p.x / 4) * area.width,
+        y - rect.top - area.top - (p.y / 5) * area.height,
+      );
+    if (
+      d < distance &&
+      !blockedSlots(save.garden.garden).includes(i) &&
+      !save.garden.lamps.some((l) => l.slot === i)
+    ) {
+      closest = i;
+      distance = d;
+    }
+  }
+  return closest;
 }
 function bind() {
   root.querySelectorAll<HTMLButtonElement>('[data-garden]').forEach(
@@ -270,22 +332,88 @@ function bind() {
       (b.onclick = () => {
         chosen = Number(b.dataset.garden);
         render();
+        root
+          .querySelector(`[data-garden="${chosen}"]`)
+          ?.scrollIntoView({ block: 'nearest', inline: 'center' });
       }),
   );
-  root.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (screen === 'play' && save.garden?.status === 'build') {
-          slot = Number(b.dataset.slot);
+  root.querySelectorAll<HTMLButtonElement>('[data-slot]').forEach((b) => {
+    b.onpointerdown = () => {
+      if (screen === 'play' && save.garden?.status === 'build') {
+        slot = Number(b.dataset.slot);
+        view?.draw(
+          save.garden,
+          slot,
+          preview,
+          performance.now() / 1000,
+          save.settings.reducedMotion,
+        );
+      }
+    };
+    b.onclick = () => {
+      slot = Number(b.dataset.slot);
+      render();
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-lamp]').forEach((b) => {
+    let x = 0,
+      y = 0,
+      moved = false,
+      origin = slot;
+    b.onpointerdown = (e) => {
+      sound.unlock();
+      preview = b.dataset.lamp as Lamp['kind'];
+      x = e.clientX;
+      y = e.clientY;
+      origin = slot;
+      moved = false;
+      dragging = true;
+      b.setPointerCapture(e.pointerId);
+      if (save.garden)
+        view?.draw(
+          save.garden,
+          slot,
+          preview,
+          performance.now() / 1000,
+          save.settings.reducedMotion,
+        );
+    };
+    b.onpointermove = (e) => {
+      if (!dragging) return;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > 10) moved = true;
+      const target = pointSlot(e.clientX, e.clientY);
+      if (target >= 0) {
+        slot = target;
+        if (save.garden)
+          view?.draw(
+            save.garden,
+            slot,
+            preview,
+            performance.now() / 1000,
+            save.settings.reducedMotion,
+          );
+      }
+    };
+    b.onpointerup = (e) => {
+      dragging = false;
+      const target = pointSlot(e.clientX, e.clientY);
+      if (moved) {
+        if (target >= 0) mutate((g) => place(g, target, preview));
+        else {
+          slot = origin;
           render();
         }
-      }),
-  );
-  root
-    .querySelectorAll<HTMLButtonElement>('[data-lamp]')
-    .forEach(
-      (b) => (b.onclick = () => mutate((g) => place(g, slot, b.dataset.lamp as Lamp['kind']))),
-    );
+      }
+    };
+    b.onpointercancel = () => {
+      dragging = false;
+      slot = origin;
+      render();
+    };
+    b.onclick = () => {
+      if (!moved) mutate((g) => place(g, slot, b.dataset.lamp as Lamp['kind']));
+    };
+  });
   root.querySelectorAll<HTMLButtonElement>('button[data-testid],button[data-action]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -301,6 +429,7 @@ function bind() {
           sound.stop();
           render();
         } else if (a === 'credits') {
+          back = 'menu';
           screen = 'credits';
           render();
         } else if (a === 'back') {
@@ -318,23 +447,14 @@ function bind() {
         } else if (a === 'restart') start(save.garden!.garden);
         else if (a === 'menu') {
           screen = 'menu';
+          chosen = save.unlocked;
           render();
-        } else if (a === 'lesson') {
-          b.textContent = 'The wings turn inward. Moon slows and attracts; amber deals damage.';
-          const next = root.querySelector<HTMLButtonElement>('[data-testid=tutorial-start]')!;
-          next.disabled = false;
-          next.textContent = 'Open the glasshouse';
-          sound.tone(440);
-        } else if (a === 'tutorial-start') {
-          save.tutorial = true;
-          screen = 'play';
-          persist();
+        } else if (a === 'next') start(Math.min(gardens.length - 1, save.garden!.garden + 1));
+        else if (a === 'wave') mutate((g) => release(g, risk));
+        else if (a === 'risk') {
+          risk = !risk;
           render();
-        } else if (a === 'next') {
-          chosen = Math.min(gardens.length - 1, save.garden!.garden + 1);
-          start(chosen);
-        } else if (a === 'wave') mutate(release);
-        else if (a === 'upgrade' || a === 'branch-upgrade')
+        } else if (a === 'upgrade' || a === 'branch-upgrade')
           mutate((g) => upgrade(g, slot, b.dataset.branch as Lamp['branch']));
         else if (a === 'sell') mutate((g) => sell(g, slot));
       }),
@@ -346,12 +466,25 @@ function bind() {
           el.checked;
         sound.settings = save.settings;
         persist();
+        root.classList.toggle('reduced', save.settings.reducedMotion);
       }),
   );
 }
+root.addEventListener(
+  'pointerdown',
+  () => {
+    sound.unlock();
+    if (screen === 'play') {
+      firstTouch = true;
+      root.querySelector('.ghost-hand')?.remove();
+    }
+  },
+  true,
+);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (screen === 'play' || screen === 'tutorial') screen = 'pause';
+    if (screen === 'play' && save.garden && !['win', 'loss'].includes(save.garden.status))
+      screen = 'pause';
     sound.stop();
     persist();
     render();

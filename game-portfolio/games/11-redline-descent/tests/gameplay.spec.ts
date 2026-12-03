@@ -5,8 +5,6 @@ const key = 'redline-descent-save';
 async function enter(page: Page) {
   await page.goto('/');
   await page.getByTestId('new-game').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
 }
 const saved = (page: Page) =>
@@ -39,8 +37,16 @@ test('touch hold, brake, and saved early-room state are actual gameplay inputs',
 }, info) => {
   await enter(page);
   await expect
-    .poll(() => page.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).width))
-    .toBe(720);
+    .poll(() =>
+      page.locator('canvas').evaluate((c) => {
+        const canvas = c as HTMLCanvasElement;
+        return (
+          canvas.width ===
+          Math.round(canvas.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2))
+        );
+      }),
+    )
+    .toBe(true);
   await page.locator('[data-action="left"]').dispatchEvent('pointerdown', { pointerType: 'touch' });
   await page.waitForTimeout(720);
   await page.locator('[data-action="left"]').dispatchEvent('pointerup', { pointerType: 'touch' });
@@ -70,15 +76,13 @@ test('legal model-derived campaign history renders real mid-biome and final guar
 test('daily and bounded endless start through the visible flows', async ({ page }) => {
   await page.goto('/');
   await page.getByText('DAILY SHAFT').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   expect((await saved(page)).run.seed).toBe(
     Number(new Date().toISOString().slice(0, 10).replaceAll('-', '')),
   );
   await page.goto('/');
   await page.getByTestId('endless').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   expect((await saved(page)).run.mode).toBe('endless');
 });
 test('an earned final-shot replay is won by the visible brake/fire control and persists terminal status', async ({
@@ -104,10 +108,8 @@ test('an earned final-shot replay is won by the visible brake/fire control and p
   await page.reload();
   await page.getByTestId('continue').click();
   await page.locator('[data-action="shoot"]').click();
-  await expect(page.getByText('REDLINE REACHED.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /REDLINE\s*REACHED\./ })).toBeVisible();
   expect((await saved(page)).run.status).toBe('won');
   await page.getByTestId('restart').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
   expect((await saved(page)).run.status).toBe('play');
 });

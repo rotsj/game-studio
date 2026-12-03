@@ -1,52 +1,52 @@
 export const GARDENS = 48;
 export const chapters = [
   {
-    name: 'The rose archipelago',
-    rule: 'Wake every tree, then guide the seed home. Bridges can climb one step.',
-    sky: '#f4a8ba',
-    stone: '#efe2ff',
-    side: '#8044ba',
-    accent: '#ec416c',
+    name: 'The Washi Archipelago',
+    rule: 'Wake every matcha tree, then guide the persimmon seed home.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#5b8c5a',
   },
   {
-    name: 'Doors in the sky',
-    rule: 'Blue portal arches send the seed straight to their matching landing.',
-    sky: '#50c3da',
-    stone: '#fff0d8',
-    side: '#3565b9',
-    accent: '#ee7049',
+    name: 'Paper Torii Gates',
+    rule: 'Folded portal arches carry the seed straight to their matching landing.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#5b8c5a',
   },
   {
-    name: 'The locked orchard',
-    rule: 'Collect each gold rune before entering the gate with its number.',
-    sky: '#ffb271',
-    stone: '#ffefd0',
-    side: '#be527a',
-    accent: '#823fbb',
+    name: 'The Sealed Grove',
+    rule: 'Gather each persimmon rune before passing through its numbered gate.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#d65a47',
   },
   {
-    name: 'Tidal stairs',
-    rule: 'Raise marked terraces to bridge height gaps. Each lift costs one turn.',
-    sky: '#7e82dd',
-    stone: '#f5d4ee',
-    side: '#443b9e',
-    accent: '#ed6691',
+    name: 'Terrace Steps',
+    rule: 'Raise marked terraces to bridge height gaps. Each lift uses one turn.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#5b8c5a',
   },
   {
-    name: 'The twin hinges',
-    rule: 'Matching hinge letters rotate together. Keys still have to precede gates.',
-    sky: '#51c9ac',
-    stone: '#e5ffed',
-    side: '#3e669e',
-    accent: '#f47052',
+    name: 'Twin Origami Hinges',
+    rule: 'Paired hinge letters fold together. Runes still unlock matching gates.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#232621',
   },
   {
-    name: 'A constellation returns',
-    rule: 'Portals, gates, lifts and paired hinges meet. Wake all five trees.',
-    sky: '#ea8ad0',
-    stone: '#f7dbfa',
-    side: '#6636b5',
-    accent: '#e64472',
+    name: 'The Grand Folding',
+    rule: 'Portals, gates, lifts and paired hinges unite. Wake all five trees.',
+    sky: '#f6f1e7',
+    stone: '#ebe2d0',
+    side: '#d5cbb8',
+    accent: '#d65a47',
   },
 ];
 export type Garden = {
@@ -311,4 +311,38 @@ export function restoreGarden(value: unknown): Garden | null {
   g.attempts = v.attempts;
   g.status = v.status;
   return g.status === 'won' && !follow(g).won ? null : g;
+}
+export function findHintMove(g: Garden): { tile: number; kind: 'turn' | 'lift' } | null {
+  if (g.status !== 'playing' || g.moves >= g.budget) return null;
+  const route = follow(g);
+  const frontier = route.path[route.path.length - 1];
+  if (
+    frontier !== undefined &&
+    frontier !== g.end &&
+    !g.locked[frontier] &&
+    g.directions[frontier] !== g.solution[frontier]
+  ) {
+    return { tile: frontier, kind: 'turn' };
+  }
+  if (frontier !== undefined) {
+    const portal = g.portals.find(([i]) => i === frontier);
+    const next = portal ? portal[1] : neighbor(frontier, g.directions[frontier], g.size);
+    if (
+      next >= 0 &&
+      g.lifts.includes(next) &&
+      g.heights[next] !== g.solutionHeights[next]
+    ) {
+      return { tile: next, kind: 'lift' };
+    }
+    if (g.lifts.includes(frontier) && g.heights[frontier] !== g.solutionHeights[frontier]) {
+      return { tile: frontier, kind: 'lift' };
+    }
+  }
+  for (let i = 0; i < g.directions.length; i++) {
+    if (!g.locked[i] && g.directions[i] !== g.solution[i]) return { tile: i, kind: 'turn' };
+  }
+  for (const i of g.lifts) {
+    if (g.heights[i] !== g.solutionHeights[i]) return { tile: i, kind: 'lift' };
+  }
+  return null;
 }

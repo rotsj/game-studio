@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { readStored, writeStored } from '../src/platform';
+import { readStored, writeStored, Sound } from '../src/platform';
 const valid = (v: unknown): v is { version: 2; score: number } =>
   !!v &&
   typeof v === 'object' &&
@@ -47,5 +47,17 @@ describe('local persistence boundary', () => {
     });
     expect(readStored('save', () => ({ version: 2 as const, score: 0 }), valid).score).toBe(0);
     expect(writeStored('save', { version: 2, score: 9 })).toBe(false);
+  });
+});
+
+describe('audio boundary', () => {
+  it('makes each combo step an exact semitone above the last', () => {
+    const tone = vi.spyOn(Sound.prototype, 'tone').mockImplementation(() => {});
+    const sound = new Sound({ music: true, sfx: true, reducedMotion: false });
+    sound.combo(0);
+    sound.combo(1);
+    const calls = tone.mock.calls.filter((call) => call[1] === 0.15);
+    expect(calls[1][0] / calls[0][0]).toBeCloseTo(Math.pow(2, 1 / 12), 10);
+    sound.dispose();
   });
 });

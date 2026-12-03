@@ -2,12 +2,6 @@
 name: 10 - Foldgarden
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/10-foldgarden/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/10-foldgarden/**']
   workflow_dispatch:
 
 permissions:

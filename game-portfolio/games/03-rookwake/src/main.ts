@@ -1,335 +1,283 @@
-import Phaser from 'phaser';
 import {
   start,
   move,
   endTurn,
-  flare,
   medal,
-  validState,
-  exits,
-  walls,
-  threats,
-  legal,
-  names,
+  same,
   missions,
   missionFor,
-  same,
-  limit,
-  briefing,
-  reach,
+  legal,
+  threats,
+  preview,
   type State,
+  type Pos,
 } from './rules';
-import {
-  defaultAudio,
-  readStored,
-  writeStored,
-  Sound,
-  registerPWA,
-  type AudioSettings,
-} from './platform';
+import { readStored, writeStored, Sound, registerPWA, type AudioSettings } from './platform';
+import { blank, validSave, migrateSave } from './save';
+import { icon, hero, compass } from './art';
 import './style.css';
-type Save = {
-  version: 4;
-  state: State | null;
-  settings: AudioSettings;
-  unlocked: number;
-  medals: number[];
-  tutorial: boolean;
-};
-const blank = (): Save => ({
-  version: 4,
-  state: null,
-  settings: defaultAudio(),
-  unlocked: 0,
-  medals: Array(missions.length).fill(0),
-  tutorial: false,
-});
-function valid(v: unknown): v is Save {
-  if (!v || typeof v !== 'object') return false;
-  const s = v as Save;
-  return (
-    s.version === 4 &&
-    (s.state === null || validState(s.state)) &&
-    Number.isInteger(s.unlocked) &&
-    s.unlocked >= 0 &&
-    s.unlocked < missions.length &&
-    Array.isArray(s.medals) &&
-    s.medals.length === missions.length &&
-    s.medals.every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
-    typeof s.tutorial === 'boolean' &&
-    !!s.settings &&
-    ['music', 'sfx', 'reducedMotion'].every(
-      (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
-    )
+
+const save = readStored('rookwake-save', blank, validSave, migrateSave);
+const sound = new Sound(save.settings, [110, 164.81, 146.83, 123.47], 'triangle');
+const root = document.querySelector<HTMLDivElement>('#app')!;
+type Screen = 'play' | 'chart' | 'pause' | 'settings' | 'credits';
+let screen: Screen = 'play',
+  back: Screen = 'pause';
+let selected = save.state.mission;
+let pressed: { id: number; target: Pos | null; source: HTMLElement } | null = null;
+let lastFrom: Pos | null = null;
+let announcement = '';
+const persist = () => writeStored('rookwake-save', save);
+const pad = (n: number) => String(n).padStart(2, '0');
+const remaining = (s: State) => missionFor(s.mission).limit + s.bonusTurns - s.turn;
+const pip = (filled: number, total: number, kind: 'lantern' | 'heart' = 'lantern') =>
+  Array.from(
+    { length: total },
+    (_, i) => `<span class="pip ${i < filled ? 'filled' : ''}">${icon(kind)}</span>`,
+  ).join('');
+const button = (action: string, label: string, cls = 'secondary') =>
+  `<button class="${cls}" data-action="${action}" data-testid="${action}">${label}</button>`;
+const heading = (label: string, action = 'pause') =>
+  `<header><button class="brand" data-action="chart" aria-label="Open voyage chart">${icon('rook')}<span>ROOKWAKE</span></button><span class="edition">${label}</span>${button(action, icon(action === 'pause' ? 'pause' : 'close'), 'icon-button')}</header>`;
+
+function board(s: State) {
+  const m = missionFor(s.mission),
+    danger = threats(s),
+    guide = !save.touched && s.turn === 0;
+  let tiles = '';
+  for (let y = 0; y < 6; y++)
+    for (let x = 0; x < 5; x++) {
+      const p = { x, y },
+        wall = m.walls.some((w) => same(w, p)),
+        lamp = s.lanterns.some((l) => same(l, p)),
+        exit = same(m.exit, p),
+        rook = same(s.rook, p),
+        hit = danger.some((t) => same(t, p)),
+        valid = legal(s, p);
+      const hint = guide && x === 2 && y === 3 && s.mission === 0;
+      const name = `${String.fromCharCode(65 + x)}${6 - y}${rook ? ', rook' : wall ? ', rocks' : lamp ? ', lantern' : exit ? ', lighthouse' : ''}${hit ? ', storm strike' : ''}${valid ? ', reachable' : !rook && !wall ? ', not reachable' : ''}`;
+      tiles += `<button type="button" class="tile ${(x + y) % 2 ? 'alt' : ''} ${wall ? 'rock' : ''} ${valid ? 'valid' : ''} ${hit ? 'danger' : ''} ${lamp ? 'has-lantern' : ''} ${exit ? 'dock' : ''} ${hint ? 'hint-target' : ''}" data-cell="${x},${y}" aria-label="${name}" ${wall ? 'tabindex="-1"' : ''}>
+      ${wall ? icon('rock') : exit ? icon('lighthouse') : lamp ? icon('lantern', 'lantern') : '<span class="chart-dot"></span>'}
+      ${valid && !lamp && !exit ? '<span class="valid-mark"></span>' : ''}${hit ? '<span class="strike-mark">!</span>' : ''}
+      ${exit && s.lanterns.length === 0 ? '<span class="dock-ring"></span>' : ''}
+    </button>`;
+    }
+  return `<div class="chart-surround"><div class="chart-coordinates"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div><div class="board" data-testid="game-board" aria-label="Coastal rescue chart"><div class="tiles">${tiles}</div>
+    <svg class="route-layer" viewBox="0 0 500 600" aria-hidden="true"><defs><marker id="route-arrow" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="currentColor" stroke-width="1.5"/></marker></defs><path id="route" marker-end="url(#route-arrow)"/></svg>
+    <div class="rook-piece ${s.ward ? 'warded' : ''}" style="left:${s.rook.x * 20}%;top:${(s.rook.y * 100) / 6}%">${icon('rook')}${s.ward ? `<span class="ward-ring"></span>` : ''}</div>
+    <div class="ghost-piece" hidden>${icon('rook')}</div>
+    ${guide && s.mission === 0 ? '<div class="ghost-gesture" aria-hidden="true"><span></span></div>' : ''}
+    </div><div class="chart-edge"><span>COASTAL SURVEY / ${pad(s.mission + 1)}</span><span>59° N · 18° E</span></div></div>`;
+}
+function playMarkup() {
+  const s = save.state,
+    m = missionFor(s.mission),
+    total = m.lanterns.length;
+  return `<main class="shell play">${heading(`WATCH ${pad(s.mission + 1)}`)}
+  <div class="watch-title"><div><p class="eyebrow">${m.district}</p><h1>${m.name}</h1></div><div class="compass">${compass}</div></div>
+  <div class="status-bar"><div class="objective"><div class="pips">${pip(s.rescued, total)}</div><span class="stat-label">${s.rescued}/${total} LIGHTS ${icon('arrow')}${icon('lighthouse')}</span></div><div class="hull"><div class="pips">${pip(s.health, 3, 'heart')}</div><span class="stat-label">HULL</span></div><div class="tide ${remaining(s) <= 2 ? 'urgent' : ''}"><b data-testid="moves">${remaining(s)}</b><span class="stat-label">MOVES</span></div></div>
+  <div class="weather"><span><i></i>${m.modifier.replaceAll('-', ' ')}</span><span>${icon('wait')} TIDE ${pad(s.turn + 1)}</span></div>
+  ${board(s)}
+  <div class="wake-meter ${s.chain ? 'awake' : ''}" data-testid="combo"><div><span class="eyebrow">LANTERN CHAIN</span><div class="chain-pips">${[1, 2, 3].map((n) => `<span class="${s.chain >= n ? 'lit' : ''}">${n === 3 ? icon('shield') : `<b>×${n}</b>`}</span>`).join('<i></i>')}</div></div><div class="chain-prize"><span>${s.ward ? 'WARD LIT' : s.chain >= 3 ? 'CHAIN HELD' : '3 IN A ROW'}</span><b>${s.ward ? `${icon('shield')} protected` : s.chain >= 3 ? '×3 lanterns' : `${icon('shield')} +1 move`}</b></div><div class="score"><b>${s.score}</b><span>POINTS</span></div></div>
+  <div class="preview-line" id="preview" role="status" aria-live="polite">${feedback(s)}</div>
+  <footer class="play-controls">${button('wait', `${icon('wait')} Wait`, 'quiet-button')}${button('chart', `${icon('chart')} Voyage`, 'quiet-button')}${button('sound', icon(save.settings.sfx ? 'sound' : 'muted'), 'icon-button')}</footer>
+  <div class="voyage-progress" aria-label="Watch ${s.mission + 1} of ${missions.length}">${missions.map((_, i) => `<i class="${i < s.mission ? 'done' : i === s.mission ? 'current' : ''}"></i>`).join('')}</div>
+  <span class="sr-only" role="status">${announcement}</span></main>`;
+}
+function feedback(s: State) {
+  if (s.status === 'loss') return 'The tide reached the seawall.';
+  if (s.status === 'win') return 'Every light found its way home.';
+  if (!s.lanterns.length) return `${icon('lighthouse')} <strong>Lighthouse open</strong>`;
+  if (s.lastEvent === 'ward')
+    return `${icon('shield')} <strong>Ward earned</strong><span>+1 tide move</span>`;
+  if (s.chain > 0)
+    return `${icon('lantern')} <strong>×${s.chain} · +${s.lastGain}</strong><span>${s.chain === 2 ? 'One more for a ward' : 'Keep the lights connected'}</span>`;
+  if (s.health < 3) return `${icon('heart')} <span>Storm damage · find a clear route</span>`;
+  return `${icon('lantern')} <span>${s.lanterns.length} lights</span> ${icon('arrow')} ${icon('lighthouse')}`;
+}
+function chartMarkup() {
+  const s = save.state,
+    m = missionFor(selected);
+  return `<main class="shell cover">${heading('A COASTAL RESCUE', 'back')}<div class="cover-title"><p class="eyebrow">THE LONG WAY HOME</p><h1>Rook<span>wake.</span></h1><p>A little light against the tide.</p></div><div class="hero">${hero}</div>
+  <section class="voyage-selection"><p class="eyebrow">${m.district} · WATCH ${pad(selected + 1)}</p><h2>${m.name}</h2><div class="mission-grid">${missions.map((_, i) => `<button data-mission="${i}" aria-label="Watch ${i + 1}${i > save.unlocked ? ', locked' : ''}" ${i > save.unlocked ? 'disabled' : ''} class="${selected === i ? 'selected' : ''}"><span>${pad(i + 1)}</span><small>${save.medals[i] ? '•'.repeat(save.medals[i]) : '—'}</small></button>`).join('')}</div>
+  ${button('new-game', `Sail to watch ${pad(selected + 1)} ${icon('arrow')}`, 'primary')}${s.status === 'play' ? button('continue', 'Return to the rescue', 'text-button') : ''}</section><footer class="cover-footer">${button('settings', 'Settings', 'text-button')}${button('credits', 'The makers', 'text-button')}</footer></main>`;
+}
+function overlay(content: string, cls = '') {
+  root.querySelector('main')?.setAttribute('inert', '');
+  root.querySelector('main')?.setAttribute('aria-hidden', 'true');
+  root.insertAdjacentHTML(
+    'beforeend',
+    `<div class="veil"><section class="dialog ${cls}" role="dialog" aria-modal="true" aria-label="${screen === 'pause' ? 'Paused' : 'Watch result'}">${content}</section></div>`,
   );
 }
-const save = readStored('rookwake-save', blank, valid, (v) => {
-  if (!v || typeof v !== 'object') return v;
-  const old = v as {
-    version?: number;
-    medals?: number[];
-    unlocked?: number;
-    settings?: AudioSettings;
-    tutorial?: boolean;
-  };
-  if (old.version === 2 || old.version === 3)
-    return {
-      ...blank(),
-      settings: old.settings ?? defaultAudio(),
-      tutorial: !!old.tutorial,
-      unlocked: Math.min(29, old.unlocked ?? 0),
-      medals: [...(old.medals ?? []), ...Array(missions.length).fill(0)].slice(0, missions.length),
-    };
-  return v;
-});
-const sound = new Sound(save.settings, [73.42, 110, 146.83, 164.81], 'triangle');
-const root = document.querySelector<HTMLDivElement>('#app')!;
-type Screen = 'menu' | 'play' | 'tutorial' | 'pause' | 'settings' | 'credits';
-let screen: Screen = 'menu',
-  back: Screen = 'menu',
-  selected = save.unlocked,
-  game: Phaser.Game | null = null;
-let loadout: State['loadout'] = 'flare';
-let feedback = 'Orange hatching marks the next strike. Plan your move.';
-const persist = () => writeStored('rookwake-save', save);
-function action(fn: (s: State) => State) {
-  if (screen !== 'play' || !save.state) return;
-  const old = save.state;
-  save.state = fn(old);
-  if (old === save.state) {
-    feedback = `Move up to ${reach(old)} clear squares along a rank or file.`;
-    updateHud();
-    return;
-  }
-  const s = save.state;
-  feedback =
-    s.health < old.health
-      ? 'Storm strike. Find shelter from the marked tiles.'
-      : s.rescued > old.rescued
-        ? 'A lantern is safe beyond the wall.'
-        : s.carrying && !old.carrying
-          ? missionFor(s.mission).objective === 'cache'
-            ? 'Heavy cargo aboard. One square per move; open the lock and reach the marked dock.'
-            : 'Lantern aboard. Reach either top corner.'
-          : s.relayIndex > old.relayIndex
-            ? `Relay ${s.relayIndex} active. ${briefing(s.mission)}`
-            : !old.doorOpen && s.doorOpen
-              ? 'Exit lock opened. The heavy cargo can now leave.'
-              : 'The storm shifts. Read the next strike.';
-  sound.tone(s.health < old.health ? 100 : s.rescued > old.rescued ? 660 : 330, 0.15);
-  if (s.status === 'win') {
-    save.medals[s.mission] = Math.max(save.medals[s.mission], medal(s));
-    save.unlocked = Math.max(save.unlocked, Math.min(missions.length - 1, s.mission + 1));
-  }
-  persist();
-  if (s.status === 'play') {
-    (game?.scene.getScene('board') as Board | undefined)?.paint();
-    updateHud();
-  } else render();
+function resultMarkup(s: State) {
+  const win = s.status === 'win',
+    final = s.mission === missions.length - 1;
+  return `<p class="eyebrow">${win ? (final ? 'THE COAST IS ALIGHT' : 'WATCH COMPLETE') : 'THE TIDE WON'}</p><div class="result-emblem">${icon(win ? 'lighthouse' : 'rook')}</div><h2>${win ? (final ? 'A light in<br>every harbour.' : 'Home before<br>the tide.') : 'So close<br>to shore.'}</h2><div class="result-stars">${win ? [1, 2, 3].map((n) => `<span class="${medal(s) >= n ? 'earned' : ''}">${icon('star')}</span>`).join('') : ''}</div>
+  <p class="result-detail">${win ? `${s.score} points · ${s.bestChain} best chain` : s.lanterns.length === 0 ? (legal(s, missionFor(s.mission).exit) && s.health > 0 ? 'Just one move from home.' : 'All lights aboard. The lighthouse was waiting.') : `${s.lanterns.length} ${s.lanterns.length === 1 ? 'light' : 'lights'} from home · ${s.health <= 0 ? 'hull lost' : 'out of moves'}`}</p>
+  ${win ? `<div class="bonus-receipt"><span>${remaining(s)} spare moves</span><b>+${remaining(s) * 50} pts included</b></div>` : ''}
+  ${win && !final ? button('next', `Next watch ${icon('arrow')}`, 'primary') : ''}${button('restart', win ? 'Sail this watch again' : `Retry watch ${pad(s.mission + 1)} ${icon('arrow')}`, win ? 'secondary' : 'primary')}${button('chart', win && final ? 'Explore your voyage' : 'Voyage chart', 'text-button')}`;
 }
-class Board extends Phaser.Scene {
-  private graphics!: Phaser.GameObjects.Graphics;
-  private labels: Phaser.GameObjects.Text[] = [];
-  constructor() {
-    super('board');
-  }
-  create() {
-    this.graphics = this.add.graphics();
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      const x = Math.floor((p.x - 20) / 64),
-        y = Math.floor((p.y - 20) / 64);
-      action((s) => move(s, { x, y }));
-    });
-    this.paint();
-  }
-  paint() {
-    if (!save.state) return;
-    const s = save.state,
-      g = this.graphics;
-    g.clear();
-    this.labels.forEach((l) => l.destroy());
-    this.labels = [];
-    g.fillStyle(0x0d1f4a).fillRect(0, 0, 360, 424);
-    for (let y = 0; y < 6; y++)
-      for (let x = 0; x < 5; x++) {
-        const px = 22 + x * 64,
-          py = 22 + y * 64,
-          isWall = walls(s.mission).some((w) => w.x === x && w.y === y),
-          isExit = exits.some((e) => e.x === x && e.y === y),
-          isDoor = !!missionFor(s.mission).door && same(missionFor(s.mission).door!, { x, y }),
-          hit = threats(s).some((t) => t.x === x && t.y === y);
-        g.fillStyle(isWall ? 0x14306a : (x + y) % 2 ? 0x2d70c9 : 0x3e91e6).fillRect(px, py, 58, 58);
-        if (isWall) {
-          g.lineStyle(2, 0x79c6ff).strokeRect(px + 8, py + 8, 42, 42);
-        }
-        if (isDoor) {
-          g.fillStyle(s.doorOpen ? 0x75e6b2 : 0xff4f45).fillRect(px + 20, py + 5, 18, 48);
-        }
-        if (missionFor(s.mission).switch && same(missionFor(s.mission).switch!, { x, y }))
-          g.fillStyle(0xffcc32).fillCircle(px + 29, py + 29, 10);
-        if (legal(s, { x, y }) && !isWall)
-          g.lineStyle(2, 0xffffff, 0.55).strokeRect(px + 2, py + 2, 54, 54);
-        if (isExit) {
-          g.lineStyle(3, 0xffcc32).strokeRect(px + 7, py + 7, 44, 44);
-          this.labels.push(
-            this.add.text(
-              px + 11,
-              py + 22,
-              missionFor(s.mission).objective === 'rescue' ||
-                same(missionFor(s.mission).exit, { x, y })
-                ? 'EXIT'
-                : '—',
-              {
-                fontFamily: 'monospace',
-                fontSize: 11,
-                color: '#ffffff',
-              },
-            ),
-          );
-        }
-        const relay = missionFor(s.mission).relays.findIndex((p) => same(p, { x, y }));
-        if (relay >= 0) {
-          g.fillStyle(relay < s.relayIndex ? 0x3ce2ae : 0x812fe0).fillCircle(px + 29, py + 29, 19);
-          this.labels.push(
-            this.add.text(px + 23, py + 17, String(relay + 1), {
-              fontFamily: 'Arial',
-              fontSize: 24,
-              fontStyle: 'bold',
-              color: '#ffffff',
-            }),
-          );
-        }
-        if (hit) {
-          g.lineStyle(2, 0xff3f4a, 0.85);
-          for (let k = 0; k < 5; k++)
-            g.lineBetween(px + 3 + k * 11, py + 55, px + 3, py + 55 - k * 11);
-          g.lineStyle(2, 0xff3f4a).strokeRect(px + 1, py + 1, 56, 56);
-        }
-      }
-    for (const l of s.lanterns) {
-      const x = 51 + l.x * 64,
-        y = 51 + l.y * 64;
-      g.fillStyle(0xffd64d, 0.2).fillCircle(x, y, 24);
-      g.fillStyle(0xffd64d).fillRoundedRect(x - 8, y - 11, 16, 23, 3);
-      g.lineStyle(2, 0xffffff).strokeCircle(x, y - 11, 7);
+function render() {
+  root.className = save.settings.reducedMotion ? 'reduced' : '';
+  pressed = null;
+  if (screen === 'chart') root.innerHTML = chartMarkup();
+  else if (screen === 'settings' || screen === 'credits') {
+    root.innerHTML = `<main class="shell sheet">${heading(screen === 'settings' ? 'FIELD SETTINGS' : 'THE MAKERS', 'back')}<div class="sheet-emblem">${icon('lighthouse')}</div><h1>${screen === 'settings' ? 'Quiet waters.' : 'Made for<br>small moments.'}</h1>${screen === 'settings' ? `<label>Harbour ambience<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Lantern bells<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-testid="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label>` : '<p>Rookwake · Small Worlds</p><p>Original coastal artwork, handcrafted rescue charts and synthesized lantern bells. Built with TypeScript and SVG.</p><p>Your voyage stays on this device. Play offline after the first visit.</p>'}${button('back', 'Return', 'primary')}</main>`;
+  } else {
+    root.innerHTML = playMarkup();
+    if (screen === 'pause')
+      overlay(
+        `<p class="eyebrow">SHELTER FROM THE STORM</p><h2>The coast<br>can wait.</h2>${button('resume', 'Resume rescue', 'primary')}${button('restart', 'Restart watch')}${button('settings', 'Field settings')}${button('chart', 'Voyage chart', 'text-button')}`,
+      );
+    else if (save.state.status !== 'play')
+      overlay(resultMarkup(save.state), `result ${save.state.status}`);
+    if (lastFrom && !save.settings.reducedMotion && save.state.status === 'play') {
+      const rook = root.querySelector<HTMLElement>('.rook-piece')!;
+      rook.animate(
+        [
+          {
+            transform: `translate(${(lastFrom.x - save.state.rook.x) * 100}%,${(lastFrom.y - save.state.rook.y) * 100}%) rotate(-5deg)`,
+          },
+          { transform: 'translate(0,0) rotate(0)' },
+        ],
+        { duration: 180, easing: 'cubic-bezier(.16,1,.3,1)' },
+      );
     }
-    const x = 51 + s.rook.x * 64,
-      y = 51 + s.rook.y * 64;
-    g.fillStyle(0xff513d).fillRect(x - 13, y - 11, 26, 25);
-    g.fillRect(x - 16, y + 14, 32, 5);
-    for (let k = 0; k < 3; k++) g.fillRect(x - 13 + k * 10, y - 18, 6, 10);
-    if (s.carrying) g.fillStyle(0xf6dfa4).fillCircle(x + 13, y - 13, 5);
+    lastFrom = null;
   }
+  bind();
+  const focus = root.querySelector<HTMLElement>('.dialog .primary');
+  focus?.focus({ preventScroll: true });
 }
-function miniMap(m: number) {
-  const p = missionFor(m);
-  return `<svg viewBox="0 0 400 190"><path d="M0 180L400 100V190H0Z" fill="#0a79d1"/>${Array.from(
-    { length: 30 },
-    (_, i) => {
-      const x = i % 5,
-        y = Math.floor(i / 5),
-        wall = p.walls.some((w) => same(w, { x, y }));
-      return `<path d="M${64 + x * 52 - y * 5} ${12 + y * 25}l45-7 7 22-45 7Z" fill="${wall ? '#10224e' : (x + y) % 2 ? '#3e91e6' : '#2d70c9'}"/>`;
-    },
-  ).join(
-    '',
-  )}${p.lanterns.map((l) => `<circle cx="${90 + l.x * 52 - l.y * 5}" cy="${20 + l.y * 25}" r="8" fill="#ffcf35"/>`).join('')}${p.relays.map((l, i) => `<text x="${82 + l.x * 52 - l.y * 5}" y="${28 + l.y * 25}" fill="#ffcf35" font-size="24" font-weight="900">${i + 1}</text>`).join('')}<path d="M137 132h25v30h-25zM133 127h8v12h-8zM145 127h8v12h-8zM157 127h8v12h-8z" fill="#ff513d"/></svg>`;
-}
-function header(label: string, control = '') {
-  return `<header><span class="wordmark">R / W</span><span class="micro">${label}</span>${control}</header>`;
-}
-function startMission(m = selected) {
-  save.state = start(m, loadout);
-  feedback = briefing(m);
-  screen = save.tutorial ? 'play' : 'tutorial';
+function startWatch(mission: number) {
+  save.state = start(mission);
+  selected = mission;
+  screen = 'play';
+  announcement = '';
+  lastFrom = null;
   sound.resume();
   persist();
   render();
 }
-function render() {
-  const previous = game;
-  game = null;
-  if (previous?.loop.raf) {
-    previous.destroy(true);
-    // A sleeping, started engine needs a frame to destroy itself. An engine
-    // still loading its default textures must finish booting first: waking it
-    // early can destroy its RAF before Phaser's deferred start callback runs.
-    if (previous.loop.started) previous.loop.wake();
+function act(next: State) {
+  const old = save.state;
+  const keyboardTile = document.activeElement?.hasAttribute('data-cell');
+  if (screen !== 'play' || old.status !== 'play' || next === old) return;
+  lastFrom = old.rook;
+  save.state = next;
+  announcement = `${next.rescued} lights aboard. ${remaining(next)} moves. ${next.health} hull.${next.chain > 1 ? ` Chain ${next.chain}.` : ''}`;
+  if (next.rescued > old.rescued) sound.combo(Math.max(1, next.chain));
+  else sound.tone(next.health < old.health ? 110 : 220, 0.09, 0.035);
+  if (next.status === 'win') {
+    save.medals[next.mission] = Math.max(save.medals[next.mission], medal(next));
+    save.unlocked = Math.max(save.unlocked, Math.min(missions.length - 1, next.mission + 1));
+    sound.tone(660, 0.25, 0.04);
   }
-  root.className = save.settings.reducedMotion ? 'reduced' : '';
-  if (screen === 'menu') {
-    sound.stop();
-    root.innerHTML = `<main class="shell cover">${header('ROOK COMMAND // COASTAL FRONT', '<button data-testid="settings" class="icon" aria-label="Settings">☷</button>')}<p class="micro kicker">TACTICAL RESCUE CAMPAIGN</p><h1>Rook<br><span>wake.</span></h1><div class="briefing-map" aria-hidden="true">${miniMap(selected)}</div><p class="tagline">Move your rook to rescue lanterns and cargo, then reach the exit. Every move brings the storm closer.</p><section class="mission-select"><span class="micro">${missionFor(selected).district.toUpperCase()} · OP ${String(selected + 1).padStart(2, '0')} / ${missions.length}</span><h2>${names[selected]}</h2><p class="mission-brief">${briefing(selected)}</p><div class="loadouts"><button data-loadout="flare" class="${loadout === 'flare' ? 'active' : ''}">GUARD <small>2-square move · 2 shields</small></button><button data-loadout="scout" class="${loadout === 'scout' ? 'active' : ''}">SCOUT <small>3-square move · 1 shield</small></button></div><div class="missions">${names.map((_, i) => `<button data-mission="${i}" class="${i === selected ? 'chosen' : ''}" ${i > save.unlocked ? 'disabled' : ''} aria-label="Mission ${i + 1}">${String(i + 1).padStart(2, '0')}</button>`).join('')}</div><button data-testid="new-game" class="primary">Start rescue mission</button>${save.state?.status === 'play' ? '<button data-testid="continue" class="secondary">Continue operation</button>' : ''}<div class="links"><span class="micro">${save.medals.reduce((a, b) => a + b, 0)} / ${missions.length * 3} stars</span><button data-testid="credits">Command dossier</button></div></section></main>`;
-  } else if (screen === 'settings' || screen === 'credits') {
-    root.innerHTML = `<main class="shell sheet">${header(screen === 'settings' ? 'FIELD SETTINGS' : 'SERVICE RECORD')}<h1>${screen === 'settings' ? 'Set the<br>signal.' : 'No one<br>left behind.'}</h1>${screen === 'settings' ? `<label>Storm chant<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Signal bells<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label><p>Every threat is visible before it strikes. Move at your own pace. The storm advances only when you act.</p>` : '<p>An original tactical rescue game from Ten Small Worlds. Thirty tactical operations across three districts, original geometric art and synthesized signal bells. Rendered with Phaser.</p>'}<button data-testid="back" class="primary">Return</button></main>`;
-  } else {
-    const s = save.state!;
-    root.innerHTML = `<main class="shell play">${header(`${missionFor(s.mission).district.toUpperCase()} · OP ${s.mission + 1}/${missions.length}`, '<button data-testid="pause" class="icon" aria-label="Pause">Ⅱ</button>')}<h2>${names[s.mission]}</h2><p class="mission-brief">${briefing(s.mission)}</p><div class="readouts"><span id="rescue"></span><span id="health"></span><span id="turn"></span></div><div id="phaser" data-testid="game-board" aria-label="Tactical command board; tap a clear square in line with your rook"></div><p id="feedback" role="status"></p><div class="controls"><button data-action="wait">Hold position</button><button data-action="flare">Signal shield <b>${s.flares}</b></button></div><p class="micro legend">GOLD = SIGNAL · YELLOW = SWITCH · RED = LOCKED DOOR<br>RED HATCHING = NEXT STRIKE · ${save.state!.loadout.toUpperCase()} · MOVE UP TO ${reach(save.state!)}</p></main>`;
-    game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: 'phaser',
-      width: 360,
-      height: 424,
-      backgroundColor: '#0d1f4a',
-      audio: { noAudio: true },
-      banner: false,
-      scene: Board,
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-      fps: { target: 30, forceSetTimeOut: true },
-    });
-    updateHud();
-    if (screen === 'tutorial')
-      overlay(
-        `<p class="micro">RESCUE BRIEFING</p><h2>Read the storm.<br>Move the rook.</h2><p>Tap a tile up to two squares away in a straight line. Land on a gold lantern to carry it, then reach either top corner to evacuate.</p><p>Orange hatching shows the next storm strike. Every move or wait advances the storm. A shield flare protects you while you wait.</p><button data-action="lesson" class="secondary">Move the practice rook →</button><button data-testid="tutorial-start" class="primary" disabled>Try a straight move first</button>`,
-      );
-    if (screen === 'pause')
-      overlay(
-        `<p class="micro">WATCH SUSPENDED</p><h2>Take shelter.</h2><button data-testid="resume" class="primary">Resume the watch</button><button data-testid="restart" class="secondary">Restart this rescue</button><button data-testid="settings" class="secondary">Field settings</button><button data-action="menu" class="text">Return to base</button>`,
-      );
-    if (screen === 'play' && s.status !== 'play')
-      overlay(
-        `<p class="micro">${s.status === 'win' ? 'OPERATION COMPLETE' : 'RESCUE INTERRUPTED'}</p><h2>${s.status === 'win' ? 'No one<br>left behind.' : 'The sea<br>takes the wall.'}</h2><div class="medals">${s.status === 'win' ? '✦ '.repeat(medal(s)) : '≈'}</div><p>${s.rescued} rescued · ${s.turn} actions · ${s.health} hull<br>${s.mission === missions.length - 1 && s.status === 'win' ? 'All thirty operations are complete.' : s.status === 'loss' ? 'Avoid marked strikes and use the short clear lines.' : 'Your next watch is ready.'}</p>${s.status === 'win' && s.mission < missions.length - 1 ? '<button data-action="next" class="primary">Next watch</button>' : ''}<button data-testid="restart" class="secondary">Try this rescue again</button><button data-action="menu" class="text">Return to base</button>`,
-      );
-    if (screen !== 'play' || s.status !== 'play') {
-      const restingGame = game;
-      const sleep = () => {
-        restingGame.loop.sleep();
-        restingGame.canvas.dataset.suspended = 'true';
-      };
-      restingGame.events.once(Phaser.Core.Events.POST_RENDER, sleep);
-      restingGame.events.on(Phaser.Core.Events.RESUME, sleep);
-    }
+  if (next.status !== 'play') sound.stopMusic();
+  persist();
+  render();
+  if (keyboardTile && next.status === 'play')
+    root
+      .querySelector<HTMLButtonElement>(`[data-cell="${next.rook.x},${next.rook.y}"]`)
+      ?.focus({ preventScroll: true });
+}
+function clearPreview() {
+  root
+    .querySelectorAll('.pressed,.preview-target,.route-tile')
+    .forEach((el) => el.classList.remove('pressed', 'preview-target', 'route-tile'));
+  root.querySelector('#route')?.removeAttribute('d');
+  const ghost = root.querySelector<HTMLElement>('.ghost-piece');
+  if (ghost) ghost.hidden = true;
+  const panel = root.querySelector('#preview');
+  if (panel) panel.innerHTML = feedback(save.state);
+}
+function showPreview(p: Pos | null) {
+  clearPreview();
+  if (!p) return;
+  const s = save.state,
+    target = root.querySelector<HTMLElement>(`[data-cell="${p.x},${p.y}"]`);
+  target?.classList.add('pressed');
+  const plan = preview(s, p);
+  if (!plan.legal) {
+    if (!same(s.rook, p))
+      root.querySelector('#preview')!.innerHTML = '<span>Choose a clear, straight line</span>';
+    return;
   }
-  bind();
-  window.scrollTo(0, 0);
-}
-function updateHud() {
-  const s = save.state;
-  if (!s) return;
-  const el = (id: string) => document.getElementById(id);
-  if (el('rescue'))
-    el('rescue')!.innerHTML =
-      missionFor(s.mission).objective === 'relay'
-        ? `<b>${s.relayIndex}/3</b> relays`
-        : `<b>${s.rescued}/${missionFor(s.mission).lanterns.length}</b> ${missionFor(s.mission).objective === 'cache' ? 'cargo' : 'rescued'}`;
-  if (el('health')) el('health')!.innerHTML = `<b>${s.health}</b> hull`;
-  if (el('turn')) el('turn')!.innerHTML = `<b>${limit(s.mission) - s.turn}</b> actions`;
-  if (el('feedback')) el('feedback')!.textContent = feedback;
-}
-function overlay(html: string) {
-  root.insertAdjacentHTML(
-    'beforeend',
-    `<div class="veil"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`,
+  target?.classList.add('preview-target');
+  for (const cell of plan.path)
+    root.querySelector(`[data-cell="${cell.x},${cell.y}"]`)?.classList.add('route-tile');
+  const route = root.querySelector('#route')!;
+  route.setAttribute(
+    'd',
+    `M${s.rook.x * 100 + 50} ${s.rook.y * 100 + 50}L${p.x * 100 + 50} ${p.y * 100 + 50}`,
   );
+  route.setAttribute('class', plan.danger ? 'risky' : 'safe');
+  const ghost = root.querySelector<HTMLElement>('.ghost-piece')!;
+  ghost.hidden = false;
+  ghost.style.left = `${p.x * 20}%`;
+  ghost.style.top = `${(p.y * 100) / 6}%`;
+  root.querySelector('#preview')!.innerHTML =
+    `${icon(plan.danger ? (s.ward ? 'shield' : 'heart') : plan.pickup ? 'lantern' : plan.win ? 'lighthouse' : 'arrow')}<strong>${plan.danger ? (s.ward ? 'Ward absorbs strike' : 'Storm · −1 hull') : plan.pickup ? `Chain ×${plan.chain} · +${plan.gain}` : plan.win ? 'Bring the lights home' : 'Clear passage'}</strong>${plan.pickup && plan.chain >= 3 && s.chain < 3 ? '<span>+1 move + ward</span>' : ''}`;
+}
+function positionAt(e: PointerEvent): Pos | null {
+  const tile = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell]');
+  if (!tile) return null;
+  const [x, y] = tile.dataset.cell!.split(',').map(Number);
+  return { x, y };
 }
 function bind() {
-  root.querySelectorAll<HTMLButtonElement>('[data-loadout]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        loadout = b.dataset.loadout as State['loadout'];
+  root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
+    const a = b.dataset.action!;
+    if (b.classList.contains('icon-button'))
+      b.setAttribute(
+        'aria-label',
+        a === 'sound'
+          ? save.settings.sfx
+            ? 'Mute sound'
+            : 'Enable sound'
+          : a === 'back'
+            ? 'Return'
+            : 'Pause',
+      );
+    b.onclick = () => {
+      sound.unlock();
+      if (a === 'new-game') startWatch(selected);
+      else if (a === 'restart') startWatch(save.state.mission);
+      else if (a === 'next') startWatch(Math.min(missions.length - 1, save.state.mission + 1));
+      else if (a === 'wait') act(endTurn(save.state));
+      else if (a === 'pause') {
+        screen = 'pause';
+        sound.stop();
+        persist();
         render();
-      }),
-  );
+      } else if (a === 'resume' || a === 'continue') {
+        screen = 'play';
+        sound.resume();
+        render();
+      } else if (a === 'chart') {
+        screen = 'chart';
+        selected = Math.min(
+          save.unlocked,
+          save.state.mission + Number(save.state.status === 'win'),
+        );
+        sound.stop();
+        render();
+      } else if (a === 'settings' || a === 'credits') {
+        back = screen;
+        screen = a;
+        sound.stop();
+        render();
+      } else if (a === 'back') {
+        screen = screen === 'chart' ? 'play' : back;
+        render();
+      } else if (a === 'sound') {
+        save.settings.sfx = !save.settings.sfx;
+        persist();
+        render();
+      }
+    };
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(
     (b) =>
       (b.onclick = () => {
@@ -337,75 +285,109 @@ function bind() {
         render();
       }),
   );
-  root.querySelectorAll<HTMLButtonElement>('button[data-testid],button[data-action]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        sound.unlock();
-        const a = b.dataset.testid ?? b.dataset.action;
-        if (a === 'new-game') startMission();
-        else if (a === 'continue') {
-          screen = 'play';
-          sound.resume();
-          render();
-        } else if (a === 'settings') {
-          back = screen === 'pause' ? 'pause' : 'menu';
-          screen = 'settings';
-          sound.stop();
-          render();
-        } else if (a === 'credits') {
-          screen = 'credits';
-          render();
-        } else if (a === 'back') {
-          screen = back;
-          render();
-        } else if (a === 'pause') {
-          screen = 'pause';
-          sound.stop();
-          persist();
-          render();
-        } else if (a === 'resume') {
-          screen = 'play';
-          sound.resume();
-          render();
-        } else if (a === 'restart') startMission(save.state!.mission);
-        else if (a === 'menu') {
-          screen = 'menu';
-          render();
-        } else if (a === 'lesson') {
-          b.textContent = 'Rook moved. The marked storm advances after your action.';
-          const next = root.querySelector<HTMLButtonElement>('[data-testid=tutorial-start]')!;
-          next.disabled = false;
-          next.textContent = 'Begin the watch';
-          sound.tone(330);
-        } else if (a === 'tutorial-start') {
-          save.tutorial = true;
-          screen = 'play';
-          persist();
-          render();
-        } else if (a === 'next') {
-          selected = Math.min(missions.length - 1, save.state!.mission + 1);
-          startMission(selected);
-        } else if (a === 'wait') action(endTurn);
-        else if (a === 'flare') {
-          action(flare);
-          const count = root.querySelector('[data-action="flare"] b');
-          if (count) count.textContent = String(save.state!.flares);
-        }
-      }),
-  );
   root.querySelectorAll<HTMLInputElement>('input').forEach(
     (el) =>
       (el.onchange = () => {
-        save.settings[(el.dataset.testid ?? el.dataset.setting) as keyof AudioSettings] =
-          el.checked;
+        save.settings[el.dataset.testid as keyof AudioSettings] = el.checked;
         sound.settings = save.settings;
         persist();
+        root.className = save.settings.reducedMotion ? 'reduced' : '';
       }),
   );
+  const chart = root.querySelector<HTMLElement>('.board');
+  if (!chart || screen !== 'play' || save.state.status !== 'play') return;
+  chart.onpointerdown = (e) => {
+    if (pressed || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    const p = positionAt(e);
+    if (!p) return;
+    pressed = { id: e.pointerId, target: p, source: chart };
+    chart.setPointerCapture(e.pointerId);
+    showPreview(p);
+    sound.tap();
+    if (same(p, save.state.rook)) root.querySelector('.rook-piece')?.classList.add('pressed');
+  };
+  chart.onpointermove = (e) => {
+    if (!pressed || pressed.id !== e.pointerId) return;
+    pressed.target = positionAt(e);
+    showPreview(pressed.target);
+  };
+  chart.onpointerup = (e) => {
+    if (!pressed || pressed.id !== e.pointerId) return;
+    const p = positionAt(e);
+    pressed = null;
+    clearPreview();
+    if (p) act(move(save.state, p));
+  };
+  chart.onpointercancel = chart.onlostpointercapture = () => {
+    pressed = null;
+    clearPreview();
+  };
+  chart.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach((tile) => {
+    tile.onclick = (e) => {
+      if (e.detail !== 0) return;
+      sound.unlock();
+      save.touched = true;
+      const [x, y] = tile.dataset.cell!.split(',').map(Number);
+      act(move(save.state, { x, y }));
+    };
+    tile.onfocus = () => {
+      if (!pressed) {
+        const [x, y] = tile.dataset.cell!.split(',').map(Number);
+        showPreview({ x, y });
+      }
+    };
+    tile.onblur = () => {
+      if (!pressed) clearPreview();
+    };
+  });
 }
+// Audio starts in the trusted pointer event, before any click handler or animation.
+document.addEventListener(
+  'pointerdown',
+  () => {
+    sound.unlock();
+    if (screen === 'play' && save.state.status === 'play') sound.start();
+    root
+      .querySelectorAll('.ghost-gesture,.hint-target')
+      .forEach((el) =>
+        el.classList.contains('ghost-gesture') ? el.remove() : el.classList.remove('hint-target'),
+      );
+    if (screen === 'play' && !save.touched) {
+      save.touched = true;
+      persist();
+    }
+  },
+  { capture: true },
+);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (screen === 'play' && save.state.status === 'play') {
+      screen = 'pause';
+      sound.stop();
+      persist();
+    } else if (screen === 'pause') {
+      screen = 'play';
+      sound.resume();
+    }
+    render();
+  }
+  if (e.key === 'Tab' && root.querySelector('.dialog')) {
+    const controls = [...root.querySelectorAll<HTMLButtonElement>('.dialog button')],
+      first = controls[0],
+      last = controls.at(-1);
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first?.focus();
+    }
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (screen === 'play' || screen === 'tutorial') screen = 'pause';
+    if (screen === 'play' && save.state.status === 'play') screen = 'pause';
     sound.stop();
     persist();
     render();
@@ -413,12 +395,14 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => {
   sound.stop();
-  if (game?.loop.raf) game.loop.sleep();
   persist();
 });
-window.addEventListener('beforeunload', () => {
-  game?.destroy(true);
-  sound.dispose();
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    screen = 'pause';
+    render();
+  }
 });
+window.addEventListener('beforeunload', () => sound.dispose());
 registerPWA();
 render();

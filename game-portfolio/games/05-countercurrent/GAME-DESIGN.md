@@ -1,29 +1,31 @@
 # Countercurrent — game design
 
-## Intended experience
+## The heat
 
-3D precision river racing. 25–100 seconds per race is the target session length, subject to player testing. Steer a hydrofoil through gates, moving barges/buoys/breakers, banks and rocks. Following the pale current seam builds speed. Slalom and fork heats require 70% of gates; forks also require 50% fast-lane commitments. Rapids require 55% while retaining at least two hull bars, keeping moving-water lines readable on touch without making passive centre steering viable.
+Countercurrent is a portrait river racer about reading a moving line under pressure. Each heat is a short, authored course: hold the foil on the pale current seam, steer through gates, avoid banks and obstacles, and reach the finish before the countdown runs out.
 
-## Scope and progression
+There are 18 heats across slalom, fork, and rapids grammars. They contain 8–13 gates, rocks, and moving barges, buoys, or breakers. A heat demands 82% of slalom/fork gates or 70% of rapids gates. Fork heats also require fast-lane clears; rapids require two hull bars at the finish. The campaign unlocks in order and awards medals, best times, and best scores locally. The daily current is a deterministic seed, not an endless mode.
 
-18 authored parameter sets: six slalom, six fork, and six rapids heats, with 8–16 gates plus moving hazards. Three hulls trade seam acceleration, steering response and armor. Daily current deterministically remixes real route/obstacle motion.
+## Chain and surge
 
-Unlock courses in order, earn medals for clean complete-gate runs and speed, record personal best times. Daily seed offsets gates without altering the course list.
+Every clean gate extends a chain. Centre-perfect gates earn more points and charge; a fast fork line adds both charge and speed. A missed gate or hull strike ends the chain and drains charge. Charged runs can hold **Surge**: the foil accelerates but has a tighter bank margin and drains its charge. This makes a clean early line valuable later, especially on the tighter upper reaches.
 
-## Touch flow
+Surge acceleration is time-scaled both on and off the current seam. Fork lanes have separate physical bounds, with a visible gap between their posts. A qualifying crossing exactly on the deadline counts; a late crossing reports an expired clock rather than an invented distance shortfall.
 
-Drag in the rudder zone or hold port/starboard buttons. Pointer cancellation releases steering. No acceleration button is needed. Menu → interactive introduction → play → result/retry or next stage. Pause offers resume and restart; settings and credits are reachable independently. Continue restores a valid local run.
+The fixed-step rules are independent of rendering. `Race` v4 records position, hull, gate state, fast-line count, chain, best chain, score, charge, surge state, and the most recent event. `step(race, input, dt, wantsSurge)` owns current, steering, collision, gate scoring, qualification, deadline, and finish resolution. It is deterministic for a seed and bounded by `validRace` before persistence.
 
-## Systems and decisions
+## First touch
 
-Three.js perspective makes approaching gates readable. Fixed-step independent rules drive velocity, seam acceleration, collisions and time; renderer state is disposable.
+There is no tutorial dialog. A heat opens at a still launch line: the next gate pulses in the illustrated river, the rudder carries a fading drag gesture, and the first press on the rudder launches the foil. Pausing or reloading an untouched heat preserves this opening. While held, the river draws a four-second steering forecast using the same fixed-step rules as live play. It ends at the next gate or impact: a diamond predicts a clear, a cross predicts danger, and a circle marks an unfinished forecast. The helm immediately lifts 1.06× and tilts toward the finger; its grip remains inside the track. A second finger can hold Surge once charge is available.
 
-Current v3 profile; incompatible older profiles reset explicitly because course indices and active-race semantics changed. Race bounds, counters and course records are checked on load.
+Fork gates show their narrow vermilion fast lane beside a wider pale safe lane. The HUD exposes the fast-line target. Rapids replace that route target with a visible “keep 2 hull” condition. The countdown, required gate total, hull bars, chain, score, charge, and finish distance stay visible during play.
 
-## Acceptance evidence
+## Presentation and platform
 
-The unit suite compares passive center-line steering against an adapted gate-reading route policy on all 18 courses; the passive policy loses every course under multiple grammar-specific qualification failures, while the adapted policy wins each one. Browser playthroughs use the actual rudder UI to complete an early slalom, middle fork and late rapids course. This is simulation and browser evidence, not a claim that the game is inherently fun. Real-device control feel and long-session replayability still need human testing. Shared requirements are verified separately in [TEST-REPORT.md](TEST-REPORT.md).
+The primary renderer is a custom Canvas illustration: dark green cut banks, chalk current seams, pale gate posts, and a vermilion foil. It is deliberately a complete renderer rather than a WebGL fallback. Gate and hull sounds are synthesized locally; each chained gate rises by a semitone. Reduced motion is respected.
 
-## Deliberate boundaries
+The PWA supports portrait standalone display, safe-area insets, local save data, and a content-hashed offline service worker. v3 saves migrate earned unlocks, medals, best times, audio preferences, and run count into v4; an incompatible active race is intentionally discarded. There is no account, cloud save, analytics, advertising, multiplayer, or purchase system.
 
-This is a complete local single-player scope. No accounts, purchases, ads, multiplayer, server state or cloud synchronization. Additional content should preserve the current rules and remain independently deployable.
+## Evidence and boundaries
+
+The model suite verifies that passive centre steering loses every heat while a route-reading, surge-aware policy can clear the campaign. A 108-run sweep across Drifter and Bulwark, seeds 0/42/20261203, and all 18 heats cleared every run, with held steering and Surge decisions refreshed every 200 ms. This is a heuristic model policy, not a human playability study. Browser evidence, screenshots, and remaining verification status live in [TEST-REPORT.md](TEST-REPORT.md).

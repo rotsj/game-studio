@@ -18,32 +18,38 @@ export type Garden = {
   time: number;
   kills: number;
   bonus: number;
+  /** Runtime combat telemetry. Optional so version-3 saves remain loadable. */
+  score?: number;
+  chain?: number;
+  bestChain?: number;
+  risk?: boolean;
+  waveBonus?: number;
 };
 export type Route = 'meadow' | 'switchback' | 'crosswind' | 'split';
 export const gardens = Array.from(
   { length: 20 },
   (_, i) =>
     [
-      'Sunspill Lawn',
-      'Cyan Canal',
-      'Orchid Bend',
-      'Goldroot Steps',
-      'Mango Crossing',
+      'Moonpetal Verge',
+      'Nightglass Canal',
+      'Orchid Afterdark',
+      'Lanternroot Steps',
+      'Mothmilk Crossing',
       'Prism Orchard',
-      'Vine Maze',
-      'Skyglass Run',
+      'Thornshade Maze',
+      'Starfall Run',
       'Petal Battery',
-      'Clover Gate',
-      'Coral Loop',
-      'Lemon Lookout',
-      'Moss Circuit',
-      'Aqua Terrace',
+      'Clover Eclipse',
+      'Nocturne Loop',
+      'Lunar Bell Lookout',
+      'Mosslight Circuit',
+      'Dewpool Terrace',
       'Firefly Fork',
-      'Rainbow Verge',
-      'Moonlit Track',
-      'Bloomworks',
-      'Starfruit Wall',
-      'The Grand Greenhouse',
+      'Silverwing Verge',
+      'Moonvine Track',
+      'Bloomshade Works',
+      'Nightfruit Wall',
+      'The Grand Conservatory',
     ][i],
 );
 export const routeFor = (garden: number): Route =>
@@ -77,6 +83,38 @@ export const initial = (garden = 0): Garden => ({
   time: 0,
   kills: 0,
   bonus: 0,
+  score: 0,
+  chain: 0,
+  bestChain: 0,
+  risk: false,
+  waveBonus: 0,
+});
+/** The garden family forecasts the enemy pressure used by `release`. */
+export const modifierFor = (garden: number) =>
+  ['first light', 'armored brood', 'shade wings', 'rapid flutter', 'heavy chrysalis'][
+    Math.min(4, Math.floor(garden / 4))
+  ];
+export const totalMoths = (g: Pick<Garden, 'garden' | 'wave'>, risk = false) =>
+  6 + g.wave * 2 + Math.floor(g.garden / 2) + (risk ? 3 + Math.floor(g.wave / 2) : 0);
+/** The displayed score multiplier, capped so a long wave cannot run away. */
+export const multiplierFor = (chain: number) => Math.min(6, 1 + Math.floor(Math.max(0, chain) / 4));
+/**
+ * Bonus added to the 4-light between-wave grant: base 1, +3 for a risk wave, +1 per five-chain,
+ * +1 for 8+ glass, and +1 per 3 unspent sun (maximum 4). This makes saving light
+ * valuable, but caps hoarding and leaves upgrades as the stronger immediate defense.
+ */
+export const waveBonusFor = (g: Pick<Garden, 'risk' | 'bestChain' | 'health' | 'energy'>) =>
+  1 +
+  (g.risk ? 3 : 0) +
+  Math.floor((g.bestChain ?? 0) / 5) +
+  (g.health >= 8 ? 1 : 0) +
+  Math.min(4, Math.floor(g.energy / 3));
+const telemetry = (g: Garden) => ({
+  score: g.score ?? 0,
+  chain: g.chain ?? 0,
+  bestChain: g.bestChain ?? 0,
+  risk: g.risk ?? false,
+  waveBonus: g.waveBonus ?? 0,
 });
 export const position = (slot: number) => ({
   x: (slot % 4) + 0.5,
@@ -146,9 +184,9 @@ export function sell(g: Garden, slot: number): Garden {
       }
     : g;
 }
-export function release(g: Garden): Garden {
+export function release(g: Garden, risk = false): Garden {
   if (!g.lamps.length || g.status !== 'build') return g;
-  const n = 6 + g.wave * 2 + Math.floor(g.garden / 2);
+  const n = totalMoths(g, risk);
   const moths = Array.from({ length: n }, (_, i) => {
     const k = i + g.wave * 2,
       theme = Math.floor(g.garden / 4);
@@ -178,13 +216,17 @@ export function release(g: Garden): Garden {
       kind,
     };
   });
-  return { ...g, status: 'wave', moths, time: 0 };
+  return { ...g, ...telemetry(g), status: 'wave', moths, time: 0, risk, chain: 0, waveBonus: 0 };
 }
 export function tick(g: Garden, dt = 0.05): Garden {
   if (g.status !== 'wave') return g;
   dt = Math.min(0.1, Math.max(0, dt));
+  const meta = telemetry(g);
   let health = g.health,
-    kills = g.kills;
+    kills = g.kills,
+    chain = meta.chain,
+    score = meta.score,
+    bestChain = meta.bestChain;
   const moths = g.moths.flatMap((m) => {
     let x = m.x,
       y = m.y,
@@ -224,20 +266,40 @@ export function tick(g: Garden, dt = 0.05): Garden {
     y += speed * dt;
     if (hp <= 0) {
       kills++;
+      // Mixed light creates a resonance bonus: moon control + either damage lamp.
+      const near = g.lamps.filter((l) => {
+        const p = position(l.slot);
+        return Math.hypot(p.x - x, p.y - y) < 2;
+      });
+      const resonant = near.some((l) => l.kind === 'moon') && near.some((l) => l.kind !== 'moon');
+      chain += resonant ? 2 : 1;
+      bestChain = Math.max(bestChain, chain);
+      score += (10 + (resonant ? 8 : 0)) * multiplierFor(chain) * (meta.risk ? 2 : 1);
       return [];
     }
     if (y >= 5) {
       health--;
+      chain = 0;
       return [];
     }
     return [{ ...m, x, y, hp }];
   });
-  if (health <= 0) return { ...g, health: 0, moths, kills, status: 'loss' };
-  if (!moths.length)
+  if (health <= 0)
+    return { ...g, health: 0, moths, kills, chain, bestChain, score, status: 'loss' };
+  if (!moths.length) {
+    const waveBonus = waveBonusFor({ ...g, ...meta, health, bestChain });
+    const cleared = { ...g, health, moths, kills, chain, bestChain, score, waveBonus };
     return g.wave + 1 >= waves(g)
-      ? { ...g, health, moths, kills, bonus: health >= 8 ? 1 : 0, status: 'win' }
-      : { ...g, health, wave: g.wave + 1, energy: g.energy + 5, moths, kills, status: 'build' };
-  return { ...g, health, moths, kills, time: g.time + dt };
+      ? { ...cleared, bonus: health >= 8 ? 1 : 0, status: 'win' }
+      : {
+          ...cleared,
+          wave: g.wave + 1,
+          energy: g.energy + 4 + waveBonus,
+          status: 'build',
+          risk: false,
+        };
+  }
+  return { ...g, health, moths, kills, chain, bestChain, score, time: g.time + dt };
 }
 export const medal = (g: Garden) =>
   g.status !== 'win' ? 0 : g.health === 10 && g.bonus ? 3 : g.health >= 6 ? 2 : 1;
@@ -255,11 +317,19 @@ export function validGarden(v: unknown): v is Garden {
     ) &&
     g.health <= 10 &&
     g.wave < waves(g) &&
+    ['score', 'chain', 'bestChain', 'waveBonus'].every(
+      (k) =>
+        g[k as keyof Garden] === undefined ||
+        (Number.isFinite(g[k as keyof Garden]) && Number(g[k as keyof Garden]) >= 0),
+    ) &&
+    (g.risk === undefined || typeof g.risk === 'boolean') &&
     Array.isArray(g.lamps) &&
     g.lamps.length <= 16 &&
-    new Set(g.lamps.map((l) => l.slot)).size === g.lamps.length &&
+    new Set(g.lamps.map((l) => l?.slot)).size === g.lamps.length &&
     g.lamps.every(
       (l) =>
+        !!l &&
+        typeof l === 'object' &&
         Number.isInteger(l.slot) &&
         l.slot >= 0 &&
         l.slot < 16 &&
@@ -278,6 +348,8 @@ export function validGarden(v: unknown): v is Garden {
     g.moths.length <= 40 &&
     g.moths.every(
       (m) =>
+        !!m &&
+        typeof m === 'object' &&
         Number.isFinite(m.x) &&
         m.x >= 0 &&
         m.x <= 4 &&

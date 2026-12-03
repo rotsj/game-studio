@@ -80,8 +80,7 @@ test('old settings and seals survive the new chapter migration', async ({ page }
   );
   await page.goto('/');
   await page.getByTestId('new-game').tap();
-  await page.locator('[data-action=lesson]').tap();
-  await page.getByTestId('tutorial-start').tap();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('foldgarden-save')!));
   expect(saved.version).toBe(3);
   expect(saved.medals.slice(0, 3)).toEqual([3, 2, 1]);

@@ -251,7 +251,7 @@ export const cards: Card[] = [
   },
 ];
 export type Run = {
-  version: 4;
+  version: 5;
   seed: number;
   rng: number;
   style: number;
@@ -268,6 +268,20 @@ export type Run = {
   league: number;
   specimens: number;
   turn: number;
+  /** The three page families played since the last Bloom. A repeat breaks the weave. */
+  chain: Card['kind'][];
+  blooms: number;
+  turnBlooms: number;
+  score: number;
+  lastBloom: boolean;
+  /** Light left over when an encounter was sealed. */
+  lastBonus: number;
+  maxFoe: number;
+  /** The score and Bloom total at this encounter's entry; retries cannot farm either. */
+  checkpointScore: number;
+  checkpointBlooms: number;
+  /** RNG state before this page was dealt, so retry recreates its exact hand. */
+  checkpointRng: number;
   route: 'shelter' | 'ridge';
   hand: string[];
   deck: string[];
@@ -301,15 +315,36 @@ function draw(r: Run, n: number) {
   }
 }
 const note = (r: Run, text: string) => ({ ...r, log: [text, ...r.log].slice(0, 4) });
+const openingCards = (style: number) =>
+  style === 2 ? ['fern', 'bracken', 'ash'] : ['fern', 'briar', 'elm'];
+function dealEncounter(r: Run) {
+  r.hand = [];
+  r.deck = [];
+  r.discard = [];
+  r.resting = [];
+  if (r.encounter === 0) {
+    r.hand = openingCards(r.style);
+    const remaining = [...r.collection];
+    for (const id of r.hand) {
+      const index = remaining.indexOf(id);
+      if (index >= 0) remaining.splice(index, 1);
+    }
+    r.deck = shuffle(r, remaining);
+    draw(r, 2);
+    return;
+  }
+  r.deck = shuffle(r, r.collection);
+  draw(r, 5);
+}
 export function fresh(seed = 83491, style = 0): Run {
   const collection =
     style === 0
       ? ['briar', 'briar', 'rose', 'comet', 'moss', 'fern', 'elm', 'rowan'] // Thornwright: direct damage
       : style === 1
-        ? ['fern', 'larch', 'wren', 'cairn', 'root', 'foxglove', 'elm', 'juniper'] // Wayfarer: escape and guard
-        : ['moss', 'moss', 'bloom', 'ash', 'amber', 'willow', 'thyme', 'bracken']; // Herbalist: sustain/status
+        ? ['fern', 'briar', 'wren', 'cairn', 'root', 'foxglove', 'elm', 'juniper'] // Wayfarer: escape and guard
+        : ['fern', 'bracken', 'moss', 'bloom', 'ash', 'amber', 'willow', 'thyme']; // Herbalist: sustain/status
   const r: Run = {
-    version: 4,
+    version: 5,
     seed,
     rng: seed,
     style,
@@ -319,13 +354,23 @@ export function fresh(seed = 83491, style = 0): Run {
     spirit: 32,
     energy: 3,
     guard: 0,
-    foe: 14 + (seed % 2),
+    foe: 19 + (seed % 2),
     poison: 0,
     weak: 0,
     thorns: 0,
     league: 0,
     specimens: 0,
     turn: 1,
+    chain: [],
+    blooms: 0,
+    turnBlooms: 0,
+    score: 0,
+    lastBloom: false,
+    lastBonus: 0,
+    maxFoe: 19 + (seed % 2),
+    checkpointScore: 0,
+    checkpointBlooms: 0,
+    checkpointRng: seed,
     route: 'shelter',
     hand: [],
     deck: [],
@@ -335,12 +380,21 @@ export function fresh(seed = 83491, style = 0): Run {
     offered: [],
     log: ['The atlas opens in a breathing forest.'],
   };
-  r.deck = shuffle(r, collection);
-  draw(r, 5);
+  // Every opening shows the three page families: the tutorial is the first hand, not prose.
+  dealEncounter(r);
   return r;
 }
+export const turnLimit = (r: Run) => (boss(r) ? 6 : r.encounter === 0 ? 4 : 5);
 export const intent = (r: Run) =>
-  Math.max(0, 3 + r.biome * 2 + encounterIntent(r) + (r.route === 'ridge' ? 1 : 0) - r.weak);
+  Math.max(
+    0,
+    2 +
+      r.biome * 2 +
+      encounterIntent(r) +
+      Math.max(0, r.turn - 3) +
+      (r.route === 'ridge' ? 1 : 0) -
+      r.weak,
+  );
 export const encounterType = (r: Run) => (r.seed + r.encounter * 7) % 12;
 const encounterIntent = (r: Run) => {
   if (boss(r)) {
@@ -382,10 +436,10 @@ export const bossPattern = (r: Run) =>
 export const enemyRule = (r: Run) =>
   boss(r)
     ? [
-        'ROOT ARMOR: direct strikes are halved until you have 4 guard. A heavy blow arrives every third turn.',
-        'GLASS MIRROR: direct strikes reflect 2 spirit damage unless you weaken the stag. Guard absorbs the reflection.',
-        'THORN CHOIR: immune to poison; every third turn brings a heavy chorus. Thorns and guard can answer it.',
-        'NIGHT HERON: direct strikes miss until you travel 3 leagues this turn. It resets its distance each turn.',
+        'ROOT ARMOR · hold 4 guard before striking.',
+        'GLASS MIRROR · weaken it before a big strike.',
+        'THORN CHOIR · poison fails; answer with thorns.',
+        'NIGHT HERON · travel 3 this turn to hit.',
       ][bossIndex(r)]
     : [
         'Ambush: heavy opening strike.',
@@ -404,17 +458,22 @@ export const enemyRule = (r: Run) =>
 function finish(r: Run): Run {
   if (r.foe > 0 && (r.league < 8 || boss(r))) return r;
   const specimens = r.specimens + 1;
+  const bonus = Math.max(0, r.energy) * 5 + Math.max(0, turnLimit(r) - r.turn) * 3;
+  const available =
+    r.encounter === ENCOUNTERS - 1
+      ? []
+      : shuffle(
+          r,
+          cards.map((c) => c.id),
+        );
+  const sealed = { ...r, lastBonus: bonus, score: r.score + bonus };
   if (r.encounter === ENCOUNTERS - 1)
     return note(
-      { ...r, specimens, phase: 'won' },
+      { ...sealed, specimens, phase: 'won' },
       'The living atlas opens its final page. Twelve specimens return home.',
     );
-  const available = shuffle(
-    r,
-    cards.map((c) => c.id),
-  );
   return note(
-    { ...r, specimens, phase: 'reward', offered: available.slice(0, 3) },
+    { ...sealed, specimens, phase: 'reward', offered: available.slice(0, 3) },
     r.foe <= 0
       ? 'The guardian folds into leaves. Choose a living page.'
       : 'You find a quiet route around the guardian. Choose a living page.',
@@ -429,27 +488,42 @@ export function play(r: Run, id: string): Run {
     (c.attack ?? 0) *
     (bossKind === 0 && r.guard < 4 ? 0.5 : bossKind === 3 && r.league < 3 ? 0 : 1);
   const reflection = bossKind === 1 && c.attack && !r.weak ? Math.max(0, 2 - r.guard) : 0;
+  const nextChain = r.chain.includes(c.kind) ? [c.kind] : [...r.chain, c.kind];
+  const blooms = nextChain.length === 3;
+  const bloomDamage = blooms ? 4 : 0;
   const n = {
     ...r,
     hand: [...r.hand],
     deck: [...r.deck],
     discard: [...r.discard],
     resting: [...r.resting],
-    energy: r.energy - c.cost + (c.energy ?? 0),
+    energy: r.energy - c.cost + (c.energy ?? 0) + (blooms ? 1 : 0),
     spirit: Math.max(0, Math.min(32, r.spirit + (c.heal ?? 0)) - reflection),
-    guard: r.guard + (c.block ?? 0),
-    foe: Math.max(0, r.foe - Math.floor(dealt)),
+    guard: r.guard + (c.block ?? 0) + (blooms ? 3 : 0),
+    foe: Math.max(0, r.foe - Math.floor(dealt) - bloomDamage),
     league: r.league + (c.scout ?? 0),
     poison: bossKind === 2 ? 0 : r.poison + (c.poison ?? 0),
     weak: r.weak + (c.weak ?? 0),
     thorns: r.thorns + (c.thorns ?? 0),
+    chain: blooms ? [] : nextChain,
+    blooms: r.blooms + Number(blooms),
+    turnBlooms: r.turnBlooms + Number(blooms),
+    score: r.score + Math.floor(dealt) + bloomDamage + Number(blooms) * 12,
+    lastBloom: blooms,
   };
   n.hand.splice(index, 1);
   (c.exhaust ? n.resting : n.discard).push(id);
   draw(n, c.draw ?? 0);
   return n.spirit <= 0
     ? note({ ...n, phase: 'lost' }, 'The mirror takes your last light.')
-    : finish(note(n, c.name + ': ' + c.text));
+    : finish(
+        note(
+          n,
+          blooms
+            ? `BLOOM! ${c.name} braids all three families: +4 strike, +3 guard, +1 light.`
+            : c.name + ': ' + c.text,
+        ),
+      );
 }
 export function endTurn(r: Run): Run {
   if (r.phase !== 'battle') return r;
@@ -465,6 +539,9 @@ export function endTurn(r: Run): Run {
     weak: 0,
     thorns: 0,
     turn: r.turn + 1,
+    chain: [],
+    turnBlooms: 0,
+    lastBloom: false,
     league: boss(r) && bossIndex(r) === 3 ? 0 : r.league,
     hand: [],
     deck: [...r.deck],
@@ -473,8 +550,22 @@ export function endTurn(r: Run): Run {
   };
   if (n.spirit <= 0)
     return note({ ...n, phase: 'lost' }, 'Your last light fades. The forest keeps this volume.');
+  if (r.turn >= turnLimit(r))
+    return note({ ...n, phase: 'lost' }, `Dusk closes the page with ${foe} health remaining.`);
   draw(n, 5);
   return note(n, `The guardian strikes for ${damage}. New leaves, new choices.`);
+}
+/** Press feedback can show the real result before the finger releases. */
+export function preview(r: Run, id: string) {
+  const n = play(r, id);
+  return {
+    playable: n !== r,
+    damage: Math.max(0, r.foe - n.foe),
+    guard: Math.max(0, n.guard - r.guard),
+    travel: Math.max(0, n.league - r.league),
+    light: n.energy - r.energy,
+    blooms: n.blooms - r.blooms,
+  };
 }
 export function reward(r: Run, id: string): Run {
   if (r.phase !== 'reward' || (id !== 'skip' && !r.offered.includes(id))) return r;
@@ -516,9 +607,17 @@ export function route(r: Run, choice: 'shelter' | 'ridge'): Run {
       thorns: 0,
       league: 0,
       turn: 1,
+      chain: [],
+      turnBlooms: 0,
+      lastBloom: false,
+      lastBonus: 0,
+      maxFoe: 0,
+      checkpointScore: r.score,
+      checkpointBlooms: r.blooms,
+      checkpointRng: r.rng,
     };
-  n.deck = shuffle(n, n.collection);
-  draw(n, 5);
+  n.maxFoe = n.foe;
+  dealEncounter(n);
   return note(
     n,
     choice === 'shelter'
@@ -526,11 +625,43 @@ export function route(r: Run, choice: 'shelter' | 'ridge'): Run {
       : 'The ridge gives a weaker foe, with a fiercer strike.',
   );
 }
+/** Reopens exactly this encounter; the collection and route stay intact. */
+export function retryEncounter(r: Run): Run {
+  if (r.phase !== 'lost') return r;
+  const foe = r.maxFoe || 19;
+  const n: Run = {
+    ...r,
+    rng: r.checkpointRng,
+    phase: 'battle',
+    spirit: 32,
+    energy: 3,
+    guard: 0,
+    foe,
+    poison: 0,
+    weak: 0,
+    thorns: 0,
+    league: 0,
+    turn: 1,
+    chain: [],
+    turnBlooms: 0,
+    lastBloom: false,
+    lastBonus: 0,
+    score: r.checkpointScore,
+    blooms: r.checkpointBlooms,
+    hand: [],
+    deck: [],
+    discard: [],
+    resting: [],
+    offered: [],
+  };
+  dealEncounter(n);
+  return note(n, 'The page unfurls again. Dusk has not moved.');
+}
 export function valid(v: unknown): v is Run {
   if (!v || typeof v !== 'object') return false;
   const r = v as Run;
   return (
-    r.version === 4 &&
+    r.version === 5 &&
     ['battle', 'reward', 'route', 'won', 'lost'].includes(r.phase) &&
     [
       'seed',
@@ -548,12 +679,30 @@ export function valid(v: unknown): v is Run {
       'league',
       'specimens',
       'turn',
-    ].every((k) => Number.isFinite(r[k as keyof Run]) && Number(r[k as keyof Run]) >= 0) &&
+      'blooms',
+      'turnBlooms',
+      'score',
+      'lastBonus',
+      'maxFoe',
+      'checkpointScore',
+      'checkpointBlooms',
+      'checkpointRng',
+    ].every((k) => Number.isInteger(r[k as keyof Run]) && Number(r[k as keyof Run]) >= 0) &&
     r.encounter < ENCOUNTERS &&
     r.biome < 4 &&
     r.spirit <= 32 &&
     r.style < 3 &&
+    r.maxFoe > 0 &&
+    r.foe <= r.maxFoe &&
+    r.turn <= turnLimit(r) + 1 &&
+    r.checkpointScore <= r.score &&
+    r.checkpointBlooms <= r.blooms &&
     ['shelter', 'ridge'].includes(r.route) &&
+    typeof r.lastBloom === 'boolean' &&
+    Array.isArray(r.chain) &&
+    r.chain.length <= 2 &&
+    new Set(r.chain).size === r.chain.length &&
+    r.chain.every((kind) => ['trail', 'thorn', 'seed'].includes(kind)) &&
     [r.hand, r.deck, r.discard, r.resting, r.collection, r.offered].every(
       (a) => Array.isArray(a) && a.length <= 40 && a.every((id) => cards.some((c) => c.id === id)),
     ) &&

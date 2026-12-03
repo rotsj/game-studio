@@ -12,26 +12,49 @@ import {
 } from './rules';
 import { fresh, valid, type Mode, type Active } from './session';
 import { readStored, writeStored, Sound, registerPWA } from './platform';
-const save = readStored('junction-bloom-save', fresh, valid),
-  root = document.querySelector<HTMLDivElement>('#app')!;
+
+const save = readStored('junction-bloom-save', fresh, valid);
+const root = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(
   { music: save.music, sfx: save.sfx, reducedMotion: save.reduced },
-  [196, 246.94, 293.66, 392, 329.63],
-  'triangle',
+  [196, 293.66, 246.94, 392],
+  'sine',
 );
 let view = 'home',
   paused = false,
   msg = '',
-  lesson = 0,
-  practice = freshBoard(),
-  dailyResult = { day: '', total: 0 };
-const put = () => writeStored('junction-bloom-save', save),
-  today = () => new Date().toISOString().slice(0, 10),
-  active = () => save.active!;
-const button = (a: string, t: string, c = '') => `<button class="${c}" data-a="${a}">${t}</button>`;
-const home = () => button('home', 'RETURN TO STATION', 'back');
-const art = () =>
-  `<svg class="hero" viewBox="0 0 360 200" aria-hidden="true"><rect width="360" height="200" fill="#b9e8e4"/><circle cx="290" cy="42" r="24" fill="#f4c64e"/><path d="M0 137L79 48 164 129 244 60 360 144V200H0Z" fill="#4e8d62"/><path d="M0 164Q90 120 170 166Q251 204 360 150" fill="none" stroke="#fff3d4" stroke-width="18"/><path d="M0 164Q90 120 170 166Q251 204 360 150" fill="none" stroke="#253c45" stroke-width="5"/><g transform="translate(114 116) rotate(8)"><rect x="0" y="0" width="106" height="43" rx="8" fill="#db5038" stroke="#253c45" stroke-width="4"/><path d="M14 0V-24H58V0M80 0V-15H94V0" fill="#db5038" stroke="#253c45" stroke-width="4"/><path d="M22-17H48V-2H22Z" fill="#b9e8e4"/><circle cx="23" cy="44" r="10" fill="#253c45"/><circle cx="81" cy="44" r="10" fill="#253c45"/><path d="M23 44H81" stroke="#fff3d4" stroke-width="4"/><path d="M4 13H99" stroke="#f4c64e" stroke-width="5"/></g><path d="M199 87Q181 68 198 61Q218 53 207 38" fill="none" stroke="#fff3d4" stroke-width="11"/></svg>`;
+  firstTouch = true;
+let preview: Action | undefined;
+let held: { element: HTMLButtonElement; rect: DOMRect; pointer: number } | undefined;
+let suppressClickUntil = 0,
+  retryMs = 0,
+  settlementFrame = 0;
+let dailyResult = { day: '', total: 0 };
+const put = () => writeStored('junction-bloom-save', save);
+const today = () => new Date().toISOString().slice(0, 10);
+const active = () => save.active!;
+const icon = (name: string) => {
+  const paths: Record<string, string> = {
+    settings: '<path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6M10 15v6"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    step: '<path d="m7 4 10 8-10 8Z"/><path d="M20 4v16"/>',
+    wait: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+    back: '<path d="m14 5-7 7 7 7M7 12h14"/>',
+    switch: '<path d="M7 21V13L18 3M7 13V3M14 3h4v4"/>',
+    check: '<path d="m5 12 4 4L19 6"/>',
+    cross: '<path d="m6 6 12 12M18 6 6 18"/>',
+  };
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] ?? paths.step}</svg>`;
+};
+const button = (a: string, text: string, c = '') =>
+  `<button class="${c}" data-a="${a}"${a === 'pause' ? ' aria-label="Pause service"' : a === 'settings' ? ' aria-label="Settings"' : a === 'home' ? ' aria-label="Return to station"' : ''}>${text}</button>`;
+const home = () =>
+  `<div class="page-top">${button('home', icon('back'), 'icon-button')}<span>JUNCTION BLOOM</span><span class="route-mark">27</span></div>`;
+const train = (x: number, y: number, ghost = false) =>
+  `<g class="train ${ghost ? 'ghost-train' : ''}" transform="translate(${x} ${y})"><rect x="-13" y="-17" width="26" height="34" rx="8"/><path d="M-7-10H7V0H-7ZM-7 10h2m10 0h2M-8 17l-3 5m19-5 3 5"/></g>`;
+function art() {
+  return `<svg class="hero" viewBox="0 0 400 320" aria-hidden="true"><path class="hero-track" d="M-20 290H110Q142 290 142 258V122Q142 90 174 90H260Q292 90 292 122V198Q292 230 260 230H88Q56 230 56 198V62Q56 30 88 30H208"/><path class="hero-branch" d="M142 320V160Q142 128 174 128H320Q352 128 352 96V-20"/><g class="hero-stations"><circle cx="56" cy="91" r="11"/><circle cx="142" cy="193" r="11"/><circle cx="292" cy="176" r="11"/><circle cx="221" cy="230" r="11"/></g><circle class="hero-terminal" cx="208" cy="30" r="25"/><path class="hero-flower" d="M198 30h20m-10-10v20m-7-17 14 14m0-14-14 14"/>${train(142, 275)}<text x="78" y="96">LOCAL</text><text x="235" y="277">EVERY STOP COUNTS.</text></svg>`;
+}
 function make(id: number, mode: Mode, carry?: Active): Active {
   return {
     stage: id,
@@ -47,7 +70,9 @@ function start(mode: Mode, id = 0) {
   save.active = make(mode === 'daily' ? daily(today())[0] : id, mode);
   paused = false;
   view = 'play';
-  msg = 'Dispatch one edge, then set the points at your junction.';
+  msg = '';
+  preview = undefined;
+  firstTouch = true;
   put();
   render();
 }
@@ -57,9 +82,11 @@ function action(a: Action) {
     r = apply(stage(q.stage), q.board, a);
   q.board = r.board;
   msg = r.message;
-  put();
+  preview = undefined;
   sound.unlock();
-  sound.tone(a.kind === 'toggle' ? 392 : r.loss ? 110 : 293.66, 0.14);
+  if (a.kind === 'dispatch' && !r.loss) sound.combo(Math.max(0, q.board.combo - 1));
+  else sound.tone(r.loss ? 110 : a.kind === 'toggle' ? 392 : 196, 0.12);
+  put();
   render();
 }
 function claim() {
@@ -68,14 +95,17 @@ function claim() {
   if (!b.won) return;
   if (a.mode === 'career') {
     save.best[a.stage] = save.best[a.stage] ? Math.min(save.best[a.stage], b.moves) : b.moves;
+    save.scores ??= Array(48).fill(0);
+    save.scores[a.stage] = Math.max(save.scores[a.stage] ?? 0, b.score ?? 0);
     save.wins = save.best.filter((n) => n > 0).length;
     save.unlocked = Math.max(save.unlocked, Math.min(47, a.stage + 1));
-    for (const f of ['crossing', 'order', 'bridge', 'depot', 'branch', 'turns'])
+    for (const f of ['crossing', 'order', 'bridge', 'depot', 'branch', 'turns']) {
       if (
         STAGES.filter((s) => s.family === f).every((s) => save.best[s.id] > 0) &&
         !save.badges.includes(f)
       )
         save.badges.push(f);
+    }
     if (a.stage === 47) {
       save.active = undefined;
       view = 'ending';
@@ -94,119 +124,219 @@ function claim() {
     save.endlessBest = Math.max(save.endlessBest, a.streak);
     save.active = make((a.stage + 11) % 48, 'endless', a);
   }
-  msg = 'A fresh timetable is ready.';
+  msg = '';
+  firstTouch = true;
   put();
   render();
 }
 const words: Record<string, string> = {
   crossing: 'CROSS',
   red: 'RED',
-  cream: 'CREAM',
+  cream: 'IVORY',
   bell: 'BELL',
   bridge: 'BRIDGE',
   seed: 'SEEDS',
   depot: 'DEPOT',
   stamp: 'STAMP',
 };
+const familyNames: Record<string, string> = {
+  crossing: 'Freight crossing',
+  order: 'Ordered platforms',
+  bridge: 'Bridge window',
+  depot: 'Seed deliveries',
+  branch: 'One-way gardens',
+  turns: 'Last light express',
+};
+const coord = (s: Stage, id: string) => {
+  const n = s.nodes.find((n) => n.id === id)!;
+  return { x: 22 + n.x * 1.08, y: 30 + n.y * 1.26 };
+};
+function nextEdge(s: Stage, b: Board) {
+  return s.edges.find(
+    (e) => e.from === b.node && (e.lever === undefined || b.levers[e.lever] === e.value),
+  );
+}
 function diagram(s: Stage, b: Board) {
-  const pos = (id: string) => s.nodes.find((n) => n.id === id)!;
-  const icons: Record<string, string> = {
-    start: 'S',
-    junction: '',
-    goal: 'GO',
-    seed: 'SD',
-    depot: 'D',
-    bell: 'B',
-    bridge: 'BR',
-    red: 'R',
-    cream: 'C',
-    crossing: 'X',
-    stamp: 'ST',
-    track: '·',
+  const current = coord(s, b.node),
+    next = nextEdge(s, b);
+  const simulated = preview ? apply(s, b, preview) : undefined;
+  const shown = simulated?.board ?? b;
+  const chosenNext = nextEdge(s, shown);
+  const target = next ? coord(s, next.to) : undefined;
+  const terminal = b.won || !!b.failure;
+  const path = (from: string, to: string) => {
+    const a = coord(s, from),
+      z = coord(s, to);
+    if (from === 'stamp' && to === 'j0')
+      return `M${a.x} ${a.y}V${z.y + 38}H${z.x - (a.x < z.x ? 28 : -28)}L${z.x} ${z.y}`;
+    return `M${a.x} ${a.y}L${z.x} ${z.y}`;
   };
-  return `<svg class="graph" viewBox="0 0 340 335" role="img" aria-label="Directed rail network and train location"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#253c45"/></marker></defs>${s.edges
+  return `<svg class="graph" viewBox="0 0 400 450" role="img" aria-label="Directed rail network. Train at ${s.nodes.find((n) => n.id === b.node)!.label}."><defs><marker id="direction" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="3" markerHeight="3" orient="auto"><path d="M1 1L6 4 1 7"/></marker></defs>
+  ${s.edges.map((e) => `<path class="track" d="${path(e.from, e.to)}"/>`).join('')}
+  ${s.edges
+    .filter((e) => e.lever === undefined || shown.levers[e.lever] === e.value)
+    .map(
+      (e) =>
+        `<path class="route ${b.history.includes(e.from) && b.history.includes(e.to) ? 'travelled' : ''}" d="${path(e.from, e.to)}" marker-mid="url(#direction)"/>`,
+    )
+    .join('')}
+  ${s.edges
+    .filter((e) => e.from !== 'stamp')
     .map((e) => {
-      const a = pos(e.from),
-        z = pos(e.to),
-        chosen = e.lever !== undefined && b.levers[e.lever] === e.value;
-      return `<path d="M${a.x + 10} ${a.y}L${z.x + 10} ${z.y}" stroke="${chosen ? '#db5038' : '#648b83'}" stroke-width="${chosen ? 5 : 3}" fill="none" marker-end="url(#arrow)"/>`;
+      const a = coord(s, e.from),
+        z = coord(s, e.to);
+      return `<path class="rail-arrow" d="M${(a.x + z.x) / 2 - (z.x - a.x) * 0.01} ${(a.y + z.y) / 2 - (z.y - a.y) * 0.01}L${(a.x + z.x) / 2} ${(a.y + z.y) / 2}" marker-end="url(#direction)"/>`;
     })
-    .join('')}${s.nodes
+    .join('')}
+  ${next && !terminal ? `<path class="next-route ${firstTouch ? 'invitation' : ''} ${simulated?.loss ? 'danger-route' : ''}" d="${path(b.node, preview?.kind === 'toggle' && chosenNext ? chosenNext.to : next.to)}"/>` : ''}
+  ${s.nodes
     .map((n) => {
-      const here = n.id === b.node,
-        visited = b.history.includes(n.id);
-      return `<g class="node ${here ? 'current' : ''}"><circle cx="${n.x + 10}" cy="${n.y}" r="${here ? 14 : 11}" fill="${here ? '#db5038' : n.kind === 'red' ? '#edb08b' : visited ? '#a4cf87' : '#fff3d4'}" stroke="#253c45" stroke-width="2"/><text x="${n.x + 10}" y="${n.y + 4}" fill="${here ? '#fff3d4' : '#253c45'}">${n.kind === 'junction' ? n.label : (icons[n.kind] ?? '·')}</text>${n.kind !== 'junction' ? `<text class="node-label" x="${n.x + 10}" y="${n.y < 30 ? n.y + 25 : n.y - 16}">${n.label}</text>` : ''}</g>`;
+      const p = coord(s, n.id),
+        visited = b.history.includes(n.id),
+        required = s.required.includes(n.kind),
+        here = n.id === b.node;
+      const glyphs: Record<string, string> = {
+        junction: n.label,
+        goal: '',
+        seed: 'S',
+        red: 'R',
+        cream: 'I',
+        bell: 'B',
+        depot: 'D',
+        bridge: '=',
+        crossing: '×',
+        stamp: '+',
+      };
+      const label =
+        n.kind === 'junction' || n.kind === 'track' ? '' : n.kind === 'cream' ? 'IVORY' : n.label;
+      return `<g class="station ${required ? 'required' : ''} ${visited ? 'visited' : ''} ${n.kind === 'goal' ? 'destination' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${required ? 14 : 11}"/>${n.kind === 'goal' ? `<path class="bloom-mark" d="M${p.x - 7} ${p.y}h14m-7-7v14m-5-12 10 10m0-10-10 10"/>` : ''}${!here ? `<text class="station-symbol" x="${p.x}" y="${p.y + 4}">${visited && required ? '✓' : (glyphs[n.kind] ?? '')}</text>` : ''}${s.bonusStops.includes(n.kind) && !b.bonusStops?.includes(n.id) ? `<text class="bonus-label" x="${p.x}" y="${p.y + 29}">+30</text>` : ''}${label ? `<rect class="label-paper" x="${p.x - (label.length * 6.8 + 6) / 2}" y="${p.y + (n.id === 'start' ? 35 : -22) - 11}" width="${label.length * 6.8 + 6}" height="14"/><text class="node-label" x="${p.x}" y="${p.y + (n.id === 'start' ? 35 : -22)}">${label}</text>` : ''}</g>`;
     })
-    .join('')}</svg>`;
+    .join('')}
+  ${target && firstTouch && !terminal ? `<circle class="target-pulse" cx="${target.x}" cy="${target.y}" r="23"/><g class="ghost-hand" transform="translate(${target.x + 14} ${target.y + 12})"><path d="M0 19V2a4 4 0 0 1 8 0v9l3-3 5 3 5 0 4 5-2 17H7L-4 23q-3-7 4-4Z"/></g>` : ''}
+  ${train(current.x, current.y)}
+  ${simulated && preview?.kind === 'dispatch' ? train(coord(s, simulated.board.node).x, coord(s, simulated.board.node).y, true) : ''}
+  </svg>${next && !terminal && !paused ? `<button class="station-target" data-a="dispatch" aria-label="Step to ${s.nodes.find((n) => n.id === next.to)!.label}" style="left:${target!.x / 4}%;top:${target!.y / 4.5}%"></button>` : ''}`;
+}
+function cover() {
+  return `<section class="cover"><div class="masthead"><span class="route-mark">27</span><span>SMALL WORLDS<br>TRANSIT AUTHORITY</span>${button('settings', icon('settings'), 'icon-button settings-icon')}</div><div class="title-block"><p class="eyebrow">A railway in your hands.</p><h1>Junction<br>Bloom<span class="title-dot">.</span></h1><div class="title-sub"><span>MAKE THE CONNECTION.</span><span>EST. 0027</span></div></div>${art()}<div class="cover-bottom"><div class="service-line"><span class="service-round">●</span><b>48 stops. One beautiful line.</b><span class="mono">${String(save.wins).padStart(2, '0')}/48</span></div>${button(save.active ? 'continue' : 'new', `<span>${save.active ? 'Continue service' : 'Start service'}</span>${icon('step')}`, 'primary launch')}<nav class="home-nav">${button('map', 'Timetables')}${button('daily', 'Daily line')}${button('endless', 'Endless')}</nav><div class="footer-line">${button('ledger', 'Stamp book', 'text-button')}<span>LOCAL · EXPRESS · BLOOM</span></div></div></section>`;
+}
+function play() {
+  const a = active(),
+    s = stage(a.stage),
+    b = a.board;
+  const terminal = b.won || !!b.failure,
+    available = legalActions(s, b).find((x) => x.kind === 'toggle');
+  const destination = nextEdge(s, b)?.to;
+  const outcome = preview ? apply(s, b, preview) : undefined;
+  const nextResult = apply(s, b, { kind: 'dispatch' });
+  const hazard = nextResult.loss && !terminal;
+  const tally = s.required.filter((r) => b.visits.includes(r)).length;
+  return `<header class="game-heading"><div class="route-identity"><span class="route-mark">${String(s.id + 1).padStart(2, '0')}</span><div><b>${familyNames[s.family]}</b><span class="eyebrow">${a.mode === 'career' ? 'SERVICE' : a.mode.toUpperCase()} ${String(s.id + 1).padStart(2, '0')} / 48</span></div></div>${button('pause', icon('pause'), 'icon-button')}</header>
+  <section class="timetable" aria-label="Stop checklist and beat clock"><div class="time-head"><span>REQUIRED STOPS ${tally}/${s.required.length}</span><span>BEATS LEFT</span></div><div class="time-body"><div class="stops">${s.required.map((r, i) => `<span class="stop ${b.visits.includes(r) ? 'done' : ''}"><i>${b.visits.includes(r) ? '✓' : String(i + 1).padStart(2, '0')}</i>${words[r] ?? r}</span>`).join('')}</div><div class="beat-clock" aria-label="${s.limit - b.moves} beats left">${String(
+    Math.max(0, s.limit - b.moves),
+  )
+    .padStart(2, '0')
+    .split('')
+    .map((n) => `<span>${n}</span>`)
+    .join('')}</div></div></section>
+  <div class="traffic"><span>FREIGHT</span><div class="traffic-beats">${Array.from(
+    { length: 4 },
+    (_, i) => {
+      const beat = b.moves + i + 1,
+        busy = !!s.traffic[beat % s.traffic.length];
+      return `<span class="${busy ? 'busy' : ''}" aria-label="Beat ${beat}: ${busy ? 'freight' : 'clear'}"><b>${busy ? '×' : '·'}</b><small>${String(beat).padStart(2, '0')}</small></span>`;
+    },
+  ).join(
+    '',
+  )}</div><span class="bridge-indicator">${s.bridgeRequired ? `BRIDGE ${b.bell ? Math.max(0, b.bellUntil - b.moves) : '—'}` : s.ordered ? 'R → I' : 'LOCAL / 27'}</span></div>
+  <section class="rail" aria-label="Transit map"><div class="map-caption"><span>NORTHBOUND</span><span>${String(s.id + 1).padStart(2, '0')} — ${s.family.toUpperCase()}</span></div><div class="graph-wrap">${diagram(s, b)}</div></section>
+  <section class="dispatch-dock"><div class="score-strip"><div><span>LINE SCORE</span><b data-testid="score">${String(b.score ?? 0).padStart(4, '0')}</b></div><div class="chain"><b data-testid="combo">×${b.combo ?? 0}</b><span>${(b.combo ?? 0) > 1 ? 'IN THE FLOW' : b.combo ? 'CONNECTION' : 'CHAIN READY'}</span></div><div class="chain-track" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i < (b.combo ?? 0) ? 'filled' : ''}"></i>`).join('')}</div></div>
+  <div class="switch-row"><span class="switch-label">JUNCTION<br><b>${available ? String.fromCharCode(65 + available.lever!) : '—'}</b></span><button class="junction-switch" ${available ? `data-l="${available.lever}"` : 'disabled'} aria-label="${available ? `Switch junction ${String.fromCharCode(65 + available.lever!)}` : 'Switch available at a junction'}">${icon('switch')}<span>${destination ? (destination === 'cream' ? 'IVORY' : s.nodes.find((n) => n.id === destination)!.label) : 'TERMINAL'}</span><span class="switch-state">${available ? '⇄' : '—'}</span></button></div>
+  <div class="live-state ${outcome?.loss || hazard ? 'warning' : ''}" role="status">${preview ? (outcome?.loss ? outcome.message : preview.kind === 'wait' ? '1 beat · chain resets' : preview.kind === 'toggle' ? 'Points preview' : `+${(outcome?.board.score ?? 0) - (b.score ?? 0)} · ${s.nodes.find((n) => n.id === outcome?.board.node)?.label}`) : hazard ? nextResult.message : b.moves > 0 ? (b.combo > 1 ? `${b.combo} connections · keep the line moving` : msg) : ''}</div>
+  <div class="actions"><button data-a="wait" ${terminal || paused ? 'disabled' : ''}>${icon('wait')}<span>Wait<small>1 BEAT</small></span></button><button class="primary ${hazard ? 'risk' : ''}" data-a="dispatch" ${terminal || paused ? 'disabled' : ''}>${icon('step')}<span>Step<small>${hazard ? 'SIGNAL AT RISK' : 'NEXT STATION'}</small></span></button></div></section>
+  ${terminal || paused ? result(s, b) : ''}`;
+}
+function result(s: Stage, b: Board) {
+  const remaining = s.required.filter((r) => !b.visits.includes(r)).length;
+  return `<section class="overlay" role="dialog" aria-modal="true" aria-label="${paused ? 'Paused' : b.won ? 'Route complete' : 'Service interrupted'}"><div class="result-sheet"><div class="result-top"><span>JUNCTION BLOOM</span><span class="route-mark">${String(s.id + 1).padStart(2, '0')}</span></div><div class="result-symbol ${b.won ? 'success' : ''}">${icon(paused ? 'pause' : b.won ? 'check' : 'cross')}</div><p class="eyebrow">${paused ? 'TRAIN HELD' : b.won ? 'ROUTE COMPLETE' : 'SIGNAL HELD'}</p><h2>${paused ? 'Take a\nbreather.' : b.won ? 'A beautiful\nconnection.' : 'So close.\nRun it back.'}</h2><p class="result-reason">${paused ? 'Your service is saved at this signal.' : b.won ? `${s.limit - b.moves} spare beats. Every one counts.` : b.failure}</p><div class="result-totals"><div><span>LINE SCORE</span><b data-settlement-score>${b.score ?? 0}</b></div><div><span>${b.won ? 'BEAT BONUS' : 'STOPS LEFT'}</span><b data-settlement-bonus>${b.won ? '+' + Math.max(0, s.limit - b.moves) * 25 : remaining}</b></div><div><span>BEST CHAIN</span><b>×${b.peakCombo ?? 0}</b></div></div>${button(paused ? 'resume' : b.won ? 'claim' : 'retry', paused ? 'Resume service' : b.won ? (s.id === 47 ? 'Complete the line' : `Next service · ${String(s.id + 2).padStart(2, '0')}`) : 'Retry service', 'primary result-cta')}${button('home', 'Return to station', 'text-button')}${paused ? `<div class="pause-audio">${audioButtons()}</div>` : ''}</div></section>`;
+}
+function map() {
+  return `${home()}<p class="eyebrow">SIX LINES. FORTY-EIGHT SERVICES.</p><h2>Your next<br>connection.</h2><div class="map">${STAGES.map((s) => `<button data-stage="${s.id}" ${s.id > save.unlocked ? 'disabled' : ''}><b>${String(s.id + 1).padStart(2, '0')}</b><small>${save.best[s.id] ? '✓ ' + save.best[s.id] : s.id > save.unlocked ? '—' : 'READY'}</small></button>`).join('')}</div>`;
+}
+function ledger() {
+  return `${home()}<p class="eyebrow">THE STATION STAMP BOOK</p><h2>${save.wins}/48<br>On time.</h2><div class="books">${Object.entries(
+    familyNames,
+  )
+    .map(
+      ([f, label]) =>
+        `<article class="${save.badges.includes(f) ? 'stamped' : ''}"><b>${label}</b><span>${STAGES.filter((s) => s.family === f && save.best[s.id] > 0).length}/8 services</span></article>`,
+    )
+    .join(
+      '',
+    )}</div><p>Daily best: ${save.daily[today()] ?? '—'} beats<br>Longest endless line: ${save.endlessBest} services</p>`;
+}
+function audioButtons() {
+  return ['music', 'sfx']
+    .map(
+      (k) =>
+        `<button data-t="${k}" aria-pressed="${save[k as 'music']}">${k.toUpperCase()} ${save[k as 'music'] ? 'ON' : 'OFF'}</button>`,
+    )
+    .join('');
+}
+function settings() {
+  return `${home()}<p class="eyebrow">THE CONDUCTOR’S CAB</p><h2>Your<br>railway.</h2><div class="settings">${audioButtons()}<button data-t="reduced" aria-pressed="${save.reduced}">REDUCED MOTION ${save.reduced ? 'ON' : 'OFF'}</button></div><p>Original transit artwork and synthesized station tones.<br>Small Worlds · No ads. No purchases.</p>`;
+}
+function animateSettlement() {
+  const b = active().board,
+    s = stage(active().stage);
+  if (
+    !b.won ||
+    paused ||
+    save.reduced ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    !b.score
+  )
+    return;
+  const score = root.querySelector<HTMLElement>('[data-settlement-score]');
+  const bonus = root.querySelector<HTMLElement>('[data-settlement-bonus]');
+  if (!score || !bonus) return;
+  const beats = Math.max(0, s.limit - b.moves),
+    total = beats * 25;
+  const started = performance.now();
+  const tick = (now: number) => {
+    const paid = Math.min(beats, Math.floor((beats * (now - started)) / 280));
+    score.textContent = String(b.score - total + paid * 25);
+    bonus.textContent = '+' + paid * 25;
+    if (paid < beats) settlementFrame = requestAnimationFrame(tick);
+  };
+  tick(started);
 }
 function render() {
+  cancelAnimationFrame(settlementFrame);
   document.documentElement.dataset.motion = save.reduced ? 'reduced' : 'full';
   if (view === 'play' && !paused && !active().board.failure && !active().board.won) sound.resume();
   else sound.stop();
   const content =
     view === 'home'
       ? cover()
-      : view === 'lesson'
-        ? tutorial()
-        : view === 'map'
-          ? map()
-          : view === 'settings'
-            ? settings()
-            : view === 'ledger'
-              ? ledger()
-              : view === 'credits'
-                ? credits()
-                : view === 'ending'
-                  ? `${home()}<p class="eyebrow">ALL 48 TIMETABLES KEPT</p><h1>THE LINE<br>IN BLOOM.</h1>${art()}<p>Six route books completed. Improve your dispatch records, keep a daily timetable, or continue in the Endless Line.</p>${button('endless', 'KEEP THE LINE RUNNING', 'primary')}`
-                  : view === 'daily-result'
-                    ? `${home()}<p class="eyebrow">${dailyResult.day} · FOUR SERVICES</p><h2>DAILY TIMETABLE<br>STAMPED.</h2>${art()}<p>${dailyResult.total} total beats · best ${save.daily[dailyResult.day]}. The career remains separate.</p>${button('daily', 'REPLAY TODAY', 'primary')}`
-                    : play();
-  root.innerHTML = `<main class="${view === 'play' ? 'play-screen' : ''}">${content}</main>`;
+      : view === 'map'
+        ? map()
+        : view === 'settings'
+          ? settings()
+          : view === 'ledger'
+            ? ledger()
+            : view === 'ending'
+              ? `${home()}<p class="eyebrow">ALL 48 TIMETABLES KEPT</p><h2>The line<br>in bloom.</h2>${art()}${button('endless', 'Keep the line running', 'primary launch')}`
+              : view === 'daily-result'
+                ? `${home()}<p class="eyebrow">${dailyResult.day} · FOUR SERVICES</p><h2>A day<br>well run.</h2>${art()}<p>${dailyResult.total} beats · best ${save.daily[dailyResult.day]}</p>${button('daily', 'Replay today', 'primary launch')}`
+                : play();
+  const wasPlay = root.querySelector('.play-screen');
+  root.innerHTML = `<main class="${view === 'play' ? 'play-screen' : view === 'home' ? 'home-screen' : 'secondary-screen'}">${content}</main>`;
+  if (view === 'play' && !wasPlay) window.scrollTo(0, 0);
+  if (view === 'play') animateSettlement();
 }
-function cover() {
-  return `<section class="cover"><p class="eyebrow">RAILWAY DISPATCH PUZZLE</p><h1>JUNCTION<br><i>BLOOM</i></h1>${art()}<p>Dispatch the train, change points at junctions and deliver every required stop on time.</p>${button('new', 'Start the first timetable', 'primary')}${save.active ? button('continue', 'CONTINUE SERVICE') : ''}<nav>${button('map', '48 TIMETABLES')}${button('ledger', 'STAMP BOOK')}${button('daily', 'DAILY TIMETABLE')}${button('endless', 'ENDLESS LINE')}${button('settings', 'SETTINGS')}${button('credits', 'CREDITS')}</nav><small>${save.wins}/48 completed · longest line ${save.endlessBest}</small></section>`;
-}
-function tutorial() {
-  return `${home()}<p class="eyebrow">YOUR FIRST SIGNAL</p><h2>STOP. SWITCH.<br>DISPATCH.</h2>${diagram(STAGES[0], practice)}<p>Dispatch moves one edge. Points can only change while your train is held at their junction. Holding spends one traffic beat; switching is free.</p>${lesson === 0 ? button('practice-dispatch', 'DISPATCH TO POINTS A', 'primary') : lesson === 1 ? button('practice-toggle', 'CHANGE POINTS A', 'primary') : button('start', 'START MY FIRST TIMETABLE', 'primary')}<p>Follow arrows. Visit every stamp named above the map. BELL opens a five-beat bridge window; SEEDS must reach DEPOT; ordered platforms require RED before CREAM. Watch freight predictions and use HOLD to let it pass.</p>`;
-}
-function play() {
-  const a = active(),
-    s = stage(a.stage),
-    b = a.board,
-    legal = legalActions(s, b);
-  const terminal = b.won || !!b.failure;
-  const upcoming = Array.from(
-    { length: 4 },
-    (_, i) =>
-      `${b.moves + i + 1}:${s.traffic[(b.moves + i + 1) % s.traffic.length] ? 'BUSY' : 'clear'}`,
-  ).join(' · ');
-  return `<header>${button('home', '⌂', 'icon')}<div><b>${s.title}</b><small>${a.mode === 'daily' ? `DAILY ${a.index + 1}/4 · ${a.day}` : a.mode === 'endless' ? `ENDLESS ${a.streak + 1}` : `SHEET ${a.stage + 1}/48`} · ${b.moves}/${s.limit} BEATS</small></div>${button('pause', 'Ⅱ', 'icon')}</header><div class="stamps">${s.required.map((r) => `<span class="${b.visits.includes(r) ? 'done' : ''}">${b.visits.includes(r) ? '✓ ' : ''}${words[r] ?? r}</span>`).join('')}</div><div class="traffic">CROSSING ${upcoming}<small>${s.bridgeRequired ? 'BRIDGE ' + (b.bell ? Math.max(0, b.bellUntil - b.moves) + ' beats left' : 'needs BELL') : 'Watch the arrows; only switch at a junction.'}${s.ordered ? ' · RED before CREAM' : ''}</small></div><section class="rail">${diagram(s, b)}</section><div class="levers">${Array.from(
-    { length: s.levers },
-    (_, i) => {
-      const e = s.edges.find((e) => e.lever === i && e.value === b.levers[i])!;
-      return `<button data-l="${i}" ${paused || !legal.some((x) => x.kind === 'toggle' && x.lever === i) ? 'disabled' : ''}><b>${String.fromCharCode(65 + i)}</b><small>${s.nodes.find((n) => n.id === e.to)!.label}</small></button>`;
-    },
-  ).join(
-    '',
-  )}</div><p class="hint" role="status">${msg || 'Plan your stops, then dispatch.'}</p><div class="actions"><button data-a="wait" ${terminal || paused ? 'disabled' : ''}>HOLD 1 TICK</button><button class="primary" data-a="dispatch" ${terminal || paused ? 'disabled' : ''}>DISPATCH</button></div>${terminal || paused ? `<section class="overlay" role="dialog"><div><p class="eyebrow">${paused ? 'TRAIN HELD' : b.won ? 'ROUTE COMPLETE' : 'SIGNAL HELD'}</p><h2>${paused ? 'A quiet siding.' : b.won ? 'Right on time.' : 'Check the line.'}</h2><p>${paused ? 'Your train, points, cargo and timetable are saved.' : (b.failure ?? `${b.moves} beats. Ready for the next sheet?`)}</p>${button(paused ? 'resume' : b.won ? 'claim' : 'retry', paused ? 'RESUME' : b.won ? 'STAMP TIMETABLE' : 'TRY AGAIN', 'primary')}${button('home', 'RETURN TO STATION')}</div></section>` : ''}`;
-}
-function map() {
-  return `${home()}<p class="eyebrow">SIX BOOKS · COMBINED CHALLENGES</p><h2>THE TIMETABLES</h2><div class="map">${STAGES.map((s) => `<button data-stage="${s.id}" ${s.id > save.unlocked ? 'disabled' : ''}><b>${s.id + 1}</b><small>${s.family}</small><i>${save.best[s.id] ? save.best[s.id] + ' beats' : '—'}</i></button>`).join('')}</div>`;
-}
-function ledger() {
-  return `${home()}<p class="eyebrow">THE STATION STAMP BOOK</p><h2>${save.wins}/48<br>ON TIME.</h2>${art()}<p>Best daily (${today()}): ${save.daily[today()] ?? '—'} beats across four services. Longest endless line: ${save.endlessBest}.</p><div class="books">${['crossing', 'order', 'bridge', 'depot', 'branch', 'turns'].map((f) => `<article class="${save.badges.includes(f) ? 'stamped' : ''}"><b>${f.toUpperCase()}</b><span>${STAGES.filter((s) => s.family === f && save.best[s.id] > 0).length}/8 sheets</span></article>`).join('')}</div>`;
-}
-function settings() {
-  return `${home()}<p class="eyebrow">THE CONDUCTOR’S CAB</p><h2>YOUR RAILWAY</h2><div class="settings">${['music', 'sfx', 'reduced'].map((k) => `<button data-t="${k}" aria-pressed="${save[k as 'music']}">${k === 'reduced' ? 'REDUCED MOTION' : k.toUpperCase()}: ${save[k as 'music'] ? 'ON' : 'OFF'}</button>`).join('')}</div><p>Only dispatch and hold advance the timetable. Backgrounding pauses the train and sound. Progress stays on this device.</p>`;
-}
-function credits() {
-  return `${home()}${art()}<h2>JUNCTION BLOOM</h2><p>Original directed rail puzzles, blossom-country vectors and synthesized railway music. Palette research: Railbound’s illustrated landscape readability. No reference assets or puzzles are bundled.</p><p>Small Worlds · Game 27 · No ads or purchases.</p>`;
-}
-root.addEventListener('click', (e) => {
-  const x = (e.target as HTMLElement).closest<HTMLButtonElement>(
-    '[data-a],[data-l],[data-stage],[data-t]',
-  );
-  if (!x || x.disabled) return;
+function command(x: HTMLButtonElement) {
+  if (x.disabled) return;
   sound.unlock();
   if (x.dataset.l !== undefined) return action({ kind: 'toggle', lever: Number(x.dataset.l) });
   if (x.dataset.stage !== undefined) {
@@ -224,19 +354,6 @@ root.addEventListener('click', (e) => {
   }
   switch (x.dataset.a) {
     case 'new':
-      view = 'lesson';
-      lesson = 0;
-      practice = freshBoard(STAGES[0]);
-      break;
-    case 'practice-dispatch':
-      practice = apply(STAGES[0], practice, { kind: 'dispatch' }).board;
-      lesson = 1;
-      break;
-    case 'practice-toggle':
-      practice = apply(STAGES[0], practice, { kind: 'toggle', lever: 0 }).board;
-      lesson = 2;
-      break;
-    case 'start':
       start('career');
       return;
     case 'daily':
@@ -249,6 +366,7 @@ root.addEventListener('click', (e) => {
       if (save.active) {
         view = 'play';
         paused = false;
+        firstTouch = active().board.moves === 0;
       }
       break;
     case 'pause':
@@ -268,26 +386,91 @@ root.addEventListener('click', (e) => {
       claim();
       return;
     case 'retry': {
-      const a = active();
-      if (a.mode === 'endless') {
-        start('endless');
-        return;
-      }
-      a.board = freshBoard(stage(a.stage));
+      const before = performance.now(),
+        a = active();
+      if (a.mode === 'endless') save.active = make(0, 'endless');
+      else a.board = freshBoard(stage(a.stage));
       paused = false;
-      msg = 'A fresh signal sheet.';
+      msg = '';
+      firstTouch = true;
       put();
-      break;
+      render();
+      requestAnimationFrame(() => {
+        retryMs = performance.now() - before;
+      });
+      return;
     }
     default:
-      view = x.dataset.a!;
+      view = x.dataset.a ?? 'home';
       paused = false;
   }
   render();
+}
+const targetButton = (e: Event) => (e.target as Element).closest<HTMLButtonElement>('button');
+root.addEventListener('pointerdown', (e) => {
+  const x = targetButton(e);
+  if (!x || x.disabled || !e.isPrimary || e.button !== 0) return;
+  sound.unlock();
+  held = { element: x, rect: x.getBoundingClientRect(), pointer: e.pointerId };
+  root.setPointerCapture(e.pointerId);
+  x.classList.add('pressed');
+  if (view === 'play' && !paused) {
+    firstTouch = false;
+    if (x.dataset.l !== undefined) preview = { kind: 'toggle', lever: Number(x.dataset.l) };
+    if (x.dataset.a === 'dispatch' || x.dataset.a === 'wait') preview = { kind: x.dataset.a };
+    if (preview) {
+      const rail = root.querySelector('.graph-wrap');
+      if (rail) rail.innerHTML = diagram(stage(active().stage), active().board);
+      const state = root.querySelector('.live-state');
+      const r = apply(stage(active().stage), active().board, preview);
+      if (state) {
+        state.textContent = r.loss
+          ? r.message
+          : preview.kind === 'wait'
+            ? '1 beat · chain resets'
+            : preview.kind === 'toggle'
+              ? 'Points preview'
+              : `+${r.board.score - (active().board.score ?? 0)} · ${stage(active().stage).nodes.find((n) => n.id === r.board.node)!.label}`;
+        state.classList.toggle('warning', r.loss);
+      }
+    }
+  }
+});
+root.addEventListener('pointerup', (e) => {
+  if (!held || held.pointer !== e.pointerId) return;
+  const { element, rect } = held;
+  held = undefined;
+  preview = undefined;
+  suppressClickUntil = Date.now() + 500;
+  if (root.hasPointerCapture(e.pointerId)) root.releasePointerCapture(e.pointerId);
+  element.classList.remove('pressed');
+  const inside =
+    e.clientX >= rect.left - 8 &&
+    e.clientX <= rect.right + 8 &&
+    e.clientY >= rect.top - 8 &&
+    e.clientY <= rect.bottom + 8;
+  if (inside) command(element);
+  else render();
+});
+root.addEventListener('pointercancel', () => {
+  held = undefined;
+  preview = undefined;
+  suppressClickUntil = Date.now() + 500;
+  render();
+});
+root.addEventListener('click', (e) => {
+  if (Date.now() < suppressClickUntil) return;
+  const x = targetButton(e);
+  if (x) {
+    firstTouch = false;
+    command(x);
+  }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && view === 'play') {
     paused = true;
+    preview = undefined;
+    held = undefined;
     put();
     render();
   }
@@ -296,8 +479,10 @@ addEventListener('pagehide', () => {
   put();
   sound.stop();
 });
-Object.assign(window as unknown as Record<string, unknown>, {
-  __junction: { state: () => structuredClone({ view, paused, save, msg }) },
+Object.assign(window, {
+  __junction: {
+    state: () => structuredClone({ view, paused, save, msg, preview, firstTouch, retryMs }),
+  },
 });
 registerPWA();
 render();

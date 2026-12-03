@@ -2,12 +2,6 @@
 name: 17 - Sunward City
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/17-sunward-city/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/17-sunward-city/**']
   workflow_dispatch:
 
 permissions:

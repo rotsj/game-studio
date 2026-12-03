@@ -2,12 +2,6 @@
 name: 22 - Brine & Brass
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/22-brine-and-brass/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/22-brine-and-brass/**']
   workflow_dispatch:
 
 permissions:

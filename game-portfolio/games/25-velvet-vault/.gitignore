@@ -22,3 +22,6 @@ blob-report/
 .env
 .env.*
 !.env.example
+
+# Requested local visual review captures
+screenshots/

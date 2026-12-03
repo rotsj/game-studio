@@ -206,3 +206,36 @@ test('keeps the garden playable with Canvas when WebGL context creation fails', 
   await page.getByTestId('resume').click();
   await expect(canvas).toBeVisible();
 });
+
+test('safe-area insets keep garden sockets clear of the HUD and tower dock', async ({ page }) => {
+  for (const viewport of [
+    { width: 440, height: 956 },
+    { width: 320, height: 640 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.addStyleTag({ content: ':root { --safe-top: 59px; --safe-bottom: 34px; }' });
+    await page.getByTestId('new-game').tap();
+    const layout = await page.evaluate(() => {
+      const heading = document.querySelector('.garden-heading')!.getBoundingClientRect();
+      const dock = document.querySelector('.dock-area')!.getBoundingClientRect();
+      const sockets = [...document.querySelectorAll('[data-slot]')].map((e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      });
+      return {
+        headingBottom: heading.bottom,
+        dockTop: dock.top,
+        sockets,
+        scroll: document.documentElement.scrollWidth,
+        viewport: innerWidth,
+      };
+    });
+    expect(layout.scroll).toBeLessThanOrEqual(layout.viewport);
+    for (const socket of layout.sockets) {
+      expect(socket.top).toBeGreaterThanOrEqual(layout.headingBottom);
+      expect(socket.bottom).toBeLessThanOrEqual(layout.dockTop);
+      expect(Math.min(socket.width, socket.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
+});

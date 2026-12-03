@@ -6,10 +6,6 @@ No separate redistribution license has been assigned to the original project mat
 
 ## Runtime dependencies
 
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
+There are no third-party production runtime packages. TypeScript, DOM, SVG, Web Animations and WebAudio provide the game runtime. The former Phaser dependency was removed in the overhaul.
 
-| Package | Version | License |
-| --- | --- | --- |
-| phaser | 4.2.1 | MIT |
-
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+Development tools (Vite, TypeScript, Vitest, Playwright and Wrangler) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.

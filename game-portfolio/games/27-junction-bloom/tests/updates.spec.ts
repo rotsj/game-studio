@@ -48,9 +48,6 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.locator('[data-a=new]').click();
-    await page.locator('[data-a=practice-dispatch]').click();
-    await page.locator('[data-a=practice-toggle]').click();
-    await page.locator('[data-a=start]').click();
     await expect(page.locator('.rail')).toBeVisible();
     const saved = await page.evaluate(() => localStorage.getItem('junction-bloom-save'));
     await page.evaluate(() => localStorage.setItem('qa-session', 'kept'));
@@ -96,7 +93,7 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     expect(corrupt).toBe(true);
     await context.setOffline(true);
     await after.reload();
-    await expect(after.getByRole('button', { name: 'START CAMPAIGN' })).toBeVisible();
+    await expect(after.getByRole('button', { name: 'Continue service' })).toBeVisible();
     await context.setOffline(false);
     await after.close();
   } finally {

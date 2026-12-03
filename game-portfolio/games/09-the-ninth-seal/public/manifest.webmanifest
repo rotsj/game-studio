@@ -2,13 +2,13 @@
   "id": "./",
   "name": "The Ninth Seal",
   "short_name": "The Ninth Seal",
-  "description": "The Ninth Seal \u2014 an original offline mobile game.",
+  "description": "Twelve forensic dossiers. Read evidence, weigh the risk, break the ninth seal.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#14273f",
-  "theme_color": "#14273f",
+  "background_color": "#1f1412",
+  "theme_color": "#1f1412",
   "icons": [
     {
       "src": "icon-192.png",

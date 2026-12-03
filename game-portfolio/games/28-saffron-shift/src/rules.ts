@@ -37,6 +37,10 @@ export type State = {
   jobs: Record<Station, Job | null>;
   dirty: Record<Station, boolean>;
   backupUsed: boolean;
+  combo: number;
+  maxCombo: number;
+  score: number;
+  lastBonus: number;
   status: 'playing' | 'won' | 'lost';
   log: string[];
 };
@@ -177,6 +181,10 @@ export function create(
     jobs: emptyJobs(),
     dirty: emptyDirty(),
     backupUsed: false,
+    combo: 0,
+    maxCombo: 0,
+    score: 0,
+    lastBonus: 0,
     status: 'playing',
     log: [`${shift.title} begins.`],
   };
@@ -206,6 +214,8 @@ function fail(s: State, o: Order, message: string) {
   }
   s.failed++;
   s.lives = Math.max(0, s.lives - 1);
+  s.combo = 0;
+  s.lastBonus = 0;
   s.log.push(message);
 }
 function advance(s: State) {
@@ -270,21 +280,34 @@ export function act(state: State, action: Action): State {
       readyAt: s.turn + duration,
       burnAt: s.turn + duration + burnWindow + (s.loadout.includes('warming') ? 2 : 0),
     };
-    s.log.push(`Started ${r.name}.`);
+    s.lastBonus = 0;
+    s.log.push(`Fired ${r.name}.`);
   } else if (action.type === 'serve') {
     if (!canServe(s, action.station)) return state;
     const j = s.jobs[action.station]!,
       o = s.orders[j.order];
+    const activeOther = stations.filter((st) => st !== action.station && s.jobs[st] !== null).length;
+    const sizzle = s.turn === j.readyAt || j.burnAt - s.turn <= 1 ? 50 : 0;
+    s.combo++;
+    s.maxCombo = Math.max(s.maxCombo, s.combo);
+    const pts = 100 * s.combo + activeOther * 25 + sizzle + (o.vip ? 50 : 0);
+    s.score += pts;
+    s.lastBonus = pts;
     o.state = 'served';
     s.jobs[action.station] = null;
     s.dirty[action.station] = true;
     s.served++;
-    s.log.push(`Served ${recipe(o.recipe).name}.`);
+    s.log.push(`Served ${recipe(o.recipe).name} +${pts}${s.combo > 1 ? ` (${s.combo}x)` : ''}`);
   } else if (action.type === 'clean') {
     if (s.jobs[action.station] || !s.dirty[action.station]) return state;
     s.dirty[action.station] = false;
+    s.lastBonus = 0;
     s.log.push(`Cleaned ${action.station}.`);
-  } else s.log.push('Kitchen clock advances.');
+  } else {
+    s.combo = 0;
+    s.lastBonus = 0;
+    s.log.push('Clock +1 beat.');
+  }
   if (s.log.length > 80) s.log.splice(0, s.log.length - 80);
   advance(s);
   return s;
@@ -315,6 +338,14 @@ export function validState(v: unknown): v is State {
     !integer(s.lives) ||
     !integer(s.served) ||
     !integer(s.failed) ||
+    !integer(s.combo) ||
+    !integer(s.maxCombo) ||
+    !integer(s.score) ||
+    !integer(s.lastBonus) ||
+    s.combo < 0 ||
+    s.maxCombo < 0 ||
+    s.score < 0 ||
+    s.lastBonus < 0 ||
     s.turn < 0 ||
     s.limit < 1 ||
     s.turn > s.limit ||

@@ -17,16 +17,16 @@ test('blocked storage retains onboarding and play', async ({ page }) => {
   );
   await page.goto('/');
   await page.locator('[data-a=new]').click();
-  await page.locator('[data-a=practice]').click();
   await expect(page.getByTestId('course')).toBeVisible();
 });
 test('320 portrait keeps touch targets and course visible', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
-  await page.locator('[data-a=new]').click();
-  await expect(page.getByRole('button', { name: 'PRACTICE THE SWING' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'START COURSE' })).toBeVisible();
   const size = await page
-    .getByRole('button', { name: 'PRACTICE THE SWING' })
+    .getByRole('button', { name: 'START COURSE' })
     .evaluate((el) => el.getBoundingClientRect().height);
   expect(size).toBeGreaterThanOrEqual(44);
+  await page.locator('[data-a=new]').click();
+  await expect(page.getByTestId('course')).toBeVisible();
 });

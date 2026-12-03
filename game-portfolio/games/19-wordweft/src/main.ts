@@ -1,4 +1,5 @@
 import './style.css';
+import { titleArt, ghostHand, spoolArt } from './art';
 import { createApp, h, reactive, ref, computed, nextTick, type VNodeChild } from 'vue';
 import {
   FAMILIES,
@@ -15,6 +16,10 @@ import {
   select,
   undo,
   validWeave,
+  upgradeWeave,
+  stageRule,
+  remaining,
+  completedWords,
   type Weave,
   type Puzzle,
 } from './rules';
@@ -81,24 +86,29 @@ function valid(v: unknown): v is Save {
     Object.values(s.stats).every((n) => Number.isFinite(n) && n >= 0)
   );
 }
-const save = reactive(readStored('wordweft-save', blank, valid));
+const save = reactive(readStored('wordweft-save', blank, valid, (value) => {
+  if (value && typeof value === 'object' && 'weave' in value && value.weave)
+    value.weave = upgradeWeave(value.weave);
+  return value;
+}));
 const sound = new Sound(
   save.settings,
   [261.63, 329.63, 392, 523.25, 440, 392, 329.63, 293.66],
   'sine',
 );
 const persist = () => writeStored('wordweft-save', save);
-const colors = ['#fbfffc', '#b8eaf0', '#ffcbdc', '#fff29b', '#d5efad', '#c6dbfb', '#f7ddbc'];
-const titleArt = `<svg class="weave-art" viewBox="0 0 420 300" aria-hidden="true"><path d="M9 46Q58 9 94 35T174 42Q236 6 283 28T410 22V270Q347 295 297 263T188 276Q118 294 66 267T9 280Z" fill="#fffef2" stroke="#142629" stroke-width="4"/><path d="M14 69L401 49M14 96L402 76M15 123L401 103M15 150L402 130M15 177L400 157M15 204L399 184M15 231L399 211M45 37L63 277M83 35L101 276M121 38L139 278M159 37L177 278M197 36L215 278M235 32L253 271M273 30L291 269M311 29L329 271M349 31L367 268M387 31L403 267" stroke="#94dadd" stroke-width="2"/><g transform="translate(79 59) rotate(-6)"><rect width="68" height="68" rx="6" fill="#ff83b4" stroke="#152426" stroke-width="4"/><text x="34" y="48" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">W</text><rect x="74" width="68" height="68" rx="6" fill="#fff5b5" stroke="#152426" stroke-width="4"/><text x="108" y="48" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">E</text><rect x="148" width="68" height="68" rx="6" fill="#def6ee" stroke="#152426" stroke-width="4"/><text x="182" y="48" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">F</text><rect x="222" width="68" height="68" rx="6" fill="#fffef4" stroke="#152426" stroke-width="4"/><text x="256" y="48" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">T</text><rect x="74" y="74" width="68" height="68" rx="6" fill="#fffef4" stroke="#152426" stroke-width="4"/><text x="108" y="123" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">A</text><rect x="74" y="148" width="68" height="68" rx="6" fill="#fffef4" stroke="#152426" stroke-width="4"/><text x="108" y="196" text-anchor="middle" fill="#152426" font-family="Georgia" font-weight="bold" font-size="47">R</text></g><path d="M37 103Q-4 172 57 214Q110 241 137 191" fill="none" stroke="#e74184" stroke-width="8"/><path d="M130 201L158 166" stroke="#17272a" stroke-width="7" stroke-linecap="round"/><path d="M159 166L145 193" stroke="#fff9dc" stroke-width="2"/><g transform="translate(326 228) rotate(15)"><circle r="31" fill="#ff86b6" stroke="#17272a" stroke-width="4"/><circle cx="-8" cy="-8" r="4" fill="#17272a"/><circle cx="8" cy="-8" r="4" fill="#17272a"/><circle cx="-8" cy="8" r="4" fill="#17272a"/><circle cx="8" cy="8" r="4" fill="#17272a"/><path d="M-8-8L8 8M8-8L-8 8" stroke="#fff5ce" stroke-width="3"/></g></svg>`;
+const colors = ['#c85a32', '#2b7a78', '#1e2433'];
 createApp({
   setup() {
     const screen = ref<
-        'menu' | 'play' | 'tutorial' | 'pause' | 'settings' | 'book' | 'credits' | 'stats'
+        'menu' | 'play' | 'pause' | 'settings' | 'book' | 'credits' | 'stats'
       >('menu'),
       back = ref('menu'),
       chapter = ref(0),
-      practice = ref(false),
-      help = ref(false),
+      guidance = ref(false),
+      handVisible = ref(false),
+      preview = ref(''),
+      burst = ref(''),
       recorded = ref(false),
       busy = ref(false);
     let timer: ReturnType<typeof setInterval> | undefined,
@@ -118,6 +128,10 @@ createApp({
         {
           type: 'button',
           class: cls,
+          onPointerdown: () => {
+            sound.unlock();
+            if (screen.value === 'play') handVisible.value = false;
+          },
           onClick: () => {
             sound.unlock();
             action();
@@ -140,7 +154,8 @@ createApp({
     function change(next: typeof screen.value) {
       stop();
       screen.value = next;
-      help.value = false;
+      preview.value = '';
+      handVisible.value = next === 'play' && guidance.value;
       void nextTick(() => window.scrollTo(0, 0));
       if (next === 'play') {
         sound.resume();
@@ -164,10 +179,8 @@ createApp({
       save.weave = createWeave(makePuzzle(id, seed, mode));
       recorded.value = false;
       persist();
-      if (!save.tutorial) {
-        practice.value = false;
-        change('tutorial');
-      } else change('play');
+      guidance.value = !save.tutorial;
+      change('play');
     }
     function win() {
       if (current.value.status !== 'won' || recorded.value) return;
@@ -190,18 +203,36 @@ createApp({
       sound.tone(523.25, 0.4);
     }
     function letter(c: string) {
-      const before = current.value.moves;
-      if (put(current.value, c)) {
-        if (current.value.moves > before) save.stats.letters++;
-        sound.tone(261.63 + 26 * (c.charCodeAt(0) % 9), 0.08);
+      preview.value = '';
+      const w = current.value, before = w.moves, oldScore = w.score, oldCombo = w.combo;
+      if (put(w, c)) {
+        if (w.moves > before) {
+          save.stats.letters++;
+          guidance.value = false;
+          save.tutorial = true;
+        }
+        if (w.score > oldScore) {
+          burst.value = `+${w.score - oldScore} · ${w.combo > 1 ? 'CROSSING CHAIN' : 'WORD WOVEN'}`;
+          setTimeout(() => burst.value = '', 1800);
+        }
+        sound.tone(261.63 * 2 ** (Math.max(0, w.combo - 1) / 12), w.combo > oldCombo ? 0.22 : 0.09);
         win();
         persist();
       }
     }
     function act(fn: (w: Weave) => unknown) {
       fn(current.value);
+      preview.value = '';
       win();
       persist();
+    }
+    function retry() {
+      save.weave = createWeave(current.value.puzzle);
+      recorded.value = false;
+      guidance.value = false;
+      burst.value = '';
+      persist();
+      change('play');
     }
     function time(n: number) {
       return `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
@@ -230,7 +261,7 @@ createApp({
     function menu() {
       return [
         title(
-          'CROSSWORDS, WITH A TWIST.',
+          'THE WORDWEFT STUDIO',
           b(
             'Settings',
             () => {
@@ -242,17 +273,15 @@ createApp({
           ),
         ),
         h('section', { class: 'cover-page' }, [
-          h('p', { class: 'eyebrow' }, 'A little logic. A lot of letters.'),
-          h('h1', ['word', h('span', 'weft')]),
+          h('p', { class: 'eyebrow' }, 'A DAILY PRACTICE IN WORDS'),
+          h('h1', ['word', h('em', 'weft')]),
+          h('p', { class: 'cover-deck' }, ['A little order.', h('br'), 'A beautiful tangle.']),
           h('div', { innerHTML: titleArt }),
-          h('p', { class: 'cover-caption' }, [
-            h('b', '120'),
-            ' word puzzles. Fill the grid with the supplied letters so every word fits across and down.',
-          ]),
+          h('p', { class: 'cover-caption' }, '120 little weaves. Six books to make your own.'),
         ]),
         h('nav', { class: 'menu-actions' }, [
           b(
-            ['Start a word puzzle', h('small', `Campaign · weave ${save.unlocked + 1}`)],
+            [h('span', 'Begin weaving'), h('small', `WEAVE ${String(save.unlocked + 1).padStart(2, '0')} / 120`)],
             () => start(),
             'primary',
             { 'data-testid': 'new-game' },
@@ -289,211 +318,147 @@ createApp({
         ),
       ];
     }
+    function ribbon() {
+      const w = current.value;
+      return h('nav', { class: 'spool-ribbon', 'aria-label': 'Letter spools' }, w.puzzle.regions.map((r, ri) => {
+        const left = r.cells.filter(i => !w.board[i]).length;
+        return b([
+          h('span', { class: 'spool-art', innerHTML: spoolArt(colors[ri % colors.length]) }),
+          h('span', { class: 'spool-name' }, String.fromCharCode(65 + ri)),
+          h('small', left ? String(left).padStart(2, '0') : '✓'),
+        ], () => {
+          select(w, r.cells.find(i => !w.board[i]) ?? r.cells.find(i => !w.puzzle.anchors[i]) ?? r.cells[0]);
+          guidance.value = false;
+          persist();
+        }, `spool ${activeRegion.value === ri ? 'current' : ''}`, {
+          'aria-label': `Spool ${String.fromCharCode(65 + ri)}, ${left} letters left`,
+          'aria-pressed': activeRegion.value === ri, 'data-spool': ri,
+        });
+      }));
+    }
     function grid() {
-      const w = current.value,
-        p = w.puzzle;
-      return h(
-        'div',
-        {
-          class: 'puzzle-grid',
-          style: { gridTemplateColumns: `repeat(${p.width},1fr)` },
-          'data-testid': 'game-board',
-          'aria-label': 'Crossing word puzzle',
-        },
-        w.board.map((c, i) => {
+      const w = current.value, p = w.puzzle;
+      return h('div', { class: 'loom', 'data-width': p.width }, [
+        h('div', { class: 'loom-top', 'aria-hidden': 'true' }, Array.from({length: 17}, () => h('i'))),
+        h('div', {
+          class: 'puzzle-grid', style: { gridTemplateColumns: `repeat(${p.width},1fr)` },
+          'data-testid': 'game-board', 'aria-label': 'Crossing word puzzle',
+        }, w.board.map((c, i) => {
           if (c === '#') return h('div', { key: i, class: 'blocked', 'aria-hidden': 'true' });
-          const ri = regionOf(p, i),
-            mirror = p.mirrors.findIndex((pair) => pair.includes(i)),
-            selected = w.selected === i,
-            active = ri === activeRegion.value;
-          return b(
-            [
-              h('span', { class: 'region-id' }, String.fromCharCode(65 + ri)),
-              p.anchors[i] ? h('span', { class: 'rivet', 'aria-hidden': 'true' }, '●') : null,
-              mirror >= 0
-                ? h('span', { class: 'mirror', 'aria-hidden': 'true' }, String(mirror + 1))
-                : null,
-              h('span', { class: 'cell-letter' }, c),
-              !c && w.notes[i]?.length
-                ? h('span', { class: 'pencil-notes' }, w.notes[i].join(' '))
-                : null,
-              p.restrictions[i]
-                ? h(
-                    'span',
-                    { class: 'restriction', 'aria-hidden': 'true' },
-                    p.restrictions[i] === 'vowel' ? '•••' : '///',
-                  )
-                : null,
-            ],
-            () => {
-              select(w, i);
-              persist();
-            },
-            `letter-cell ${selected ? 'selected' : ''} ${active ? 'active-region' : ''} ${p.anchors[i] ? 'anchored' : ''} ${w.mistakes.includes(i) ? 'mistake' : ''}`,
-            {
-              key: i,
-              style: { '--region': colors[ri % colors.length] },
-              'data-cell': i,
-              'aria-label': `Row ${Math.floor(i / p.width) + 1}, column ${(i % p.width) + 1}, spool ${String.fromCharCode(65 + ri)}, ${c || 'empty'}${p.anchors[i] ? ', fixed letter' : ''}${mirror >= 0 ? ', mirror ' + (mirror + 1) : ''}${p.restrictions[i] ? ', ' + p.restrictions[i] : ''}`,
-              'aria-pressed': selected,
-              disabled: w.status === 'won',
-            },
-          );
-        }),
-      );
+          const ri = regionOf(p, i), mirror = p.mirrors.findIndex(pair => pair.includes(i)),
+            selected = w.selected === i, active = ri === activeRegion.value,
+            ghost = selected && !c && guidance.value ? p.answer[i] : '',
+            shown = selected && preview.value ? preview.value : c || ghost,
+            woven = p.slots.some((slot, si) => completedWords(w).some(word => word.index === si) && slot.includes(i));
+          return b([
+            h('span', { class: 'region-id', style: { color: colors[ri % colors.length] } }, String.fromCharCode(65 + ri)),
+            p.anchors[i] ? h('span', { class: 'rivet', 'aria-hidden': 'true' }, '◆') : null,
+            mirror >= 0 ? h('span', { class: 'mirror', 'aria-hidden': 'true' }, String(mirror + 1)) : null,
+            h('span', { class: `cell-letter ${ghost && !preview.value ? 'ghost-letter' : ''} ${selected && preview.value ? 'preview-letter' : ''}` }, shown),
+            !c && w.notes[i]?.length ? h('span', { class: 'pencil-notes' }, w.notes[i].join(' ')) : null,
+            p.restrictions[i] ? h('span', { class: 'restriction', 'aria-hidden': 'true' }, p.restrictions[i] === 'vowel' ? '•••' : '///') : null,
+          ], () => {
+            select(w, i);
+            preview.value = '';
+            persist();
+          }, `letter-cell ${selected ? 'selected' : ''} ${active ? 'active-region' : ''} ${p.anchors[i] ? 'anchored' : ''} ${w.mistakes.includes(i) ? 'mistake' : ''} ${woven ? 'woven' : ''} ${ghost ? 'first-target' : ''}`, {
+            key: i, 'data-cell': i,
+            'aria-label': `Row ${Math.floor(i / p.width) + 1}, column ${(i % p.width) + 1}, spool ${String.fromCharCode(65 + ri)}, ${c || 'empty'}${p.anchors[i] ? ', fixed letter' : ''}${mirror >= 0 ? ', mirror ' + (mirror + 1) : ''}${p.restrictions[i] ? ', ' + p.restrictions[i] : ''}`,
+            'aria-pressed': selected, disabled: w.status !== 'playing',
+          });
+        })),
+        h('div', { class: 'loom-fringe', 'aria-hidden': 'true' }, Array.from({length: 21}, () => h('i'))),
+      ]);
     }
     function panel() {
-      const w = current.value,
-        p = w.puzzle,
-        r = p.regions[activeRegion.value],
-        letters = bank(w),
-        unique = [...new Set(r?.letters ?? [])];
+      const w = current.value, p = w.puzzle, r = p.regions[activeRegion.value],
+        letters = bank(w), unique = [...new Set(r?.letters ?? [])];
       return h('section', { class: 'spool-panel' }, [
-        h('div', { class: 'spool-heading' }, [
-          h(
-            'span',
-            {
-              class: 'spool-letter',
-              style: { background: colors[activeRegion.value % colors.length] },
-            },
-            String.fromCharCode(65 + activeRegion.value),
-          ),
-          h('div', [
-            h('h2', 'Your letter spool'),
-            h(
-              'p',
-              w.pencil
-                ? 'Pencil mode · tap possible letters'
-                : 'Select a cell, then weave a letter.',
-            ),
-          ]),
-          b(
-            'Rules',
-            () => {
-              help.value = !help.value;
-            },
-            'quiet',
-            { 'aria-expanded': help.value },
-          ),
+        h('div', { class: 'tray-caption' }, [
+          h('span', ['SPOOL ', h('b', String.fromCharCode(65 + activeRegion.value))]),
+          h('span', { class: 'crossings', 'aria-label': 'Crossing preview' }, p.slots.filter(slot => slot.includes(w.selected))
+            .map(slot => slot.map(i => i === w.selected && preview.value ? preview.value : w.board[i] || '·').join('')).join(' / ')),
+          b('Erase', () => act(erase), 'erase', { 'data-testid': 'erase', disabled: !w.board[w.selected] || !!p.anchors[w.selected] }),
         ]),
-        h(
-          'div',
-          { class: 'letter-tray', 'aria-label': 'Available letters' },
-          unique.map((c) => {
-            const count = letters.filter((x) => x === c).length;
-            return b([h('b', c), h('small', String(count))], () => letter(c), 'thread-letter', {
-              'data-letter': c,
-              disabled: count === 0 || !!p.anchors[w.selected],
-              'aria-label': `${c}, ${count} available`,
-            });
-          }),
-        ),
+        h('div', { class: 'letter-tray', 'aria-label': 'Available letters' }, Array.from({ length: 8 }, (_, index) => {
+          const c = unique[index];
+          if (!c) return h('span', { class: 'empty-thread', 'aria-hidden': 'true' }, h('i'));
+          const count = letters.filter(x => x === c).length,
+            guided = guidance.value && c === p.answer[w.selected] && !w.board[w.selected];
+          return b([
+            h('b', c), h('small', String(count)),
+            guided && handVisible.value ? h('span', { class: 'ghost-hand', innerHTML: ghostHand, 'aria-hidden': 'true' }) : null,
+          ], () => letter(c), `thread-letter ${guided ? 'first-letter' : ''}`, {
+            'data-letter': c, 'data-guided': guided ? 'true' : undefined,
+            disabled: count === 0 || !!p.anchors[w.selected], 'aria-label': `${c}, ${count} available`,
+            onPointerdown: () => {
+              sound.unlock(); handVisible.value = false;
+              preview.value = c;
+            },
+            onPointerup: () => { preview.value = ''; },
+            onPointercancel: () => { preview.value = ''; },
+            onPointerleave: () => { preview.value = ''; },
+            onBlur: () => { preview.value = ''; },
+          });
+        })),
         h('div', { class: 'tools' }, [
-          b('Erase', () => act(erase), '', { 'data-testid': 'erase' }),
-          b('Undo', () => act(undo), '', { disabled: !w.history.length, 'data-testid': 'undo' }),
-          b(
-            w.pencil ? 'Pen' : 'Pencil',
-            () => {
-              w.pencil = !w.pencil;
-              persist();
-            },
-            '',
-            { 'aria-pressed': w.pencil, 'data-testid': 'pencil' },
-          ),
-          b('Check', () => act(check), '', { 'data-testid': 'check' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '╱'), w.pencil ? 'Pen' : 'Pencil'], () => { w.pencil = !w.pencil; persist(); }, '', { 'aria-pressed': w.pencil, 'data-testid': 'pencil' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '✓'), 'Check', h('small', '−1')], () => act(check), 'check', { 'data-testid': 'check', 'aria-label': 'Check crossing, costs one stitch' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '↶'), 'Undo'], () => act(undo), '', { disabled: !w.history.length, 'data-testid': 'undo' }),
         ]),
-        h('p', { class: 'message', role: 'status' }, w.message),
         h('div', { class: 'hint-row' }, [
-          b(
-            busy.value ? 'Finding a thread…' : 'A little hint',
-            () => {
-              busy.value = true;
-              setTimeout(() => {
-                act(hint);
-                busy.value = false;
-              }, 20);
-            },
-            'hint',
-            { disabled: busy.value, 'data-testid': 'hint' },
-          ),
-          h('span', `${w.moves} stitches · ${w.hints} hints`),
+          h('span', { class: 'stitch-rule' }, w.pencil ? 'PENCIL · no stitches spent' : 'Every crossing, a word.'),
+          b(busy.value ? 'Finding…' : 'Reveal a thread', () => {
+            busy.value = true;
+            setTimeout(() => { act(hint); guidance.value = false; busy.value = false; }, 20);
+          }, 'hint', { disabled: busy.value, 'data-testid': 'hint' }),
         ]),
-        help.value
-          ? h('aside', { class: 'rules-panel' }, [
-              h('h3', FAMILIES[p.family].name),
-              h('p', FAMILIES[p.family].rule),
-              h(
-                'p',
-                'Letters never disappear: erasing returns a letter to its spool. A filled crossing can be a different valid dictionary word from the original puzzle. Fixed rivets cannot move.',
-              ),
-              h(
-                'p',
-                'Seal III: no hints or checks. Seal II: checks allowed, no hints. Seal I: finish with any help you need.',
-              ),
-            ])
-          : null,
+        h('span', { class: 'sr-only', role: 'status' }, w.message),
+      ]);
+    }
+    function result() {
+      const w = current.value, won = w.status === 'won',
+        unfilled = w.board.filter(c => !c).length,
+        short = unfilled || Math.max(1, w.puzzle.slots.length - completedWords(w).length);
+      return h('section', { class: `result-page ${won ? 'victory' : 'unravelled'}`, 'data-testid': 'result', 'data-outcome': w.status }, [
+        h('div', { class: 'result-art', innerHTML: titleArt, 'aria-hidden': 'true' }),
+        h('p', { class: 'eyebrow' }, won ? 'THE LAST THREAD FALLS INTO PLACE' : 'THE THREAD RAN OUT'),
+        h('h1', won ? 'Beautifully woven.' : 'So nearly woven.'),
+        h('p', { class: 'result-deck' }, won ? `${stageRule(w.puzzle).name} · weave ${w.puzzle.id + 1} complete` : `${short} ${unfilled ? (short === 1 ? 'letter' : 'letters') : (short === 1 ? 'crossing' : 'crossings')} from a finished weave.`),
+        h('div', { class: 'result-stats' }, [
+          h('p', [h('b', String(w.score)), h('span', 'POINTS')]),
+          h('p', [h('b', `×${Math.max(1, w.bestCombo)}`), h('span', 'BEST CHAIN')]),
+          h('p', [h('b', won ? `+${w.bonus}` : `${completedWords(w).length}/${w.puzzle.slots.length}`), h('span', won ? 'THREAD BONUS' : 'WORDS WOVEN')]),
+        ]),
+        won ? h('p', { class: 'seal', 'aria-label': `${seal(w)} seals` }, '✦'.repeat(seal(w))) : h('p', { class: 'retry-note' }, 'A fresh spool. The same beautiful possibility.'),
+        b(won ? w.puzzle.mode === 'campaign' && w.puzzle.id === 119 ? 'Open your finished book' : 'The next weave' : 'Try this weave again', () => {
+          if (!won) retry();
+          else if (w.puzzle.mode === 'campaign' && w.puzzle.id === 119) change('book');
+          else start(w.puzzle.mode, w.puzzle.id + 1);
+        }, 'primary', { 'data-testid': won ? 'next-stage' : 'retry' }),
+        won ? h('p', { class: 'next-preview' }, `NEXT · ${stageRule(makePuzzle(Math.min(119, w.puzzle.id + 1))).name}`) : null,
+        b('Back to the cover', () => change('menu'), 'text-button'),
       ]);
     }
     function play() {
-      const w = current.value;
+      const w = current.value, stage = stageRule(w.puzzle), words = completedWords(w).length;
       return [
-        title(
-          w.puzzle.mode === 'campaign'
-            ? `WEAVE ${w.puzzle.id + 1} / 120`
-            : w.puzzle.mode.toUpperCase(),
-          b(
-            'Pause',
-            () => {
-              persist();
-              change('pause');
-            },
-            'quiet',
-            { 'data-testid': 'pause' },
-          ),
-        ),
-        h('div', { class: 'play-heading' }, [
-          h('div', [
-            h('p', { class: 'eyebrow' }, `BOOK ${FAMILIES[w.puzzle.family].mark}`),
-            h('h1', FAMILIES[w.puzzle.family].name),
+        title(`WEAVE ${String(w.puzzle.id + 1).padStart(2, '0')} / 120`, b('Ⅱ', () => { persist(); change('pause'); }, 'quiet pause-icon', { 'data-testid': 'pause', 'aria-label': 'Pause' })),
+        w.status !== 'playing' ? result() : [
+          ribbon(),
+          h('div', { class: 'play-heading' }, [
+            h('div', [h('p', { class: 'eyebrow' }, `BOOK ${FAMILIES[w.puzzle.family].mark} · ${stage.name}`), h('h1', FAMILIES[w.puzzle.family].name)]),
+            h('div', { class: `thread-budget ${remaining(w) <= 3 ? 'low' : ''}` }, [h('strong', String(remaining(w)).padStart(2, '0')), h('span', 'STITCHES')]),
           ]),
-          h('span', { class: 'time', title: 'Active puzzle time' }, time(w.seconds)),
-        ]),
-        h(
-          'p',
-          { class: 'objective' },
-          'Make every across and down run a word. Use each spool’s exact letters.',
-        ),
-        grid(),
-        w.status === 'won'
-          ? h('section', { class: 'victory', 'data-testid': 'result', 'data-outcome': 'won' }, [
-              h('p', { class: 'eyebrow' }, 'ALL THE THREADS FIT'),
-              h('h2', 'Beautifully woven.'),
-              h('p', { class: 'seal' }, '✦'.repeat(seal(w))),
-              h('p', `${w.moves} stitches · ${time(w.seconds)} · ${w.hints} hints`),
-              b(
-                w.puzzle.mode === 'campaign' && w.puzzle.id < 119
-                  ? 'The next weave'
-                  : w.puzzle.mode === 'campaign'
-                    ? 'Open your finished book'
-                    : 'Weave another',
-                () => {
-                  if (w.puzzle.mode === 'campaign' && w.puzzle.id === 119) change('book');
-                  else start(w.puzzle.mode, w.puzzle.id + 1);
-                },
-                'primary',
-                { 'data-testid': 'next-stage' },
-              ),
-              b('Back to the cover', () => change('menu')),
-            ])
-          : panel(),
-        h(
-          'p',
-          { class: 'crossings' },
-          w.puzzle.slots
-            .filter((slot) => slot.includes(w.selected))
-            .map((slot) => slot.map((i) => w.board[i] || '·').join(''))
-            .join('  /  '),
-        ),
+          h('div', { class: 'weave-ledger' }, [
+            h('span', `${words} / ${w.puzzle.slots.length} words`),
+            h('span', { class: `combo ${w.combo > 1 ? 'lit' : ''}`, 'data-testid': 'combo' }, `×${Math.max(1, w.combo)} ${w.combo > 1 ? 'chain' : 'thread'}`),
+            h('span', { class: 'score', 'data-testid': 'score' }, `${w.score} pts`),
+          ]),
+          h('div', { class: 'word-progress', 'aria-label': `${words} of ${w.puzzle.slots.length} words woven` }, w.puzzle.slots.map((_, i) => h('i', { class: completedWords(w).some(word => word.index === i) ? 'done' : '' }))),
+          h('div', { class: 'weave-stage' }, [grid(), h('p', { class: `score-burst ${burst.value ? 'show' : ''}`, role: 'status' }, burst.value || `${stage.slack} spare stitches · word value ×${stage.wordMultiplier}`)]),
+          panel(),
+        ],
       ];
     }
     function book() {
@@ -547,59 +512,6 @@ createApp({
         ),
       ];
     }
-    function tutorial() {
-      return [
-        title('ONE LITTLE PRACTICE'),
-        h('section', { class: 'tutorial' }, [
-          h('p', { class: 'eyebrow' }, 'A WORD IN TWO DIRECTIONS'),
-          h('h1', 'Pull a thread.'),
-          h(
-            'p',
-            'The pink spool holds A and T. This crossing needs CAT. Tap T below to finish it.',
-          ),
-          h(
-            'div',
-            { class: 'lesson-grid' },
-            ['C', 'A', practice.value ? 'T' : ''].map((c) => h('span', c)),
-          ),
-          h('div', { class: 'lesson-tray' }, [
-            b(
-              'A',
-              () => {
-                sound.tone(130, 0.1);
-              },
-              '',
-              { 'aria-label': 'Practice A' },
-            ),
-            b(
-              'T',
-              () => {
-                practice.value = true;
-                sound.tone(392, 0.2);
-              },
-              'pink',
-              { 'data-action': 'lesson', 'data-try': 'letter', 'aria-label': 'Practice T' },
-            ),
-          ]),
-          h(
-            'p',
-            practice.value
-              ? 'Exactly. Every crossing must read as a word, and every region must use its supplied letters.'
-              : 'Tap a letter to place it in the selected cell.',
-          ),
-          b(
-            'Start the word puzzle',
-            () => {
-              save.tutorial = true;
-              persist();
-              change('play');
-            },
-            'primary',
-            { disabled: !practice.value, 'data-testid': 'tutorial-start' },
-          ),
-        ]),
-      ];
-    }
     function settings() {
       return [
         title(
@@ -636,10 +548,8 @@ createApp({
             'p',
             'Your puzzle book is saved on this device. Offline play includes the full dictionary and all 120 puzzles. No subscription or purchases.',
           ),
-          b('Practice again', () => {
-            practice.value = false;
-            if (!save.weave) save.weave = createWeave();
-            change('tutorial');
+          b('See the first thread again', () => {
+            save.tutorial = false; start('campaign', 0);
           }),
         ]),
       ];
@@ -688,9 +598,7 @@ createApp({
           ? menu()
           : screen.value === 'play'
             ? play()
-            : screen.value === 'tutorial'
-              ? tutorial()
-              : screen.value === 'book'
+            : screen.value === 'book'
                 ? book()
                 : screen.value === 'settings'
                   ? settings()
@@ -700,24 +608,18 @@ createApp({
                       ? [
                           title('THREAD HELD SAFELY'),
                           h('section', { class: 'pause' }, [
-                            h('div', { class: 'giant-spool' }, 'w'),
+                            h('div', { class: 'giant-spool', innerHTML: spoolArt('#c85a32') }),
                             h('h1', 'Take a breath.'),
                             h(
                               'p',
-                              'The timer is paused. Your letters are right where you left them.',
+                              stageRule(current.value.puzzle).description + ' Pencil marks are free; checks and corrections spend a stitch and reset your chain.',
                             ),
                             b('Keep weaving', () => change('play'), 'primary', {
                               'data-testid': 'resume',
                             }),
                             b(
                               'Restart this weave',
-                              () => {
-                                const p = current.value.puzzle;
-                                save.weave = createWeave(p);
-                                recorded.value = false;
-                                persist();
-                                change('play');
-                              },
+                              retry,
                               'secondary',
                               { 'data-testid': 'restart' },
                             ),

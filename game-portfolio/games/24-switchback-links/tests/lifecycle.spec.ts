@@ -18,7 +18,6 @@ async function freeze(p: Page) {
 async function enter(p: Page) {
   await p.goto('/');
   await p.locator('[data-a=new]').tap();
-  await p.locator('[data-a=practice]').tap();
 }
 async function swing(p: Page) {
   const b = (await p.getByTestId('course').boundingBox())!;
@@ -41,7 +40,6 @@ for (const payload of [
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'START COURSE' })).toBeVisible();
     await page.locator('[data-a=new]').tap();
-    await page.locator('[data-a=practice]').tap();
     await expect(page.getByTestId('course')).toBeVisible();
   });
 test('paused moving ball and clock restore exactly and resume normal physics', async ({ page }) => {

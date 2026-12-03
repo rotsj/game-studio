@@ -1,53 +1,47 @@
 import { expect, test } from '@playwright/test';
 import { cases } from '../src/cases';
 
-test('twelve authored dossiers support partial and complete conclusions', async ({
-  page,
-}, info) => {
+test('all twelve authored dossiers support evidence, partial conclusions, stage rewards and final closure', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('new-game').click();
-  await page.getByTestId('tutorial-start').click();
+  await page.getByTestId('new-game').tap();
   for (let i = 0; i < cases.length; i++) {
     const dossier = cases[i];
-    for (const clue of dossier.clues)
-      await page.getByRole('button', { name: new RegExp(`^${clue.title}`) }).click();
-    const relationship = dossier.relationships[0].records.map((id) =>
-      dossier.clues.find((clue) => clue.id === id)!,
-    );
-    for (const clue of relationship)
-      await page.getByRole('button', { name: new RegExp(`^${clue.title}`) }).click();
-    if (i === 0 || i === 5 || i === 11)
-      await page.screenshot({
-        path: `evidence/${info.project.name}-${i + 1}-dossier.png`,
-        fullPage: true,
-      });
-    for (const component of dossier.components)
-      await page.getByRole('button', { name: component.answer, exact: true }).click();
+    await expect(page.locator('.case-heading h2')).toHaveText(dossier.title);
+    if (i === 1) await expect(page.getByTestId('chain')).toContainText('×4');
+    if (i >= 2) await expect(page.getByTestId('chain')).toContainText('×5');
+    for (const clue of dossier.clues) await page.getByTestId(`record-${clue.id}`).tap();
+    for (const id of dossier.relationships[0].records) await page.getByTestId(`record-${id}`).tap();
+    await page.getByTestId('tab-compare').tap();
+    await expect(page.locator('.relationship')).toHaveText(dossier.relationships[0].reading);
+    for (const component of dossier.components) {
+      await page.getByTestId(`component-${component.id}`).tap();
+      await page.getByRole('button', { name: component.answer, exact: true }).tap();
+    }
+    if (i < cases.length - 1) {
+      await expect(page.getByRole('dialog', { name: 'Dossier sealed' })).toBeVisible();
+      await page.getByTestId('next-case').tap();
+    }
   }
   await expect(page.getByRole('heading', { name: 'The archive breathes again.' })).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-victory.png`, fullPage: true });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ninth-seal-save')!).solved)).toBe(12);
 });
 
-test('a false component conclusion gives an authored contradiction while retaining a partial conclusion', async ({
-  page,
-}) => {
+test('a contradicted conclusion retains partial work and banked points after reload', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('new-game').click();
-  await page.getByTestId('tutorial-start').click();
-  for (const clue of cases[0].clues)
-    await page.getByRole('button', { name: new RegExp(`^${clue.title}`) }).click();
-  await page.getByRole('button', { name: cases[0].components[0].answer, exact: true }).click();
-  await page
-    .getByRole('button', {
-      name: cases[0].components[1].choices.find(
-        (choice) => choice !== cases[0].components[1].answer,
-      )!,
-      exact: true,
-    })
-    .click();
+  await page.getByTestId('new-game').tap();
+  for (const clue of cases[0].clues) await page.getByTestId(`record-${clue.id}`).tap();
+  await page.getByRole('button', { name: cases[0].components[0].answer, exact: true }).tap();
+  await page.getByTestId('bank').tap();
+  const second = cases[0].components[1];
+  await page.getByRole('button', { name: second.choices.find(choice => choice !== second.answer)!, exact: true }).tap();
   await expect(page.getByRole('status')).toContainText('Not sustained');
-  await expect(page.getByText('AUTHOR / RECORDED')).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ninth-seal-save')!));
+  expect(saved.score).toBe(100);
+  expect(saved.integrity).toBe(2);
+  expect(saved.conclusions.c1).toBe(cases[0].components[0].answer);
   await page.reload();
-  await page.getByTestId('continue').click();
+  await page.getByTestId('continue').tap();
+  await page.getByTestId('tab-seal').tap();
   await expect(page.getByText('AUTHOR / RECORDED')).toBeVisible();
+  await expect(page.locator('.score')).toContainText('100 banked');
 });

@@ -1,23 +1,17 @@
 # Mothline — game design
 
-20 gardens, four flight corridors and terrain layouts, five moth species, three towers with six selectable upgrade branches, and three to six waves per garden.
-
-Choose tower locations around water obstacles, read the incoming moth preview, and combine amber burn, moon attraction/slowing and prism beams. Shades ignore amber; armored moths resist its damage. Buy, specialize or reclaim towers between waves.
-
-## Progression and replay
-
-Routes include meadows, switchbacks, crosswinds and split approaches. Later gardens introduce armored convoys, shade flights, fast swarms and mixed sieges. Terrain and enemy composition change the best layout; three-star clears reward intact defenses.
+Mothline is a nocturnal garden tower defense across 20 gardens and four route forms: meadow, switchback, crosswind, and split. Each garden has three to six waves, route-specific blocked pads, five moth types, and a stated family modifier. Amber burns, Moon draws or slows, and Prism cuts a vertical beam. Shade moths ignore amber; armored moths resist it.
 
 ## Touch flow
 
-Tap a free tower pad, choose a tower, then launch a wave. Upgrades expose two named branches with their effect and price. Incoming enemy counts appear before launch. Menu, interactive tutorial, play, pause, settings, retry, result and saved continuation remain independent flows.
+There is no tutorial dialog. On the first build frame, a ghost hand and amber card indicate a valid move. Tap a socket then a tower card, or drag a tower card to an empty socket. Tap an occupied tower to select it; its dock presents two branch upgrades or **Replant** to refund it. A cancelled drag costs nothing.
 
-## Persistence
+## Resonance, risk and reserve
 
-v3 profile; v2 settings, medals and unlocks retained while the incompatible active garden resets. Storage failures keep the current session playable. No accounts or cloud saves.
+Kills beside both Moon and a damage lamp form resonance: ordinary kills add one chain, resonant kills add two. Every four chain steps raises the score multiplier, capped at ×6; a leaked moth resets the active chain while preserving the best chain. A lured wave adds 3 (or more on later waves) moths, doubles kill score, and adds 3 light to the clear reward.
 
-## Observed depth
+Between waves, the garden pays 4 light plus this clear bonus: base 1, risk +3, +1 per five best-chain, +1 at eight or more lives, plus one per three unspent light capped at 4. This creates a spend-versus-reserve choice while preventing hoarding from dominating upgrades. Later gardens introduce armored broods, shade wings, rapid flutter, and heavy chrysalis flights.
 
-All 20 gardens clear with adapted builds. The previous amber policy wins 11/20; none of eight fixed candidate builds clears every garden (best fixed build: 16/20). The complete policy matrix records health and outcomes. Touch play completes gardens 1, 6, 11, 18 and 20, including visible branch purchases and save/reload between waves.
+## Progress and persistence
 
-These are automated policy comparisons and actual browser-input playthroughs, not a claim that a human study established entertainment value or session length. Full data: [policy matrix](evidence/depth-policy.json).
+Wins unlock the next garden and award one to three moon petals based on the surviving garden. A loss shows the reached wave and offers immediate retry. The local v3 profile stores the current garden, unlocks, petals, and audio/motion settings; older compatible settings, medals, and unlocks are retained.

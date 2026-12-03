@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Rookwake",
   "short_name": "Rookwake",
-  "description": "Rookwake \u2014 an original offline mobile game.",
+  "description": "Rookwake — a tactical lantern-rescue campaign for touch.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#10275f",
-  "theme_color": "#10275f",
+  "background_color": "#172d29",
+  "theme_color": "#172d29",
   "icons": [
     {
       "src": "icon-192.png",

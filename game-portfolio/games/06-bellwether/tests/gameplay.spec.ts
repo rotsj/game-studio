@@ -57,14 +57,18 @@ test('three precisely returned phrases earn a chime; missed notes end a retry', 
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await page.goto('/');
+  await page.screenshot({ path: 'screenshots/01-title.png' });
   await page.getByTestId('new-game').click();
-  for (const b of await page.locator('[data-try]').all()) await b.click();
-  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   const beat = 60000 / songs[0].tempo;
   for (let round = 0; round < 3; round++) {
     for (let n = 0; n < 200; n++) {
       if ((await page.locator('#phase').textContent()) === 'Return the phrase') break;
       await page.clock.runFor(100);
+    }
+    if (round === 0) {
+      await page.clock.runFor(150);
+      await page.screenshot({ path: 'screenshots/02-onboarding.png' });
     }
     let elapsed = 0;
     for (let index = 0; index < songs[0].notes.length; index++) {
@@ -86,6 +90,9 @@ test('three precisely returned phrases earn a chime; missed notes end a retry', 
           group.map((member) => (member.pad + round) % 3),
         );
       } else await playNote(page, (note.pad + round) % 3, note, beat, 1);
+      if (round === 1 && index === 2) {
+        await page.screenshot({ path: 'screenshots/03-gameplay.png' });
+      }
       if (note.hold) elapsed += note.hold * beat;
     }
     await page.clock.runFor(Math.ceil((songs[0].beats + 2) * beat - elapsed) + 100);
@@ -102,6 +109,7 @@ test('three precisely returned phrases earn a chime; missed notes end a retry', 
     await page.evaluate(() => JSON.parse(localStorage.getItem('bellwether-save')!).run.phase),
   ).toBe('lost');
   await page.screenshot({ path: `evidence/${info.project.name}-failure.png`, fullPage: true });
+  await page.screenshot({ path: 'screenshots/04-gameover.png' });
 });
 test('early, chord/hold middle, and mutation late phrases are selectable and played from the UI', async ({
   page,

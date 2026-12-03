@@ -3,6 +3,7 @@ import { SECTORS, TOOLS, layoutFingerprint } from '../src/content';
 import {
   aim,
   angleSearch,
+  comboMultiplier,
   createGame,
   launch,
   nextSector,
@@ -55,6 +56,23 @@ describe('campaign content', () => {
     expect(selectTool(game, 'comet')).toBe(false);
     expect(validGame(JSON.parse(JSON.stringify(game)))).toBe(true);
     expect(validGame({ ...game, blocks: Array(161).fill(game.blocks[0]) })).toBe(false);
+    expect(validGame({ ...game, tool: 'missing-rig' })).toBe(false);
+    const missingRank = structuredClone(game);
+    delete (missingRank.upgrades as Partial<GameState['upgrades']>).drill;
+    expect(validGame(missingRank)).toBe(false);
+  });
+  it('hydrates legacy v1 saves with the excavation depth fields', () => {
+    const legacy = createGame();
+    delete (legacy as Partial<GameState>).combo;
+    delete (legacy as Partial<GameState>).bestCombo;
+    delete (legacy as Partial<GameState>).lastGain;
+    delete (legacy as Partial<GameState>).stageBonus;
+    delete (legacy as Partial<GameState>).overdrive;
+    delete (legacy as Partial<GameState>).stageModifier;
+    expect(validGame(legacy)).toBe(true);
+    rebuild(legacy);
+    expect(legacy.combo).toBe(0);
+    expect(legacy.stageModifier).toBe('quiet');
   });
   it('has a legal physical route to every sector core, while a center-only shot loses an advanced sector', () => {
     for (let sector = 0; sector < 64; sector++) {
@@ -72,6 +90,17 @@ describe('campaign content', () => {
         step(centerOnly, 1200);
     }
     expect(centerOnly.status).toBe('lost');
+  });
+  it('keeps authored lower shelves supported after a real first-row break', () => {
+    const game = createGame(19, 'campaign', 0);
+    const lowerNonCore = () => game.blocks.filter((b) => b.alive && b.y >= 125 && !b.core).length;
+    const before = lowerNonCore();
+    const shot = aim(game, 210, 100);
+    expect(launch(game, shot.angle, shot.power)).toBe(true);
+    for (let i = 0; i < 8 && game.status === 'flight'; i++) step(game, 120);
+    expect(game.destroyed).toBeGreaterThan(0);
+    expect(lowerNonCore()).toBeGreaterThan(0);
+    expect(lowerNonCore()).toBeLessThanOrEqual(before);
   });
   it('rebuilds the Matter world when a physically won sector advances', () => {
     const game = angleSearch(createGame(19, 'campaign', 0), 5000);
@@ -101,16 +130,63 @@ describe('campaign content', () => {
     };
     console.log('COREBOUND_METRICS', JSON.stringify(metric));
     expect(metric.plannerWins).toBe(64);
-    expect(metric.directLateFails).toBeGreaterThanOrEqual(24);
-    expect(metric.lateShots.median).toBeGreaterThanOrEqual(4);
+    // Supported shelves remove the old automatic collapse shortcut while
+    // retaining a substantial failure rate for straight-line late play.
+    expect(metric.directLateFails).toBeGreaterThanOrEqual(20);
+    expect(metric.lateShots.median).toBeGreaterThanOrEqual(3);
     expect(metric.lateDestroyed.median).toBeGreaterThanOrEqual(8);
-    expect(metric.directLateFails).toBeGreaterThanOrEqual(24);
-    expect(metric.lateShots.median).toBeGreaterThanOrEqual(4);
+    expect(metric.directLateFails).toBeGreaterThanOrEqual(20);
+    expect(metric.lateShots.median).toBeGreaterThanOrEqual(3);
     expect(metric.lateDestroyed.median).toBeGreaterThanOrEqual(8);
   });
 });
 
 describe('Matter collision excavation', () => {
+  it('makes overdrive an explicit two-volley wager with stronger physical cores', () => {
+    const normal = rig([block('ore', 210, 420, 'ore', 9)]);
+    const risky = rig([block('ore', 210, 420, 'ore', 9)]);
+    const shot = aim(normal, 210, 300);
+    expect(launch(normal, shot.angle, shot.power)).toBe(true);
+    expect(launch(risky, shot.angle, shot.power, true)).toBe(true);
+    expect(normal.volley).toBe(2);
+    expect(risky.volley).toBe(1);
+    expect(risky.overdrive).toBe(true);
+    expect(risky.balls[0].damage).toBe(normal.balls[0].damage + 2);
+  });
+  it('doubles ore earned from an overdrive collision and resets the chain for the next volley', () => {
+    const normal = rig([block('ore', 210, 420, 'ore', 1)]);
+    const risky = rig([block('ore', 210, 420, 'ore', 1)]);
+    const shot = aim(normal, 210, 300);
+    launch(normal, shot.angle, shot.power);
+    launch(risky, shot.angle, shot.power, true);
+    step(normal, 90);
+    step(risky, 90);
+    expect(normal.crystals).toBe(1);
+    expect(risky.crystals).toBe(2);
+    expect(risky.combo).toBe(1);
+    risky.status = 'aim';
+    risky.volley = 1;
+    expect(launch(risky, shot.angle, shot.power)).toBe(true);
+    expect(risky.combo).toBe(0);
+    expect(risky.overdrive).toBe(false);
+  });
+  it('uses the same published combo multiplier for reward milestones', () => {
+    expect(comboMultiplier(1)).toBe(1);
+    expect(comboMultiplier(3)).toBe(1);
+    expect(comboMultiplier(4)).toBe(1.25);
+    expect(comboMultiplier(7)).toBe(1.5);
+  });
+  it('awards the spare-volley stage bonus only once on a clear', () => {
+    const game = rig([block('core', 210, 420, 'ore', 1, { core: true })]);
+    const shot = aim(game, 210, 300);
+    launch(game, shot.angle, shot.power);
+    step(game, 90);
+    expect(game.status).toBe('won');
+    expect(game.stageBonus).toBe(2);
+    const bank = game.bank;
+    step(game, 90);
+    expect(game.bank).toBe(bank);
+  });
   it.each(TOOLS.map((t) => [t.id] as const))(
     'rank upgrades change the physical hit for %s',
     (id) => {

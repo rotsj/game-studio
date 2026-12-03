@@ -1,35 +1,23 @@
-# Redline Descent — production design
+# Redline Descent — game design
 
-Status: playable campaign, seeded daily shaft, and endless descent. The current model evidence covers the advertised weapons and perk modules; the final dual-engine browser run is green.
+Redline Descent is a portrait drill-shaft action roguelike. Recoil from each shot slows the descent; shelves reload the rig; enemies, hazards and route geometry make every landing a decision.
 
-## Concept
+## First descent
 
-Descend a living drill shaft using recoil, landing reloads and route-risk decisions.
+Gameplay begins directly in the shaft. Until the first control is touched, the rig waits: a ghost hand, pulsing valid target and projected landing trajectory show the first fire-and-land move without text or a tutorial gate. Cues disappear on the first pointer interaction. Pressing a control gives immediate lift, frame and feedback.
 
 ## Core loop
 
-Fall, brake with shots, choose platforms, land to reload, bank gems or keep an airborne chain, then draft a loadout at each safe chamber.
+Steer through the shaft, fire to brake and kill targets, then choose whether to land or keep falling. Kills and intentionally bypassed unclaimed shelves grow an airborne combo. Every two feats increase the ore multiplier, up to x5. Multiplier bonus ore is cargo: it is secured only by a landing or sector exit. Taking hull damage vents both cargo and combo, creating the central risk/reward trade-off.
 
-## Content
-
-Thirty full-height rooms are arranged in six biome families, with a guardian at each fifth room. Room grammars include shafts, crosswinds, crumbles, nests, vaults, and guardians. The run offers 12 weapons, 24 perk modules, three starter suits, campaign, a UTC daily shaft, and endless descent. Layouts are seed-built from grammar rather than copied levels.
+Landing reloads the belt, banks cargo and resets the airborne combo. Clearing a sector also secures cargo and awards a stage bonus for unused ammo plus a clean-room bonus when no hull damage was taken. Chambers expose banked cargo and stage bonus; results expose peak combo so near-misses are legible and instant retry is always available.
 
 ## Progression
 
-Six depth sectors of five rooms combine weapon/perk drafts, suit choice, hazards, guardian mechanics, and earned ore. At safe chambers, one service may be bought with earned ore: repair costs 6 and restores up to 3 hull, hull costs 10 and adds one maximum hull, and tune costs 12 for one shot power (up to three). The services cannot be taken together in the same chamber.
+Thirty sectors descend through six five-room strata: Foundry, Turbine, Fracture, Hive, Deep Vault and Red Core. Every fifth sector has a guardian. Safe chambers offer one weapon or perk draft and, when ore allows, one service: repair, maximum hull or weapon tuning.
 
-## Replay decisions
+The campaign contains three starter suits, twelve recoil weapons and twenty-four modules. Campaign, UTC daily shaft and endless descent share one deterministic rules model. Endless retains a bounded thirty-room history while generating deeper sectors.
 
-Route geometry, ammo, landing reloads, hazards, guardian pressure, ore detours, and offered drafts combine into each run. The policy controller uses only public movement, fire, landing, chamber, and draft actions; it begins fresh and can lose where unguided descent does not plan landings. Endless play retains a bounded 30-room window while continuing beyond the campaign's thirty rooms.
+## Controls and persistence
 
-## Touch
-
-Three large portrait controls: port, brake/fire and starboard. They work via touch or pointer activation; no keyboard dependency.
-
-## Acceptance
-
-Model checks cover all 30 campaign rooms, six biome/guardian combinations, landing/reload, hazards, drafts, earned chamber services, seed variation, a 40-seed policy sweep, module differentials, and a 60-room endless route. The completed browser checks exercise the portrait controls and lifecycle surface; see `TEST-REPORT.md` for the exact evidence boundary.
-
-## Technical reasoning
-
-The visible shaft is a Phaser Canvas scene redrawn from a serializable deterministic rules model. The current renderer intentionally uses graphic primitives (metal platforms, hazard markers and a drill actor) so it remains fully offline and original.
+The bottom-left pad steers port/starboard; the bottom-right pad fires/brakes. All essential targets are touch-sized and pointer-compatible. Runs, settings and best depth persist in localStorage. The installed PWA precaches its local files for offline launch after the first online visit.

@@ -9,6 +9,7 @@ import {
   releaseSeed,
   medal,
   restoreGarden,
+  findHintMove,
   type Garden,
 } from './game';
 import { GardenView } from './garden-view';
@@ -21,6 +22,7 @@ import {
   notice,
   type AudioSettings,
 } from './platform';
+
 type Save = {
   version: 3;
   unlocked: number;
@@ -30,7 +32,9 @@ type Save = {
   lowQuality: boolean;
   tutorial: boolean;
   remixes: number;
+  bestScore?: number;
 };
+
 const blank = (): Save => ({
   version: 3,
   unlocked: 0,
@@ -40,7 +44,9 @@ const blank = (): Save => ({
   lowQuality: false,
   tutorial: false,
   remixes: 0,
+  bestScore: 0,
 });
+
 function valid(v: unknown): v is Save {
   if (!v || typeof v !== 'object') return false;
   const s = v as Save;
@@ -63,6 +69,7 @@ function valid(v: unknown): v is Save {
     )
   );
 }
+
 const save = readStored('foldgarden-save', blank, valid, (v) => {
   if (v && typeof v === 'object' && [1, 2].includes((v as Save).version)) {
     const old = v as Save;
@@ -80,9 +87,13 @@ const save = readStored('foldgarden-save', blank, valid, (v) => {
   return v;
 });
 if (save.garden) save.garden = restoreGarden(save.garden);
-const sound = new Sound(save.settings, [174.61, 220, 261.63, 349.23], 'triangle'),
+
+const sound = new Sound(save.settings, [196, 220, 261.63, 329.63], 'triangle'),
   app = document.querySelector<HTMLDivElement>('#app')!;
-type Screen = 'menu' | 'play' | 'tutorial' | 'pause' | 'settings' | 'credits';
+
+type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
+type UndoEntry = { garden: Garden; score: number; combo: number };
+
 let screen: Screen = 'menu',
   back: Screen = 'menu',
   selected = 0,
@@ -90,9 +101,16 @@ let screen: Screen = 'menu',
   chapter = Math.floor(level / 8),
   angle = 0,
   view: GardenView | null = null,
-  visited: number[] = [],
+  combo = 0,
+  bestCombo = 0,
+  score = 0,
+  undoStack: UndoEntry[] = [],
+  hintTarget: { tile: number; kind: 'turn' | 'lift' } | null = null,
+  hasTouched = save.tutorial,
   message = '';
+
 const persist = () => writeStored('foldgarden-save', save);
+
 const webglAvailable = () => {
   const canvas = document.createElement('canvas');
   try {
@@ -101,25 +119,43 @@ const webglAvailable = () => {
     return false;
   }
 };
-function header(play = false) {
-  return `<header><button class="wordmark" data-action="menu" aria-label="Foldgarden home">f<span>g</span>✦</button><span class="micro">${play ? 'GARDEN ' + String(save.garden!.level + 1).padStart(2, '0') : 'FORTY-EIGHT FLOATING WORLDS'}</span><button data-testid="${play ? 'pause' : 'settings'}" class="icon" aria-label="${play ? 'Pause' : 'Settings'}">${play ? 'Ⅱ' : '☷'}</button></header>`;
+
+function menuHeader() {
+  return `<header class="menu-header"><button class="wordmark" data-action="menu" aria-label="Foldgarden home"><span class="hanko">印</span> FOLDGARDEN</button><button data-testid="settings" class="circle-btn" aria-label="Settings">☷</button></header>`;
 }
+
 function art() {
-  const p = chapters[chapter];
-  return `<svg class="world-art" viewBox="0 0 420 300" aria-hidden="true"><circle cx="317" cy="65" r="47" fill="#ffe5b3"/><g fill="#fff5eb" opacity=".42"><path d="M-20 230Q75 175 136 221T270 220T450 228V300H-20Z"/><ellipse cx="95" cy="73" rx="65" ry="7"/></g><g stroke="${p.side}" stroke-width="1">${[
-    [55, 130, 55],
-    [160, 180, 60],
-    [265, 125, 85],
-    [160, 75, 105],
-  ]
-    .map(
-      ([x, y, h], i) =>
-        `<path d="M${x} ${y}l52 26v${h}l-52-26Z" fill="${p.side}"/><path d="M${x + 52} ${y + 26}l52-26v${h}l-52 26Z" fill="${i % 2 ? '#b26ecf' : '#9b58c8'}"/><path d="M${x} ${y}l52-26 52 26-52 26Z" fill="${p.stone}"/>`,
-    )
-    .join(
-      '',
-    )}</g><g fill="none" stroke="#ffeec7" stroke-width="13"><path d="M107 130L212 180L317 125"/><path d="M183 77V39Q207 9 231 39V77"/></g><path d="M212 180V145Q232 120 252 142" fill="none" stroke="#3ee7df" stroke-width="6"/><g fill="#ffdd58"><path d="M106 120l-18-22 18-28 18 28Z"/><path d="M319 116l-17-23 17-26 17 26Z"/></g><circle cx="212" cy="76" r="7" fill="#fa4e7c"/></svg>`;
+  return `<svg class="world-art" viewBox="0 0 420 240" aria-hidden="true">
+    <rect x="0" y="0" width="420" height="240" fill="#f6f1e7"/>
+    <circle cx="326" cy="56" r="34" fill="#d65a47" opacity="0.9"/>
+    <path d="M24 195 Q110 165 210 188 T396 182" fill="none" stroke="#d5cbb8" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g stroke="#232621" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M62 118 l48 24 v44 l-48 -24 Z" fill="#d5cbb8"/>
+      <path d="M110 142 l48 -24 v44 l-48 24 Z" fill="#ebe2d0"/>
+      <path d="M62 118 l48 -24 48 24 -48 24 Z" fill="#f6f1e7"/>
+      <path d="M162 152 l48 24 v42 l-48 -24 Z" fill="#d5cbb8"/>
+      <path d="M210 176 l48 -24 v42 l-48 24 Z" fill="#ebe2d0"/>
+      <path d="M162 152 l48 -24 48 24 -48 24 Z" fill="#f6f1e7"/>
+      <path d="M262 112 l48 24 v56 l-48 -24 Z" fill="#d5cbb8"/>
+      <path d="M310 136 l48 -24 v56 l-48 24 Z" fill="#ebe2d0"/>
+      <path d="M262 112 l48 -24 48 24 -48 24 Z" fill="#f6f1e7"/>
+    </g>
+    <path d="M110 118 L210 152 L310 112" fill="none" stroke="#5b8c5a" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#5b8c5a" stroke="#232621" stroke-width="1.2">
+      <path d="M110 112 l-15 -22 15 -24 15 24 Z"/>
+      <path d="M310 106 l-15 -22 15 -24 15 24 Z"/>
+    </g>
+    <circle cx="210" cy="148" r="7" fill="#d65a47" stroke="#232621" stroke-width="1.2"/>
+  </svg>`;
 }
+
+function ghostHandSvg() {
+  return `<svg class="ghost-hand" data-testid="ghost-hand" viewBox="0 0 36 36" aria-hidden="true">
+    <circle cx="18" cy="12" r="9" fill="none" stroke="#d65a47" stroke-width="2"/>
+    <path d="M18 11 v15 M13 18 c0 -4 10 -4 10 0 v7 c0 4 -10 4 -10 0 Z" fill="#f6f1e7" stroke="#232621" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+
 function start(l = level, mode: 'campaign' | 'daily' | 'remix' = 'campaign', seed?: number) {
   save.garden = createGarden(
     l,
@@ -132,13 +168,18 @@ function start(l = level, mode: 'campaign' | 'daily' | 'remix' = 'campaign', see
     mode !== 'campaign',
   );
   selected = save.garden.start;
-  visited = [];
+  combo = 0;
+  bestCombo = 0;
+  score = 0;
+  undoStack = [];
+  hintTarget = null;
   message = chapters[Math.floor(l / 8)].rule;
-  screen = save.tutorial ? 'play' : 'tutorial';
+  screen = 'play';
   sound.resume();
   persist();
   render();
 }
+
 function special(g: Garden, i: number) {
   const portal = g.portals.findIndex((p) => p.includes(i)),
     key = g.keys.find(([j]) => j === i),
@@ -155,6 +196,7 @@ function special(g: Garden, i: number) {
     .filter(Boolean)
     .join(' · ');
 }
+
 function render() {
   view?.dispose();
   view = null;
@@ -162,19 +204,16 @@ function render() {
     chapters[
       screen === 'menu'
         ? chapter
-        : screen === 'play' || screen === 'tutorial' || screen === 'pause'
+        : screen === 'play' || screen === 'pause'
           ? Math.floor(save.garden!.level / 8)
           : chapter
     ];
   app.className = save.settings.reducedMotion ? 'reduced' : '';
-  app.style.setProperty('--sky', p.sky);
-  app.style.setProperty('--stone', p.stone);
-  app.style.setProperty('--side', p.side);
-  app.style.setProperty('--accent', p.accent);
-  document.body.style.background = p.sky;
+  document.body.style.background = '#f6f1e7';
+
   if (screen === 'menu') {
     sound.stop();
-    app.innerHTML = `<main class="shell cover">${header()}<div class="cover-title"><p class="micro">THE ART OF FINDING A WAY</p><h1>FOLD<span>GARDEN</span></h1></div>${art()}<section class="chapter"><nav class="chapter-tabs" aria-label="Chapters">${chapters.map((_, i) => `<button data-chapter="${i}" class="${chapter === i ? 'selected' : ''}" aria-label="Chapter ${i + 1}">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</button>`).join('')}</nav><p class="micro">CHAPTER ${chapter + 1}</p><h2>${p.name}</h2><p>Turn bridges and raise platforms to guide a seed to every tree.</p><p class="chapter-rule">${p.rule}</p><div class="gardens">${Array.from(
+    app.innerHTML = `<main class="shell cover">${menuHeader()}<div class="cover-title"><p class="micro">KYOTO PAPER DIORAMA</p><h1>FOLD<span>GARDEN</span></h1></div>${art()}<section class="chapter"><nav class="chapter-tabs" aria-label="Chapters">${chapters.map((_, i) => `<button data-chapter="${i}" class="${chapter === i ? 'selected' : ''}" aria-label="Chapter ${i + 1}">${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</button>`).join('')}</nav><p class="micro">CHAPTER ${chapter + 1}</p><h2>${p.name}</h2><p class="chapter-rule">${p.rule}</p><div class="gardens">${Array.from(
       { length: 8 },
       (_, j) => {
         const i = chapter * 8 + j;
@@ -182,55 +221,145 @@ function render() {
       },
     ).join(
       '',
-    )}</div><button data-testid="new-game" class="primary" ${level > save.unlocked ? 'disabled' : ''}>Play garden ${level + 1} <span>↗</span></button>${save.garden?.status === 'playing' ? '<button data-testid="continue" class="secondary">Return to your arrangement</button>' : ''}<div class="links"><button data-action="daily">Daily puzzle</button><button data-action="remix">Remix chapter</button><button data-testid="credits">About</button></div><p class="micro tally">${save.medals.filter((n) => n > 0).length} / ${GARDENS} GARDENS RESTORED</p></section></main>`;
+    )}</div><button data-testid="new-game" class="primary" ${level > save.unlocked ? 'disabled' : ''}>Play garden ${level + 1} <span>↗</span></button>${save.garden?.status === 'playing' ? '<button data-testid="continue" class="secondary">Return to arrangement</button>' : ''}<div class="links"><button data-action="daily">Daily</button><button data-action="remix">Remix</button><button data-testid="credits">About</button></div><p class="micro tally">${save.medals.filter((n) => n > 0).length} / ${GARDENS} RESTORED${save.bestScore ? ` · BEST ${save.bestScore}` : ''}</p></section></main>`;
   } else if (screen === 'settings' || screen === 'credits') {
-    app.innerHTML = `<main class="shell sheet">${header()}<p class="micro">${screen === 'settings' ? 'YOUR POINT OF VIEW' : 'FOLDGARDEN'}</p><h1>${screen === 'settings' ? 'Make space.' : 'Impossible paths.'}</h1>${screen === 'settings' ? `<label>Garden music<input type="checkbox" data-testid="music" ${save.settings.music ? 'checked' : ''}></label><label>Stone sounds<input type="checkbox" data-testid="sfx" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input type="checkbox" data-setting="reducedMotion" ${save.settings.reducedMotion ? 'checked' : ''}></label><label>Lower render resolution<input type="checkbox" data-setting="lowQuality" ${save.lowQuality ? 'checked' : ''}></label><p>The world renders when you make a move. There is no clock to race.</p>` : '<p>Forty-eight gardens in six constellations. Portals bend the route, runes open gates, lifts change the terrain and paired hinges share each turn.</p><p>Original architecture, puzzles and sound. The violet, coral and sunlit chapter palettes take inspiration from Monument Valley 2’s App Store screenshots.</p><p>Remix unlocked chapters for fresh seeded arrangements, or return for a daily constellation.</p>'}<button data-testid="back" class="primary">Return</button></main>`;
+    app.innerHTML = `<main class="shell sheet">${menuHeader()}<p class="micro">${screen === 'settings' ? 'PREFERENCES' : 'FOLDGARDEN'}</p><h1>${screen === 'settings' ? 'Quiet studio.' : 'Paper paths.'}</h1>${screen === 'settings' ? `<label>Garden music<input type="checkbox" data-testid="music" ${save.settings.music ? 'checked' : ''}></label><label>Paper & stone SFX<input type="checkbox" data-testid="sfx" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input type="checkbox" data-setting="reducedMotion" ${save.settings.reducedMotion ? 'checked' : ''}></label><label>Lower render resolution<input type="checkbox" data-setting="lowQuality" ${save.lowQuality ? 'checked' : ''}></label><p>Turn folded terraces to wake every matcha tree. Score builds when each move extends the route.</p>` : '<p>Forty-eight spatial paper gardens across six Kyoto chapters. Portals fold space, runes unseal gates, lifts raise terraces, and paired hinges turn as one.</p><p>Hand-cut Washi & Matcha edition with live route preview, harmony combos, and offline PWA support.</p>'}<button data-testid="back" class="primary">Return</button></main>`;
   } else {
     const g = save.garden!;
-    app.innerHTML = `<main class="shell game">${header(true)}<div class="level-title"><p class="micro">${g.daily ? 'A NEW CONSTELLATION' : 'CHAPTER ' + (Math.floor(g.level / 8) + 1)}</p><h2>${p.name}</h2></div><div class="status"><span><b>${g.budget - g.moves}</b> turns</span><span><b>${g.attempts}</b> seeds</span><span><b>${g.trees.filter((i) => visited.includes(i)).length}/${g.trees.length}</b> trees</span></div><div class="scene"><canvas data-testid="game-board" aria-label="Floating terraces; tap a terrace to select it"></canvas><div class="camera"><button data-action="camera-left" aria-label="View from left">↶</button><span class="micro">VIEW ${angle + 1}</span><button data-action="camera-right" aria-label="View from right">↷</button></div></div><div class="terrace-strip" aria-label="Select a terrace">${g.directions.map((d, i) => `<button data-terrace="${i}" class="${selected === i ? 'selected' : ''} ${g.trees.includes(i) ? 'tree' : ''}" aria-label="Terrace ${i + 1}: ${special(g, i)}, height ${g.heights[i]}, ${['north', 'east', 'south', 'west'][d]}">${i === g.start ? '●' : i === g.end ? '◎' : g.trees.includes(i) ? '♣' : i + 1}<small>${['↑', '→', '↓', '←'][d]}</small></button>`).join('')}</div><div class="selected-terrace"><span>Terrace ${selected + 1}<small>Height ${g.heights[selected]} · ${g.locked[selected] ? 'fixed' : ['north', 'east', 'south', 'west'][g.directions[selected]]}</small><small>${special(g, selected) || 'Bridge'}</small></span><button data-action="turn" ${g.locked[selected] || g.status !== 'playing' ? 'disabled' : ''}>Turn ↻</button>${g.lifts.includes(selected) ? `<button data-action="lift" ${g.status !== 'playing' ? 'disabled' : ''}>Raise ↥</button>` : ''}</div><p class="feedback" role="status">${message}</p><button data-action="release" class="primary" ${g.status !== 'playing' ? 'disabled' : ''}>Let the seed walk <span>✦</span></button><p class="micro guide">${p.rule}</p></main>`;
-    if (screen !== 'tutorial') {
-      if (webglAvailable())
-        try {
-          view = new GardenView(
-            app.querySelector('canvas')!,
-            g,
-            selected,
-            angle,
-            (i) => {
-              if (screen === 'play' && g.status === 'playing') {
-                selected = i;
-                render();
-              }
-            },
-            save.lowQuality,
-            visited,
-          );
-        } catch {}
-      if (!view)
-        app.querySelector('.scene')!.innerHTML =
-          `<div data-testid="game-board" class="fallback"><p>Use the terrace plan. Blue arches travel IN → OUT; runes unlock matching gates.</p><div class="plan" style="grid-template-columns:repeat(${g.size},1fr)">${g.directions.map((d, i) => `<button data-terrace="${i}" class="${i === selected ? 'selected' : ''}" aria-label="Terrace ${i + 1}">${['↑', '→', '↓', '←'][d]}<small>${i + 1} · H${g.heights[i]}</small><small>${special(g, i)}</small></button>`).join('')}</div></div>`;
+    const route = follow(g);
+    const liveVisited = route.path;
+    const treesAwake = g.trees.filter((i) => liveVisited.includes(i)).length;
+    const isOnboarding = g.status === 'playing' && !hasTouched && g.moves === 0;
+    const activeHint = isOnboarding ? findHintMove(g) : hintTarget;
+    const ghostOnTerrace = isOnboarding && activeHint && selected !== activeHint.tile;
+    const ghostOnAction = isOnboarding && activeHint && selected === activeHint.tile;
+    const chapterRoman = ['I', 'II', 'III', 'IV', 'V', 'VI'][Math.floor(g.level / 8)];
+
+    app.innerHTML = `<main class="stage" data-screen="play">
+      <div class="hud-top-left" aria-label="Garden status">
+        <div class="badge-row">
+          <span class="chapter-tag">${g.daily ? 'DAILY' : `CH ${chapterRoman}`} · ${String(g.level + 1).padStart(2, '0')}</span>
+          ${combo >= 2 ? `<span class="combo-pill" data-testid="combo-badge">×${combo} FLOW</span>` : ''}
+        </div>
+        <div class="metrics-row">
+          <span><b>${g.budget - g.moves}</b> turns</span>
+          <span><b>${g.attempts}</b> seeds</span>
+          <span class="${treesAwake === g.trees.length ? 'awake-count' : ''}"><b>${treesAwake}/${g.trees.length}</b> trees</span>
+        </div>
+      </div>
+      <div class="hud-top-right">
+        <button data-action="undo" class="circle-btn" aria-label="Undo move" ${undoStack.length === 0 || g.status !== 'playing' ? 'disabled' : ''}>↶</button>
+        <button data-testid="pause" class="circle-btn" aria-label="Pause">Ⅱ</button>
+      </div>
+      <div class="scene">
+        <canvas data-testid="game-board" aria-label="Folded paper terraces; tap a terrace to select it"></canvas>
+        <div class="camera">
+          <button data-action="camera-left" aria-label="Rotate view left">↶</button>
+          <span class="micro">VIEW ${angle + 1}</span>
+          <button data-action="camera-right" aria-label="Rotate view right">↷</button>
+        </div>
+      </div>
+      <section class="dock">
+        <div class="terrace-strip" aria-label="Select a terrace">
+          ${g.directions
+            .map((d, i) => {
+              const isHint = activeHint?.tile === i;
+              const onPath = liveVisited.includes(i);
+              return `<button data-terrace="${i}" class="${selected === i ? 'selected' : ''} ${g.trees.includes(i) ? 'tree' : ''} ${onPath ? 'on-path' : ''} ${isHint ? 'hint-pulse' : ''}" aria-label="Terrace ${i + 1}: ${special(g, i)}, height ${g.heights[i]}, ${['north', 'east', 'south', 'west'][d]}">${i === g.start ? '●' : i === g.end ? '◎' : g.trees.includes(i) ? '♣' : i + 1}<small>${['↑', '→', '↓', '←'][d]}</small>${ghostOnTerrace && isHint ? ghostHandSvg() : ''}</button>`;
+            })
+            .join('')}
+        </div>
+        <div class="action-pill">
+          <div class="selected-info">
+            <strong>T${selected + 1} · H${g.heights[selected]}</strong>
+            <small>${special(g, selected) || (g.locked[selected] ? 'Fixed' : ['North', 'East', 'South', 'West'][g.directions[selected]])}</small>
+          </div>
+          <div class="action-btns">
+            <button data-action="turn" class="paper-btn ${ghostOnAction && activeHint?.kind === 'turn' ? 'hint-pulse' : ''}" ${g.locked[selected] || g.status !== 'playing' ? 'disabled' : ''}>Turn ↻${ghostOnAction && activeHint?.kind === 'turn' ? ghostHandSvg() : ''}</button>
+            ${g.lifts.includes(selected) ? `<button data-action="lift" class="paper-btn ${ghostOnAction && activeHint?.kind === 'lift' ? 'hint-pulse' : ''}" ${g.status !== 'playing' ? 'disabled' : ''}>Raise ↥${ghostOnAction && activeHint?.kind === 'lift' ? ghostHandSvg() : ''}</button>` : ''}
+            <button data-action="hint" class="paper-btn subtle-btn" aria-label="Show hint" ${g.status !== 'playing' ? 'disabled' : ''}>Hint</button>
+          </div>
+        </div>
+        <button data-action="release" class="primary ${route.won ? 'ready-glow' : ''}" ${g.status !== 'playing' ? 'disabled' : ''}>
+          <span>${route.won ? 'Route complete — Release seed' : 'Release seed'}</span>
+          <span>✦</span>
+        </button>
+        <p class="feedback" role="status">${route.won ? 'All matcha trees aligned! Release the seed.' : message}</p>
+      </section>
+    </main>`;
+
+    if (webglAvailable()) {
+      try {
+        view = new GardenView(
+          app.querySelector('canvas')!,
+          g,
+          selected,
+          angle,
+          (i) => {
+            if (screen === 'play' && g.status === 'playing') {
+              hasTouched = true;
+              save.tutorial = true;
+              selected = i;
+              sound.tone(330, 0.06, 0.04);
+              render();
+            }
+          },
+          save.lowQuality,
+          liveVisited,
+          activeHint?.tile ?? null,
+        );
+      } catch {
+        // Fallback handled below
+      }
     }
-    if (screen === 'tutorial')
+    if (!view) {
+      app.querySelector('.scene')!.innerHTML =
+        `<div data-testid="game-board" class="fallback"><p>Tap a terrace below, then Turn or Raise to align the path.</p><div class="plan" style="grid-template-columns:repeat(${g.size},1fr)">${g.directions
+          .map(
+            (d, i) =>
+              `<button data-terrace="${i}" class="${i === selected ? 'selected' : ''} ${liveVisited.includes(i) ? 'on-path' : ''} ${activeHint?.tile === i ? 'hint-pulse' : ''}" aria-label="Terrace ${i + 1}">${['↑', '→', '↓', '←'][d]}<small>${i + 1} · H${g.heights[i]}</small><small>${special(g, i)}</small></button>`,
+          )
+          .join('')}</div></div>`;
+    }
+
+    if (screen === 'pause') {
       overlay(
-        `<p class="micro">YOUR FIRST SMALL TURN</p><h2>Find a way<br>through the sky.</h2><p>Touch a terrace, then turn its bridge. The gold seed follows the arrows, waking every tree before coming home.</p><p>It can climb one height step. Later chapters introduce blue portals, numbered runes and gates, lifts and linked hinges.</p><button class="lesson" data-action="lesson" aria-label="Turn practice bridge">↱</button><button data-testid="tutorial-start" class="primary" disabled>Try a bridge first</button>`,
+        `<p class="micro">QUIET INTERLUDE</p><h2>Garden<br>paused.</h2><button data-testid="resume" class="primary">Return to paper</button><button data-testid="restart" class="secondary">Reset arrangement</button><button data-testid="settings" class="secondary">Settings</button><button data-action="menu" class="text">Chapter map</button>`,
       );
-    if (screen === 'pause')
+    }
+
+    if (screen === 'play' && g.status !== 'playing') {
+      const won = g.status === 'won';
+      const leftover = g.budget - g.moves;
+      const nearMiss = won
+        ? `${g.trees.length} trees awake · ${leftover} turns to spare`
+        : `${treesAwake}/${g.trees.length} trees awake — ${route.reason}`;
       overlay(
-        `<p class="micro">THE SKY CAN WAIT</p><h2>A moment<br>between worlds.</h2><button data-testid="resume" class="primary">Return to the stones</button><button data-testid="restart" class="secondary">Reset this arrangement</button><button data-testid="settings" class="secondary">Settings</button><button data-action="menu" class="text">Chapter map</button>`,
+        `<p class="micro">${won ? 'HANKO SEAL EARNED' : 'OUT OF SEEDS'}</p>
+        <h2>${won ? 'The garden<br>is awake.' : 'One fold<br>short.'}</h2>
+        <div class="seals">${won ? '✦ '.repeat(medal(g)) : '◇'}</div>
+        <p class="result-note">${nearMiss}</p>
+        <div class="result-stats"><span>SCORE <b>${score}</b></span><span>BEST FLOW <b>×${Math.max(1, bestCombo)}</b></span></div>
+        ${won && g.level < GARDENS - 1 && !g.daily ? '<button data-action="next" class="primary">Next garden <span>↗</span></button>' : ''}
+        <button data-testid="restart" class="${won ? 'secondary' : 'primary'}">${won ? 'Arrange again' : 'Retry instantly ↻'}</button>
+        <button data-action="menu" class="text">Chapter map</button>`,
       );
-    if (screen === 'play' && g.status !== 'playing')
-      overlay(
-        `<p class="micro">${g.status === 'won' ? 'CONSTELLATION RESTORED' : 'A PATH STILL TO FIND'}</p><h2>${g.status === 'won' ? 'The garden<br>is awake.' : 'Begin<br>another way.'}</h2><div class="seals">${g.status === 'won' ? '✦ '.repeat(medal(g)) : '◇'}</div><p>${g.status === 'won' ? `${g.trees.length} trees restored. ${g.budget - g.moves} turns to spare.` : message}</p>${g.status === 'won' && g.level < GARDENS - 1 && !g.daily ? '<button data-action="next" class="primary">A new garden</button>' : ''}<button data-testid="restart" class="secondary">Arrange it again</button><button data-action="menu" class="text">Chapter map</button>`,
-      );
+    }
   }
   bind();
+  const focusTile =
+    app.querySelector<HTMLElement>('.terrace-strip .hint-pulse') ??
+    app.querySelector<HTMLElement>('.terrace-strip .selected');
+  focusTile?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
 }
+
 function overlay(body: string) {
   app.insertAdjacentHTML(
     'beforeend',
     `<div class="veil"><section class="dialog" role="dialog" aria-modal="true">${body}</section></div>`,
   );
 }
+
 function bind() {
   app.querySelectorAll<HTMLButtonElement>('[data-chapter]').forEach(
     (b) =>
@@ -250,7 +379,11 @@ function bind() {
   app.querySelectorAll<HTMLButtonElement>('[data-terrace]').forEach(
     (b) =>
       (b.onclick = () => {
+        hasTouched = true;
+        save.tutorial = true;
         selected = Number(b.dataset.terrace);
+        sound.unlock();
+        sound.tone(330, 0.06, 0.04);
         render();
       }),
   );
@@ -273,6 +406,7 @@ function bind() {
           sound.stop();
           render();
         } else if (a === 'credits') {
+          back = 'menu';
           screen = 'credits';
           render();
         } else if (a === 'back') {
@@ -297,48 +431,92 @@ function bind() {
           level = Math.min(GARDENS - 1, save.garden!.level + 1);
           chapter = Math.floor(level / 8);
           start();
-        } else if (a === 'lesson') {
-          b.textContent = '↴';
-          const next = app.querySelector<HTMLButtonElement>('[data-testid=tutorial-start]')!;
-          next.disabled = false;
-          next.textContent = 'Enter the garden';
-          sound.tone(660);
-        } else if (a === 'tutorial-start') {
-          save.tutorial = true;
-          screen = 'play';
-          persist();
-          render();
         } else if (a === 'camera-left' || a === 'camera-right') {
           angle = (angle + (a === 'camera-left' ? 3 : 1)) % 4;
           render();
-        } else if (a === 'turn' || a === 'lift') {
+        } else if (a === 'undo') {
+          const prev = undoStack.pop();
+          if (prev) {
+            save.garden = prev.garden;
+            score = prev.score;
+            combo = 0;
+            hintTarget = null;
+            message = 'Fold undone.';
+            sound.tone(220, 0.08, 0.05);
+            persist();
+            render();
+          }
+        } else if (a === 'hint') {
           const g = save.garden!;
-          save.garden = a === 'lift' ? liftGarden(g, selected) : turnGarden(g, selected);
-          message =
-            save.garden === g
-              ? 'No turns remain, or this terrace is fixed.'
-              : a === 'lift'
-                ? `Terrace ${selected + 1} rises to height ${save.garden.heights[selected]}.`
+          hintTarget = findHintMove(g);
+          if (hintTarget) {
+            selected = hintTarget.tile;
+            message = `Hint: ${hintTarget.kind === 'lift' ? 'Raise' : 'Turn'} Terrace ${hintTarget.tile + 1}.`;
+            sound.tone(523.25, 0.1, 0.05);
+          } else {
+            message = 'Path is ready — release the seed!';
+          }
+          render();
+        } else if (a === 'turn' || a === 'lift') {
+          hasTouched = true;
+          save.tutorial = true;
+          hintTarget = null;
+          const g = save.garden!;
+          const prevRoute = follow(g);
+          const next = a === 'lift' ? liftGarden(g, selected) : turnGarden(g, selected);
+          if (next === g) {
+            message = 'No turns remain, or this terrace is fixed.';
+            sound.tone(160, 0.1, 0.05);
+          } else {
+            undoStack.push({ garden: g, score, combo });
+            save.garden = next;
+            const nextRoute = follow(next);
+            const prevTrees = g.trees.filter((t) => prevRoute.path.includes(t)).length;
+            const nextTrees = g.trees.filter((t) => nextRoute.path.includes(t)).length;
+            const extended =
+              nextRoute.won ||
+              nextRoute.path.length > prevRoute.path.length ||
+              nextTrees > prevTrees;
+            if (extended) {
+              combo += 1;
+              bestCombo = Math.max(bestCombo, combo);
+              score += 100 * combo;
+              sound.chime(combo);
+            } else {
+              combo = 0;
+              sound.tone(240, 0.1, 0.05);
+            }
+            message =
+              a === 'lift'
+                ? `Terrace ${selected + 1} rises to H${next.heights[selected]}.`
                 : g.links.some((p) => p.includes(selected))
-                  ? 'The matching hinge turns with this bridge.'
-                  : 'The bridge turns a quarter circle.';
-          visited = [];
-          sound.tone(260 + selected * 15, 0.12);
+                  ? 'Paired hinge turns together.'
+                  : extended && combo >= 2
+                    ? `Harmony ×${combo}! Route extended.`
+                    : 'Bridge folded a quarter turn.';
+          }
           persist();
           render();
         } else if (a === 'release') {
+          hasTouched = true;
+          save.tutorial = true;
           const g = save.garden!,
             route = follow(g);
-          visited = route.path;
           message = route.reason;
           save.garden = releaseSeed(g);
           if (save.garden.status === 'won') {
+            const bonus = (g.budget - g.moves) * 150 + save.garden.attempts * 200;
+            score += bonus;
+            save.bestScore = Math.max(save.bestScore ?? 0, score);
             if (!g.daily) {
               save.medals[g.level] = Math.max(save.medals[g.level], medal(save.garden));
               save.unlocked = Math.max(save.unlocked, Math.min(GARDENS - 1, g.level + 1));
             }
-            sound.tone(698, 0.65);
-          } else sound.tone(174, 0.3);
+            sound.sealChord();
+          } else {
+            combo = 0;
+            sound.tone(174, 0.3);
+          }
           persist();
           render();
         }
@@ -355,10 +533,11 @@ function bind() {
       }),
   );
 }
+
 window.addEventListener('resize', () => view?.resize());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    if (screen === 'play' || screen === 'tutorial') screen = 'pause';
+    if (screen === 'play') screen = 'pause';
     sound.stop();
     persist();
     render();

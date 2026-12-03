@@ -1,11 +1,11 @@
 # Kilnkeeper — art direction
 
-Palette relationships were adapted from inspected official [Stardew Valley App Store screenshots](https://apps.apple.com/us/app/stardew-valley/id1406710800); this is not pixel-exact sampling or copied artwork.
+Kilnkeeper is an earthen night studio: charcoal kiln brick, terracotta clay, celadon glaze, and ivory firelight. The composition uses a quiet serif display face for titles and a compact system sans for operational labels, so the shelf and kiln remain the focus.
 
-Cobalt sky, golden wood, grass green, crimson roof and bright pottery. An original illustrated shopfront replaces the muted pot cover; the kiln, order sheet, resources and actions form a compact workshop.
+Vessels, kiln seals, flame marks, cover art, and app icon are original inline SVG geometry. The tactile surface comes from layered clay shadows, shelf lines, paper-like grain, kiln glow, and brief firing stamps. Glaze names, vessel silhouettes, temperature numerals, and crack/check marks keep state distinct without relying on color alone.
 
-Menu, HUD, world, controls and application icons use this direction. Original local SVG, CSS, canvas or engine geometry supplies the art. No reference screenshots ship. Gameplay labels and shapes carry essential information alongside color.
+Touch feedback is deliberately physical: a pressed vessel scales to 1.06, tilts toward the contact point, rises above the shelf, and casts a deeper shadow. The fire is shown through a transient glow and score rise. Reduced-motion settings and the system preference remove nonessential motion.
 
-Event-driven Svelte rendering with reduced-motion-aware flame feedback. Sound is synthesized locally; music and effects have separate switches.
+Audio is local WebAudio rather than downloaded media. The first pointer interaction unlocks short ceramic cues; firing chains rise one semitone per step. Optional Room tones add sparse, restrained workshop notes. No external artwork, fonts, audio, or CDN assets ship with the game.
 
-Menu, early/middle/late gameplay, results and narrow portrait layouts were reviewed. Desktop browser emulation does not replace physical-device touch/color checks.
+Portrait browser emulation has been used for visual QA. It does not replace a physical iPhone check.

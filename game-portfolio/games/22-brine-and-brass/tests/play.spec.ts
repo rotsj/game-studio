@@ -5,22 +5,20 @@ import { COMMISSIONS, fallback, start, progress, type Save } from '../src/rules'
 const KEY = 'brine-brass-save';
 const state = (p: Page) =>
   p.evaluate(() => (window as unknown as { __brine: { state: () => Save } }).__brine.state());
-async function lesson(p: Page) {
-  while (await p.getByTestId('practice').count()) {
-    await p.getByTestId('practice').tap();
-    const next = p.getByTestId('lesson-next');
-    if (await next.count()) await next.tap();
-    else {
-      await p.getByTestId('tutorial-start').tap();
-      break;
-    }
-  }
+async function firstMove(p: Page) {
+  const board = p.getByTestId('game-board');
+  const box = await board.boundingBox();
+  if (!box) throw Error('Missing abyss board');
+  await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.54);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.54);
+  await p.mouse.up();
 }
 async function begin(p: Page) {
   await p.goto('/');
   await p.getByTestId('new-game').tap();
-  await lesson(p);
   await expect(p.getByTestId('game-board')).toBeVisible();
+  await firstMove(p);
 }
 async function freeze(p: Page) {
   const time = new Date('2026-11-30T12:00:00Z');
@@ -91,6 +89,7 @@ for (const region of [0, 3, 5])
     const r = await trip(page);
     expect(r.phase).toBe('landed');
     expect(r.catches.length).toBeGreaterThanOrEqual(2);
+    expect(r.bestCatchCombo).toBeGreaterThanOrEqual(2);
     expect(progress(r)).toBeGreaterThanOrEqual(COMMISSIONS[r.commission].goal);
     await expect(page.getByTestId('bank')).toBeVisible();
     await page.screenshot({
@@ -139,9 +138,10 @@ test('interactive onboarding, pause/reload/restart and independent audio setting
   await page.goto('/');
   await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
   await page.getByTestId('new-game').tap();
-  await expect(page.getByTestId('lesson-next')).toBeDisabled();
+  await expect(page.getByTestId('game-board')).toBeVisible();
+  await expect(page.getByTestId('first-move')).toBeVisible();
   await page.screenshot({ path: `evidence/${info.project.name}-onboarding.png`, fullPage: true });
-  await lesson(page);
+  await firstMove(page);
   await page.clock.runFor(800);
   await page.getByTestId('pause').tap();
   const before = (await state(page)).run;

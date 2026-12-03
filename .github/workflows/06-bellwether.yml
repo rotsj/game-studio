@@ -2,12 +2,6 @@
 name: 06 - Bellwether
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/06-bellwether/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/06-bellwether/**']
   workflow_dispatch:
 
 permissions:

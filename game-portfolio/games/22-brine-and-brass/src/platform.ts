@@ -14,7 +14,7 @@ export function notice(message: string) {
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
     n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
+      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:400;padding:10px;background:#0f273a;color:#e2eef4;font:14px system-ui;border:2px solid rgba(224,159,62,.35);border-radius:8px;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;

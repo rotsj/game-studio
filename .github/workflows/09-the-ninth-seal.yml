@@ -2,12 +2,6 @@
 name: 09 - The Ninth Seal
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/09-the-ninth-seal/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/09-the-ninth-seal/**']
   workflow_dispatch:
 
 permissions:

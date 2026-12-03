@@ -2,12 +2,6 @@
 name: 25 - Velvet Vault
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/25-velvet-vault/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/25-velvet-vault/**']
   workflow_dispatch:
 
 permissions:

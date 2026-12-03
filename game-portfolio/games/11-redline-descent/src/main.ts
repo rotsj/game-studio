@@ -1,5 +1,17 @@
-import Phaser from 'phaser';
-import { currentRoom, draft, fresh, service, step, valid, type Run, type Suit } from './game';
+import {
+  ammoCapacity,
+  currentRoom,
+  draft,
+  fresh,
+  multiplier,
+  service,
+  stageModifier,
+  stageName,
+  step,
+  valid,
+  type Run,
+  type Suit,
+} from './game';
 import {
   defaultAudio,
   readStored,
@@ -8,35 +20,42 @@ import {
   writeStored,
   type AudioSettings,
 } from './platform';
+import { icon, rigArt, ShaftView } from './art';
 import './style.css';
 type Save = { version: 1; run: Run | null; best: number; settings: AudioSettings; suit: Suit };
 const blank = (): Save => ({
-    version: 1,
-    run: null,
-    best: 0,
-    settings: defaultAudio(),
-    suit: 'brake',
-  }),
-  ok = (v: unknown): v is Save =>
-    !!v &&
-    typeof v === 'object' &&
-    (v as Save).version === 1 &&
-    ((v as Save).run === null || valid((v as Save).run)) &&
-    !!(v as Save).settings &&
+  version: 1,
+  run: null,
+  best: 0,
+  settings: defaultAudio(),
+  suit: 'brake',
+});
+const ok = (v: unknown): v is Save => {
+  if (!v || typeof v !== 'object') return false;
+  const s = v as Save;
+  return (
+    s.version === 1 &&
+    (s.run === null || valid(s.run)) &&
+    !!s.settings &&
     ['music', 'sfx', 'reducedMotion'].every(
-      (k) => typeof (v as Save).settings[k as keyof AudioSettings] === 'boolean',
+      (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
     ) &&
-    ['brake', 'scout', 'drill'].includes((v as Save).suit) &&
-    Number.isInteger((v as Save).best) &&
-    (v as Save).best >= 0;
-let save = readStored('redline-descent-save', blank, ok),
-  screen = 'menu',
+    ['brake', 'scout', 'drill'].includes(s.suit) &&
+    Number.isInteger(s.best) &&
+    s.best >= 0
+  );
+};
+let save = readStored('redline-descent-save', blank, ok);
+let screen = 'menu',
   held: -1 | 0 | 1 = 0,
-  game: Phaser.Game | undefined;
-const app = document.querySelector<HTMLDivElement>('#app')!,
-  sound = new Sound(save.settings, [72, 96, 144, 192], 'square'),
-  run = () => save.run!,
-  store = () => writeStored('redline-descent-save', save);
+  firing = false,
+  onboarding = false,
+  fireBeat = 0;
+let steerPointer: number | undefined, firePointer: number | undefined, view: ShaftView | undefined;
+const app = document.querySelector<HTMLDivElement>('#app')!;
+const sound = new Sound(save.settings, [65.41, 65.41, 77.78, 58.27], 'triangle');
+const run = () => save.run!;
+const store = () => writeStored('redline-descent-save', save);
 const descriptions: Record<string, string> = {
   burst: 'Two-point direct shots with strong braking recoil.',
   arc: 'Hits two nearby enemies across a wider vertical reach.',
@@ -75,248 +94,269 @@ const descriptions: Record<string, string> = {
   recycler: 'First-time landings recover an extra ore.',
   spike: 'An airborne chain of four shots adds two damage.',
 };
-const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-class Shaft extends Phaser.Scene {
-  gfx!: Phaser.GameObjects.Graphics;
-  update() {
-    if (!save.run || screen !== 'play') return;
-    this.draw(run());
-  }
-  create() {
-    this.gfx = this.add.graphics().setScale(pixelRatio);
-  }
-  draw(r: Run) {
-    const g = this.gfx,
-      room = currentRoom(r),
-      variant = room as typeof room & { broken?: number[]; wind?: number },
-      broken = variant.broken ?? [],
-      wind = variant.wind ?? 0,
-      H = 600,
-      sy = (y: number) => Math.max(28, Math.min(H - 22, (y / (room.exit + 40)) * H));
-    g.clear().fillStyle(0x08080b).fillRect(0, 0, 360, H);
-    for (let y = 0; y < H; y += 30) g.lineStyle(1, 0x351018, 0.7).lineBetween(0, y, 360, y);
-    room.platforms.forEach((x, i) => {
-      if (broken.includes(i)) return;
-      const y = sy(34 + i * 34);
-      g.fillStyle(0xf6f0dc).fillRect(x * 3.6 - 36, y, 72, 9);
-      g.fillStyle(0x8f2630).fillRect(x * 3.6 - 36, y + 9, 72, 4);
-    });
-    if (wind) {
-      g.lineStyle(2, 0x7e2532, 0.7);
-      for (let y = 70; y < H - 40; y += 70)
-        g.lineBetween(wind > 0 ? 20 : 340, y, wind > 0 ? 82 : 278, y);
-    }
-    room.hazards.forEach((y) => {
-      const q = sy(y);
-      g.fillStyle(0xd92538).fillTriangle(144, q, 180, q - 18, 216, q);
-    });
-    room.enemies.forEach((e) => {
-      const x = e.x * 3.6,
-        y = sy(e.y),
-        boss = e.kind === 'guard';
-      g.fillStyle(boss ? 0xd92538 : 0xa83a46).fillCircle(x, y, boss ? 18 : 10);
-      g.fillStyle(0xf6f0dc).fillRect(x - 12, y - 25, boss ? 24 : 18, 4);
-      g.fillStyle(0xd92538).fillRect(
-        x - 12,
-        y - 25,
-        (boss ? 24 : 18) * Math.min(1, e.hp / (boss ? 16 : 5)),
-        4,
-      );
-    });
-    const x = r.x * 3.6,
-      y = sy(r.y);
-    g.fillStyle(0xf6f0dc).fillCircle(x, y, 12);
-    g.fillStyle(0xd92538).fillRect(x - 8, y + 10, 16, 23);
-    g.fillStyle(0xf6f0dc).fillCircle(x + 4, y - 3, 3);
-    g.lineStyle(3, 0xd92538).lineBetween(20, sy(room.exit), 340, sy(room.exit));
-  }
-}
-function mount() {
-  if (game) return;
-  game = new Phaser.Game({
-    type: Phaser.CANVAS,
-    parent: 'phaser-shaft',
-    width: 360 * pixelRatio,
-    height: 600 * pixelRatio,
-    banner: false,
-    audio: { noAudio: true },
-    scene: Shaft,
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  });
-}
+const pad = (n: number) => String(n).padStart(2, '0');
+const sector = (r: Run) => `SECTOR ${r.room + 1}${r.mode === 'endless' ? '' : '/30'}`;
 function stop() {
   held = 0;
+  firing = false;
+  steerPointer = undefined;
+  firePointer = undefined;
   sound.stop();
 }
-function start(mode: 'campaign' | 'daily' | 'endless' = 'campaign') {
+function start(mode: Run['mode'] = 'campaign') {
   const seed =
     mode === 'daily'
       ? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''))
       : mode === 'endless'
         ? Math.floor(Date.now() / 86400000)
         : 83491;
+  stop();
   save.run = fresh(seed, save.suit, mode);
-  sound.resume();
+  onboarding = true;
+  screen = 'play';
   store();
-  screen = 'tutorial';
   render();
+  sound.resume();
 }
 function sync() {
-  if (!save.run) return;
-  screen =
-    run().status === 'draft' ? 'draft' : ['won', 'lost'].includes(run().status) ? 'result' : 'play';
+  screen = run().status === 'play' ? 'play' : run().status === 'draft' ? 'draft' : 'result';
   if (screen !== 'play') stop();
 }
-function tick() {
-  if (screen !== 'play' || save.run?.status !== 'play') return;
-  save.run = step(run(), held, false);
+function advance(fire = false) {
+  if (screen !== 'play' || !save.run || onboarding) return;
+  const before = run();
+  save.run = step(before, held, fire);
+  const after = run();
+  if (after.hp < before.hp || (after.roomDamage ?? 0) > (before.roomDamage ?? 0)) {
+    view?.flash('hurt', (before.cargo ?? 0) > 0 ? 'CARGO LOST' : 'HULL HIT');
+    sound.tone(80, 0.12, 0.06);
+  } else if (after.landings > before.landings) {
+    view?.flash('bank', (after.lastBank ?? 0) > 0 ? `+${after.lastBank} BANKED` : 'RELOADED');
+    sound.tone(440, 0.13, 0.04);
+  } else if ((after.combo ?? 0) > (before.combo ?? 0)) {
+    view?.flash('combo', `×${multiplier(after)} CHAIN`);
+    sound.tone(220 * 2 ** (Math.max(0, (after.combo ?? 1) - 1) / 12), 0.11, 0.04);
+  } else if (after.shots > before.shots) {
+    view?.flash('shot');
+    sound.tone(130.81 * 2 ** ((after.combo ?? 0) / 12), 0.07, 0.04);
+  }
+  if (after.status === 'draft') sound.tone(523.25, 0.25, 0.04);
   store();
   sync();
   render();
 }
+function launchInput() {
+  if (!onboarding) return;
+  onboarding = false;
+  app.querySelector('.run')?.classList.remove('onboarding');
+  app.querySelector('.ghost-hand')?.remove();
+  app.querySelector('.run')?.setAttribute('data-onboarding', 'false');
+}
+const button = (id: string, label: string, cls = '') =>
+  `<button class="${cls}" data-testid="${id}">${label}</button>`;
 function shell(body: string) {
   app.innerHTML = body;
+  view = undefined;
   wire();
 }
 function render() {
-  if (screen === 'play' && save.run?.status !== 'play') sync();
-  if (screen !== 'play') {
-    if (game) {
-      game.destroy(true);
-      game = undefined;
-    }
-    stop();
+  document.documentElement.dataset.motion = save.settings.reducedMotion ? 'reduced' : 'full';
+  if (screen === 'play' && app.querySelector('.run')) {
+    updateHud();
+    return;
   }
-  if (screen === 'pause') {
-    shell(
-      '<main class="sheet"><p class="kicker">THE SHAFT IS STILL</p><h2>DRILL PAUSED.</h2><button data-testid="resume">RESUME</button><button data-testid="restart">RESTART</button><button data-action="menu">SURFACE</button></main>',
-    );
+  if (screen !== 'play') stop();
+  if (screen === 'menu') {
+    shell(`<main class="cover"><header><b class="monogram">R<span>//</span>D</b><span class="serial">DEEP CORE DIVISION<br>EXCAVATION UNIT 011</span>${button('settings', icon('settings'), 'icon-button')}</header>
+      <div class="title-block"><p class="eyebrow">A CONTROLLED FREEFALL</p><h1>REDLINE<br><span>DESCENT</span></h1><div class="title-rule"><span>GO DEEP. BANK THE FALL.</span><span>↓ 3000 M</span></div></div>
+      <div class="cover-art">${rigArt}<span class="art-tag">RECOIL RIG<br>MK. 01</span></div>
+      <div class="rig-select"><label for="suit">YOUR RIG</label><select id="suit" aria-label="Choose your rig">${(['brake', 'scout', 'drill'] as Suit[]).map((x) => `<option value="${x}" ${save.suit === x ? 'selected' : ''}>${x.toUpperCase()} ${x === 'brake' ? '// BALANCED' : x === 'scout' ? '// AGILE' : '// ARMORED'}</option>`).join('')}</select></div>
+      ${button('new-game', `<span>START DESCENT</span>${icon('down')}`, 'primary launch')}
+      ${save.run && !['won', 'lost'].includes(save.run.status) ? button('continue', 'RESUME DESCENT', 'resume-run') : ''}
+      <nav class="modes"><button data-action="daily">DAILY SHAFT <span>↗</span></button><button data-testid="endless" data-action="endless">ENDLESS <span>∞</span></button></nav>
+      <footer><span>06 STRATA · 30 SECTORS<br>DEEPEST ${pad(save.best)} / 30</span>${button('credits', 'FIELD NOTES', 'text-button')}</footer></main>`);
+    app.querySelector('[data-testid=settings]')?.setAttribute('aria-label', 'Settings');
     return;
   }
   if (screen === 'settings') {
     shell(
-      `<main class="sheet"><p class="kicker">FIELD CALIBRATION</p><h2>MAKE THE<br>SHAFT QUIET.</h2>${(['music', 'sfx', 'reducedMotion'] as const).map((k) => `<label>${k === 'music' ? 'LOW FREQUENCY MUSIC' : k === 'sfx' ? 'RECOIL & IMPACTS' : 'REDUCED MOTION'}<input data-testid="${k}" type="checkbox" ${save.settings[k] ? 'checked' : ''}></label>`).join('')}<button data-testid="back">RETURN</button></main>`,
+      `<main class="sheet"><p class="eyebrow">RIG CALIBRATION / 011</p><h2>SET YOUR<br><span>FREQUENCY.</span></h2>${(['music', 'sfx', 'reducedMotion'] as const).map((k) => `<label class="toggle"><span>${k === 'music' ? 'MUSIC' : k === 'sfx' ? 'SOUND EFFECTS' : 'REDUCED MOTION'}</span><input type="checkbox" data-testid="${k}" ${save.settings[k] ? 'checked' : ''}></label>`).join('')}${button('back', 'RETURN TO SURFACE', 'primary')}</main>`,
     );
     return;
   }
   if (screen === 'credits') {
     shell(
-      '<main class="sheet"><p class="kicker">THE BLACK-BOX ARCHIVE</p><h2>KEEP FALLING.<br>KEEP LEARNING.</h2><p>Redline Descent is an original portrait arcade descent built with Phaser. Downwell informs its black, ivory and crimson visual language.</p><p>Thirty full-height rooms, six guardians, twelve recoil weapons and twenty-four modules. Wind moves you; brittle platforms collapse; vaults reward risky landings. Chamber services spend the ore you earned.</p><p>All graphics, rooms and synthesized audio are original. No ads, purchases or external assets. Saves and daily runs work offline after installation.</p><button data-testid="back">RETURN</button></main>',
+      `<main class="sheet"><p class="eyebrow">BLACK BOX / FIELD NOTES</p><h2>EVERY FALL<br><span>HAS A PRICE.</span></h2><p>Skip a landing or destroy a drone to build your airborne chain. Land to bank bonus ore and reload. A hull hit loses unbanked cargo.</p><p>Thirty sectors descend through six industrial strata. Wind, brittle shelves, ore vaults and six guardian cores change your route. Spare ammo and an undamaged hull pay a sector bonus.</p><p>Original Canvas and SVG artwork. Synthesized audio. No external fonts or assets. Your rig, settings and progress stay on this device; installed runs work offline.</p>${button('back', 'RETURN TO SURFACE', 'primary')}</main>`,
     );
     return;
   }
-  if (screen === 'play' && app.querySelector('#phaser-shaft') && game) {
-    app.querySelector('.readout')!.innerHTML =
-      `<b>${run().hp.toFixed(1)} HULL</b><b>${run().ammo} CHARGE</b><b>${run().gems} ORE</b>`;
-    app.querySelector('.run header span')!.textContent =
-      `SECTOR ${run().room + 1}${run().mode === 'endless' ? '' : '/30'} · ${currentRoom(run()).kind.toUpperCase()}`;
-    app.querySelector('[role=status]')!.textContent = run().notes[0];
-    return;
-  }
-
-  if (screen === 'menu') {
+  if (screen === 'pause') {
     shell(
-      `<main class="cover"><header><b>R//D</b><button data-testid="settings">Settings</button></header><p class="kicker">THE SUBTERRANEAN LEAGUE</p><h1>REDLINE<br><i>DESCENT</i></h1><div class="cover-art"><svg viewBox="0 0 400 265" aria-hidden="true"><path fill="#d92538" d="M0 0H110L78 47 117 79 62 121 100 160 48 213 94 265H0ZM400 0H298L325 56 286 90 336 127 299 166 350 218 311 265H400Z"/><path d="M92 58H165M242 116H320M80 184H160M229 240H325" stroke="#f6f0dc" stroke-width="9"/><path d="M196 0V48M196 134V213M185 144V179M207 145V198" stroke="#d92538" stroke-width="5"/><path fill="#f6f0dc" d="M184 70H211V96H205V121H195V101H184Z"/><path fill="#d92538" d="M188 75H211V85H188Z"/><path fill="#f6f0dc" d="M146 225L160 200 174 225ZM268 53L281 29 294 53Z"/></svg><em>LAND / RELOAD / KEEP FALLING</em></div><p>Steer and shoot your way down the shaft. Land to reload, dodge enemies and reach the next exit.</p><label>SUIT <select id="suit">${(['brake', 'scout', 'drill'] as Suit[]).map((x) => `<option ${x === save.suit ? 'selected' : ''}>${x}</option>`).join('')}</select></label><button class="primary" data-testid="new-game">START DESCENT</button>${save.run ? '<button data-testid="continue">CONTINUE RUN</button>' : ''}<nav><button data-action="daily">DAILY SHAFT</button><button data-testid="endless" data-action="endless">ENDLESS SHAFT</button><button data-testid="credits">How to play & credits</button></nav><small>Deepest sector ${save.best}/30</small></main>`,
-    );
-    return;
-  }
-  if (screen === 'tutorial') {
-    shell(
-      `<main class="sheet"><p class="kicker">DRILL BRIEF</p><h2>LAND TO RELOAD.</h2><p>Steer between metal shelves. Brake/fire spends charge and recoil changes your fall.</p><button data-action="lesson">TEST BRAKE</button><button disabled data-testid="tutorial-start" class="primary">DROP IN</button></main>`,
+      `<main class="sheet pause"><p class="eyebrow">${sector(run())} / RIG ON HOLD</p><div class="pause-mark">Ⅱ</div><h2>HOLD THE<br><span>LINE.</span></h2>${button('resume', 'RESUME DESCENT', 'primary')}${button('restart', 'RESTART SECTOR 01')}<button data-action="menu">RETURN TO SURFACE</button></main>`,
     );
     return;
   }
   if (screen === 'draft') {
     const r = run();
-    const cost = (id: 'repair' | 'hull' | 'tune') =>
-      id === 'repair' ? 6 : id === 'hull' ? 10 : 12;
-    const serviceCopy = {
-      repair: 'PATCH 3 HULL',
-      hull: 'FIT +1 MAX HULL',
-      tune: 'TUNE +1 SHOT (MAX 3)',
-    };
-    const description = (x: string) => descriptions[x] ?? x;
     shell(
-      `<main class="draft"><p class="kicker">SAFE CHAMBER · ${r.gems} ORE</p><h2>TAKE ONE MUTATION.</h2><div class="services">${(['repair', 'hull', 'tune'] as const).map((x) => `<button data-service="${x}" ${r.serviced || r.gems < cost(x) || (x === 'tune' && (r.tuned ?? 0) >= 3) || (x === 'hull' && r.maxHp >= 30) ? 'disabled' : ''}>${serviceCopy[x]} · ${cost(x)} ORE</button>`).join('')}</div>${r.pending.map((x) => `<button data-draft="${x}">${x.toUpperCase()}<small>${description(x)}</small></button>`).join('')}</main>`,
+      `<main class="draft"><header><b class="monogram">R<span>//</span>D</b><span class="eyebrow">PRESSURE LOCK / ${pad(r.room)}</span></header><p class="eyebrow">SECTOR ${pad(r.room)} SECURED</p><h2>DEEPER.<br><span>STRONGER.</span></h2><div class="clear-reward"><span>SECTOR BONUS<strong>+${r.stageBonus ?? 0}</strong></span><span>CARGO BANKED<strong>+${r.lastBank ?? 0}</strong></span><span>ORE RESERVE<strong>${r.gems}</strong></span></div><div class="next-sector"><span>NEXT / ${pad(r.room + 1)} — ${stageName(r).toUpperCase()}</span><strong>${currentRoom(r).kind.toUpperCase()}</strong><small>${stageModifier(r)}</small></div><p class="eyebrow">FIT ONE MODULE</p><div class="modules">${r.pending.map((x, i) => `<button data-draft="${x}"><span class="module-index">0${i + 1}</span><span><b>${x.toUpperCase()}</b><small>${descriptions[x]}</small></span>${icon('right')}</button>`).join('')}</div><div class="services">${(
+        ['repair', 'hull', 'tune'] as const
+      )
+        .map((x) => {
+          const cost = x === 'repair' ? 6 : x === 'hull' ? 10 : 12;
+          return `<button data-service="${x}" ${r.serviced || r.gems < cost || (x === 'tune' && (r.tuned ?? 0) >= 3) || (x === 'hull' && r.maxHp >= 30) ? 'disabled' : ''}><b>${x === 'repair' ? 'PATCH +3' : x === 'hull' ? 'HULL +1' : 'POWER +1'}</b><small>${cost} ORE</small></button>`;
+        })
+        .join('')}</div></main>`,
     );
     return;
   }
   if (screen === 'result') {
-    const r = run();
-    save.best = Math.max(save.best, r.room + Number(r.status === 'won'));
+    const r = run(),
+      won = r.status === 'won',
+      remaining = Math.max(1, Math.ceil(((currentRoom(r).exit - r.y) / currentRoom(r).exit) * 100));
+    save.best = Math.max(save.best, r.room + Number(won));
     store();
     shell(
-      `<main class="result"><p class="kicker">${r.status === 'won' ? 'CORE BREACHED' : 'SHAFT CLAIMED'}</p><h2>${r.status === 'won' ? 'REDLINE REACHED.' : 'THE DRILL GOES DARK.'}</h2><p>${r.room + 1}/30 · ${r.gems} ore · ${r.landings} landings</p><button data-testid="restart" class="primary">DROP AGAIN</button><button data-action="menu">SURFACE</button></main>`,
+      `<main class="result"><header><b class="monogram">R<span>//</span>D</b><span class="eyebrow">BLACK BOX RECOVERED</span></header><p class="eyebrow">${won ? 'CORE BREACHED' : 'SIGNAL LOST'} / ${sector(r)}</p><h2>${won ? 'REDLINE<br>REACHED.' : 'END OF<br><span>THE LINE.</span>'}</h2><div class="result-art">${rigArt}</div><div class="near-miss">${won ? 'ALL SIX STRATA CLEARED' : `${remaining} M FROM THE NEXT AIRLOCK`}<small>${won ? 'The deep core is yours.' : 'Your next descent starts in one touch.'}</small></div><div class="result-stats"><span>DEPTH<strong>${Math.floor(r.room * 100 + (r.y / currentRoom(r).exit) * 100)}<small>M</small></strong></span><span>ORE<strong>${r.gems}</strong></span><span>BEST CHAIN<strong>×${Math.min(5, 1 + Math.floor((r.peakCombo ?? 0) / 2))}</strong></span></div>${button('restart', `<span>DROP AGAIN</span>${icon('down')}`, 'primary launch')}<button data-action="menu">RETURN TO SURFACE</button></main>`,
     );
     return;
   }
+  const r = run();
   shell(
-    `<main class="run"><header><b>R//D</b><span>SECTOR ${run().room + 1}/30 · ${run().mode.toUpperCase()}</span><button data-testid="pause">Ⅱ</button></header><div class="readout"><b>${run().hp.toFixed(1)} HULL</b><b>${run().ammo} CHARGE</b><b>${run().gems} ORE</b></div><section data-testid="game-board" class="shaft"><div id="phaser-shaft"></div></section><p role="status">${run().notes[0]}</p><div class="controls"><button data-action="left">◀ PORT</button><button data-action="shoot">BRAKE / FIRE</button><button data-action="right">STARBOARD ▶</button></div></main>`,
+    `<main class="run ${onboarding ? 'onboarding' : ''}" data-onboarding="${onboarding}"><header><b class="monogram">R<span>//</span>D</b><span class="sector-label">${sector(r)}</span>${button('pause', icon('pause'), 'icon-button')}</header><div class="stratum-strip"><span class="stratum"></span><span class="modifier"></span></div><section class="shaft" data-testid="game-board" aria-label="Vertical drill shaft. Use the left thumb to steer and the right thumb to fire and brake."><canvas aria-label="Your rig, reload shelves, ore and hostile drones"></canvas><aside class="rail rail-left"><div class="gauge hull"><label>HULL</label><strong data-hull></strong><div class="pips hull-pips"></div></div><div class="gauge ammo"><label>AMMO</label><strong data-ammo></strong><div class="pips ammo-pips"></div></div><div class="ore-count">${icon('gem')}<strong data-ore></strong></div></aside><aside class="rail rail-right"><div class="gauge depth"><label>DEPTH</label><strong data-depth></strong><div class="depth-track"><i></i></div></div><div class="gauge combo"><label>CHAIN</label><strong data-testid="combo"></strong><div class="combo-pips"></div><small data-cargo></small></div></aside></section><div class="flight-strip"><span data-weapon></span><span data-risk></span></div><div class="controls"><div class="steer-zone"><span class="control-label">STEER</span><div class="steer-pads"><button data-action="left" aria-label="Steer left">${icon('left')}</button><button data-action="right" aria-label="Steer right">${icon('right')}</button></div></div><button class="fire-pad" data-action="shoot" aria-label="Fire and recoil brake">${icon('fire')}<span>FIRE <small>/ BRAKE</small></span>${onboarding ? `<span class="ghost-hand">${icon('hand')}</span>` : ''}</button></div><div class="run-footer"><span data-goal></span><span>RIG ${r.suit.toUpperCase()}</span></div></main>`,
   );
-  mount();
+  app.querySelector('[data-testid=pause]')?.setAttribute('aria-label', 'Pause');
+  view = new ShaftView(app.querySelector('canvas')!);
+  updateHud();
+}
+function updateHud() {
+  const r = run(),
+    rm = currentRoom(r);
+  const text = (s: string, v: string) => {
+    const el = app.querySelector(s);
+    if (el) el.textContent = v;
+  };
+  text('.sector-label', sector(r));
+  text('.stratum', `${pad(rm.biome + 1)} / ${stageName(r).toUpperCase()}`);
+  text('.modifier', rm.kind.toUpperCase());
+  text('[data-hull]', String(Math.ceil(r.hp)));
+  text('[data-ammo]', String(r.ammo));
+  text('[data-ore]', String(r.gems));
+  text('[data-depth]', String(Math.floor(r.room * 100 + (Math.max(0, r.y) / rm.exit) * 100)));
+  text('[data-testid=combo]', `×${multiplier(r)}`);
+  text('[data-cargo]', `+${r.cargo ?? 0}`);
+  text('[data-weapon]', `${r.weapon.toUpperCase()} / ${pad(r.shots)} SHOTS`);
+  text(
+    '[data-risk]',
+    (r.cargo ?? 0) > 0
+      ? `${r.cargo} ORE AT RISK`
+      : r.ammo === 0
+        ? 'EMPTY / FIND A SHELF'
+        : 'RECOIL RIG ONLINE',
+  );
+  text(
+    '[data-goal]',
+    rm.guardian
+      ? 'CORE LOCK / BREAK THE GUARDIAN'
+      : `AIRLOCK ↓ ${Math.max(0, Math.ceil(((rm.exit - r.y) / rm.exit) * 100))} M`,
+  );
+  const pips = (sel: string, n: number, total: number) => {
+    const el = app.querySelector(sel);
+    if (el)
+      el.innerHTML = Array.from(
+        { length: Math.min(15, total) },
+        (_, i) => `<i class="${i < n ? 'filled' : ''}"></i>`,
+      ).join('');
+  };
+  pips('.hull-pips', Math.ceil(r.hp), r.maxHp);
+  pips('.ammo-pips', r.ammo, ammoCapacity(r));
+  pips('.combo-pips', multiplier(r), 5);
+  (app.querySelector('.depth-track i') as HTMLElement).style.height =
+    `${Math.max(2, Math.min(100, (r.y / rm.exit) * 100))}%`;
+  app.querySelector('.hull')?.classList.toggle('critical', r.hp <= 3);
+  app.querySelector('.ammo')?.classList.toggle('critical', r.ammo === 0);
+  app.querySelector('.combo')?.classList.toggle('active', multiplier(r) > 1);
 }
 function wire() {
   app.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
-    b.onclick = () => {
-      const a = b.dataset.action;
-      if (b.dataset.testid === 'new-game') start();
-      else if (b.dataset.testid === 'continue') {
+    const action = b.dataset.action;
+    b.onpointerdown = (e) => {
+      b.classList.add('pressed');
+      sound.unlock();
+      if (screen !== 'play') return;
+      if (action === 'left' || action === 'right') {
+        steerPointer = e.pointerId;
+        held = action === 'left' ? -1 : 1;
+        if (e.isTrusted) b.setPointerCapture(e.pointerId);
+        launchInput();
+        advance();
+      } else if (action === 'shoot') {
+        firePointer = e.pointerId;
+        firing = true;
+        fireBeat = 0;
+        if (e.isTrusted) b.setPointerCapture(e.pointerId);
+        launchInput();
+        advance(true);
+      }
+    };
+    const release = (e: PointerEvent) => {
+      b.classList.remove('pressed');
+      if (e.pointerId === steerPointer) {
+        held = 0;
+        steerPointer = undefined;
+      }
+      if (e.pointerId === firePointer) {
+        firing = false;
+        firePointer = undefined;
+      }
+    };
+    b.onpointerup = release;
+    b.onpointercancel = release;
+    b.onlostpointercapture = release;
+    b.onclick = (e) => {
+      const id = b.dataset.testid;
+      if (id === 'new-game') start();
+      else if (id === 'continue') {
+        onboarding = run().y === 0 && run().shots === 0;
         sync();
+        render();
         sound.resume();
+      } else if (id === 'settings' || id === 'credits') {
+        screen = id;
         render();
-      } else if (b.dataset.testid === 'settings' || b.dataset.testid === 'credits') {
-        screen = b.dataset.testid;
-        render();
-      } else if (b.dataset.testid === 'back' || a === 'menu') {
+      } else if (id === 'back' || action === 'menu') {
         screen = 'menu';
         render();
-      } else if (a === 'daily') start('daily');
-      else if (a === 'endless') start('endless');
-      else if (a === 'lesson') {
-        app.querySelector<HTMLButtonElement>('[data-testid=tutorial-start]')!.disabled = false;
-      } else if (b.dataset.testid === 'tutorial-start') {
-        sync();
-        sound.resume();
-        render();
-      } else if (b.dataset.testid === 'pause') {
+      } else if (action === 'daily' || action === 'endless') start(action);
+      else if (id === 'pause') {
         screen = 'pause';
         store();
         render();
-      } else if (b.dataset.testid === 'resume') {
+      } else if (id === 'resume') {
         screen = 'play';
+        render();
         sound.resume();
-        render();
-      } else if (b.dataset.testid === 'restart') {
-        start(run().mode);
-      } else if (a === 'shoot') {
-        if (screen !== 'play') return;
-        save.run = step(run(), held, true);
-        sync();
-        store();
-        render();
+      } else if (id === 'restart') start(run().mode);
+      else if (action === 'shoot' && e.detail === 0) {
+        launchInput();
+        advance(true);
+      } else if ((action === 'left' || action === 'right') && e.detail === 0) {
+        held = action === 'left' ? -1 : 1;
+        launchInput();
+        advance();
+        held = 0;
       } else if (b.dataset.service) {
         save.run = service(run(), b.dataset.service as 'repair' | 'hull' | 'tune');
         store();
         render();
       } else if (b.dataset.draft) {
         save.run = draft(run(), b.dataset.draft as never);
+        onboarding = false;
         sync();
-        sound.resume();
         store();
         render();
+        sound.resume();
       }
-    };
-    b.onpointerdown = (e) => {
-      if (b.dataset.action === 'left' || b.dataset.action === 'right') {
-        held = b.dataset.action === 'left' ? -1 : 1;
-        b.setPointerCapture(e.pointerId);
-      }
-    };
-    b.onpointerup = () => {
-      held = 0;
-    };
-    b.onpointercancel = () => {
-      held = 0;
     };
   });
   app.querySelectorAll<HTMLInputElement>('input[data-testid]').forEach(
@@ -325,6 +365,7 @@ function wire() {
         save.settings[i.dataset.testid as keyof AudioSettings] = i.checked;
         sound.settings = save.settings;
         store();
+        document.documentElement.dataset.motion = save.settings.reducedMotion ? 'reduced' : 'full';
       }),
   );
   const suit = app.querySelector<HTMLSelectElement>('#suit');
@@ -334,7 +375,33 @@ function wire() {
       store();
     };
 }
-setInterval(tick, 120);
+setInterval(() => {
+  if (screen === 'play' && !onboarding) advance(firing && ++fireBeat % 2 === 0);
+}, 120);
+function frame(time: number) {
+  if (screen === 'play' && view && save.run)
+    view.draw(run(), onboarding, held, save.settings.reducedMotion, time);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.addEventListener('keydown', (e) => {
+  if (screen !== 'play' || e.repeat) return;
+  if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+    e.preventDefault();
+    launchInput();
+    if (e.key === ' ') advance(true);
+    else {
+      held = e.key === 'ArrowLeft' ? -1 : 1;
+      advance();
+    }
+  } else if (e.key === 'Escape') {
+    screen = 'pause';
+    render();
+  }
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key.startsWith('Arrow')) held = 0;
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'play') {
     stop();

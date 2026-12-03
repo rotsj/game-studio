@@ -65,7 +65,13 @@ export class Sound {
       /* Visual feedback remains available. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
+  private voice(
+    frequency: number,
+    duration: number,
+    volume: number,
+    music: boolean,
+    type: OscillatorType = this.wave,
+  ) {
     if (
       !(music ? this.settings.music : this.settings.sfx) ||
       !this.context ||
@@ -75,7 +81,7 @@ export class Sound {
     const c = this.context;
     const osc = c.createOscillator();
     const gain = c.createGain();
-    osc.type = this.wave;
+    osc.type = type;
     osc.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, c.currentTime);
     gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
@@ -88,6 +94,17 @@ export class Sound {
       osc.disconnect();
       gain.disconnect();
     };
+  }
+  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
+    this.voice(frequency, duration, volume, music);
+  }
+  /** A brief glass-and-brass turn cue. Each surge step rises one semitone. */
+  turn(combo = 0, cascade = 1) {
+    const step = Math.max(0, Math.min(11, Math.floor(combo)));
+    const size = Math.max(1, Math.min(8, cascade));
+    const pitch = 246.94 * 2 ** (step / 12);
+    this.voice(pitch, 0.085 + size * 0.006, 0.055 + size * 0.003, false, 'sine');
+    this.voice(pitch * 0.498, 0.035, 0.024, false, 'triangle');
   }
   start() {
     this.active = true;

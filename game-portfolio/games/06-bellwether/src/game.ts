@@ -103,10 +103,18 @@ export type Run = {
   combo: number;
   bestCombo: number;
   mistakes: number;
+  roundMistakes: number;
+  bonus: number;
   hits: number;
   perfect: number;
   seed: number;
 };
+export function multiplier(combo: number): number {
+  if (combo >= 14) return 4;
+  if (combo >= 8) return 3;
+  if (combo >= 4) return 2;
+  return 1;
+}
 export function songFor(r: Run): Song {
   if (!r.seed) return songs[r.level];
   let s = r.seed >>> 0;
@@ -138,6 +146,8 @@ export const createRun = (level: number, practice = false, seed = 0): Run => ({
   combo: 0,
   bestCombo: 0,
   mistakes: 0,
+  roundMistakes: 0,
+  bonus: 0,
   hits: 0,
   perfect: 0,
   seed,
@@ -160,6 +170,7 @@ function miss(r: Run, indices: number[], grade = 'Off beat'): { run: Run; grade:
     judged: [...r.judged, ...fresh],
     pending: r.pending.filter((p) => !fresh.includes(p.note)),
     mistakes: r.mistakes + count,
+    roundMistakes: r.roundMistakes + count,
     combo: 0,
   };
   if (run.mistakes >= 6 && !run.practice) run.phase = 'lost';
@@ -174,9 +185,10 @@ function score(r: Run, indices: number[], error: number): { run: Run; grade: str
   };
   for (const _ of indices) {
     const combo = run.combo + 1;
+    const mult = multiplier(combo);
     run = {
       ...run,
-      score: run.score + (perfect ? 100 : 60) + Math.min(combo, 20) * 5,
+      score: run.score + ((perfect ? 100 : 60) + Math.min(combo, 20) * 5) * mult,
       combo,
       bestCombo: Math.max(run.bestCombo, combo),
       hits: run.hits + 1,
@@ -278,17 +290,46 @@ export function advance(r: Run, dt: number): Run {
     }
     if (next.mistakes >= 6 && !r.practice) next.phase = 'lost';
     else if (next.time >= (song.beats + 2) * beat) {
+      let roundBonus = 0;
+      if (next.roundMistakes === 0) {
+        roundBonus = 250 * (next.round + 1);
+        next.score += roundBonus;
+        if (next.mistakes > 0 && !next.practice) {
+          next.mistakes = Math.max(0, next.mistakes - 1);
+        }
+      }
       next.round++;
+      next.roundMistakes = 0;
       next.time = 0;
       next.judged = [];
       next.pending = [];
-      next.phase = next.round >= 3 ? 'won' : 'count';
+      if (next.round >= 3) {
+        next.phase = 'won';
+        if (!next.practice) {
+          const spareBonus = Math.max(0, 6 - next.mistakes) * 150;
+          roundBonus += spareBonus;
+          next.score += spareBonus;
+        }
+      } else {
+        next.phase = 'count';
+      }
+      next.bonus = roundBonus;
     }
   }
   return next;
 }
 export function medal(r: Run) {
   return r.phase !== 'won' || r.practice ? 0 : r.mistakes === 0 ? 3 : r.mistakes <= 2 ? 2 : 1;
+}
+export function nearMissSummary(r: Run): string {
+  const song = songFor(r);
+  const remainingInRound = Math.max(0, song.notes.length - r.judged.length);
+  const remainingRounds = Math.max(0, 2 - r.round);
+  const totalRemaining = remainingInRound + remainingRounds * song.notes.length;
+  if (r.round === 2 && remainingInRound <= 3) {
+    return `${remainingInRound === 1 ? 'Just 1 note' : `${remainingInRound} notes`} shy of the finale`;
+  }
+  return `Round ${r.round + 1} · ${totalRemaining} notes remaining`;
 }
 export function validRun(value: unknown): value is Run {
   if (!value || typeof value !== 'object') return false;
@@ -300,9 +341,19 @@ export function validRun(value: unknown): value is Run {
     r.level < songs.length &&
     typeof r.practice === 'boolean' &&
     ['count', 'listen', 'answer', 'won', 'lost'].includes(r.phase) &&
-    ['time', 'score', 'combo', 'bestCombo', 'mistakes', 'hits', 'perfect', 'seed', 'round'].every(
-      (k) => Number.isFinite(r[k as keyof Run]) && Number(r[k as keyof Run]) >= 0,
-    ) &&
+    [
+      'time',
+      'score',
+      'combo',
+      'bestCombo',
+      'mistakes',
+      'roundMistakes',
+      'bonus',
+      'hits',
+      'perfect',
+      'seed',
+      'round',
+    ].every((k) => Number.isFinite(r[k as keyof Run]) && Number(r[k as keyof Run]) >= 0) &&
     r.round <= 3 &&
     r.time <= 60 &&
     Array.isArray(r.judged) &&

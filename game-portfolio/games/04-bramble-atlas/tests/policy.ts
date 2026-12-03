@@ -50,6 +50,8 @@ export function chooseAction(
       (x.draw ?? 0) * 1.3 +
       (x.weak ?? 0) * (aware && p === 1 && !r.weak ? 4 : 1) +
       (x.scout ?? 0) * (aware && p === 3 && r.league < 3 ? 5 : !boss(r) ? 1.6 : 0.1) +
+      // A new family advances the Bloom weave; its completion is worth a decisive swing.
+      (aware && !r.chain.includes(x.kind) ? (r.chain.length === 2 ? 15 : 5) : 0) +
       (aware && p === 0 && r.guard < 4 ? Math.min(x.block ?? 0, 4 - r.guard) * 2 : 0) -
       (aware && p === 1 && !r.weak && x.attack ? Math.max(0, 2 - r.guard) * 3 : 0) -
       x.cost

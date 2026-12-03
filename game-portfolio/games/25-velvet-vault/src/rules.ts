@@ -10,6 +10,15 @@ export type Contract = {
   rule: string;
   reward: number;
 };
+export type Chapter = { name: string; rule: string; rerollHeat: number; targetBonus: number };
+export type Assessment = {
+  valid: boolean;
+  target: number;
+  reward: number;
+  heat: number;
+  bonus: number;
+  multiplier: number;
+};
 export type Game = {
   seed: number;
   day: number;
@@ -25,6 +34,12 @@ export type Game = {
   log: string[];
   status: 'playing' | 'won' | 'lost';
   mode: Mode;
+  combo: number;
+  bestCombo: number;
+  lastGain: number;
+  lastBonus: number;
+  misses: number;
+  attempts: number;
 };
 const F: Family[] = ['gallery', 'mint', 'observatory', 'archive', 'conservatory', 'casino'];
 const N: Record<Family, string[]> = {
@@ -94,7 +109,7 @@ export const contracts: Contract[] = F.flatMap((family, fi) =>
     id: `${family}-${i + 1}`,
     family,
     name,
-    target: 6 + (i % 4) + Math.floor(fi / 2),
+    target: 10 + (i % 4) + Math.floor(fi / 2),
     heat: 2 + (i % 2),
     reward: 3 + i + fi,
     rule: ['pairs', 'ascending', 'even', 'low', 'high', 'sum'][fi],
@@ -106,6 +121,13 @@ export const costs: Record<Tool, number> = {
   falseBadge: 7,
   luckyCharm: 9,
 };
+const chapters: Chapter[] = [
+  { name: 'QUIET WING', rule: 'Clean recasts', rerollHeat: 0, targetBonus: 0 },
+  { name: 'LASER WING', rule: 'Each recast raises heat', rerollHeat: 1, targetBonus: 0 },
+  { name: 'HIGH STAKES', rule: 'Tighter totals, hotter recasts', rerollHeat: 1, targetBonus: 2 },
+];
+export const chapter = (g: Pick<Game, 'stage'>): Chapter =>
+  chapters[Math.min(2, Math.floor(g.stage / 4))];
 export const hashDay = (iso: string) => {
   let h = 2166136261;
   for (const c of iso) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -117,99 +139,155 @@ export const seeded = (seed: number) => () => {
 };
 export const roll = (seed: number) => {
   const r = seeded(seed);
-  return [1 + Math.floor(r() * 6), 1 + Math.floor(r() * 6), 1 + Math.floor(r() * 6)];
+  return Array.from({ length: 5 }, () => 1 + Math.floor(r() * 6));
 };
-const handFor = (seed: number, stage: number) => {
-  const o = (seed + stage * 5) % 8;
-  return F.map((_, i) => i * 8 + ((o + i * 3) % 8))
-    .filter((_, i) => i % 2 === stage % 2)
-    .slice(0, 3);
+const handFor = (seed: number, stage: number, attempts = 0) =>
+  stage === 0 && attempts === 0
+    ? [0, 9, 33]
+    : F.map(
+        (_, i) => i * 8 + (((Math.abs(seed + stage * 5 + attempts * 11) % 8) + i * 3 + stage) % 8),
+      )
+        .filter((_, i) => i % 2 === stage % 2)
+        .slice(0, 3);
+const recasts = (tools: Tool[]) => 2 + Number(tools.includes('velvetGlove'));
+export const initial = (seed = Date.now(), mode: Mode = 'run', tools: Tool[] = []): Game => {
+  const kit = [...new Set(tools)].slice(0, 2);
+  return {
+    seed,
+    day: new Date().getUTCDate(),
+    stage: 0,
+    heat: 0,
+    score: 0,
+    rerolls: recasts(kit),
+    dice: [2, 2, 3, 4, 5],
+    locked: [false, false, false, false, false],
+    tools: kit,
+    hand: handFor(seed, 0),
+    secured: [],
+    log: ['The first lock is already in reach.'],
+    status: 'playing',
+    mode,
+    combo: 0,
+    bestCombo: 0,
+    lastGain: 0,
+    lastBonus: 0,
+    misses: 0,
+    attempts: 0,
+  };
 };
-export const initial = (seed = Date.now(), mode: Mode = 'run', tools: Tool[] = []): Game => ({
-  seed,
-  day: new Date().getUTCDate(),
-  stage: 0,
-  heat: 0,
-  score: 0,
-  rerolls: 2 + (tools.includes('velvetGlove') ? 1 : 0),
-  dice: roll(seed),
-  locked: [false, false, false],
-  tools: [...new Set(tools)],
-  hand: handFor(seed, 0),
-  secured: [],
-  log: ['Case open.'],
-  status: 'playing',
-  mode,
-});
 export const available = (g: Game) => g.hand.map((i) => contracts[i]);
 export function valid(c: Contract, d: number[]) {
-  const s = d.reduce((a, b) => a + b, 0);
-  if (c.rule === 'pairs') return new Set(d).size < 3 && s >= c.target;
-  if (c.rule === 'ascending')
-    return (
-      d
-        .slice()
-        .sort((a, b) => a - b)
-        .every((v, i, a) => i === 0 || v > a[i - 1]) && s >= c.target
-    );
-  if (c.rule === 'even') return d.filter((x) => x % 2 === 0).length >= 2 && s >= c.target;
-  if (c.rule === 'low') return Math.min(...d) <= 2 && s >= c.target;
-  if (c.rule === 'high') return Math.max(...d) >= 5 && s >= c.target;
-  return s >= c.target;
+  const sum = d.reduce((a, b) => a + b, 0),
+    faces = new Set(d).size;
+  if (c.rule === 'pairs') return faces < d.length && sum >= c.target;
+  if (c.rule === 'ascending') return faces >= 4 && sum >= c.target;
+  if (c.rule === 'even') return d.filter((x) => x % 2 === 0).length >= 3 && sum >= c.target;
+  if (c.rule === 'low') return d.filter((x) => x <= 2).length >= 2 && sum >= c.target;
+  if (c.rule === 'high') return d.filter((x) => x >= 5).length >= 2 && sum >= c.target;
+  return sum >= c.target;
 }
+export const assess = (g: Game, idx: number): Assessment => {
+  const c = contracts[idx],
+    wing = chapter(g);
+  if (!c) return { valid: false, target: 0, reward: 0, heat: 0, bonus: 0, multiplier: 1 };
+  const target = Math.max(1, c.target + wing.targetBonus - Number(g.tools.includes('luckyCharm')));
+  const rule =
+    g.tools.includes('wireCutter') && ['pairs', 'ascending'].includes(c.rule) ? 'sum' : c.rule;
+  const multiplier = Math.min(4, g.combo + 1),
+    bonus = g.rerolls * multiplier;
+  return {
+    valid: valid({ ...c, rule, target }, g.dice),
+    target,
+    reward: c.reward * multiplier + bonus,
+    heat: Math.max(1, c.heat - Number(g.tools.includes('falseBadge'))),
+    bonus,
+    multiplier,
+  };
+};
 export const toggle = (g: Game, i: number): Game =>
-  g.status !== 'playing' || !Number.isInteger(i) || i < 0 || i > 2
+  g.status !== 'playing' || !Number.isInteger(i) || i < 0 || i >= 5
     ? g
     : {
         ...g,
         locked: g.locked.map((v, x) => (x === i ? !v : v)),
         log: [`Die ${i + 1} ${g.locked[i] ? 'released' : 'locked'}.`, ...g.log].slice(0, 4),
       };
-export const reroll = (g: Game): Game =>
-  g.status !== 'playing' || g.rerolls < 1
-    ? g
-    : {
-        ...g,
-        dice: roll(g.seed + g.stage * 31 + g.rerolls).map((v, i) => (g.locked[i] ? g.dice[i] : v)),
-        rerolls: g.rerolls - 1,
-        log: ['The crew recasts the loose dice.', ...g.log].slice(0, 4),
-      };
-export function attempt(g: Game, idx: number): Game {
-  const c = contracts[idx];
-  if (g.status !== 'playing' || !c || !g.hand.includes(idx)) return g;
-  const cut = g.tools.includes('wireCutter') && ['pairs', 'ascending'].includes(c.rule),
-    ok = valid(
-      {
-        ...c,
-        rule: cut ? 'sum' : c.rule,
-        target: c.target - (g.tools.includes('luckyCharm') ? 1 : 0),
-      },
-      g.dice,
+export const reroll = (g: Game): Game => {
+  if (g.status !== 'playing' || g.rerolls < 1 || g.locked.every(Boolean)) return g;
+  const wing = chapter(g),
+    heat = g.heat + wing.rerollHeat,
+    status: Game['status'] = heat >= 10 ? 'lost' : 'playing';
+  return {
+    ...g,
+    heat,
+    status,
+    dice: roll(g.seed + g.stage * 31 + g.attempts * 17 + g.rerolls).map((v, i) =>
+      g.locked[i] ? g.dice[i] : v,
     ),
-    alarm = Math.max(1, c.heat - (g.tools.includes('falseBadge') ? 1 : 0)),
-    heat = ok ? Math.max(0, g.heat - 1) : g.heat + alarm,
-    stage = g.stage + 1,
-    status: Game['status'] =
-      heat >= 10 ? 'lost' : stage >= 12 && g.mode !== 'endless' ? 'won' : 'playing';
+    rerolls: g.rerolls - 1,
+    log: [
+      wing.rerollHeat
+        ? 'The lasers notice the recast: +1 heat.'
+        : 'The crew recasts the loose dice.',
+      ...g.log,
+    ].slice(0, 4),
+  };
+};
+export function attempt(g: Game, idx: number): Game {
+  if (g.status !== 'playing' || !g.hand.includes(idx)) return g;
+  const c = contracts[idx],
+    check = assess(g, idx),
+    nextAttempt = g.attempts + 1;
+  if (!check.valid) {
+    const heat = g.heat + check.heat,
+      status: Game['status'] = heat >= 10 ? 'lost' : 'playing';
+    return {
+      ...g,
+      heat,
+      status,
+      combo: 0,
+      lastGain: 0,
+      lastBonus: 0,
+      misses: g.misses + 1,
+      attempts: nextAttempt,
+      hand: handFor(g.seed, g.stage, nextAttempt),
+      dice: roll(g.seed + g.stage * 97 + nextAttempt * 13),
+      locked: [false, false, false, false, false],
+      rerolls: recasts(g.tools),
+      log: [
+        `${c.name}: ${Math.max(0, check.target - g.dice.reduce((sum, die) => sum + die, 0)) > 0 ? `${check.target - g.dice.reduce((sum, die) => sum + die, 0)} short of the total` : 'pattern missed'}. +${check.heat} heat.`,
+        ...g.log,
+      ].slice(0, 4),
+    };
+  }
+  const stage = g.stage + 1,
+    combo = g.combo + 1,
+    heat = Math.max(0, g.heat - 1),
+    status: Game['status'] = stage >= 12 && g.mode !== 'endless' ? 'won' : 'playing';
   return {
     ...g,
     stage,
     heat,
-    score: g.score + (ok ? c.reward : 0),
+    score: g.score + check.reward,
     status,
-    secured: ok ? [...new Set([...g.secured, c.id])] : g.secured,
+    combo,
+    bestCombo: Math.max(g.bestCombo, combo),
+    lastGain: check.reward,
+    lastBonus: check.bonus,
+    secured: [...new Set([...g.secured, c.id])],
+    attempts: nextAttempt,
+    hand: handFor(g.seed, stage, nextAttempt),
+    dice: roll(g.seed + stage * 97 + nextAttempt * 13),
+    locked: [false, false, false, false, false],
+    rerolls: recasts(g.tools),
     log: [
-      ok ? `${c.name} secured: +${c.reward} cache.` : `${c.name} tripped! +${alarm} heat.`,
+      `${c.name} secured: +${check.reward} cache · x${check.multiplier} chain.`,
       ...g.log,
     ].slice(0, 4),
-    hand: handFor(g.seed, stage),
-    dice: roll(g.seed + stage * 97),
-    locked: [false, false, false],
-    rerolls: 2 + (g.tools.includes('velvetGlove') ? 1 : 0),
   };
 }
 export const buy = (g: Game, t: Tool): Game =>
-  g.status !== 'playing' || g.tools.includes(t) || g.score < costs[t]
+  g.status !== 'playing' || g.tools.includes(t) || g.tools.length >= 2 || g.score < costs[t]
     ? g
     : { ...g, score: g.score - costs[t], tools: [...g.tools, t] };
 const integer = (x: unknown) => typeof x === 'number' && Number.isFinite(x) && Number.isInteger(x);
@@ -217,31 +295,45 @@ export const saveValid = (x: unknown): x is Game => {
   if (!x || typeof x !== 'object') return false;
   const g = x as Partial<Game>;
   return (
-    ['seed', 'day', 'stage', 'heat', 'score', 'rerolls'].every(
-      (k) => integer(g[k as keyof Game]) && (g[k as keyof Game] as number) >= 0,
-    ) &&
+    [
+      'seed',
+      'day',
+      'stage',
+      'heat',
+      'score',
+      'rerolls',
+      'combo',
+      'bestCombo',
+      'lastGain',
+      'lastBonus',
+      'misses',
+      'attempts',
+    ].every((k) => integer(g[k as keyof Game]) && (g[k as keyof Game] as number) >= 0) &&
     g.day! >= 1 &&
     g.day! <= 31 &&
     g.stage! <= 1000000 &&
     g.heat! <= 12 &&
     g.rerolls! <= 3 &&
+    g.combo! <= g.stage! &&
+    g.bestCombo! <= g.stage! &&
     Array.isArray(g.dice) &&
-    g.dice.length === 3 &&
+    g.dice.length === 5 &&
     g.dice.every((n) => integer(n) && n >= 1 && n <= 6) &&
     Array.isArray(g.locked) &&
-    g.locked.length === 3 &&
+    g.locked.length === 5 &&
     g.locked.every((v) => typeof v === 'boolean') &&
     Array.isArray(g.tools) &&
+    g.tools.length <= 2 &&
     g.tools.every((t) => Object.hasOwn(costs, t)) &&
     new Set(g.tools).size === g.tools.length &&
     Array.isArray(g.hand) &&
     g.hand.length === 3 &&
     g.hand.every((i) => integer(i) && i >= 0 && i < 48) &&
     Array.isArray(g.secured) &&
-    g.secured.every((x) => contracts.some((c) => c.id === x)) &&
+    g.secured.every((id) => contracts.some((c) => c.id === id)) &&
     new Set(g.secured).size === g.secured.length &&
     Array.isArray(g.log) &&
-    g.log.every((x) => typeof x === 'string') &&
+    g.log.every((s) => typeof s === 'string') &&
     ['playing', 'won', 'lost'].includes(g.status ?? '') &&
     ['run', 'daily', 'endless'].includes(g.mode ?? '')
   );

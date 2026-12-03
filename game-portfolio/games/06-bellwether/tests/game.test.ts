@@ -9,6 +9,8 @@ import {
   sequence,
   beatDuration,
   medal,
+  multiplier,
+  nearMissSummary,
   validRun,
   songFor,
 } from '../src/game';
@@ -187,5 +189,25 @@ describe('bell scores', () => {
         `${song.tempo}|${song.beats}|${song.notes.map((n) => `${n.beat}:${n.pad}:${n.hold ?? 0}:${Number(Boolean(n.chord))}`).join(',')}`,
     );
     expect(new Set(fingerprint).size).toBe(30);
+  });
+  it('scales resonance multiplier, heals 1 mistake on clean rounds, and reports near-miss summary', () => {
+    expect(multiplier(0)).toBe(1);
+    expect(multiplier(4)).toBe(2);
+    expect(multiplier(8)).toBe(3);
+    expect(multiplier(14)).toBe(4);
+    const r = {
+      ...createRun(0),
+      phase: 'answer' as const,
+      judged: songs[0].notes.map((_, i) => i),
+      mistakes: 2,
+      roundMistakes: 0,
+      time: 99,
+    };
+    const next = advance(r, 0.05);
+    expect(next.round).toBe(1);
+    expect(next.mistakes).toBe(1);
+    expect(next.bonus).toBe(250);
+    const lost = { ...createRun(0), round: 2, phase: 'lost' as const, judged: [0, 1, 2] };
+    expect(nearMissSummary(lost)).toContain('shy of the finale');
   });
 });

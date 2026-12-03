@@ -1,9 +1,24 @@
-# Velvet Vault verification — 2026-11-30
+# Velvet Vault verification — 2026-12-03
 
-Local lint/type checking, rules/session checks, production build and 22 Chromium/WebKit browser checks passed. Browser checks cover a full 12-mark victory, a real loss/retry, exact locks/dice resume, settings persistence, background pause, dated repeatable daily play, endless beyond twelve marks, 320/440 touch bounds, malformed/denied storage, offline reload, waiting updates, and missing/corrupt cache repair.
+The overhaul is confined to `games/25-velvet-vault`. Lint/TypeScript validation, eight rules/session tests, the production build, and the final Playwright suite passed. The browser result is **29 passed, 1 intentionally skipped** in 17.7 seconds: Chromium and WebKit both use touch-enabled 440×956 CSS-pixel mobile emulation; the four canonical screenshot captures run once in Chromium. A separate 320×640 check also passes.
 
-The 240-seed action-only comparison produced 240 tactical wins versus 84 naive wins; aggregate cache was 23,560 versus 6,318. All 48 contracts were encountered and secured. A bounded 80-seed endless sample reached its 96-mark test cap; this proves continuation beyond the normal run, not infinite exhaustive testing. Career tests earn unlocks through normal rules, verify recording idempotence and apply two earned tools to a fresh case.
+The browser suite plays a legal twelve-vault victory, triggers a real clean chain, crosses the three wings, makes losing decisions, and retries. Measured fresh-case render latency was **16 ms in Chromium** and **3 ms in WebKit**, below the 300 ms target. It also checks die and cash-in previews before release, pointer cancellation without a move, five-die save/resume, deterministic Daily cases, Endless beyond twelve vaults, independent audio/motion settings, background pause, malformed and blocked storage, offline reload, waiting updates, and missing/corrupt cache repair.
 
-The complete built distribution is approximately 45 KB, with roughly 8.2 KB gzip of game JavaScript. No runtime network assets or npm runtime dependencies. Screenshots were inspected at 320 and 440 pixels. Hosted CI status is recorded in the portfolio Volume Four report. No production deployment or GitHub artifact upload was requested.
+The first integration run exposed an onboarding hitbox that moved with its pulse, preventing Playwright's stable-element tap. The final implementation keeps the die stationary, pulses its outline, and animates the ghost hand separately. The previously failing persistence/Endless test passes in both browsers; the test's progression assertion remains intact.
 
-Automated strategies establish legality, reachability and a measurable decision advantage. They do not establish hours of human enjoyment, long-term retention or physical iPhone performance.
+All four requested captures were opened and visually inspected:
+
+| Capture | Observed state |
+| --- | --- |
+| `screenshots/01-title.png` | Engraved vault, ivory/gold title, clear gold Open a case action |
+| `screenshots/02-onboarding.png` | Five ivory dice, first-lock glow and ghost hand, no tutorial modal |
+| `screenshots/03-gameplay.png` | Fifth vault, Laser Wing, earned ×4 chain, visible recast heat cost |
+| `screenshots/04-gameover.png` | Real pattern-miss loss at ten heat, diagnostic feedback, prominent retry |
+
+No overlap or horizontal overflow was observed. All visible play controls meet at least 44×44 CSS pixels at both tested viewport sizes. The ten-pip top heat meter, centered contract and five-dice tray, two crew slots, and Roll/Cash in split bar match the assigned layout.
+
+Source inspection found exactly the five required six-digit hex colors. Computed palette tokens, 12px tray radius, and Georgia/Didot display pairing pass browser checks. The prescribed translucent gold border and black inset shadow are retained; their blending and font antialiasing create expected intermediate screenshot colors. The raster icon histogram contains exactly the same five LUT colors.
+
+The final distribution is approximately 55.6 KB; JavaScript is 10.58 KB gzip and CSS 3.67 KB gzip. Sixty deterministic tactical campaigns exposed all 48 contracts and earned 24,443 total cache versus 13,342 for naive choices. The career test also earns all 48 treasures and all four tool unlocks through legal actions, and a bounded Endless check advances beyond twelve vaults. These measurements establish reachable rules and a decision advantage, not human retention.
+
+Screenshots, browser reports, and built output remain Git-ignored. No deployment, artifact upload, physical iPhone test, or App Store certification was performed. Old three-die active runs safely reset; existing career collections remain compatible.

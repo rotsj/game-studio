@@ -6,6 +6,7 @@ export const defaultAudio = (): AudioSettings => ({
   reducedMotion:
     typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
+let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 export function notice(message: string) {
   if (typeof document === 'undefined') return;
   let n = document.getElementById('platform-notice');
@@ -14,11 +15,15 @@ export function notice(message: string) {
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
     n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
+      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#1f222e;color:#f2f5f7;font:700 14px system-ui;border:2px solid #feae34;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;
-  setTimeout(() => n?.remove(), 6500);
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    n?.remove();
+    noticeTimer = undefined;
+  }, 6500);
 }
 export function readStored<T>(
   key: string,

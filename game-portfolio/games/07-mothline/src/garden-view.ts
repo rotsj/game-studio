@@ -1,174 +1,421 @@
-// Keep Pixi usable under the arcade's strict script-src policy.
-import 'pixi.js/unsafe-eval';
-import { Application, Graphics } from 'pixi.js';
-import { position, pathX, routeFor, blockedSlots, type Garden } from './rules';
+import { blockedSlots, pathX, position, routeFor, type Garden, type Lamp } from './rules';
+
+const ink = '#efe8d8',
+  accent = '#7ce0c3',
+  alert = '#f4a236',
+  surface = '#221c35',
+  bg = '#141020';
+export type BoardGeometry = { left: number; top: number; width: number; height: number };
+
+export function boardGeometry(width: number, height: number): BoardGeometry {
+  const style = typeof document === 'undefined' ? null : getComputedStyle(document.documentElement);
+  const safeTop = parseFloat(style?.scrollPaddingTop ?? '') || 0;
+  const safeBottom = parseFloat(style?.scrollPaddingBottom ?? '') || 0;
+  const left = Math.max(18, width * 0.055);
+  const top = (height < 780 ? 144 : 150) + safeTop;
+  const bottom = Math.min(245, Math.max(200, height * 0.265)) + safeBottom;
+  return { left, top, width: width - left * 2, height: Math.max(220, height - top - bottom) };
+}
+
+function point(geometry: BoardGeometry, x: number, y: number) {
+  return {
+    x: geometry.left + (x / 4) * geometry.width,
+    y: geometry.top + (y / 5) * geometry.height,
+  };
+}
+function circle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  fill?: string,
+  stroke?: string,
+) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+}
+
 export class Conservatory {
-  private app = new Application();
-  private ground = new Graphics();
-  private lamps = new Graphics();
-  private moths = new Graphics();
-  private garden = -1;
-  private lampState = '';
+  private canvas = document.createElement('canvas');
+  private context = this.canvas.getContext('2d')!;
+  private observer?: ResizeObserver;
+  private host?: HTMLElement;
+  private saved?: {
+    g: Garden;
+    selected: number;
+    preview?: Lamp['kind'];
+    time?: number;
+    reduced?: boolean;
+  };
   private disposed = false;
+
   async init(host: HTMLElement, g: Garden, selected: number) {
-    await this.app.init({
-      width: 400,
-      height: 470,
-      background: '#56bc3b',
-      antialias: true,
-      resolution: Math.min(devicePixelRatio, 2),
-      autoDensity: true,
-      autoStart: false,
-      // WebGL context creation can fail on iOS under memory pressure. Pixi's
-      // Canvas renderer preserves the same interactive garden when that occurs.
-      preference: ['webgl', 'canvas'],
-    });
-    if (this.disposed) {
-      this.app.destroy(true);
-      return;
-    }
-    host.prepend(this.app.canvas);
-    this.app.canvas.dataset.renderer = 'pixi';
-    this.app.canvas.dataset.ready = 'true';
-    this.app.stage.addChild(this.ground, this.lamps, this.moths);
+    this.host = host;
+    this.canvas.dataset.renderer = 'canvas';
+    this.canvas.dataset.ready = 'true';
+    host.prepend(this.canvas);
+    this.resize();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(host);
     this.draw(g, selected);
   }
-  draw(g: Garden, selected: number) {
-    if (this.disposed || !this.app.renderer) return;
-    if (this.garden !== g.garden) {
-      this.garden = g.garden;
-      this.drawGround(g);
-    }
-    const lampState = `${g.garden}/${selected}/${g.lamps
-      .map((lamp) => `${lamp.slot}:${lamp.kind}:${lamp.level}:${lamp.branch}`)
-      .join('|')}`;
-    if (this.lampState !== lampState) {
-      this.lampState = lampState;
-      this.drawLamps(g, selected);
-    }
-    this.drawMoths(g);
-    this.app.renderer.render(this.app.stage);
+  private resize() {
+    if (!this.host) return;
+    const rect = this.host.getBoundingClientRect(),
+      ratio = Math.min(devicePixelRatio || 1, 2);
+    this.canvas.width = Math.max(1, Math.round(rect.width * ratio));
+    this.canvas.height = Math.max(1, Math.round(rect.height * ratio));
+    this.canvas.style.width = `${rect.width}px`;
+    this.canvas.style.height = `${rect.height}px`;
+    this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (this.saved)
+      this.paint(
+        this.saved.g,
+        this.saved.selected,
+        this.saved.preview,
+        this.saved.time,
+        this.saved.reduced,
+      );
   }
-  private drawGround(g: Garden) {
-    const d = this.ground;
-    d.clear();
-    d.rect(0, 0, 400, 470).fill(0x72c94d);
-    for (let i = 0; i < 45; i++) {
-      const x = (i * 97 + 19) % 400,
-        y = (i * 61 + 33) % 470;
-      d.ellipse(x, y, 7, 3).fill({ color: 0x2b8e3f, alpha: 0.25 });
-      if (i % 7 === 0) {
-        d.circle(x, y, 4).fill(0xfff19a);
-        d.circle(x, y, 1.5).fill(0xf79130);
-      }
+  draw(
+    g: Garden,
+    selected: number,
+    preview?: Lamp['kind'],
+    time = performance.now() / 1000,
+    reduced = false,
+  ) {
+    if (this.disposed) return;
+    this.saved = { g, selected, preview, time, reduced };
+    if (!this.canvas.width) this.resize();
+    else this.paint(g, selected, preview, time, reduced);
+  }
+  private paint(g: Garden, selected: number, preview?: Lamp['kind'], time = 0, reduced = false) {
+    const ctx = this.context,
+      width = this.canvas.clientWidth,
+      height = this.canvas.clientHeight,
+      geo = boardGeometry(width, height);
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+    const glow = ctx.createRadialGradient(width * 0.5, 100, 5, width * 0.5, 100, width * 0.65);
+    glow.addColorStop(0, '#7ce0c326');
+    glow.addColorStop(1, '#14102000');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+    circle(ctx, width * 0.5, 92, 44, '#efe8d81a', '#7ce0c366');
+    circle(ctx, width * 0.5 - 10, 80, 25, ink);
+    circle(ctx, width * 0.5 + 1, 71, 24, bg);
+    ctx.strokeStyle = '#7ce0c344';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 22; i++) {
+      const y = 30 + i * 18,
+        side = i % 2 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(width / 2 + side * 46, y);
+      ctx.quadraticCurveTo(
+        width / 2 + side * (64 + (i % 4) * 10),
+        y - 15,
+        width / 2 + side * (83 + (i % 3) * 8),
+        y + 2,
+      );
+      ctx.stroke();
     }
-    const lines =
+    // Full-bleed nocturne ground: contours and pools create depth without a board rectangle.
+    for (let i = 0; i < 9; i++) {
+      const y = geo.top + (i * geo.height) / 8;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(width * 0.26, y - 22, width * 0.68, y + 22, width, y - 8);
+      ctx.strokeStyle = i % 2 ? '#7ce0c314' : '#efe8d80b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    for (let i = 0; i < 18; i++) {
+      const x = 12 + ((i * 71) % Math.max(width - 24, 1)),
+        y = geo.top + 15 + ((i * 97) % Math.max(geo.height - 25, 1));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(i * 0.77);
+      ctx.strokeStyle = i % 4 === 0 ? '#f4a23644' : '#7ce0c333';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 9);
+      ctx.quadraticCurveTo(0, -3, 5, -11);
+      ctx.moveTo(0, 3);
+      ctx.quadraticCurveTo(-8, -2, -9, -9);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (let i = 0; i < 5; i++) {
+      const poolX = width * (0.18 + i * 0.17),
+        poolY = geo.top + geo.height * (0.24 + (i % 3) * 0.26),
+        pool = ctx.createRadialGradient(poolX, poolY, 2, poolX, poolY, 58);
+      pool.addColorStop(0, '#7ce0c31e');
+      pool.addColorStop(1, '#7ce0c300');
+      ctx.fillStyle = pool;
+      ctx.fillRect(poolX - 58, poolY - 58, 116, 116);
+    }
+    for (let side = 0; side < 2; side++)
+      for (let i = 0; i < 13; i++) {
+        const x = side ? width - 16 - (i % 3) * 6 : 16 + (i % 3) * 6,
+          y = geo.top + (i * geo.height) / 12;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((side ? -1 : 1) * (0.4 + i * 0.17));
+        ctx.fillStyle = i % 3 ? '#7ce0c31c' : '#f4a23618';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 10 + (i % 3) * 2, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    const branches =
       routeFor(g.garden) === 'split' ? [0, 1] : routeFor(g.garden) === 'crosswind' ? [0, 2] : [0];
-    for (const id of lines) {
-      for (let n = 0; n <= 50; n++) {
-        const y = n * 0.1,
-          x = pathX(g.garden, y, id) * 100;
-        if (n === 0) d.moveTo(x, 15);
-        else d.lineTo(x, 20 + y * 84);
+    for (const route of branches) {
+      ctx.beginPath();
+      for (let n = 0; n <= 60; n++) {
+        const y = n / 12,
+          p = point(geo, pathX(g.garden, y, route), y);
+        n ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
       }
-      d.stroke({ width: 25, color: 0xb27936, alpha: 0.75 });
-      for (let n = 0; n <= 50; n++) {
-        const y = n * 0.1,
-          x = pathX(g.garden, y, id) * 100;
-        if (n === 0) d.moveTo(x, 15);
-        else d.lineTo(x, 20 + y * 84);
-      }
-      d.stroke({ width: 18, color: 0xf3c77f, alpha: 0.95 });
+      ctx.strokeStyle = '#7ce0c326';
+      ctx.lineWidth = 17;
+      ctx.stroke();
+      ctx.strokeStyle = '#efe8d844';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
-    for (let x = 18; x < 400; x += 52)
-      d.moveTo(x, 0).lineTo(x, 470).stroke({ width: 1, color: 0x147c5b, alpha: 0.18 });
-    for (let y = 20; y < 470; y += 52)
-      d.moveTo(0, y).lineTo(400, y).stroke({ width: 1, color: 0x147c5b, alpha: 0.12 });
-    d.roundRect(12, 8, 376, 452, 32).stroke({ width: 4, color: 0xffd32f, alpha: 0.9 });
-    d.moveTo(20, 440).lineTo(380, 440).stroke({ width: 7, color: 0x12a9e8, alpha: 0.9 });
-  }
-  private drawLamps(g: Garden, selected: number) {
-    const d = this.lamps;
-    d.clear();
+    const gate = point(geo, pathX(g.garden, 4.95), 4.95);
+    ctx.save();
+    ctx.translate(gate.x, gate.y);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath();
+      ctx.ellipse(0, -13, 6, 14, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4a2361a';
+      ctx.strokeStyle = '#f4a23688';
+      ctx.lineWidth = 1;
+      ctx.fill();
+      ctx.stroke();
+    }
+    circle(ctx, 0, 0, 6, alert, ink);
+    ctx.restore();
     for (let i = 0; i < 16; i++) {
-      const p = position(i),
-        x = p.x * 100,
-        y = 20 + p.y * 84,
-        l = g.lamps.find((l) => l.slot === i);
-      if (blockedSlots(g.garden).includes(i)) {
-        d.ellipse(x, y, 33, 24).fill(0x19ace0).stroke({ color: 0xb8f8fe, width: 3 });
-        d.ellipse(x + 7, y - 5, 13, 5).stroke({ color: 0x79e8f8, width: 2 });
+      const slot = position(i),
+        p = point(geo, slot.x, slot.y),
+        lamp = g.lamps.find((item) => item.slot === i),
+        blocked = blockedSlots(g.garden).includes(i),
+        active = i === selected;
+      if (blocked) {
+        circle(ctx, p.x, p.y, 18, '#14102088', '#efe8d855');
+        ctx.beginPath();
+        ctx.moveTo(p.x - 8, p.y - 8);
+        ctx.lineTo(p.x + 8, p.y + 8);
+        ctx.moveTo(p.x + 8, p.y - 8);
+        ctx.lineTo(p.x - 8, p.y + 8);
+        ctx.strokeStyle = '#efe8d844';
+        ctx.stroke();
         continue;
       }
-      if (l) {
-        const color = l.kind === 'amber' ? 0xff9f1c : l.kind === 'moon' ? 0x12d8e8 : 0xe647a9;
-        d.circle(x, y, l.kind === 'moon' ? 58 : 38).fill({ color, alpha: 0.075 });
-        d.circle(x, y, 19).fill({ color, alpha: 0.14 });
-        d.poly([x - 15, y + 6, x + 15, y + 6, x + 20, y + 21, x - 20, y + 21])
-          .fill(0x8f582f)
-          .stroke({ color: 0x5d3b2b, width: 2 });
-        if (l.kind === 'prism')
-          d.poly([x, y - 23, x + 18, y + 8, x - 18, y + 8])
-            .fill(color)
-            .stroke({ color: 0xffffff, width: 3 });
-        else if (l.kind === 'moon') {
-          d.circle(x, y - 6, 17)
-            .fill(color)
-            .stroke({ color: 0xffffff, width: 3 });
-          d.circle(x + 6, y - 11, 11).fill(0x258fb9);
-        } else {
-          d.roundRect(x - 15, y - 20, 30, 28, 5)
-            .fill(color)
-            .stroke({ color: 0xffef9a, width: 3 });
-          d.poly([x - 20, y - 20, x, y - 31, x + 20, y - 20]).fill(0xb34f24);
-          d.circle(x, y - 5, 6).fill(0xfff7b2);
+      if (!lamp) {
+        const cue = !g.lamps.length && i === selected,
+          pulse = cue && !reduced ? 2 + Math.sin(time * 5) * 2 : 0;
+        circle(
+          ctx,
+          p.x,
+          p.y,
+          14 + pulse,
+          cue ? '#f4a23620' : '#14102066',
+          cue ? alert : '#7ce0c366',
+        );
+        ctx.setLineDash([2, 4]);
+        circle(ctx, p.x, p.y, 10, undefined, '#efe8d899');
+        ctx.setLineDash([]);
+      } else this.lamp(ctx, p.x, p.y, lamp.kind, 1, false, lamp.level);
+      if (active) {
+        circle(ctx, p.x, p.y, 25, undefined, accent);
+        ctx.lineWidth = 2;
+        if (preview && !lamp) {
+          this.range(ctx, p.x, p.y, preview, geo);
+          this.lamp(ctx, p.x, p.y, preview, 0.38, true);
         }
-
-        d.moveTo(x - 7, y + 12)
-          .lineTo(x + 7, y + 12)
-          .stroke({ width: 3, color: 0x173b75 });
-        for (let a = 0; a < l.level; a++) d.circle(x - 6 + a * 6, y + 20, 3).fill(0xffffff);
-      } else {
-        d.circle(x, y, 14).stroke({ width: 2, color: 0xffffff, alpha: 0.8 });
-        d.circle(x, y, 3).fill(0x147c5b);
       }
-      if (i === selected) d.circle(x, y, 25).stroke({ width: 4, color: 0xffffff });
     }
+    for (const moth of g.moths) {
+      if (moth.y < 0) continue;
+      const p = point(geo, moth.x, moth.y);
+      this.moth(ctx, p.x, p.y, moth.kind, time, reduced);
+    }
+    if (g.status === 'wave')
+      for (const lamp of g.lamps) {
+        const slot = position(lamp.slot),
+          source = point(geo, slot.x, slot.y);
+        for (const moth of g.moths.filter((m) => m.y >= 0)) {
+          const target = point(geo, moth.x, moth.y),
+            dx = moth.x - slot.x,
+            dy = moth.y - slot.y,
+            distance = Math.hypot(dx, dy);
+          const reaches =
+            lamp.kind === 'amber'
+              ? distance < (lamp.branch === 'wide' ? 1.6 : 1.15) + lamp.level * 0.08 &&
+                moth.kind !== 'shade'
+              : lamp.kind === 'moon'
+                ? distance < (lamp.branch === 'pull' ? 1.9 : 1.4) + lamp.level * 0.2
+                : Math.abs(dx) < (lamp.branch === 'burst' ? 0.8 : 0.5) && Math.abs(dy) < 2.2;
+          if (!reaches) continue;
+          ctx.strokeStyle = lamp.kind === 'amber' ? '#f4a236aa' : '#7ce0c3aa';
+          ctx.lineWidth = lamp.kind === 'prism' ? 2 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(source.x, source.y - 7);
+          ctx.quadraticCurveTo(
+            (source.x + target.x) / 2 + (lamp.kind === 'amber' ? 8 : 0),
+            (source.y + target.y) / 2 - 12,
+            target.x,
+            target.y,
+          );
+          ctx.stroke();
+          break;
+        }
+      }
   }
-  private drawMoths(g: Garden) {
-    const d = this.moths;
-    d.clear();
-    for (const m of g.moths) {
-      if (m.y < 0) continue;
-      const x = m.x * 100,
-        y = 20 + m.y * 84,
-        wing = m.kind === 'tank' ? 14 : m.kind === 'fast' ? 8 : 11,
-        flutter = Math.sin(g.time * 18 + m.id) * 2;
-      d.poly([x, y, x - wing, y - 8 - flutter, x - wing - 3, y + 5, x - 2, y + 4]).fill(
-        m.kind === 'tank' || m.kind === 'armored'
-          ? 0x742bc8
-          : m.kind === 'shade'
-            ? 0x243b84
-            : m.kind === 'fast'
-              ? 0xff4f75
-              : 0xffe34d,
+  private range(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    kind: Lamp['kind'],
+    geo: BoardGeometry,
+  ) {
+    ctx.strokeStyle = kind === 'amber' ? '#f4a23688' : '#7ce0c388';
+    ctx.setLineDash([5, 5]);
+    if (kind === 'prism')
+      ctx.strokeRect(
+        x - geo.width * 0.125,
+        y - geo.height * 0.44,
+        geo.width * 0.25,
+        geo.height * 0.88,
       );
-      d.poly([x, y, x + wing, y - 8 - flutter, x + wing + 3, y + 5, x + 2, y + 4]).fill(
-        m.kind === 'tank' || m.kind === 'armored'
-          ? 0x742bc8
-          : m.kind === 'shade'
-            ? 0x243b84
-            : m.kind === 'fast'
-              ? 0xff4f75
-              : 0xffe34d,
+    else {
+      ctx.beginPath();
+      ctx.ellipse(
+        x,
+        y,
+        geo.width * ((kind === 'moon' ? 2.1 : 1.68) / 4),
+        geo.height * ((kind === 'moon' ? 2.1 : 1.68) / 5),
+        0,
+        0,
+        Math.PI * 2,
       );
-      d.moveTo(x, y - 5)
-        .lineTo(x, y + 7)
-        .stroke({ width: 3, color: 0xffffff });
+      ctx.stroke();
     }
+    ctx.setLineDash([]);
+  }
+  private lamp(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    kind: Lamp['kind'],
+    alpha: number,
+    ghost: boolean,
+    level = 1,
+  ) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.fillStyle = surface;
+    ctx.strokeStyle = '#efe8d877';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, 13);
+    ctx.lineTo(16, 13);
+    ctx.lineTo(10, 21);
+    ctx.lineTo(-10, 21);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    if (kind === 'amber') {
+      circle(ctx, 0, -3, 13, alert, ink);
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(0, -15);
+      ctx.lineTo(5, -3);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-5, -3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    if (kind === 'moon') {
+      circle(ctx, 0, -3, 15, accent, ink);
+      circle(ctx, 6, -8, 13, surface);
+    }
+    if (kind === 'prism') {
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.lineTo(15, 8);
+      ctx.lineTo(-15, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.fillRect(-2, -11, 4, 15);
+    }
+    for (let i = 0; i < level; i++) circle(ctx, (i - 1) * 6, 17, 2, ink);
+    if (ghost) {
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = ink;
+      ctx.setLineDash([2, 3]);
+      circle(ctx, 0, 0, 31, undefined, ink);
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  private moth(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    kind: string,
+    time: number,
+    reduced: boolean,
+  ) {
+    const size = kind === 'tank' || kind === 'armored' ? 15 : kind === 'fast' ? 10 : 12,
+      flap = reduced ? 0 : Math.sin(time * 15 + x) * 3;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = kind === 'shade' ? '#221c35' : kind === 'armored' ? alert : ink;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.2;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(side * size * 0.55, -flap, size, size * 0.48, side * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    circle(ctx, 0, 2, 3.5, accent);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.65, size * 0.78);
+    ctx.lineTo(size * 0.65, size * 0.78);
+    ctx.stroke();
+    ctx.strokeStyle = alert;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.65, size * 0.78);
+    ctx.lineTo(kind === 'armored' ? size * 0.48 : size * 0.2, size * 0.78);
+    ctx.stroke();
+    ctx.restore();
   }
   dispose() {
     this.disposed = true;
-    if (this.app.renderer) this.app.destroy(true, { children: true });
+    this.observer?.disconnect();
+    this.canvas.remove();
   }
 }

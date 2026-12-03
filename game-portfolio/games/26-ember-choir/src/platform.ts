@@ -89,6 +89,11 @@ export class Sound {
       gain.disconnect();
     };
   }
+  chord(frequencies: number[], duration = 0.24, volume = 0.045) {
+    frequencies.forEach((f, idx) => {
+      setTimeout(() => this.tone(f, duration, volume, false), idx * 35);
+    });
+  }
   start() {
     this.active = true;
     if (this.timer) return;

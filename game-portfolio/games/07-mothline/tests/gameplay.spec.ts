@@ -105,7 +105,7 @@ for (const room of [0, 5, 10, 17, 19])
     );
     expect(result.status).toBe('win');
     expect(errors).toEqual([]);
-    await expect(page.getByRole('dialog')).toContainText('GARDEN DEFENDED');
+    await expect(page.getByRole('dialog', { name: 'Garden defended', exact: true })).toBeVisible();
     await page.screenshot({
       path: `evidence/${info.project.name}-garden-${room + 1}-won.png`,
       fullPage: true,

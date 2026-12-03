@@ -13,8 +13,6 @@ export function notice(message: string) {
     n = document.createElement('aside');
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
-    n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;

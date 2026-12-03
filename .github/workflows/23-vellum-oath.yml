@@ -2,12 +2,6 @@
 name: 23 - Vellum Oath
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/23-vellum-oath/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/23-vellum-oath/**']
   workflow_dispatch:
 
 permissions:

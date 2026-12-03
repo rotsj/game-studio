@@ -1,15 +1,5 @@
 # Mothline — asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+All game-specific artwork, Canvas2D geometry, icons, interface graphics, text, and procedural audio were created locally for Mothline. The renderer is local Canvas2D. No stock images, external recordings, downloaded fonts, remote media, or reference screenshots ship with the game. Application PNG icons are rasterizations of the project’s original SVG.
 
-No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
-
-## Runtime dependencies
-
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
-
-| Package | Version | License |
-| --- | --- | --- |
-| pixi.js | 8.23.0 | MIT |
-
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+The display pairing uses operating-system Palatino/Georgia and `ui-sans-serif`; no font files are bundled. The only non-project code is declared and pinned in `package-lock.json` (including the build, test, and deployment tools). Its package license files are authoritative. No third-party media attribution is required for the game assets.

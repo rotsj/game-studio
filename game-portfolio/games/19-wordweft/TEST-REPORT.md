@@ -1,17 +1,32 @@
-# Verification
+# Wordweft overhaul verification
 
-## Hosted release check
+Verified locally on 2026-12-03. This overhaul has not been deployed or tested on a physical iPhone.
 
-[Wordweft is live](https://small-worlds-wordweft.pages.dev). `evidence/volume-two-hosted-checks.json` records clean Chromium and WebKit online checks: startup, tutorial, pause/resume, and saved offline continuation passed without uncaught errors. `evidence/redirect-update-checks.log` separately verifies normalized redirected root HTML and its integrity after update. This is automated desktop-browser evidence, not a physical-phone test.
+## Checks run
 
-Verified locally on 2026-11-30; physical-iPhone testing is not claimed.
+- `npm run lint`: passed TypeScript and unused-symbol checks.
+- `npm test`: 18 tests passed. Coverage includes all 120 authored campaigns through the placement reducer, independent dictionary solving, alternative accepted solutions, inventory constraints, chain rewards, assisted-score farming prevention, stitch-budget exhaustion, legacy save migration, and platform storage handling.
+- `npm run build`: passed; generated the complete offline cache with 9 assets. Main application JS is 259.83 kB raw / 84.08 kB gzip; CSS is 13.36 kB raw / 3.77 kB gzip.
+- `npx playwright test`: 32 checks passed across Chromium and WebKit. Both emulate 440×956 portrait, touch enabled, mobile mode, and 2× pixel density. The suite also checks narrower portrait widths, offline startup, save continuation, independent audio preferences, suspension, waiting updates, and corrupt-cache repair.
+- After final palette polish, `npx playwright test tests/overhaul.spec.ts`: all 6 checks passed across both engines.
 
-- Strict lint/typecheck and production build pass.
-- 14 model/platform tests pass. All 120 campaign puzzles complete through the same placement reducer used by touch input. An independent dictionary solver finds a solution for every puzzle; alternative valid answers are accepted. Tests cover inventory conservation, anchors, mirrors, restricted letters, pencil notes, undo, hint/check accounting, seeded remixes, malformed saves and a failed naive-letter policy.
-- 26 Chromium/WebKit checks cover touch-completed puzzles 1, 62 and 120; invalid input; notes/undo/save restoration; UTC daily determinism; 44px targets; onboarding; pause/restart; independent sound preferences; denied/corrupt storage; suspension; offline startup; waiting updates; cache repair; console/asset failures.
-- Later browser samples load a campaign-progress fixture to select the puzzle, then solve it using actual cell and letter-tray clicks. This is representative UI completion, not a claim that a human played all 120 puzzles in the browser.
-- `evidence/solver-audit.json` records 120 solver runs, 805 total search nodes and eight puzzles with alternative solutions. Solver node count does not measure human difficulty or play duration.
-- `evidence/content-and-size.json` records approximately 314 kB raw / 119 kB independently gzipped production files. Transfer size varies with hosting compression. All puzzles and dictionary data remain available offline.
-- Screenshots in `evidence/` include both engines, menus, onboarding, play, settings, pause and three completed books. The cyan/ink/pink board and region symbols were visually reviewed.
+## Mobile journey
 
-Reproduce: `npm run lint`, `npm test -- --reporter=json --outputFile=evidence/unit-results.json`, `npm run build`, `npm run test:e2e`.
+The overhaul test starts from a fresh title screen, enters actual gameplay without a tutorial modal, verifies the ghost letter and hand, holds a letter to inspect its landing preview, cancels without committing, and then places letters using touch events. It reaches a ×4 chain and 1,240 points, consumes the remaining stitch budget with checks, and reaches a loss with one letter left. Retry rebuilds the same puzzle in 3.1 ms in Chromium and 2.0 ms in WebKit, measured from pointer release to the game-board DOM appearing. These are emulated DOM transition measurements, not physical-device presentation latency.
+
+A separate real-input journey completes the weave, verifies its unused-thread bonus, advances into Tight Warp, and reloads the saved next stage. Representative touch tests also finish campaign weaves 62 and 120.
+
+## Screenshot review
+
+Captured and visually inspected the requested local files:
+
+- `screenshots/01-title.png`: linen title, original loom illustration, dominant terracotta start action.
+- `screenshots/02-onboarding.png`: preselected ghost letter, matching tray tile and ghost hand; no instruction modal.
+- `screenshots/03-gameplay.png`: ×2 crossing chain, woven word marks, score and remaining-stitch hierarchy.
+- `screenshots/04-gameover.png`: truthful one-letter near miss and prominent immediate retry.
+
+Each PNG is 880×1912 pixels from the requested 440×956 viewport at 2× density. Final captures have no overlapping controls; the active grid and letter tray remain separated and the bottom action bar fits inside the viewport. Enabled gameplay controls measure at least 44×44 CSS pixels. The initial oversized loom was reduced after screenshot review revealed bottom-control overflow.
+
+The palette audit checks source colors against the five manifest hex values and its explicit `#c9bda8` tile-lip exception. Computed styles verify 6px tile corners, the tactile `0 2px 0` lip and Georgia glyphs. Static artwork, inactive controls, icons, metadata and notices share the same LUT; faint onboarding animation and antialiasing naturally blend those colors.
+
+Screenshots, browser evidence and build output are ignored by Git and are not tracked. No workflow artifacts or deployments were created by this task.

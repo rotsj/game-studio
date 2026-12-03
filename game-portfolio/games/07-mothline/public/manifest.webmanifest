@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Mothline",
   "short_name": "Mothline",
-  "description": "Mothline \u2014 an original offline mobile game.",
+  "description": "A moonlit botanical tower defense. Twenty gardens, one light to protect.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#39c5ec",
-  "theme_color": "#39c5ec",
+  "background_color": "#141020",
+  "theme_color": "#141020",
   "icons": [
     {
       "src": "icon-192.png",

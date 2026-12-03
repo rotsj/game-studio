@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-test('keeps the race playable when WebGL cannot initialize', async ({ page }) => {
+test('the complete illustrated racer works without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind: string, ...args: never[]) {
@@ -8,11 +7,8 @@ test('keeps the race playable when WebGL cannot initialize', async ({ page }) =>
     } as typeof HTMLCanvasElement.prototype.getContext;
   });
   await page.goto('/');
-  await page.getByTestId('new-game').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
-  await expect(page.locator('#world canvas[aria-label="Course map"]')).toBeVisible();
-  await page.getByLabel('Steer starboard').dispatchEvent('pointerdown', { pointerId: 1 });
-  await page.getByLabel('Steer starboard').dispatchEvent('pointerup', { pointerId: 1 });
-  await expect(page.getByTestId('game-board')).toBeVisible();
+  await page.getByTestId('new-game').tap();
+  await expect(page.locator('#world canvas')).toBeVisible();
+  await page.locator('#rudder').tap();
+  await expect(page.locator('.race')).not.toHaveClass(/ready/);
 });

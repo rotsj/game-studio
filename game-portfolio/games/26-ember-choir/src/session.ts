@@ -15,6 +15,8 @@ export type Active = {
   total: number;
   chain: number;
   path: number[];
+  resonance?: number;
+  bonusTurns?: number;
 };
 export type Save = {
   v: 2;
@@ -29,6 +31,8 @@ export type Save = {
   dailyBest: Record<string, number>;
   bestChain: number;
   bestTurns: number[];
+  crowns?: number[];
+  totalScore?: number;
   active?: Active;
 };
 export const fresh = (): Save => ({
@@ -93,7 +97,12 @@ export const valid = (x: unknown): x is Save => {
     s.bestChain < 0 ||
     !Array.isArray(s.bestTurns) ||
     s.bestTurns.length !== 72 ||
-    !s.bestTurns.every((n) => Number.isInteger(n) && n >= 0)
+    !s.bestTurns.every((n) => Number.isInteger(n) && n >= 0) ||
+    (s.crowns !== undefined &&
+      (!Array.isArray(s.crowns) ||
+        s.crowns.length !== 72 ||
+        !s.crowns.every((n) => Number.isInteger(n) && n >= 0 && n <= 3))) ||
+    (s.totalScore !== undefined && (!Number.isInteger(s.totalScore) || s.totalScore < 0))
   )
     return false;
   if (!s.active) return true;
@@ -119,6 +128,9 @@ export const valid = (x: unknown): x is Save => {
     a.total >= 0 &&
     Number.isInteger(a.chain) &&
     a.chain >= 0 &&
+    (a.resonance === undefined ||
+      (Number.isInteger(a.resonance) && a.resonance >= 0 && a.resonance <= 3)) &&
+    (a.bonusTurns === undefined || (Number.isInteger(a.bonusTurns) && a.bonusTurns >= 0)) &&
     Array.isArray(a.path) &&
     a.path.every((n) => Number.isInteger(n) && n >= 0 && n < 42 && a.cells[n] !== null) &&
     new Set(a.path).size === a.path.length &&

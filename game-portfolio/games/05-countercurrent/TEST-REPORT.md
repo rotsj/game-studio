@@ -1,35 +1,37 @@
-# Countercurrent — redesign verification
+# Countercurrent — verification report
 
-2026-11-30. This report supersedes the original portfolio's shallow-content acceptance report.
+Verified locally on 2026-12-03. Changes are confined to game 05.
 
-## Executed checks
+## Checks
 
-| Check | Current result |
+| Check | Result |
 | --- | --- |
-| Strict unused-symbol lint and typecheck | Passed |
-| Model/platform tests | 9 passed |
-| Production build | Passed; cache `883d496b3d210408` |
-| Complete Chromium + WebKit suite | 22 passed; no failures, flakes or skips |
-| Portrait layouts | 320×640, 390×844 and 440×956 CSS pixels |
+| Strict TypeScript lint and typecheck | Passed |
+| Rules, steering, platform, and save tests | 20 passed: 10 rules, 3 steering, 4 platform, 3 save |
+| Production build | Passed; JavaScript 13.60 kB gzip, CSS 4.64 kB gzip |
+| Chromium + WebKit browser suite | 22 / 22 passed at 440×956, touch enabled |
+| Narrow portrait layouts | Passed at 320×640, 390×844, and 440×956 |
+| Campaign model sweep | 108 / 108 recommended-hull runs cleared |
+| Retry wall-clock measurement | Chromium 52.1 ms; WebKit 31.7 ms |
+| Formatting and final diff checks | Passed for the changed source/tests; no whitespace errors |
+| Generated-output hygiene | Evidence/builds ignored; none tracked |
 
-Production browser tests cover offline launch, waiting-worker updates, missing/corrupt cache repair, settings, pause/resume, reload, denied/corrupt storage and visibility suspension. The browser JSON records exact tests and timestamps. `Three.js + TypeScript` remains independently installable and buildable.
+The 108-run model sweep used Drifter and Bulwark, seeds `0`, `42`, and `20261203`, across all 18 heats. Its policy tracks the current gate and holds Surge at 35% charge or more, refreshing both held controls every 200 ms. This establishes reachable requirements under that policy, not human reaction or enjoyment. The unit suite separately checks that passive centre steering loses all 18 heats, while an adaptive, surge-aware policy wins them. Regressions cover time-scaled Surge on and off the seam, non-overlapping seeded fork lanes, exact-deadline finishes, and momentum-aware previews that do not promise an unreachable gate.
 
-## Content, decisions and replay
+## Gameplay and visual inspection
 
-18 heats across slalom, fork and rapids course families; 8–16 gates per heat, moving obstacles, three hulls and seeded daily remixes.
+The browser suite plays the opening, middle fork (heat 8), and final rapids (heat 18) through the real helm controls. Chromium uses browser-dispatched touch points, including simultaneous steering and Surge; WebKit uses pointer steering and keyboard-held Surge because Playwright does not expose an equivalent touch-drag API there. Both browser contexts have touch enabled; buttons are also exercised with touch taps.
 
-An adaptive gate-reading policy qualifies in all eighteen heats; passive center steering qualifies in none. Fork tests separate cleared gates from early lane commitments and compare boosted versus safe-water consequences. Actual pointer-rudder browser play completes heat 1 (slalom), heat 8 (fork) and heat 18 (rapids), with persisted win-state assertions, plus bank-strike and no-input losses.
+The fresh opening stays frozen until steering begins, including after pause/resume and reload/continue. Tests verify the disappearing ghost, measured 1.06× held-control feedback, a grip that stays inside its track, a three-gate chain, 72% accumulated charge, charge spent on Surge, an earned loss, and retry. Pause and result overlays make background controls inert. Audio instrumentation confirms unlock on pointer input and a frequency ratio of `2^(1/12)` between successive combo tones.
 
-v3 profiles validate race bounds and lane commitment. Incompatible earlier active races reset as documented; records and preferences use local storage.
+The four requested screenshots were captured and visually inspected after the final art build: `evidence/title.png`, `evidence/onboarding.png`, `evidence/gameplay.png`, and `evidence/gameover.png`. The title has one primary launch action; onboarding has no dialog or instruction paragraphs; the race keeps gates, remaining time, hull, and helm visible; the result shows the exact gate shortfall. WebKit gameplay was also visually inspected. Touch feedback includes a lifted 1.06× helm grip and foil, projected steering line, gate ripple, and brief hull-impact cue. Fast fork lanes have a bolt marker; safe lanes have a circle.
 
-## Evidence
+The final complete browser run passed in both browsers. Wall-clock time includes the Playwright tap, synchronous reset/render, and a 20 ms controlled animation-clock advance: 52.1 ms in Chromium and 31.7 ms in WebKit. Controlled-clock pointer-up-to-first-frame readings were 2 ms and 10 ms. These are desktop emulation measurements, not physical iPhone touch latency.
 
-[Unit JSON](evidence/unit-results.json), [complete browser JSON](evidence/browser-results.json). [Depth results](evidence/depth-policy.json). [Menu](evidence/chromium-menu.png), [gameplay](evidence/chromium-game.png), [settings](evidence/chromium-settings.png). The portfolio [quality report](../../QUALITY-REPORT.md) links the current comparison sheets and size measurements. Older unreferenced screenshots/logs may describe the prototype; the JSON and named redesign evidence govern this report.
+## PWA, persistence, and scope
 
-## Size and measurement limits
+Production preview checks passed for offline launch and saved continuation, manifest scope, denied/corrupt storage, audio/hull preference persistence, pointer cancellation, keyboard input, suspension, safe waiting service-worker updates, and online repair of missing/corrupt cached assets. The game also remains fully playable with WebGL unavailable. v3 campaign records migrate into v4; incompatible in-progress v3 races restart.
 
-Current distribution: **577.2 KiB raw**, **161.8 KiB gzip estimate**. The estimate sums each built file compressed independently at level 9; it is not a measured hosted download. Source fingerprint and build/cache identity are in [build-measurements.json](../../evidence/build-measurements.json).
+`viewport-fit=cover`, safe-area insets, portrait standalone metadata, local icon assets, and the integrity-checked content-hashed service worker are retained. The renderer is now dependency-free Canvas/SVG; the unused Three.js renderer and dependencies were removed.
 
-Three.js uses capped DPR, optional lower resolution, reused geometry and no postprocessing. Physics, rendering and sound suspend while paused or hidden.
-
-These are automated rule/policy comparisons and desktop-browser playthroughs using UI input. Controlled clocks make timed sequences reproducible; they do not measure human reaction or learning. RAF samples describe desktop callback cadence, not phone GPU time. No human replayability study, physical iPhone test or live deployment is claimed.
+No deployment or physical iPhone 17 Pro Max installation test was performed. No claim is made about App Store approval, human retention, battery use, or phone frame rate. Generated screenshots, reports, traces, and builds remain ignored local evidence; no GitHub workflow artifacts were uploaded.

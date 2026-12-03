@@ -20,9 +20,6 @@ for (const width of [320, 440])
     await capture('menu');
     await page.locator('[data-a=new]').tap();
     await capture('onboarding');
-    await page.locator('[data-a=practice-dispatch]').tap();
-    await page.locator('[data-a=practice-toggle]').tap();
-    await page.locator('[data-a=start]').tap();
     const boxes = await page
       .locator('button')
       .evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON()));
@@ -43,11 +40,18 @@ for (const width of [320, 440])
     await page.locator('[data-a=resume]').tap();
     for (const a of solve(STAGES[0]))
       await page
-        .locator(a.kind === 'toggle' ? `[data-l="${a.lever}"]` : `[data-a=${a.kind}]`)
+        .locator(
+          a.kind === 'toggle'
+            ? `[data-l="${a.lever}"]`
+            : a.kind === 'dispatch'
+              ? '.actions [data-a=dispatch]'
+              : `[data-a=${a.kind}]`,
+        )
         .tap();
     await expect(page.getByText('ROUTE COMPLETE')).toBeVisible();
     await capture('victory');
     await page.locator('[data-a=claim]').tap();
+    await page.locator('[data-a=pause]').tap();
     await page.locator('[data-a=home]').tap();
     await page.locator('[data-a=map]').tap();
     await capture('progress');

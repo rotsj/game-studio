@@ -89,6 +89,31 @@ export class Sound {
       gain.disconnect();
     };
   }
+  comboTone(step = 0, duration = 0.14, volume = 0.08) {
+    const freq = 440 * Math.pow(2, Math.max(0, Math.min(12, step)) / 12);
+    this.tone(freq, duration, volume, false);
+  }
+  strike(power = 0.5) {
+    this.tone(175 + power * 110, 0.075, 0.085, false);
+  }
+  bank() {
+    this.tone(360, 0.06, 0.055, false);
+  }
+  splash() {
+    this.tone(110, 0.18, 0.075, false);
+  }
+  cup(streak = 0) {
+    this.comboTone(streak, 0.14, 0.08);
+    setTimeout(() => this.comboTone(streak + 4, 0.18, 0.07), 85);
+    setTimeout(() => this.comboTone(streak + 7, 0.26, 0.065), 175);
+  }
+  bust() {
+    this.tone(140, 0.16, 0.07, false);
+    setTimeout(() => this.tone(105, 0.24, 0.065, false), 110);
+  }
+  click() {
+    this.tone(520, 0.035, 0.035, false);
+  }
   start() {
     this.active = true;
     if (this.timer) return;

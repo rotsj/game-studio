@@ -1,6 +1,6 @@
 # Corebound
 
-Portrait ricochet excavation across 64 sequential worlds.
+A portrait ricochet excavation PWA with 64 worlds, support cascades, gear, chain rewards, and a two-shot overdrive wager. The interface follows the Subterranean Magma & Obsidian entry in `THEME_MANIFEST.md`.
 
 ```sh
 npm ci
@@ -11,4 +11,6 @@ npm run build
 npm run test:e2e
 ```
 
-The current recorded result is 35 unit tests and 26 Chromium/WebKit browser checks passing. See [TEST-REPORT.md](TEST-REPORT.md). Static output is `dist`; it is deployed at [small-worlds-corebound.pages.dev](https://small-worlds-corebound.pages.dev). For normal installation, load it online in Safari, then choose Share → Add to Home Screen.
+Mobile verification targets 440×956 with touch enabled in Chromium and WebKit. `tests/overhaul.spec.ts` produces `screenshots/01-title.png` through `04-gameover.png` using real touch input. Screenshots, evidence, and build output are ignored by Git. See [TEST-REPORT.md](TEST-REPORT.md) for measured results.
+
+The static build is `dist/`; it includes the offline service worker, manifest, and installation icons. For installation, open the deployed game in Safari and choose Share → Add to Home Screen. This local overhaul does not update an existing deployment.

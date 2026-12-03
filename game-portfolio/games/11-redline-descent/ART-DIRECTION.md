@@ -1,7 +1,11 @@
 # Redline Descent — art direction
 
-Reference: [Downwell](https://apps.apple.com/us/app/downwell/id1032708262). Official screenshots were inspected; color relationships and category conventions inform this original design. No reference artwork ships.
+## Endesga 32 Industrial Hazard / CRT Rig
 
-Near-black rock, ivory steel, and saturated crimson form an original industrial shaft. The Phaser scene uses full-height platforms, drill-craft, guardians, ore, hazard markers, and room-specific wind/crumble/vault cues rather than reference art. The HUD keeps hull, charge, ore, room depth, offered drafts, and chamber services legible over the shaft.
+The visual system uses exactly five colours: Carbon black `#12131a` (background), Gunmetal steel `#1f222e` (surfaces), Chalk white `#f2f5f7` (primary ink), Hazard amber `#feae34` (active and selectable states), and Redline crimson `#e43b44` (damage, threats and limits). Nothing outside this LUT is used for the game UI or shaft artwork; opacity is the only permitted variation.
 
-Menus, onboarding, results, pause, settings, and service choices use the same heavy industrial language. Essential labels are at least 14px; primary touch targets are designed for 44px use. Hue is backed by labels and silhouettes for hazards, drafts, and controls.
+All panels use zero-radius, 45-degree chamfered `clip-path` corners. An active control has a `2px solid #feae34` frame. There are no soft shadows: hierarchy comes from hard planes, amber brackets, density and motion. Display language is bold condensed uppercase `ui-monospace`; readable secondary copy uses heavy `system-ui`.
+
+The shaft stays uninterrupted through the centre. Vertical Hull/Ammo pips lock to the left edge; Depth/Combo telemetry locks to the right. Bottom controls split into a left-thumb steering pad and right-thumb fire/brake pad, preserving the next landing and danger field.
+
+Shaft art is native Canvas with custom SVG interface marks. The previous Phaser primitive renderer was replaced by this direct canvas path so draw order, CRT scan marks and touch affordances remain deliberate and offline. There are no external images, fonts, audio files or asset CDNs.

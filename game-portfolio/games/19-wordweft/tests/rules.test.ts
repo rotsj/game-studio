@@ -13,10 +13,13 @@ import {
   inspect,
   makePuzzle,
   put,
+  remaining,
   seal,
   select,
   solve,
+  stageRule,
   undo,
+  upgradeWeave,
   validWeave,
 } from '../src/rules';
 describe('Wordweft crossing and inventory rules', () => {
@@ -131,6 +134,81 @@ describe('Wordweft crossing and inventory rules', () => {
     expect(w.hints).toBe(1);
     expect(check(w)).toBe(false);
     expect(w.checks).toBe(1);
+  });
+  it('uses a deterministic stage rhythm and turns clean crossing words into a banked chain', () => {
+    const early = makePuzzle(0), later = makePuzzle(119);
+    expect(stageRule(early)).toMatchObject({ name: 'Open Shed', slack: 5, wordMultiplier: 1 });
+    expect(stageRule(later).name).toBe('High Tension');
+    expect(stageRule(later).slack).toBeLessThan(stageRule(early).slack);
+    const w = createWeave(early);
+    const start = remaining(w);
+    for (let i = 0; i < w.board.length; i++)
+      if (!w.board[i] && !w.puzzle.anchors[i]) {
+        select(w, i);
+        put(w, w.puzzle.answer[i]);
+      }
+    expect(w.status).toBe('won');
+    expect(w.score).toBeGreaterThan(0);
+    expect(w.bestCombo).toBeGreaterThan(0);
+    expect(w.rewarded.length).toBe(w.puzzle.slots.length);
+    expect(w.bonus).toBeGreaterThan(0);
+    expect(remaining(w)).toBeLessThan(start);
+  });
+  it('loses only when the final spare stitch is consumed and upgrades legacy saves', () => {
+    const w = createWeave(makePuzzle(0));
+    w.moves = w.puzzle.answer.filter((letter, i) => letter !== '#' && !w.puzzle.anchors[i]).length + stageRule(w.puzzle).slack - 1;
+    const cell = w.board.findIndex((letter, i) => !letter && !w.puzzle.anchors[i]);
+    select(w, cell);
+    expect(put(w, bank(w)[0])).toBe(true);
+    expect(w.status).toBe('lost');
+    expect(remaining(w)).toBe(0);
+    const legacy = createWeave(makePuzzle(1)) as unknown as Record<string, unknown>;
+    delete legacy.score;
+    delete legacy.combo;
+    delete legacy.bestCombo;
+    delete legacy.rewarded;
+    delete legacy.bonus;
+    delete legacy.budgetAllowance;
+    expect(upgradeWeave(legacy)).not.toBeNull();
+    expect(upgradeWeave([])).toBeNull();
+    expect(upgradeWeave({ puzzle: [] })).toBeNull();
+  });
+  it('migrates completed and over-budget legacy saves without discarding progress', () => {
+    const won = createWeave(makePuzzle(0)) as unknown as Record<string, unknown>;
+    won.board = (won.puzzle as ReturnType<typeof makePuzzle>).answer.slice();
+    won.status = 'won';
+    for (const key of ['score', 'combo', 'bestCombo', 'rewarded', 'bonus', 'budgetAllowance']) delete won[key];
+    const migratedWin = upgradeWeave(won)!;
+    expect(migratedWin.status).toBe('won');
+    expect(migratedWin.score).toBe(migratedWin.bonus);
+    expect(validWeave(migratedWin)).toBe(true);
+
+    const playing = createWeave(makePuzzle(0)) as unknown as Record<string, unknown>;
+    playing.moves = 99;
+    for (const key of ['score', 'combo', 'bestCombo', 'rewarded', 'bonus', 'budgetAllowance']) delete playing[key];
+    const migratedPlaying = upgradeWeave(playing)!;
+    const empty = migratedPlaying.board.filter((letter, i) => letter === '' && !migratedPlaying.puzzle.anchors[i]).length;
+    expect(remaining(migratedPlaying)).toBeGreaterThanOrEqual(empty);
+
+    const partialCurrent = createWeave(makePuzzle(0)) as unknown as Record<string, unknown>;
+    partialCurrent.score = 'not a score';
+    expect(upgradeWeave(partialCurrent)).toBeNull();
+  });
+  it('settles assisted words once so a later normal stitch cannot score a hint', () => {
+    const w = createWeave(makePuzzle(0));
+    // Leave one cell for the solver: its hint completes the entire small weave.
+    const finalCell = [...w.board.keys()].reverse().find((i) => !w.board[i] && !w.puzzle.anchors[i])!;
+    for (let i = 0; i < w.board.length; i++)
+      if (i !== finalCell && !w.board[i] && !w.puzzle.anchors[i]) {
+        select(w, i);
+        put(w, w.puzzle.answer[i]);
+      }
+    select(w, finalCell);
+    const bankedBeforeHint = w.score;
+    expect(hint(w)).toBe(true);
+    expect(w.status).toBe('won');
+    expect(w.score).toBe(bankedBeforeHint + w.bonus);
+    expect(w.rewarded).toHaveLength(w.puzzle.slots.length);
   });
   it('seeded remixes change constraints reproducibly without invalidating words', () => {
     for (let id = 0; id < 120; id += 5) {

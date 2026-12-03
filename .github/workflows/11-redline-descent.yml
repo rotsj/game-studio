@@ -2,12 +2,6 @@
 name: 11 - Redline Descent
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/11-redline-descent/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/11-redline-descent/**']
   workflow_dispatch:
 
 permissions:

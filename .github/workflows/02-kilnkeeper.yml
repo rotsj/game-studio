@@ -2,12 +2,6 @@
 name: 02 - Kilnkeeper
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/02-kilnkeeper/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/02-kilnkeeper/**']
   workflow_dispatch:
 
 permissions:

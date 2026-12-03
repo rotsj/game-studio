@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Bramble Atlas",
   "short_name": "Bramble Atlas",
-  "description": "Bramble Atlas \u2014 an original offline mobile game.",
+  "description": "A tactile woodland deck-builder with blooming card chains.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#c6eff7",
-  "theme_color": "#c6eff7",
+  "background_color": "#132e27",
+  "theme_color": "#132e27",
   "icons": [
     {
       "src": "icon-192.png",

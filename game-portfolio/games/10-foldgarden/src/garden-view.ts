@@ -24,12 +24,13 @@ export class GardenView {
     onSelect: (i: number) => void,
     lowQuality: boolean,
     visited: number[] = [],
+    hintTile: number | null = null,
   ) {
     this.engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true }, false);
     this.engine.setHardwareScalingLevel(lowQuality ? 1 : 1 / Math.min(devicePixelRatio, 2));
     this.scene = new Scene(this.engine);
     const palette = chapters[Math.floor(g.level / 8)],
-      sky = Color3.FromHexString(palette.sky);
+      sky = Color3.FromHexString('#f6f1e7');
     this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
     const camera = new ArcRotateCamera(
       'view',
@@ -54,19 +55,21 @@ export class GardenView {
       m.specularColor = Color3.Black();
       return m;
     };
-    const stone = material('sunlit terrace', palette.stone),
-      side = material('violet architecture', palette.side),
-      bridge = material('bridges', '#f39c46'),
-      bark = material('bark', '#6f338f'),
-      leaf = material('sleeping leaves', '#36b9b9'),
-      awake = material('awake leaves', '#ffcf50'),
-      selection = material('selected', palette.accent),
-      seed = material('seed', '#fff35c');
+    const stone = material('washi terrace', '#ebe2d0'),
+      side = material('paper fold shadow', '#d5cbb8'),
+      bridge = material('sumi bridge', '#232621'),
+      activeBridge = material('matcha route', '#5b8c5a'),
+      bark = material('sumi bark', '#232621'),
+      leaf = material('sleeping paper leaf', '#d5cbb8'),
+      awake = material('matcha awake leaf', '#5b8c5a'),
+      selection = material('selected matcha', '#5b8c5a'),
+      hintMat = material('persimmon hint', '#d65a47'),
+      seed = material('persimmon seed', '#d65a47');
     const sea = MeshBuilder.CreateGround('sea', { width: 200, height: 200 }, this.scene);
     sea.position.y = -0.35;
-    sea.material = material('sky below', palette.sky);
-    const portalMaterial = material('portal light', '#23dafa'),
-      gateMaterial = material('gate gold', '#ffc833');
+    sea.material = material('washi sky below', '#f6f1e7');
+    const portalMaterial = material('matcha portal', '#5b8c5a'),
+      gateMaterial = material('persimmon gate', '#d65a47');
     const marker = (text: string, x: number, y: number, z: number, i: number) => {
       const label = MeshBuilder.CreatePlane(
         'marker-' + i,
@@ -77,7 +80,7 @@ export class GardenView {
       label.billboardMode = 7;
       label.metadata = { tile: i };
       const tex = new DynamicTexture('label-' + i, { width: 128, height: 96 }, this.scene, false);
-      tex.drawText(text, null, 66, 'bold 64px Arial', '#40236e', '#fff8eb', true);
+      tex.drawText(text, null, 66, 'bold 58px Georgia, serif', '#232621', '#f6f1e7', true);
       const mat = new StandardMaterial('labelmat-' + i, this.scene);
       mat.diffuseTexture = tex;
       mat.emissiveColor = Color3.White();
@@ -94,7 +97,7 @@ export class GardenView {
         this.scene,
       );
       p.position = new Vector3(x, (y - 0.3) / 2, z);
-      p.material = i === selected ? selection : side;
+      p.material = i === selected ? selection : i === hintTile ? hintMat : side;
       p.metadata = { tile: i };
       const top = MeshBuilder.CreateBox(
         `top-${i}`,
@@ -104,6 +107,27 @@ export class GardenView {
       top.position = new Vector3(x, y, z);
       top.material = stone;
       top.metadata = { tile: i };
+      if (i === hintTile) {
+        const ring = MeshBuilder.CreateTorus(
+          `hint-ring-${i}`,
+          { diameter: 1.15, thickness: 0.06, tessellation: 4 },
+          this.scene,
+        );
+        ring.position = new Vector3(x, y + 0.08, z);
+        ring.rotation.y = Math.PI / 4;
+        ring.material = hintMat;
+        ring.metadata = { tile: i };
+      }
+      if (visited.includes(i) && i !== g.start) {
+        const pip = MeshBuilder.CreateSphere(
+          `path-pip-${i}`,
+          { diameter: 0.14, segments: 8 },
+          this.scene,
+        );
+        pip.position = new Vector3(x, y + 0.13, z);
+        pip.material = seed;
+        pip.metadata = { tile: i };
+      }
       if (i !== g.end && !g.portals.some(([a]) => a === i)) {
         const axis = new TransformNode(`hinge-${i}`, this.scene);
         axis.position = new Vector3(x, y + 0.07, z);
@@ -115,7 +139,7 @@ export class GardenView {
         );
         arm.position.z = -0.28;
         arm.parent = axis;
-        arm.material = bridge;
+        arm.material = visited.includes(i) ? activeBridge : bridge;
         arm.metadata = { tile: i };
         const arrow = MeshBuilder.CreateCylinder(
           `tip-${i}`,
@@ -125,7 +149,7 @@ export class GardenView {
         arrow.position.z = -0.66;
         arrow.rotation.y = Math.PI;
         arrow.parent = axis;
-        arrow.material = bridge;
+        arrow.material = visited.includes(i) ? activeBridge : bridge;
         arrow.metadata = { tile: i };
       }
       if (g.locked[i] && i !== g.end) {
@@ -215,10 +239,11 @@ export class GardenView {
         onSelect(pick.pickedMesh.metadata.tile);
     }, 1);
     this.engine.resize();
+    let frames = 0;
     this.engine.runRenderLoop(() => {
       if (this.scene.isDisposed) return;
       this.scene.render();
-      if (this.scene.isReady()) {
+      if (this.scene.isReady() && ++frames >= 2) {
         canvas.dataset.ready = 'true';
         this.engine.stopRenderLoop();
       }

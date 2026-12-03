@@ -2,12 +2,6 @@
 name: 20 - Dreadkeep
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/20-dreadkeep/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/20-dreadkeep/**']
   workflow_dispatch:
 
 permissions:

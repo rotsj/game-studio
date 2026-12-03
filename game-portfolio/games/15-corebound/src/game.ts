@@ -53,6 +53,17 @@ export type GameState = {
   nextId: number;
   recallUsed: boolean;
   echoCount: number;
+  /** The current destruction chain, reset by every released volley. */
+  combo: number;
+  bestCombo: number;
+  /** Crystal yield from the most recently destroyed block, including its chain bonus. */
+  lastGain: number;
+  /** Banked on a clear from spare volleys and the best chain. */
+  stageBonus: number;
+  /** An explicitly armed release costs one extra volley when one is available. */
+  overdrive: boolean;
+  /** A visible, authored world condition for the current sector. */
+  stageModifier: 'quiet' | 'fracture' | 'pressure';
 };
 type BodyMeta = { type: 'ball'; id: number } | { type: 'block'; id: string } | { type: 'wall' };
 type Runtime = {
@@ -74,6 +85,26 @@ const note = (g: GameState, text: string) => {
 };
 /** A rig carries one active module; Drill is the permanent starter bit. */
 const tool = (g: GameState, id: ToolId) => id === 'drill' || g.tool === id;
+const modifierFor = (sector: number): GameState['stageModifier'] =>
+  ['quiet', 'fracture', 'pressure'][
+    Math.floor(Math.max(0, sector) / 8) % 3
+  ] as GameState['stageModifier'];
+export const stageModifier = (g: Pick<GameState, 'stageModifier'>) => g.stageModifier;
+/** The next break in a chain pays this many times its base crystal value. */
+export const comboMultiplier = (combo: number) => 1 + Math.floor(Math.max(0, combo - 1) / 3) * 0.25;
+
+/** Makes old v1 saves usable without throwing away a player's campaign. */
+export function hydrateDepth(g: GameState): GameState {
+  g.combo = Number.isInteger(g.combo) && g.combo >= 0 ? g.combo : 0;
+  g.bestCombo = Number.isInteger(g.bestCombo) && g.bestCombo >= 0 ? g.bestCombo : g.combo;
+  g.lastGain = finite(g.lastGain, 0, 9999) ? g.lastGain : 0;
+  g.stageBonus = finite(g.stageBonus, 0, 9999) ? g.stageBonus : 0;
+  g.overdrive = typeof g.overdrive === 'boolean' ? g.overdrive : false;
+  g.stageModifier = ['quiet', 'fracture', 'pressure'].includes(g.stageModifier)
+    ? g.stageModifier
+    : modifierFor(g.sector);
+  return g;
+}
 
 export function createGame(seed = 101, mode: Mode = 'campaign', sector = 0): GameState {
   const actual = mode === 'daily' ? Math.floor(seed) : seed;
@@ -121,6 +152,12 @@ export function createGame(seed = 101, mode: Mode = 'campaign', sector = 0): Gam
     nextId: 1,
     recallUsed: false,
     echoCount: 0,
+    combo: 0,
+    bestCombo: 0,
+    lastGain: 0,
+    stageBonus: 0,
+    overdrive: false,
+    stageModifier: modifierFor(sector),
   };
   build(g);
   return g;
@@ -213,6 +250,9 @@ function hitBlock(g: GameState, rt: Runtime, ball: BallState, block: BlockState)
   }
   if (block.kind === 'glass') amount += 2;
   if (block.kind === 'anchor') amount = Math.max(1, amount - 1);
+  // Pressure worlds expose a hot core seam. Every physical core impact gets
+  // the displayed +2, while an armed overdrive adds its own +2 to all targets.
+  if (block.core && g.stageModifier === 'pressure') amount += 2;
   damage(g, rt, block, amount, 'collision');
   ball.hits++;
   if (tool(g, 'echo') && ++g.echoCount % 3 === 0) damage(g, rt, block, 1, 'echo');
@@ -236,8 +276,7 @@ function damage(g: GameState, rt: Runtime, b: BlockState, n: number, source: str
   if (b.hp > 0) return;
   b.alive = false;
   g.destroyed++;
-  g.crystals += b.crystal + (tool(g, 'recycler') ? 1 : 0);
-  g.dailyScore += b.crystal * 20;
+  awardBreak(g, b.crystal + (tool(g, 'recycler') ? 1 : 0));
   Composite.remove(rt.engine.world, rt.blocks.get(b.id)!);
   rt.blocks.delete(b.id);
   if (b.core) {
@@ -273,6 +312,18 @@ function damage(g: GameState, rt: Runtime, b: BlockState, n: number, source: str
   collapse(g, rt);
   note(g, `${source} breaks ${b.kind} ore.`);
 }
+function awardBreak(g: GameState, base: number) {
+  g.combo++;
+  g.bestCombo = Math.max(g.bestCombo, g.combo);
+  const multiplier = comboMultiplier(g.combo);
+  // Fracture worlds pay a little more for making a chain, while pressure worlds
+  // reward the more dangerous full-power release below.
+  const modifier = g.stageModifier === 'fracture' && g.combo >= 3 ? 1.25 : 1;
+  const overdriveYield = g.overdrive ? 2 : 1;
+  g.lastGain = Math.max(1, Math.round(base * multiplier * modifier * overdriveYield));
+  g.crystals += g.lastGain;
+  g.dailyScore += g.lastGain * 20;
+}
 /** Unanchored shelves fall only after their physical support is cut; this is not a direct-hit shortcut. */
 function collapse(g: GameState, rt: Runtime) {
   const alive = g.blocks.filter((b) => b.alive),
@@ -282,7 +333,9 @@ function collapse(g: GameState, rt: Runtime) {
     const id = queue.shift()!,
       b = alive.find((x) => x.id === id)!;
     for (const o of alive)
-      if (!anchored.has(o.id) && Math.abs(o.x - b.x) <= 36 && Math.abs(o.y - b.y) <= 39) {
+      // Authored shelves are laid out 54px apart with up to 8px jitter; a 64px vertical link keeps
+      // adjacent rows supported while still requiring a column-aligned route.
+      if (!anchored.has(o.id) && Math.abs(o.x - b.x) <= 36 && Math.abs(o.y - b.y) <= 64) {
         anchored.add(o.id);
         queue.push(o.id);
       }
@@ -291,7 +344,7 @@ function collapse(g: GameState, rt: Runtime) {
     if (!anchored.has(b.id) && b.kind !== 'anchor' && !b.core) {
       b.alive = false;
       g.destroyed++;
-      g.crystals += Math.max(1, b.crystal - 1);
+      awardBreak(g, Math.max(1, b.crystal - 1));
       Composite.remove(rt.engine.world, rt.blocks.get(b.id)!);
       rt.blocks.delete(b.id);
       note(g, 'An unsupported shelf shears into the shaft.');
@@ -308,10 +361,19 @@ export function aim(g: GameState, targetX: number, targetY: number) {
     preview: { x: launchX + (dx / mag) * 110, y: launchY + (dy / mag) * 110 },
   };
 }
-export function launch(g: GameState, angle: number, power: number) {
+export function launch(g: GameState, angle: number, power: number, overdriveRequested = false) {
+  hydrateDepth(g);
   if (g.status !== 'aim' || g.volley <= 0) return false;
   const rt = runtimes.get(g) ?? (build(g), runtimes.get(g)!);
+  const overdrive = overdriveRequested && g.volley > 1;
+  const volleyCost = overdrive ? 2 : 1;
   const count = tool(g, 'scatter') ? 2 : 1;
+  // Dead bodies are already out of Matter; retaining an unlimited history would
+  // make a perfectly valid long campaign save fail its bounded-save validation.
+  g.balls = g.balls.filter((ball) => ball.alive).slice(-16);
+  g.combo = 0;
+  g.lastGain = 0;
+  g.overdrive = overdrive;
   for (let i = 0; i < count; i++) {
     const spread = count === 1 ? 0 : i ? 0.09 : -0.09,
       last = g.volley === 1 && i === count - 1,
@@ -336,7 +398,7 @@ export function launch(g: GameState, angle: number, power: number) {
       vx: body.velocity.x,
       vy: body.velocity.y,
       radius,
-      damage: last && tool(g, 'comet') ? 3 : 2,
+      damage: (last && tool(g, 'comet') ? 3 : 2) + (overdrive ? 2 : 0),
       alive: true,
       hits: 0,
       pierce: false,
@@ -345,13 +407,19 @@ export function launch(g: GameState, angle: number, power: number) {
       born: g.ticks,
     });
   }
-  g.volley--;
+  g.volley -= volleyCost;
   g.shots++;
   g.status = 'flight';
-  note(g, 'Cores released. Watch the support lines, not just the bright blocks.');
+  note(
+    g,
+    overdrive
+      ? 'Overdrive burns a second volley. Make the chain pay for it.'
+      : 'Cores released. Watch the support lines, not just the bright blocks.',
+  );
   return true;
 }
 export function step(g: GameState, frames = 1) {
+  hydrateDepth(g);
   const rt = runtimes.get(g) ?? (build(g), runtimes.get(g)!);
   for (let f = 0; f < Math.min(1200, Math.max(0, frames)); f++) {
     if (g.status !== 'flight') break;
@@ -403,8 +471,10 @@ export function step(g: GameState, frames = 1) {
           ? Math.min(g.bestShots[g.sector], g.shots)
           : g.shots;
       }
-      g.bank += g.crystals;
-      note(g, 'Sector core reached. Collect crystals, change your rig.');
+      g.stageBonus = g.volley * (1 + Math.floor(g.bestCombo / 3));
+      if (g.stageModifier === 'pressure' && g.overdrive) g.stageBonus += 2;
+      g.bank += g.crystals + g.stageBonus;
+      note(g, `Sector core reached. Spare volleys bank ${g.stageBonus} bonus ore.`);
       break;
     }
     if (!g.balls.some((b) => b.alive)) {
@@ -420,6 +490,7 @@ export function step(g: GameState, frames = 1) {
   return g;
 }
 export function recall(g: GameState) {
+  hydrateDepth(g);
   if (g.status !== 'flight' || !tool(g, 'tether') || g.recallUsed) return false;
   const rt = runtimes.get(g);
   if (!rt) return false;
@@ -528,16 +599,29 @@ export function validGame(v: unknown): v is GameState {
     g.balls.every(validBall) &&
     Array.isArray(g.owned) &&
     g.owned.every((id) => TOOLS.some((t) => t.id === id)) &&
+    TOOLS.some((t) => t.id === g.tool) &&
+    g.owned.includes(g.tool) &&
     typeof g.upgrades === 'object' &&
     g.upgrades !== null &&
-    Object.values(g.upgrades).every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
+    TOOLS.every((t) => {
+      const rank = g.upgrades[t.id];
+      return Number.isInteger(rank) && rank >= 0 && rank <= 3;
+    }) &&
     finite(g.bank) &&
     finite(g.crystals) &&
     finite(g.volley, 0, 50) &&
-    finite(g.volleyMax, 1, 50)
+    finite(g.volleyMax, 1, 50) &&
+    (g.combo === undefined || (Number.isInteger(g.combo) && g.combo >= 0 && g.combo < 1000)) &&
+    (g.bestCombo === undefined ||
+      (Number.isInteger(g.bestCombo) && g.bestCombo >= 0 && g.bestCombo < 1000)) &&
+    (g.lastGain === undefined || finite(g.lastGain, 0, 9999)) &&
+    (g.stageBonus === undefined || finite(g.stageBonus, 0, 9999)) &&
+    (g.overdrive === undefined || typeof g.overdrive === 'boolean') &&
+    (g.stageModifier === undefined || ['quiet', 'fracture', 'pressure'].includes(g.stageModifier))
   );
 }
 export function rebuild(g: GameState) {
+  hydrateDepth(g);
   build(g);
   for (const ball of g.balls.filter((b) => b.alive)) {
     const rt = runtimes.get(g)!,
@@ -558,10 +642,12 @@ export function rebuild(g: GameState) {
 export function nextAngle(g: GameState) {
   if (g.status !== 'aim' || g.volley <= 0) return undefined;
   let best: { angle: number; power: number; score: number } | undefined;
-  for (let i = 0; i < 31; i++) {
+  // Shelf support makes narrow bank shots meaningful, so sample a denser legal
+  // release fan instead of relying on the old collapse shortcut.
+  for (let i = 0; i < 61; i++) {
     const trial = JSON.parse(JSON.stringify(g)) as GameState;
     rebuild(trial);
-    const angle = -Math.PI * 0.94 + (Math.PI * 0.88 * i) / 30;
+    const angle = -Math.PI * 0.94 + (Math.PI * 0.88 * i) / 60;
     launch(trial, angle, 13);
     for (let f = 0; f < 10 && trial.status === 'flight'; f++) step(trial, 24);
     const core = trial.blocks.find((b) => b.core)!;

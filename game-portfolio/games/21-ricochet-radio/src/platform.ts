@@ -65,7 +65,7 @@ export class Sound {
       /* Visual feedback remains available. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
+  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false, type?: OscillatorType) {
     if (
       !(music ? this.settings.music : this.settings.sfx) ||
       !this.context ||
@@ -75,7 +75,7 @@ export class Sound {
     const c = this.context;
     const osc = c.createOscillator();
     const gain = c.createGain();
-    osc.type = this.wave;
+    osc.type = type ?? this.wave;
     osc.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, c.currentTime);
     gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
@@ -88,6 +88,18 @@ export class Sound {
       osc.disconnect();
       gain.disconnect();
     };
+  }
+  chime(step: number, volume = 0.08) {
+    const base = 392 * Math.pow(2, Math.min(18, Math.max(0, step)) / 12);
+    this.tone(base, 0.14, volume, false, 'triangle');
+    this.tone(base * 1.5, 0.1, volume * 0.45, false, 'sine');
+  }
+  click(pitch = 210) {
+    this.tone(pitch, 0.035, 0.06, false, 'triangle');
+  }
+  fanfare(won: boolean) {
+    const notes = won ? [392, 493.88, 587.33, 783.99] : [293.66, 246.94, 196];
+    notes.forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 0.07, false, 'triangle'), i * 75));
   }
   start() {
     this.active = true;

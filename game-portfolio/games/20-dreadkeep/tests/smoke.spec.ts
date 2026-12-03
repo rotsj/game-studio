@@ -19,7 +19,8 @@ async function beginDaily(page: Page) {
   await page.locator('[data-action="daily"]').click();
   while (await page.locator('[data-action-lesson]').count())
     await page.locator('[data-action-lesson]').click();
-  await page.getByTestId('tutorial-start').click();
+  const tutorial = page.getByTestId('tutorial-start');
+  if (await tutorial.count()) await tutorial.click();
   await expect(page.getByTestId('game-board')).toBeVisible();
 }
 test('new game, onboarding, pause, resume, restart, and saved continuation', async ({

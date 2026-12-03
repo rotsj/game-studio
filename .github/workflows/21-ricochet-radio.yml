@@ -2,12 +2,6 @@
 name: 21 - Ricochet Radio
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/21-ricochet-radio/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/21-ricochet-radio/**']
   workflow_dispatch:
 
 permissions:

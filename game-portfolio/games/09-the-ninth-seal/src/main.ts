@@ -1,385 +1,249 @@
 import { computed, createApp, h, onMounted, ref } from 'vue';
-import {
-  cases,
-  componentReady,
-  deduce,
-  fresh,
-  inspect,
-  migrate,
-  reopen,
-  valid,
-  type Save,
-} from './cases';
-import {
-  defaultAudio,
-  readStored,
-  registerPWA,
-  Sound,
-  writeStored,
-  type AudioSettings,
-} from './platform';
+import { bank, cases, componentReady, deduce, fresh, inspect, migrate, reopen, stageRule, toggleRisk, valid, type Save } from './cases';
+import { archiveCover, evidenceArt, ghostHand, sealArt } from './art';
+import { defaultAudio, readStored, registerPWA, Sound, writeStored, type AudioSettings } from './platform';
 import './style.css';
 
-const validAudio = (v: unknown): v is AudioSettings =>
-  !!v &&
-  typeof v === 'object' &&
-  ['music', 'sfx', 'reducedMotion'].every(
-    (key) => typeof (v as AudioSettings)[key as keyof AudioSettings] === 'boolean',
-  );
+const validAudio = (v: unknown): v is AudioSettings => !!v && typeof v === 'object' &&
+  ['music', 'sfx', 'reducedMotion'].every(key => typeof (v as AudioSettings)[key as keyof AudioSettings] === 'boolean');
+const stamp = (text: string, cls = '') => h('span', { class: ['stamp', cls] }, text);
+const art = (svg: string, cls = '') => h('div', { class: ['art', cls], 'aria-hidden': 'true', innerHTML: svg });
+const pad = (n: number) => String(n).padStart(2, '0');
+
 createApp({
   setup() {
     const view = ref('menu');
     const save = ref<Save>(readStored('ninth-seal-save', fresh, valid, migrate));
     const settings = ref(readStored('ninth-seal-settings', defaultAudio, validAudio));
-    const message = ref('');
+    const tab = ref('Records');
     const compare = ref<string[]>([]);
+    const selected = ref(0);
+    const pressed = ref('');
+    const touched = ref(false);
     const paused = ref(false);
-    const sound = new Sound(settings.value, [196, 220, 246.94, 293.66], 'triangle');
+    const message = ref('');
+    const transition = ref<{ title: string; bonus: number; score: number } | null>(null);
+    const sound = new Sound(settings.value, [130.81, 146.83, 164.81, 196], 'triangle');
     const current = computed(() => cases[save.value.caseIndex]);
+    const component = computed(() => current.value.components[selected.value]);
+    const rule = computed(() => stageRule(save.value.caseIndex));
+    const ready = computed(() => componentReady(save.value, component.value.id));
+    const firstPair = computed(() => current.value.components[0].evidence);
+    const preview = computed(() => pressed.value
+      ? [...compare.value.filter(id => id !== pressed.value), pressed.value].slice(-2)
+      : compare.value);
+    const relationship = computed(() => preview.value.length === 2
+      ? current.value.relationships.find(r => r.records.every(id => preview.value.includes(id))) : undefined);
+    const record = (id: string) => current.value.clues.find(c => c.id === id)!;
     const persist = () => {
       writeStored('ninth-seal-save', save.value);
       writeStored('ninth-seal-settings', settings.value);
     };
-    const button = (label: string, test: string, fn: () => void, cls = '', disabled = false) =>
-      h('button', { class: cls, 'data-testid': test, onClick: fn, disabled }, label);
+    const button = (label: unknown, test: string, fn: () => void, cls = '', disabled = false, extra = {}) =>
+      h('button', { class: cls, 'data-testid': test, onClick: fn, disabled, ...extra }, label as string);
+    const resetDesk = () => {
+      compare.value = []; selected.value = 0; pressed.value = ''; tab.value = 'Records';
+      message.value = ''; paused.value = false; transition.value = null;
+    };
+    const resume = () => { view.value = 'game'; paused.value = false; sound.resume(); persist(); };
     const start = () => {
       save.value = { ...fresh(save.value.best, save.value.unlocked), started: true };
-      view.value = 'how';
-      compare.value = [];
-      message.value = '';
-      sound.resume();
-      persist();
+      resetDesk(); touched.value = false; resume();
     };
-    const resume = () => {
-      paused.value = false;
-      view.value = 'game';
-      sound.resume();
-      persist();
-      window.scrollTo(0, 0);
-    };
+    const retry = () => { save.value = reopen(save.value); resetDesk(); resume(); };
     const find = (id: string) => {
-      const before = save.value;
-      save.value = inspect(before, id);
-      compare.value = [...compare.value.filter((x) => x !== id), id].slice(-2);
-      message.value =
-        save.value === before
-          ? 'That record is already on the desk.'
-          : 'Record entered. Compare it with another record or test a conclusion it supports.';
-      sound.tone(392, 0.1);
-      persist();
+      if (paused.value || save.value.ended || transition.value) return;
+      touched.value = true; pressed.value = '';
+      save.value = inspect(save.value, id);
+      compare.value = [...compare.value.filter(x => x !== id), id].slice(-2);
+      message.value = '';
+      sound.tone(261.63, 0.09, 0.035); persist();
     };
-    const conclude = (componentId: string, answer: string) => {
-      const component = current.value.components.find((c) => c.id === componentId)!;
-      if (!componentReady(save.value, componentId)) {
-        message.value = `Read ${component.evidence.length === 1 ? 'the supporting record' : 'both supporting records'} before you commit this conclusion.`;
-        return;
-      }
+    const conclude = (answer: string) => {
       const before = save.value;
-      save.value = deduce(before, componentId, answer);
-      if (answer !== component.answer) {
-        message.value = `Not sustained: ${component.contradictions[answer]}`;
-        sound.tone(120, 0.2);
-      } else if (save.value.ended) {
-        message.value = 'The ninth seal breaks. The archive is safe.';
-        sound.tone(523, 0.4);
-      } else if (save.value.caseIndex !== before.caseIndex) {
-        message.value = 'Dossier resolved. A fresh docket waits.';
-        compare.value = [];
-        sound.tone(523, 0.35);
+      const part = component.value;
+      save.value = deduce(before, part.id, answer);
+      if (before === save.value) return;
+      if (answer !== part.answer) {
+        message.value = `Not sustained. ${part.contradictions[answer]}`;
+        sound.tone(110, 0.22, 0.05);
       } else {
-        message.value = `${component.label} recorded. The other conclusions can remain open until their evidence speaks.`;
-        sound.tone(440, 0.12);
+        sound.tone(329.63 * 2 ** (Math.max(0, before.chain) / 12), 0.24, 0.06);
+        message.value = `${part.label} recorded. +${save.value.caseIndex !== before.caseIndex || save.value.ended ? 'sealed' : save.value.stake - before.stake}`;
+        if (save.value.caseIndex !== before.caseIndex) {
+          transition.value = { title: cases[before.caseIndex].title, bonus: save.value.lastBonus, score: save.value.score };
+          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-testid="next-case"]')?.focus());
+        } else if (!save.value.ended) {
+          selected.value = current.value.components.findIndex(c => !save.value.conclusions[c.id]);
+        }
       }
+      if (save.value.ended) sound.stop();
       persist();
     };
-    const relationship = computed(() =>
-      compare.value.length === 2
-        ? current.value.relationships.find((r) =>
-            r.records.every((id) => compare.value.includes(id)),
-          )
-        : undefined,
-    );
-    const hint = () => {
-      const open = current.value.components.find((c) => !save.value.conclusions[c.id]);
-      if (!open) return;
-      save.value = { ...save.value, hints: save.value.hints + 1 };
-      message.value = `Archivist’s nudge: place ${open.evidence.map((id) => current.value.clues.find((c) => c.id === id)?.title).join(' beside ')} before deciding ${open.label.toLowerCase()}. (−3 distinction.)`;
-      persist();
-    };
+    const leave = () => { paused.value = false; view.value = 'menu'; sound.stop(); persist(); };
     const set = (key: keyof AudioSettings, event: Event) => {
       settings.value = { ...settings.value, [key]: (event.target as HTMLInputElement).checked };
-      sound.settings = settings.value;
-      persist();
+      sound.settings = settings.value; persist();
     };
     onMounted(() => {
       registerPWA();
+      document.addEventListener('pointerdown', () => sound.unlock(), { passive: true });
+      document.addEventListener('pointerup', () => { pressed.value = ''; });
+      document.addEventListener('pointercancel', () => { pressed.value = ''; });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          if (view.value === 'game') paused.value = true;
-          sound.stop();
-          persist();
+          if (view.value === 'game' && !save.value.ended) paused.value = true;
+          sound.stop(); persist();
+        }
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && view.value === 'game' && !save.value.ended && !transition.value) {
+          if (paused.value) resume(); else { paused.value = true; sound.stop(); }
+        }
+        if (event.key === 'Tab' && (paused.value || transition.value)) {
+          const buttons = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button:not(:disabled)')];
+          const first = buttons[0], last = buttons[buttons.length - 1];
+          if (event.shiftKey && document.activeElement === first) { last?.focus(); event.preventDefault(); }
+          else if (!event.shiftKey && document.activeElement === last) { first?.focus(); event.preventDefault(); }
         }
       });
     });
-    const record = (id: string) => current.value.clues.find((c) => c.id === id)!;
-    return () =>
-      view.value === 'menu'
-        ? h('main', { class: 'cover' }, [
-            h('p', { class: 'archive-label' }, 'DEPARTMENT OF UNDELIVERABLE MAIL'),
-            h('h1', ['The Ninth', h('br'), h('em', 'Seal.')]),
-            h('div', {
-              class: 'archive-art',
-              'aria-hidden': 'true',
-              innerHTML: `<svg viewBox="0 0 480 245" xmlns="http://www.w3.org/2000/svg"><path fill="#103a4d" d="M0 0h480v245H0z"/><path fill="#092333" d="M0 204 95 170h305l80 34v41H0z"/><path fill="#19515d" stroke="#b99852" stroke-width="3" d="M40 24h190v169H40zM250 24h190v169H250z"/><g fill="#0a2a39" stroke="#40857d" stroke-width="2"><path d="M50 34h170v43H50zM50 87h170v43H50zM50 140h170v43H50zM260 34h170v43H260zM260 87h170v43H260zM260 140h170v43H260z"/></g><g fill="#c49e50"><path d="M112 48h46v16h-46zM112 101h46v16h-46zM112 154h46v16h-46zM322 48h46v16h-46zM322 101h46v16h-46zM322 154h46v16h-46z"/></g><path fill="#082336" d="m21 218 123-54h223l92 54v27H21z"/><path fill="#be9c4e" d="m87 215 53-39h132l-13 39z"/><path fill="#e4c36d" d="m101 211 45-29h117l-10 29z"/><path d="m134 197 99 0m-82-8 69 0" stroke="#755b31" stroke-width="2"/><path fill="#b34431" d="m252 201 61-32 60 23-61 35z"/><circle cx="310" cy="199" r="13" fill="#e2b75c"/><path d="m304 192 0 14m8-14-6 14m0-14 6 14" stroke="#913a2e" stroke-width="2"/><path d="M386 193V97l-36-26" fill="none" stroke="#dcba65" stroke-width="5"/><path fill="#e0ba5d" d="m325 55 45 26-47 20-16-28z"/><path fill="#f9db88" d="m311 80 10 18 46-18z"/><path fill="#e6c76e" opacity=".1" d="m320 99-51 92 122-3-32-105z"/></svg>`,
-            }),
-            h(
-              'p',
-              { class: 'intro' },
-              'Read records, compare clues and choose three correct conclusions to solve each case.',
-            ),
-            button('Start a new case', 'new-game', start),
-            save.value.started && !save.value.ended
-              ? button('Resume investigation', 'continue', resume, 'plain')
-              : null,
-            h('nav', [
-              button(
-                'Settings',
-                'settings',
-                () => {
-                  view.value = 'settings';
-                  sound.stop();
-                },
-                'plain',
-              ),
-              button(
-                'Colophon',
-                'credits',
-                () => {
-                  view.value = 'credits';
-                  sound.stop();
-                },
-                'plain',
-              ),
-            ]),
-            h(
-              'p',
-              { class: 'archive-label' },
-              `${save.value.unlocked + 1} of ${cases.length} authored dossiers available · best distinction ${save.value.best}/100`,
-            ),
-            save.value.unlocked > 0
-              ? h(
-                  'div',
-                  { class: 'case-select', 'aria-label': 'Revisit a solved dossier' },
-                  cases.slice(0, save.value.unlocked + 1).map((_, i) =>
-                    button(
-                      String(i + 1),
-                      'case-select',
-                      () => {
-                        save.value = {
-                          ...fresh(save.value.best, save.value.unlocked),
-                          started: true,
-                          caseIndex: i,
-                          solved: i,
-                        };
-                        resume();
-                      },
-                      'plain',
-                    ),
-                  ),
-                )
-              : null,
-          ])
-        : view.value === 'how'
-          ? h('main', { class: 'folio' }, [
-              h('p', { class: 'stamp' }, 'ARCHIVIST’S NOTE'),
-              h('h2', 'Nothing is impossible. It is merely misfiled.'),
-              h(
-                'p',
-                'Solve each dossier by recording three correct conclusions. First, open two records and put them on the desk to read their relationship. Then choose a conclusion once its supporting records agree.',
-              ),
-              h(
-                'p',
-                'A false conclusion is crossed out with a reason. It costs distinction, but it does not erase the conclusions you have already earned.',
-              ),
-              button('Open the first dossier', 'tutorial-start', resume),
-            ])
-          : view.value === 'settings' || view.value === 'credits'
-            ? h('main', { class: 'folio' }, [
-                h('p', { class: 'stamp' }, 'THE POSTAL ARCHIVE'),
-                h('h2', view.value === 'settings' ? 'The reading room.' : 'Colophon.'),
-                view.value === 'settings'
-                  ? h(
-                      'div',
-                      (['music', 'sfx', 'reducedMotion'] as const).map((key) =>
-                        h('label', [
-                          h(
-                            'span',
-                            key === 'music'
-                              ? 'Brass room tone'
-                              : key === 'sfx'
-                                ? 'Paper and seal sounds'
-                                : 'Reduced motion',
-                          ),
-                          h('input', {
-                            type: 'checkbox',
-                            'data-testid': key,
-                            checked: settings.value[key],
-                            onChange: (e: Event) => set(key, e),
-                          }),
-                        ]),
-                      ),
-                    )
-                  : h(
-                      'p',
-                      'Twelve finite, authored mysteries and seventy-two evidence records. Each conclusion has explicit supporting records and authored contradictions; replay revisits only unlocked dossiers rather than pretending to generate infinite cases. Original illustration, story and synthesized sound by Ten Small Worlds. Built with Vue. No external artwork, accounts or analytics.',
-                    ),
-                button('Return', 'back', () => {
-                  view.value = 'menu';
-                }),
-              ])
-            : h(
-                'main',
-                {
-                  class: ['archive', settings.value.reducedMotion ? 'reduced' : ''],
-                  'data-testid': 'game-board',
-                },
-                [
-                  h('header', [
-                    button('Ⅱ', 'pause', () => {
-                      paused.value = true;
-                      sound.stop();
-                      persist();
-                    }),
-                    h('span', [
-                      current.value.date,
-                      h('b', `CASE ${save.value.caseIndex + 1}/${cases.length}`),
-                    ]),
-                    h('span', `${save.value.solved} CLOSED`),
-                  ]),
-                  h('section', { class: 'dossier' }, [
-                    h('p', { class: 'stamp' }, 'RESTRICTED CORRESPONDENCE'),
-                    h('h2', current.value.title),
-                    h('p', { class: 'question' }, current.value.question),
-                    h(
-                      'div',
-                      { class: 'clues' },
-                      current.value.clues.map((clue) =>
-                        h(
-                          'button',
-                          {
-                            class: save.value.found.includes(clue.id) ? 'clue found' : 'clue',
-                            onClick: () => find(clue.id),
-                            disabled: save.value.ended,
-                          },
-                          [
-                            h('b', clue.title),
-                            h(
-                              'small',
-                              save.value.found.includes(clue.id)
-                                ? clue.text
-                                : 'Break seal to inspect',
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ]),
-                  compare.value.length === 2
-                    ? h('section', { class: 'comparison' }, [
-                        h('p', { class: 'stamp' }, 'ON THE DESK / TWO RECORDS'),
-                        h('p', record(compare.value[0]).text),
-                        h('p', record(compare.value[1]).text),
-                        h(
-                          'p',
-                          { class: relationship.value ? 'relationship' : 'relationship muted' },
-                          relationship.value
-                            ? relationship.value.reading
-                            : 'These records sit beside one another, but they do not yet make a single claim. Try another pairing.',
-                        ),
-                      ])
-                    : h(
-                        'p',
-                        { class: 'desk-prompt' },
-                        'Choose two opened records to read their relationship.',
-                      ),
-                  h('section', { class: 'notebook' }, [
-                    h(
-                      'span',
-                      `NOTEBOOK · ${save.value.found.length}/${current.value.clues.length} records · ${Object.keys(save.value.conclusions).length}/3 conclusions`,
-                    ),
-                    button('Request a nudge', 'hint', hint, 'plain', save.value.ended),
-                    h('p', { role: 'status' }, message.value),
-                  ]),
-                  save.value.ended
-                    ? h('section', { class: 'verdict' }, [
-                        h('p', { class: 'stamp' }, 'THE FINAL SEAL'),
-                        h('h2', 'The archive breathes again.'),
-                        h(
-                          'p',
-                          `${cases.length} dossiers closed. Distinction ${Math.max(1, 100 - save.value.totalMistakes * 5 - save.value.hints * 3)}/100.`,
-                        ),
-                        button('Begin a new investigation', 'restart', start),
-                        button('Return to the lobby', 'back', () => {
-                          view.value = 'menu';
-                          sound.stop();
-                        }),
-                      ])
-                    : h(
-                        'section',
-                        { class: 'deductions' },
-                        current.value.components.map((component) =>
-                          h(
-                            'article',
-                            {
-                              class: save.value.conclusions[component.id]
-                                ? 'conclusion complete'
-                                : 'conclusion',
-                            },
-                            [
-                              h(
-                                'p',
-                                { class: 'stamp' },
-                                `${component.label}${save.value.conclusions[component.id] ? ' / RECORDED' : ''}`,
-                              ),
-                              h('h3', component.prompt),
-                              h(
-                                'small',
-                                componentReady(save.value, component.id)
-                                  ? 'Supporting records read. Make your conclusion.'
-                                  : `Needs: ${component.evidence.map((id) => record(id).title).join(' + ')}`,
-                              ),
-                              ...component.choices.map((choice) =>
-                                button(
-                                  choice,
-                                  `deduct-${component.id}`,
-                                  () => conclude(component.id, choice),
-                                  save.value.conclusions[component.id] === choice ? 'selected' : '',
-                                  !!save.value.conclusions[component.id],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  paused.value
-                    ? h('section', { class: 'veil', role: 'dialog', 'aria-modal': 'true' }, [
-                        h('h2', 'Dossier closed.'),
-                        button('Resume', 'resume', resume),
-                        button('Reopen this dossier', 'restart', () => {
-                          save.value = reopen(save.value);
-                          compare.value = [];
-                          message.value =
-                            'The dossier is reopened; prior conclusions are released.';
-                          resume();
-                        }),
-                        button('Leave archive', 'back', () => {
-                          paused.value = false;
-                          view.value = 'menu';
-                          sound.stop();
-                        }),
-                      ])
-                    : null,
-                ],
-              );
+    const openPause = () => {
+      paused.value = true; sound.stop(); persist();
+      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[data-testid="resume"]')?.focus());
+    };
+    const progress = () => h('div', { class: 'chapter-track', 'aria-label': `Dossier ${save.value.caseIndex + 1} of 12` },
+      cases.map((_, i) => h('i', { class: { closed: i < save.value.caseIndex, current: i === save.value.caseIndex } })));
+    const integrity = () => h('div', { class: 'integrity', 'data-testid': 'integrity', 'aria-label': `${save.value.integrity} integrity remaining` }, [
+      stamp('Integrity'), ...Array.from({ length: rule.value.integrity }, (_, i) => h('i', { class: i < save.value.integrity ? 'intact' : 'broken' })),
+    ]);
+    const cover = () => h('main', { class: 'cover' }, [
+      h('div', { class: 'cover-masthead' }, [stamp('Bureau of postal anomalies'), stamp('Est. 1926')]),
+      h('div', { class: 'cover-title' }, [stamp('Twelve cases. One hidden hand.'), h('h1', ['The Ninth', h('br'), h('em', 'Seal')]), h('span', { class: 'title-ornament', 'aria-hidden': 'true' }, 'IX')]),
+      art(archiveCover, 'cover-art'),
+      h('div', { class: 'cover-caption' }, [stamp('Evidence · Contradiction · Truth'), h('p', 'Every letter conceals a lie.')]),
+      h('div', { class: 'cover-actions' }, [
+        button('Open the archive', 'new-game', start, 'primary'),
+        save.value.started && (!save.value.ended || save.value.failed) ? button(save.value.failed ? 'Return to your dossier' : 'Resume investigation', 'continue', () => { resetDesk(); selected.value = Math.max(0, current.value.components.findIndex(c => !save.value.conclusions[c.id])); touched.value = save.value.found.length > 0; resume(); }, 'secondary') : null,
+        h('nav', { class: 'cover-links' }, [
+          button('Reading room', 'settings', () => { view.value = 'settings'; sound.stop(); }, 'text-button'),
+          stamp('09 / XII'),
+          button('Colophon', 'credits', () => { view.value = 'credits'; sound.stop(); }, 'text-button'),
+        ]),
+      ]),
+      h('footer', { class: 'cover-footer' }, [stamp(`${pad(save.value.unlocked + 1)} / 12 dossiers unsealed`), stamp(`Best ${save.value.best} / 100`)]),
+      save.value.unlocked > 0 ? h('div', { class: 'case-select', 'aria-label': 'Revisit a dossier' }, cases.slice(0, save.value.unlocked + 1).map((_, i) => button(pad(i + 1), 'case-select', () => {
+        save.value = { ...fresh(save.value.best, save.value.unlocked), started: true, caseIndex: i, solved: i, integrity: stageRule(i).integrity };
+        resetDesk(); touched.value = true; resume();
+      }, 'secondary', false, { 'aria-label': `Revisit dossier ${i + 1}` }))) : null,
+    ]);
+    const settingsPage = () => h('main', { class: 'folio' }, [
+      stamp('The postal archive'), art(sealArt, 'small-seal'),
+      h('h1', view.value === 'settings' ? 'The reading room.' : 'Colophon.'),
+      view.value === 'settings' ? h('div', { class: 'settings-list' }, (['music', 'sfx', 'reducedMotion'] as const).map(key => h('label', [
+        h('span', key === 'music' ? 'Archive ambience' : key === 'sfx' ? 'Paper & seal sounds' : 'Reduced motion'),
+        h('input', { type: 'checkbox', 'data-testid': key, checked: settings.value[key], onChange: (event: Event) => set(key, event) }),
+      ]))) : h('p', 'Twelve authored mysteries. Seventy-two evidence records. Original correspondence, engraved artwork and synthesized sound by Ten Small Worlds. Built with Vue. Your archive stays on this device, ready offline.'),
+      button('Return to the archive', 'back', () => { view.value = 'menu'; }, 'primary'),
+    ]);
+    const evidence = () => {
+      const ids = [...new Set([...firstPair.value, ...current.value.clues.map(c => c.id)])];
+      return h('div', { class: 'pinboard', 'data-testid': 'pinboard' }, ids.map((id, i) => {
+        const clue = record(id), opened = save.value.found.includes(id);
+        const guided = save.value.caseIndex === 0 && !ready.value && firstPair.value.includes(id) && !opened && Object.keys(save.value.conclusions).length === 0;
+        return h('button', {
+          class: ['clue', { found: opened, pinned: compare.value.includes(id), guided, pressed: pressed.value === id }],
+          'data-testid': `record-${id}`, 'data-guided': guided ? 'true' : undefined,
+          'aria-label': `${clue.title}${opened ? '. ' + clue.text : ''}`, 'aria-pressed': compare.value.includes(id),
+          onPointerdown: () => { pressed.value = id; touched.value = true; },
+          onPointerleave: () => { pressed.value = ''; }, onClick: () => find(id),
+        }, [
+          h('span', { class: 'record-topline' }, [stamp(`EXH. ${id.toUpperCase()}`), h('span', { class: 'pin', 'aria-hidden': 'true' })]),
+          !opened ? art(evidenceArt(id), 'evidence-art') : null,
+          h('strong', clue.title), opened ? h('p', clue.text) : null,
+          opened ? stamp(compare.value.includes(id) ? 'On the desk' : 'Examined', 'record-foot') : null,
+          guided && i === 0 && !touched.value ? art(ghostHand, 'ghost-hand') : null,
+        ]);
+      }));
+    };
+    const comparison = () => h('div', { class: 'compare-pane' }, [
+      h('div', { class: 'pane-heading' }, [stamp('Cross-reference'), stamp(`${preview.value.length} / 02 records`)]),
+      ...[0, 1].map((slot) => {
+        const id = preview.value[slot];
+        return h('article', { class: ['comparison-record', { empty: !id }] }, id ? [stamp(`EXHIBIT ${id.toUpperCase()}`), art(evidenceArt(id), 'compare-art'), h('h3', record(id).title), h('p', record(id).text)] : [art(sealArt, 'empty-seal')]);
+      }),
+      h('p', { class: 'relationship' }, relationship.value?.reading ?? (preview.value.length === 2 ? 'No direct connection in the archive.' : '')),
+      button('Return to records', 'return-records', () => { tab.value = 'Records'; }, 'secondary'),
+    ]);
+    const sealPane = () => h('div', { class: 'seal-pane' }, [
+      art(sealArt, 'small-seal'), stamp(`Act ${Math.floor(save.value.caseIndex / 4) + 1} / 03`),
+      h('h3', rule.value.name), h('p', rule.value.description),
+      h('div', { class: 'ledger-row' }, [stamp('Banked distinction'), h('strong', save.value.score.toLocaleString())]),
+      h('div', { class: 'ledger-row' }, [stamp('Unsealed reward'), h('strong', save.value.stake.toLocaleString())]),
+      h('p', { class: 'risk-note' }, 'Bank your reward, or keep the chain alive. A false deduction burns every unsealed point. Reopening restores the previous dossier checkpoint.'),
+      h('div', { class: 'seal-progress' }, current.value.components.map(c => h('p', [h('span', save.value.conclusions[c.id] ? '✓' : '—'), stamp(`${c.label}${save.value.conclusions[c.id] ? ' / RECORDED' : ''}`)]))),
+    ]);
+    const drawer = () => h('section', { class: ['deduction-drawer', { wagering: save.value.risk }], 'aria-label': 'Deduction drawer' }, [
+      h('div', { class: 'drawer-handle', 'aria-hidden': 'true' }),
+      h('div', { class: 'conclusion-tabs', 'aria-label': 'Conclusions' }, current.value.components.map((c, i) => button(
+        [h('span', save.value.conclusions[c.id] ? '✓' : String(i + 1)), c.label], `component-${c.id}`, () => { selected.value = i; message.value = ''; },
+        i === selected.value ? 'conclusion-tab selected' : 'conclusion-tab', false, { 'aria-pressed': i === selected.value },
+      ))),
+      h('div', { class: 'deduction-heading' }, [h('h3', component.value.prompt), stamp(save.value.conclusions[component.value.id] ? 'Recorded' : `${component.value.evidence.filter(id => save.value.found.includes(id)).length} / ${component.value.evidence.length}`, 'evidence-count')]),
+      !ready.value ? h('div', { class: ['evidence-slots', { previewing: !!pressed.value }], 'data-testid': 'evidence-preview' }, component.value.evidence.map(id => {
+        const shown = save.value.found.includes(id) || pressed.value === id;
+        return h('div', { class: ['evidence-slot', { filled: shown, preview: pressed.value === id }] }, [art(evidenceArt(id), 'slot-art'), shown ? h('span', record(id).title) : h('span', { 'aria-hidden': 'true' }, '· · ·')]);
+      })) : h('div', { class: 'choices' }, component.value.choices.map(choice => button(choice, `deduct-${component.value.id}`, () => conclude(choice), save.value.conclusions[component.value.id] === choice ? 'answer recorded' : 'answer', !!save.value.conclusions[component.value.id]))),
+      message.value ? h('p', { class: 'feedback', role: 'status' }, message.value) : null,
+      h('div', { class: 'reward-strip' }, [
+        h('div', { class: 'chain-meter', 'data-testid': 'chain' }, [h('b', `×${Math.min(5, save.value.chain + 1)}`), stamp('Next link')]),
+        button([stamp('Bank'), h('b', String(save.value.stake))], 'bank', () => { const points = save.value.stake; save.value = bank(save.value); message.value = `${points} distinction secured.`; sound.tone(261.63, 0.2); persist(); }, 'bank-button', !save.value.stake),
+        button([h('b', save.value.risk ? 'Wager armed' : 'Wager ×2'), stamp('Risk 2 integrity')], 'risk', () => { save.value = toggleRisk(save.value); persist(); }, save.value.risk ? 'risk-button armed' : 'risk-button', !ready.value || !!save.value.conclusions[component.value.id], { 'aria-pressed': save.value.risk }),
+      ]),
+    ]);
+    const result = () => h('main', { class: ['verdict', { failed: save.value.failed }], 'data-testid': 'gameover' }, [
+      h('div', { class: 'cover-masthead' }, [stamp('Bureau of postal anomalies'), stamp(`Dossier ${pad(save.value.caseIndex + 1)}`)]),
+      h('div', { class: 'result-content' }, [
+        art(sealArt, 'result-seal'), stamp(save.value.failed ? 'Integrity exhausted' : 'The final seal'),
+        h('h1', save.value.failed ? 'A thread\nbroken.' : 'The archive breathes again.'),
+        h('p', { class: 'near-miss' }, save.value.failed ? `${3 - Object.keys(save.value.conclusions).length} ${3 - Object.keys(save.value.conclusions).length === 1 ? 'deduction' : 'deductions'} from sealing this dossier.` : 'Twelve dossiers. Every contradiction resolved.'),
+        message.value && save.value.failed ? h('p', { class: 'final-contradiction' }, message.value) : null,
+        h('div', { class: 'result-score' }, [stamp('Banked distinction'), h('strong', String(save.value.score))]),
+        save.value.failed && save.value.score > save.value.stageStartScore ? h('p', { class: 'retry-note' }, `Retry restores the previous dossier checkpoint: ${save.value.stageStartScore} points.`) : null,
+        h('p', { class: 'result-case' }, current.value.title),
+      ]),
+      h('div', { class: 'result-actions' }, [
+        button(save.value.failed ? 'Reopen this dossier' : 'Begin a new investigation', 'restart', save.value.failed ? retry : start, 'primary'),
+        button('Return to the archive', 'back', leave, 'text-button'),
+      ]),
+    ]);
+    const game = () => h('main', { class: 'archive', 'data-testid': 'game-board' }, [
+      h('div', { class: 'binder-content', inert: paused.value || !!transition.value }, [
+        h('header', { class: 'binder-header' }, [h('div', { class: 'monogram', 'aria-hidden': 'true' }, 'IX'), h('div', [stamp('The Ninth Seal'), h('b', `DOSSIER ${pad(save.value.caseIndex + 1)} / 12`)]), button('Ⅱ', 'pause', openPause, 'pause-button', false, { 'aria-label': 'Pause investigation' })]),
+        h('nav', { class: 'binder-tabs', 'aria-label': 'Dossier sections' }, ['Records', 'Compare', 'Seal'].map(label => button(label, `tab-${label.toLowerCase()}`, () => { tab.value = label; }, tab.value === label ? 'binder-tab active' : 'binder-tab', false, { 'aria-pressed': tab.value === label }))),
+        h('section', { class: 'case-heading' }, [
+          h('div', { class: 'case-dateline' }, [stamp(current.value.date), stamp(rule.value.name)]),
+          h('h2', current.value.title),
+          h('div', { class: 'case-status' }, [integrity(), stamp(`${save.value.score} banked`, 'score')]), progress(),
+        ]),
+        h('section', { class: 'evidence-inspector', 'aria-label': `${tab.value} inspector`, key: tab.value }, [tab.value === 'Records' ? evidence() : tab.value === 'Compare' ? comparison() : sealPane()]),
+        drawer(),
+      ]),
+      paused.value ? h('section', { class: 'veil', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Investigation paused' }, [
+        art(sealArt, 'small-seal'), stamp('The archive can wait'), h('h2', 'Keep your place.'),
+        button('Resume investigation', 'resume', resume, 'primary'),
+        button('Reopen this dossier', 'restart', retry, 'secondary'), button('Leave archive', 'back', leave, 'text-button'),
+      ]) : null,
+      transition.value ? h('section', { class: 'veil stage-complete', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dossier sealed' }, [
+        art(sealArt, 'result-seal'), stamp(`Dossier ${pad(save.value.caseIndex)} / sealed`), h('h2', transition.value.title),
+        h('p', 'The evidence holds.'), h('div', { class: 'bonus' }, [stamp('Integrity & unread-record bonus'), h('strong', `+${transition.value.bonus}`)]),
+        stamp(`${transition.value.score} distinction secured`),
+        save.value.caseIndex % 4 === 0 ? h('div', { class: 'act-modifier' }, [stamp(`Next act / ${rule.value.name}`), h('p', rule.value.description)]) : null,
+        button('Open the next dossier', 'next-case', () => { resetDesk(); resume(); }, 'primary'),
+      ]) : null,
+    ]);
+    return () => h('div', { class: settings.value.reducedMotion ? 'reduced app-shell' : 'app-shell' }, [
+      view.value === 'menu' ? cover() : view.value === 'settings' || view.value === 'credits' ? settingsPage() : save.value.ended ? result() : game(),
+    ]);
   },
 }).mount('#app');

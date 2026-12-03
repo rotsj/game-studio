@@ -1,6 +1,8 @@
 import { it, expect } from 'vitest';
 import {
+  ammoCapacity,
   fresh,
+  multiplier,
   step,
   roomFor,
   currentRoom,
@@ -123,4 +125,80 @@ it('malformed nested saves are rejected without crashing', () => {
     expect(() => valid(bad)).not.toThrow();
     expect(valid(bad)).toBe(false);
   }
+});
+
+it('uses a deterministic first target and shelf for the first recoil-and-land lesson', () => {
+  const r = fresh(91),
+    room = currentRoom(r);
+  expect(room.kind).toBe('shaft');
+  expect(room.wind).toBe(0);
+  expect(room.hazards).toEqual([]);
+  expect(room.platforms[0]).toBe(50);
+  expect(room.enemies).toMatchObject([{ x: 50, y: 44, hp: 2, kind: 'drone' }]);
+  expect(step(r, 0, true).kills).toBe(1);
+});
+
+it('banks only airborne combo bonus ore, then drops that exposure on a hull hit', () => {
+  const r = fresh(7);
+  r.y = 40;
+  r.rooms[0] = {
+    ...r.rooms[0],
+    platforms: Array(8).fill(50),
+    enemies: [{ x: 50, y: 44, hp: 1, kind: 'drone', cool: 0, stun: 0 }],
+    hazards: [],
+  };
+  const comboKill = step({ ...r, combo: 3 }, 0, true);
+  expect(multiplier(comboKill)).toBe(3);
+  expect(comboKill.cargo).toBeGreaterThan(0);
+  const banked = step({ ...comboKill, y: 33, vy: 2, ammo: 0 }, 0);
+  expect(banked.lastBank).toBe(comboKill.cargo);
+  expect(banked.cargo).toBe(0);
+  const exposed = step(
+    {
+      ...comboKill,
+      y: 55,
+      rooms: comboKill.rooms.map((room, i) =>
+        i
+          ? room
+          : { ...room, enemies: [{ x: 50, y: 55, hp: 100, kind: 'turret', cool: 0, stun: 0 }] },
+      ),
+    },
+    0,
+  );
+  expect(exposed.hp).toBeLessThan(comboKill.hp);
+  expect(exposed.combo).toBe(0);
+  expect(exposed.cargo).toBe(0);
+});
+
+it('secures a clean-sector ammo bonus and keeps old v2 saves valid', () => {
+  const r = fresh(9);
+  r.y = r.rooms[0].exit - 1;
+  r.vy = 3;
+  r.ammo = ammoCapacity(r);
+  r.cargo = 4;
+  r.roomDamage = 0;
+  r.rooms[0].enemies = [];
+  const next = step(r, 0);
+  expect(next.status).toBe('draft');
+  expect(next.lastBank).toBe(4);
+  expect(next.stageBonus).toBeGreaterThan(0);
+  expect(next.gems).toBeGreaterThanOrEqual(4 + next.stageBonus!);
+  const legacy = fresh();
+  delete legacy.combo;
+  delete legacy.cargo;
+  delete legacy.peakCombo;
+  delete legacy.lastBank;
+  delete legacy.stageBonus;
+  delete legacy.roomDamage;
+  expect(valid(legacy)).toBe(true);
+});
+
+it('same-tick healing cannot hide a hull hit from cargo risk or the clean-sector bonus', () => {
+  const r: Run = { ...fresh(), hp: 3, x: 50, y: 43, weapon: 'siphon', combo: 4, cargo: 5 };
+  r.rooms[0].enemies = [{ x: 50, y: 44, hp: 9, kind: 'turret', cool: 0, stun: 0 }];
+  const n = step(r, 0, true);
+  expect(n.hp).toBeGreaterThan(r.hp);
+  expect(n.roomDamage).toBeCloseTo(0.7);
+  expect(n.combo).toBe(0);
+  expect(n.cargo).toBe(0);
 });

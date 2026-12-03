@@ -2,12 +2,6 @@
 name: 13 - Lucky Factory
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/13-lucky-factory/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/13-lucky-factory/**']
   workflow_dispatch:
 
 permissions:

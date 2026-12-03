@@ -28,6 +28,9 @@ export type Save = {
   branch?: 'amber' | 'teal';
   echo: number;
   combo: number;
+  streak: number;
+  streakTimer: number;
+  cleanChain: number;
   stormHits: number;
   active: boolean;
   chain: number;
@@ -83,6 +86,9 @@ export const fresh = (station = 0): Save => ({
   gate: 0,
   echo: 0,
   combo: 0,
+  streak: 0,
+  streakTimer: 0,
+  cleanChain: 0,
   stormHits: 0,
   active: false,
   chain: 0,
@@ -139,6 +145,12 @@ export const valid = (x: unknown): x is Save => {
     s.stormHits >= 0 &&
     Number.isFinite(s.combo) &&
     s.combo >= 0 &&
+    Number.isInteger(s.streak) &&
+    s.streak >= 0 &&
+    Number.isInteger(s.streakTimer) &&
+    s.streakTimer >= 0 &&
+    Number.isInteger(s.cleanChain) &&
+    s.cleanChain >= 0 &&
     Number.isFinite(s.echo) &&
     s.echo >= 0 &&
     Number.isInteger(s.gate) &&
@@ -168,6 +180,7 @@ function finish(s: Save) {
     (st.family !== 'storm' || s.stormHits > 0)
   ) {
     s.ended = 'won';
+    s.score += s.lives * 150;
     if (s.mode === 'campaign') s.unlocked = Math.max(s.unlocked, Math.min(41, s.station + 1));
     if (s.mode === 'daily') {
       const day = new Date().toISOString().slice(0, 10);
@@ -191,6 +204,10 @@ export function tickMission(s: Save) {
     if (!s.echo) s.mission = Math.max(0, s.mission - 1);
   }
   if (s.combo > 0) s.combo--;
+  if (s.streakTimer > 0) {
+    s.streakTimer--;
+    if (!s.streakTimer) s.streak = 0;
+  }
 }
 export function chooseBand(s: Save, band: 'amber' | 'teal') {
   if (!s.ended && stationFor(s).family === 'choice' && !s.branch) {
@@ -220,8 +237,12 @@ export function registerStorm(s: Save) {
 export function registerHit(s: Save, relay: number, points: number, carrier = 0) {
   if (s.ended) return;
   const st = stationFor(s);
+  s.streak = Math.min(5, s.streak + 1);
+  s.streakTimer = 300;
+  const streakMult = Math.max(1, s.streak);
   s.score += Math.round(
     points *
+      streakMult *
       (s.combo > 0 ? 2 : 1) *
       (st.family === 'choice' && s.branch === 'teal' ? 1.6 : 1) *
       (st.family === 'multiball' ? 1 + Math.min(2, s.mission * 0.4) : 1),
@@ -231,11 +252,13 @@ export function registerHit(s: Save, relay: number, points: number, carrier = 0)
   if (st.relay[s.mission] === relay) {
     s.mission++;
     s.relay.push(relay);
+    s.cleanChain++;
     if (st.family === 'multiball' && !s.carrierHits.includes(carrier)) s.carrierHits.push(carrier);
-    s.score += 250;
+    s.score += 250 + (s.cleanChain >= 2 ? 75 * s.cleanChain : 0);
     s.echo = st.family === 'echo' ? (hasCircuit(s, 'echo valve') ? 1200 : 900) : 0;
-  } else if (st.family === 'echo' && s.mission) {
-    s.combo = 0;
+  } else {
+    s.cleanChain = 0;
+    if (st.family === 'echo' && s.mission) s.combo = 0;
   }
   finish(s);
 }
@@ -374,6 +397,9 @@ export class Table {
       if (b.position.y > 575) {
         Matter.Body.setPosition(b, { x: 300, y: 450 });
         Matter.Body.setVelocity(b, { x: 0, y: 0 });
+        this.save.streak = 0;
+        this.save.streakTimer = 0;
+        this.save.cleanChain = 0;
         this.save.lives = Math.max(0, this.save.lives - 1);
         if (this.save.lives === 0) this.save.ended = 'lost';
       }
@@ -414,6 +440,10 @@ export class Table {
       x: Math.max(-12, Math.min(12, dx / 10)),
       y: -Math.max(8, Math.min(18, Math.abs(dy) / 12)),
     };
+  }
+  getLaunch() {
+    const boost = hasCircuit(this.save, 'amber limiter') ? 1.15 : 1;
+    return { x: this.launch.x * boost, y: this.launch.y * boost };
   }
   snapshot(): Snapshot {
     return {

@@ -9,8 +9,6 @@ test('keeps room controls playable when WebGL cannot initialize', async ({ page 
   });
   await page.goto('/');
   await page.getByTestId('new-game').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
   await expect(page.locator('#house-plan[data-testid="game-board"]')).toBeVisible();
   await page.locator('[data-input="right"]').click();
   await expect(page.locator('.dispatch')).not.toBeEmpty();

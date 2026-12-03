@@ -10,12 +10,14 @@ test('keeps parcel selection playable when WebGL cannot initialize', async ({ pa
   await page.goto('/');
   await page.getByTestId('new-game').click();
   const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.isDisabled()) {
-    for (const button of await page.locator('[data-action="lesson"],[data-try]').all()) await button.click();
+  if (await tutorial.count()) {
+    if (await tutorial.isDisabled()) {
+      for (const button of await page.locator('[data-action="lesson"],[data-try]').all()) await button.click();
+    }
+    await tutorial.click();
   }
-  await tutorial.click();
   const board = page.getByTestId('city-canvas');
   await expect(board).toHaveAttribute('data-renderer', 'canvas2d');
-  await board.click({ position: { x: 40, y: 40 } });
+  await board.click({ position: { x: 220, y: 420 } });
   await expect(page.getByTestId('game-board')).toBeVisible();
 });

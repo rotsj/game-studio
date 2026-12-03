@@ -20,12 +20,12 @@ import {
   haulValue,
   progress,
   fishX,
-  hazardX,
-  current,
   dailySeed,
   type Expedition,
-  type Shape,
+  comboMultiplier,
+  safeReturnBonus,
 } from './rules';
+import { bathysphere, hand, icon, paintSea } from './art';
 import { Sound, readStored, registerPWA, writeStored } from './platform';
 const KEY = 'brine-brass-save',
   app = document.querySelector<HTMLDivElement>('#app')!;
@@ -37,8 +37,10 @@ let data = readStored(KEY, fallback, valid),
   holding = false,
   phase = '',
   lastMessage = '',
-  lesson = 0,
-  practiced = false,
+  guided = false,
+  touching = false,
+  preview: number | null = null,
+  lastCaught = 0,
   settingsBack = 'menu',
   region = 0,
   commission = 0;
@@ -47,12 +49,14 @@ const save = () => writeStored(KEY, data),
   btn = (text: string, action: string, extra = '') =>
     `<button data-action="${action}" ${extra}>${text}</button>`;
 const top = (text: string) =>
-  `<header><span class="brand-mark">B<span>+</span>B</span><strong>${text}</strong>${screen === 'game' ? btn('Ⅱ', 'pause', 'data-testid="pause" aria-label="Pause dive"') : btn('‹', 'menu', 'aria-label="Return to dock"')}</header>`;
+  `<header><span class="brand-mark">B<span>&</span>B</span><strong>${text}</strong>${screen === 'game' ? btn(icon('pause'), 'pause', 'data-testid="pause" aria-label="Pause dive"') : btn(icon('back'), 'menu', 'aria-label="Return to dock"')}</header>`;
 const money = (n: number) => Math.floor(n).toLocaleString('en');
 function show(next: string) {
   cancelAnimationFrame(raf);
   raf = 0;
   holding = false;
+  touching = false;
+  preview = null;
   sound.stop();
   if (screen === 'game') save();
   screen = next;
@@ -67,7 +71,7 @@ function show(next: string) {
 }
 function launch(mode: Expedition['mode'] = 'survey') {
   const day = new Date().toISOString().slice(0, 10),
-    seed = mode === 'daily' ? dailySeed(day) : Date.now() >>> 0;
+    seed = mode === 'daily' ? dailySeed(day) : !data.seen ? 22022 : Date.now() >>> 0;
   data.run = start(
     seed,
     mode === 'daily' ? seed % 6 : region,
@@ -76,18 +80,15 @@ function launch(mode: Expedition['mode'] = 'survey') {
     mode,
   );
   save();
-  lesson = 0;
-  practiced = false;
-  show(data.seen ? 'game' : 'tutorial');
+  guided = !data.seen;
+  show('game');
 }
 function menu() {
-  return `${top('THE SALVAGE OFFICE')}<main class="cover"><div class="cover-art"><div class="wordmark"><small>ABYSSAL FIELD COMPANY</small><h1>BRINE<br><em>& BRASS</em></h1></div><svg class="trawler" viewBox="0 0 400 240" aria-hidden="true"><path fill="#ff6957" d="M72 91L292 91L266 139L107 139Z"/><path fill="#e9bb48" d="M141 55H227V91H141ZM172 25H183V55H172Z"/><path stroke="#67e2da" stroke-width="3" fill="none" d="M21 147Q67 130 111 149T202 149T295 149T393 147M30 170Q74 153 126 171T236 171T380 171M48 196Q91 180 153 197T286 197T397 197M281 102V221Q281 235 297 235Q316 235 316 218"/><path stroke="#142c3d" stroke-width="6" d="M157 66H169M181 66H193M205 66H217"/><circle cx="322" cy="42" r="24" fill="#e9bb48"/></svg></div><p class="tagline">Catch visible specimens, avoid coral, then reel them up without snapping the line.</p><div class="dock-log"><span>${data.codex.length}<small>SPECIES</small></span><span>${data.completed.length}<small>WARRANTS</small></span><span>${money(data.credits)}<small>BRASS NOTES</small></span></div>${data.run ? btn(`Continue · ${REGIONS[data.run.region]}`, 'continue', 'data-testid="continue" class="continue"') : ''}${btn('Start the first dive', 'new', 'class="gold" data-testid="new-game"')}${btn('View regions and warrants', 'ledger', 'class="chart-link"')}<div class="mode-row">${btn('Daily voyage', 'daily')}${btn('Endless salvage', 'endless')}</div><footer>${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Credits', 'credits', 'data-testid="credits"')}</footer></main>`;
-}
-function tutorial() {
-  return `${top('APPRENTICE FIELD NOTES')}<main class="paper tutorial"><small>LESSON ${lesson + 1} OF 2</small><h1>${lesson === 0 ? 'Follow the<br><em>living light.</em>' : 'Mind the<br><em>brass line.</em>'}</h1><p>${lesson === 0 ? 'Drag anywhere in the water to move your line. A visible specimen is caught when it crosses the hook. Red moving coral shears damage the rig.' : 'Hold REEL to rise quickly. Release before tension reaches the red zone. A heavy haul heats the winch faster. Released fish make room and count toward rescue warrants.'}</p><div class="training"><span class="training-line ${practiced ? 'moved' : ''}"></span><b>${lesson === 0 ? '◈' : '64%'}</b></div>${btn(lesson === 0 ? 'Try steering to the lantern' : 'Try releasing a hot winch', 'practice', 'data-testid="practice"')}${practiced ? `<p class="success">${lesson === 0 ? 'The line follows your intent. Currents can still push it aside.' : 'Tension falls to 36%. Reeling again now is safer.'}</p>` : ''}${btn(lesson === 0 ? 'NEXT FIELD NOTE' : 'LOWER THE HOOK', 'lesson', `class="gold" ${practiced ? '' : 'disabled'} ${lesson === 1 ? 'data-testid="tutorial-start"' : 'data-testid="lesson-next"'}`)}</main>`;
+  return `<main class="cover"><div class="cover-heading"><span class="edition">ABYSSAL FIELD COMPANY</span>${btn(icon('gear'), 'settings', 'class="round" data-testid="settings" aria-label="Settings"')}</div><div class="wordmark"><p>DEEP WATER. HIGH STAKES.</p><h1>BRINE<span>& BRASS</span></h1></div><div class="cover-art">${bathysphere()}<span class="plate plate-left">BB—22<br>RESEARCH VESSEL</span><span class="plate plate-right">MAX DEPTH<br>390 M</span></div><div class="voyage-map" aria-label="${data.unlocked + 1} of 6 regions unlocked">${REGIONS.map((_, i) => `<i class="${i <= data.unlocked ? 'open' : ''}">${String(i + 1).padStart(2, '0')}</i>`).join('')}</div><div class="cover-caption"><b>There is always something deeper.</b><span>Six waters. One fragile line.</span></div><div class="dock-log"><span>${data.codex.length}<small>SPECIES</small></span><span>${data.completed.length}<small>WARRANTS</small></span><span>${money(data.credits)}<small>BRASS</small></span></div><div class="launch-actions">${data.run ? btn('Resume expedition <span>↗</span>', 'continue', 'data-testid="continue" class="gold"') : ''}${btn(`Lower the hook ${icon('arrow')}`, 'new', `class="${data.run ? 'continue' : 'gold'}" data-testid="new-game"`)}${btn('Charts & rig locker <span>↗</span>', 'ledger', 'class="chart-link"')}</div><div class="mode-row">${btn('Daily voyage', 'daily')}${btn('Endless salvage', 'endless')}</div><footer><span>LOCAL SAVE · OFFLINE READY</span>${btn('Crew credits', 'credits', 'data-testid="credits"')}</footer></main>`;
 }
 function game() {
-  return `${top(REGIONS[data.run!.region].toUpperCase())}<main class="dive"><div class="instruments"><span>DEPTH<b id="depth"></b></span><span>RIG<b id="integrity"></b></span><span>CARGO<b id="cargo"></b></span></div><div class="chart-wrap"><canvas data-testid="game-board" aria-label="Drag the line to visible sea specimens"></canvas><div id="outcome" class="outcome" hidden></div></div><div class="warrant"><small id="warrant-name"></small><b id="warrant-progress"></b></div><p class="dispatch" id="dispatch" role="status"></p><div class="tension"><i id="heat"></i><span id="heat-text"></span></div><div class="deck-controls" id="active-controls"><button data-testid="reel" data-action="reel" class="reel">REEL <small>HOLD TO RISE</small></button>${btn('Surface early', 'surface', 'data-testid="surface"')}${btn('Release last fish', 'release', 'data-testid="release"')}</div><div class="deck-controls" id="bank-controls" hidden>${btn('BANK THE HAUL', 'bank', 'data-testid="bank" class="gold"')}${btn('Risk another descent', 'redive', 'data-testid="redive"')}</div><div id="loss-controls" hidden>${btn('Try this depth again', 'restart', 'data-testid="retry" class="gold"')}${btn('Return to the dock', 'menu')}</div><p class="field-note" id="field-note"></p></main>`;
+  const r = data.run!;
+  return `${top(`<span>REGION ${String(r.region + 1).padStart(2, '0')} / 06</span>${REGIONS[r.region]}`)}<main class="dive"><div class="instruments"><span>DEPTH<b id="depth"></b></span><span>HULL<b id="integrity"></b></span><span>CARGO<b id="cargo"></b></span></div><div class="voyage-strip"><span><b id="warrant-name"></b><small id="stage-rule"></small></span><strong id="warrant-progress"></strong></div><div class="chart-wrap"><canvas data-testid="game-board" tabindex="0" aria-label="Steer the hook toward fish. Left and right arrow keys steer."></canvas><div class="guide" data-testid="first-move" aria-hidden="true">${hand}</div><div id="preview" hidden aria-hidden="true"></div><div class="combo-readout"><span id="combo-label">CATCH CHAIN</span><b id="combo">×1.00</b><div id="combo-pips"></div></div><div id="outcome" class="outcome" hidden></div></div><div class="haul-strip"><span id="dispatch" role="status" aria-live="polite"></span><b id="haul"></b></div><section class="winch-console"><div class="gauge-caption"><span>WINCH / THERMAL TENSION</span><b id="heat-text"></b></div><div class="tension"><i id="heat"></i><span class="danger-zone"></span><i class="limit"></i></div><div class="gauge-scale"><span>COOL</span><span>70</span><span>100</span></div><div id="active-controls"><button data-testid="reel" data-action="reel" class="reel">${icon('hook')}<span id="pedal-label">WINCH<small>HOLD TO REEL</small></span><b>↑</b></button><div class="utility-controls">${btn('Surface early ↑', 'surface', 'data-testid="surface"')}${btn('Release catch ↘', 'release', 'data-testid="release"')}</div></div><div id="bank-controls" hidden>${btn('BANK THE HAUL <span>↗</span>', 'bank', 'data-testid="bank" class="gold"')}${btn('Risk another descent', 'redive', 'data-testid="redive"')}</div><div id="loss-controls" hidden>${btn('Dive again <span>↻</span>', 'restart', 'data-testid="retry" class="gold"')}${btn('Return to the dock', 'menu')}</div></section><p class="field-note" id="field-note"></p></main>`;
 }
 function ledger() {
   return `${top('CHARTS & WARRANTS')}<main class="ledger"><h1>Six living<br><em>depths.</em></h1><p>Complete two different warrants in a region to earn the next permit. A successful bank preserves tagged discoveries, including fish you released.</p><div class="regions">${REGIONS.map((name, i) => btn(`<b>0${i + 1}</b><span>${name}<small>${REGION_RULES[i].depth}m · ${data.completed.filter((id) => COMMISSIONS[id].region === i).length}/8 warrants</small></span>`, `region:${i}`, `${i > data.unlocked ? 'disabled' : ''} ${region === i ? 'aria-pressed="true"' : ''}`)).join('')}</div><h2>${REGIONS[region]}</h2><p>${REGION_RULES[region].rule}</p><div class="commissions">${COMMISSIONS.filter(
@@ -114,45 +115,104 @@ function settings() {
 }
 function render() {
   document.documentElement.classList.toggle('quiet', data.settings.reducedMotion);
+  app.dataset.screen = screen;
   app.innerHTML =
     screen === 'menu'
       ? menu()
-      : screen === 'tutorial'
-        ? tutorial()
-        : screen === 'game'
-          ? game()
-          : screen === 'ledger'
-            ? ledger()
-            : screen === 'settings'
-              ? settings()
-              : screen === 'pause'
-                ? `${top('THE LINE IS HELD')}<main class="paper"><h1>Let the<br><em>water wait.</em></h1>${btn('Continue the dive', 'resume', 'class="gold" data-testid="resume"')}${btn('Restart this voyage', 'restart', 'data-testid="restart"')}${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Return to dock', 'menu')}</main>`
-                : `${top('CREW MANIFEST')}<main class="paper"><h1>Brine<br><em>& Brass.</em></h1><p>An original portrait salvage game. Sea creatures, research warrants, ship illustration, underwater geometry, audio and writing were created for this project.</p><p>Visual research: Ridiculous Fishing EX, official App Store screenshots. Bold portrait action and saturated light informed the composition. No reference-game assets are bundled.</p><p>Canvas 2D and TypeScript. Independent installation, offline play and local saves. No purchases, ads or accounts.</p>${btn('Return to dock', 'menu')}</main>`;
+      : screen === 'game'
+        ? game()
+        : screen === 'ledger'
+          ? ledger()
+          : screen === 'settings'
+            ? settings()
+            : screen === 'pause'
+              ? `${top('THE LINE IS HELD')}<main class="paper"><h1>Let the<br><em>water wait.</em></h1>${btn('Continue the dive', 'resume', 'class="gold" data-testid="resume"')}${btn('Restart this voyage', 'restart', 'data-testid="restart"')}${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Return to dock', 'menu')}</main>`
+              : `${top('CREW MANIFEST')}<main class="paper"><h1>Brine<br><em>& Brass.</em></h1><p>An original portrait salvage game. Sea creatures, research warrants, bathysphere artwork, underwater geometry, audio and writing were created for this project.</p><p>Visual research: Ridiculous Fishing EX, official App Store screenshots. Bold portrait action and saturated light informed the composition. No reference-game assets are bundled.</p><p>Canvas 2D and TypeScript. Independent installation, offline play and local saves. No purchases, ads or accounts.</p>${btn('Return to dock', 'menu')}</main>`;
   if (screen === 'game') {
+    guided = !data.seen && data.run!.tick === 0;
     phase = '';
     lastMessage = '';
+    lastCaught = data.run!.fish.filter((f) => f.taken).length;
     hud();
     const canvas = app.querySelector('canvas')!;
     canvas.onpointerdown = (e) => {
       canvas.setPointerCapture(e.pointerId);
+      sound.unlock();
+      touching = true;
+      app.dataset.pressed = 'true';
+      app.querySelector<HTMLElement>('.guide')!.hidden = true;
       move(e);
+      paint();
     };
     canvas.onpointermove = move;
+    canvas.onpointerup = (e) => {
+      if (!touching) return;
+      move(e);
+      if (preview !== null) steer(data.run!, preview);
+      guided = false;
+      data.seen = true;
+      touching = false;
+      preview = null;
+      app.dataset.pressed = 'false';
+      save();
+      hud();
+      paint();
+    };
+    canvas.onpointercancel = canvas.onlostpointercapture = () => {
+      touching = false;
+      preview = null;
+      app.dataset.pressed = 'false';
+      hud();
+      paint();
+    };
     const reel = app.querySelector<HTMLButtonElement>('[data-testid=reel]')!;
     reel.onpointerdown = (e) => {
+      if (reel.disabled) return;
       holding = true;
+      reel.classList.add('pressed');
       reel.setPointerCapture(e.pointerId);
       sound.unlock();
     };
-    reel.onpointerup = reel.onpointercancel = () => {
-      holding = false;
+    reel.onpointerup =
+      reel.onpointercancel =
+      reel.onlostpointercapture =
+        () => {
+          holding = false;
+          reel.classList.remove('pressed');
+        };
+    reel.onkeydown = (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        holding = true;
+        reel.classList.add('pressed');
+      }
     };
+    reel.onkeyup = () => {
+      holding = false;
+      reel.classList.remove('pressed');
+    };
+    canvas.onkeydown = (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      guided = false;
+      data.seen = true;
+      steer(data.run!, data.run!.target + (e.key === 'ArrowLeft' ? -0.07 : 0.07));
+      hud();
+      paint();
+    };
+    paint();
   }
 }
 function move(e: PointerEvent) {
   if (screen !== 'game' || !data.run) return;
   const box = app.querySelector('canvas')!.getBoundingClientRect();
-  steer(data.run, (e.clientX - box.left) / box.width);
+  const x = Math.max(0.04, Math.min(0.96, (e.clientX - box.left) / box.width));
+  if (touching) preview = x;
+  if (!guided) steer(data.run, x);
+  const el = document.getElementById('preview')!;
+  el.hidden = !touching;
+  el.dataset.target = String(x);
+  if (touching) paint();
 }
 app.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-action]');
@@ -174,27 +234,12 @@ app.addEventListener('click', (e) => {
       data.run = start(
         data.run.seed,
         data.run.region,
-        data.loadout,
+        data.run.mode === 'daily' ? [] : data.loadout,
         data.run.commission,
         data.run.mode,
       );
     save();
     show('game');
-  } else if (a === 'practice') {
-    practiced = true;
-    render();
-    sound.tone(294);
-  } else if (a === 'lesson') {
-    if (!practiced) return;
-    if (lesson === 0) {
-      lesson++;
-      practiced = false;
-      render();
-    } else {
-      data.seen = true;
-      save();
-      show('game');
-    }
   } else if (a === 'surface') {
     if (data.run) turn(data.run);
     hud();
@@ -204,6 +249,10 @@ app.addEventListener('click', (e) => {
     save();
   } else if (a === 'bank') {
     const earned = settle(data);
+    region = data.unlocked;
+    commission =
+      COMMISSIONS.find((c) => c.region === region && !data.completed.includes(c.id))?.id ??
+      region * 8;
     app.dataset.lastBank = String(earned);
     data.run = null;
     save();
@@ -250,44 +299,115 @@ app.addEventListener('change', (e) => {
 function hud() {
   const r = data.run;
   if (screen !== 'game' || !r) return;
-  const text = (id: string, v: string) => {
-    document.getElementById(id)!.textContent = v;
+  const text = (id: string, value: string) => {
+    document.getElementById(id)!.textContent = value;
   };
+  app.dataset.guided = String(guided);
+  const guide = app.querySelector<HTMLElement>('.guide')!;
+  guide.hidden = !guided || touching;
+  const first = r.fish.find((f) => !f.taken && f.depth >= r.depth);
+  if (first) {
+    guide.style.left = `${Math.min(83, fishX(r, first) * 100)}%`;
+    guide.style.top = `${Math.min(77, 48 + ((first.depth - r.depth) / 65) * 100)}%`;
+  }
   text('depth', `${Math.floor(r.depth)}m`);
-  text('integrity', `${Math.round(r.integrity)}%`);
+  text('integrity', `${Math.round((r.integrity / r.gear.strength) * 100)}%`);
+  document
+    .getElementById('integrity')!
+    .classList.toggle('warning', r.integrity / r.gear.strength < 0.3);
   text('cargo', `${cargo(r)}/${r.gear.capacity}`);
   const c = COMMISSIONS[r.commission];
   text(
     'warrant-name',
-    r.mode === 'survey' ? c.label : r.mode === 'daily' ? 'DAILY VOYAGE' : 'ENDLESS SALVAGE',
+    r.mode === 'survey' ? c.label : r.mode === 'daily' ? 'Daily voyage' : `Descent ${r.chain}`,
+  );
+  text(
+    'stage-rule',
+    [
+      'ROLLING TIDE',
+      'THERMAL VENTS',
+      'MIRROR CURRENTS',
+      'CHOIR PULSES',
+      'LIMITED SONAR',
+      'PREDATOR RIFTS',
+    ][r.region],
   );
   text(
     'warrant-progress',
-    r.mode === 'survey' ? `${Math.floor(progress(r))} / ${c.goal}` : `${haulValue(r)} notes`,
+    r.mode === 'survey'
+      ? `${Math.min(c.goal, Math.floor(progress(r)))} / ${c.goal}${progress(r) >= c.goal ? ' ✓' : ''}`
+      : `×${(1 + (r.chain - 1) * 0.15).toFixed(2)}`,
   );
-  text('dispatch', r.message);
-  text('heat-text', `TENSION ${Math.round(r.tension)}%`);
+  text('combo', `×${comboMultiplier(r.catchCombo ?? 0).toFixed(2)}`);
+  text('combo-label', (r.catchCombo ?? 0) > 1 ? `${r.catchCombo} CATCH CHAIN` : 'CATCH CHAIN');
+  document.getElementById('combo-pips')!.innerHTML = Array.from(
+    { length: 5 },
+    (_, i) => `<i class="${i < (r.catchCombo ?? 0) ? 'lit' : ''}"></i>`,
+  ).join('');
+  text('haul', `${haulValue(r)} BRASS`);
+  text(
+    'dispatch',
+    guided
+      ? ''
+      : r.phase === 'descent'
+        ? r.catches.length
+          ? SPECIES[r.catches.at(-1)!.species].name
+          : 'Searching the shelf'
+        : r.phase === 'ascent'
+          ? r.tension > 70
+            ? 'VENT THE WINCH'
+            : holding
+              ? 'Reeling in'
+              : 'Winch cooling'
+          : r.phase === 'landed'
+            ? 'Cargo secured'
+            : 'Line severed',
+  );
+  text('heat-text', `${Math.round(r.tension)}%`);
   const heat = document.getElementById('heat')!;
   heat.style.width = `${Math.min(100, r.tension)}%`;
   heat.classList.toggle('hot', r.tension > 70);
+  app.querySelector('.winch-console')!.classList.toggle('overheating', r.tension > 70);
   text(
     'field-note',
-    r.phase === 'descent'
-      ? `${REGION_RULES[r.region].rule} Drag toward visible specimens.`
-      : r.phase === 'ascent'
-        ? 'Hold to reel. Release before the coral zone.'
-        : `Signature ${r.seed} · ${r.chain} descent${r.chain === 1 ? '' : 's'} · ${haulValue(r)} notes`,
+    r.phase === 'landed'
+      ? `+${safeReturnBonus(r)} safe-return bonus · Descent ${r.chain}`
+      : r.phase === 'lost'
+        ? `BEST CHAIN ${r.bestCatchCombo ?? 0} · ${Math.floor(r.maxDepth)} M REACHED`
+        : `DIVE ${String(r.chain).padStart(2, '0')} / ${REGION_RULES[r.region].depth} M · ${['SHELF', 'VENTS', 'GLASS', 'CHOIR', 'SILT', 'RIFT'][r.region]}`,
   );
-  app.querySelector<HTMLButtonElement>('[data-testid=release]')!.disabled = !r.catches.length;
-  app.querySelector<HTMLButtonElement>('[data-testid=surface]')!.disabled = r.phase !== 'descent';
-  app.querySelector<HTMLButtonElement>('[data-testid=reel]')!.disabled = r.phase !== 'ascent';
-  if (r.message !== lastMessage) {
-    lastMessage = r.message;
-    if (r.message.includes('·')) sound.tone(330, 0.12);
+  app.querySelector<HTMLButtonElement>('[data-testid=release]')!.disabled =
+    !r.catches.length || guided;
+  app.querySelector<HTMLButtonElement>('[data-testid=surface]')!.disabled =
+    r.phase !== 'descent' || guided;
+  const reel = app.querySelector<HTMLButtonElement>('[data-testid=reel]')!;
+  reel.disabled = r.phase !== 'ascent';
+  reel.classList.toggle('pressed', holding);
+  document.getElementById('pedal-label')!.innerHTML =
+    r.phase === 'descent'
+      ? 'WINCH<small>DESCENDING</small>'
+      : r.tension > 70
+        ? 'VENT<small>RELEASE TO COOL</small>'
+        : 'WINCH<small>HOLD TO REEL</small>';
+  const caught = r.fish.filter((f) => f.taken).length;
+  if (caught > lastCaught) {
+    lastCaught = caught;
+    sound.tone(330 * 2 ** (Math.max(0, (r.catchCombo ?? 1) - 1) / 12), 0.17, 0.055);
+    app
+      .querySelector('.combo-readout')!
+      .animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], {
+        duration: data.settings.reducedMotion ? 0 : 200,
+      });
   }
+  if (r.message !== lastMessage) lastMessage = r.message;
   if (phase !== r.phase) {
     phase = r.phase;
     holding = false;
+    const rediveButton = app.querySelector<HTMLButtonElement>('[data-testid=redive]')!;
+    rediveButton.disabled = r.integrity <= 12 || !r.fish.some((f) => f.taken);
+    rediveButton.innerHTML = rediveButton.disabled
+      ? `No further descent<small>${r.integrity <= 12 ? 'Hull too low' : 'A fresh catch is needed on this dive'}</small>`
+      : `Risk dive ${r.chain + 1}<small>+15% haul multiplier · −12 hull · hotter winch</small>`;
     document.getElementById('active-controls')!.hidden = ['landed', 'lost'].includes(phase);
     document.getElementById('bank-controls')!.hidden = phase !== 'landed';
     document.getElementById('loss-controls')!.hidden = phase !== 'lost';
@@ -296,83 +416,25 @@ function hud() {
     out.dataset.outcome = phase;
     out.innerHTML =
       phase === 'landed'
-        ? `<small>DECK SECURED</small><h2>${r.catches.length} living stories.</h2><p>${haulValue(r)} brass notes aboard</p>`
+        ? `<span class="outcome-seal">${icon('hook')}</span><small>DECK SECURED</small><h2>Worth the<br>pressure.</h2><p>${haulValue(r)} brass aboard</p><div class="result-stats"><span><b>+${safeReturnBonus(r)}</b>SAFE RETURN</span><span><b>${r.bestCatchCombo ?? 0}</b>BEST CHAIN</span></div>`
         : phase === 'lost'
-          ? '<small>THE LINE WENT DARK</small><h2>The sea keeps this haul.</h2>'
+          ? `<span class="outcome-seal broken">${icon('wave')}</span><small>THE LINE WENT DARK</small><h2>${r.depth < 20 ? 'So close to<br>the surface.' : 'One hold<br>too far.'}</h2><p>${Math.ceil(r.depth)} m from safety · ${haulValue(r)} brass lost</p><div class="result-stats"><span><b>${r.catches.length}</b>CATCHES</span><span><b>${r.bestCatchCombo ?? 0}</b>BEST CHAIN</span></div>`
           : '';
-    if (phase === 'lost') save();
     if (['landed', 'lost'].includes(phase)) {
       save();
       sound.stop();
     }
   }
 }
-function specimen(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  shape: Shape,
-  color: string,
-  scale = 1,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  if (shape === 'ray') {
-    ctx.moveTo(-26, 0);
-    ctx.quadraticCurveTo(0, -30, 26, 0);
-    ctx.quadraticCurveTo(8, 5, 0, 15);
-    ctx.quadraticCurveTo(-8, 5, -26, 0);
-  } else if (shape === 'eel') {
-    ctx.moveTo(-26, 2);
-    ctx.bezierCurveTo(-6, -19, 7, 17, 29, -5);
-    ctx.lineTo(27, 4);
-    ctx.bezierCurveTo(7, 26, -4, -10, -26, 9);
-  } else if (shape === 'orb') {
-    ctx.arc(0, 0, 17, Math.PI, 0);
-    ctx.lineTo(17, 7);
-    ctx.lineTo(-17, 7);
-    for (let n = -12; n <= 12; n += 8) {
-      ctx.moveTo(n, 7);
-      ctx.quadraticCurveTo(n + 8, 18, n, 26);
-    }
-  } else if (shape === 'crab') {
-    ctx.ellipse(0, 0, 18, 12, 0, 0, 7);
-    for (const n of [-1, 1]) {
-      ctx.moveTo(n * 12, 0);
-      ctx.lineTo(n * 28, -11);
-      ctx.lineTo(n * 24, -22);
-      ctx.moveTo(n * 12, 6);
-      ctx.lineTo(n * 28, 16);
-    }
-  } else if (shape === 'crown') {
-    ctx.moveTo(-25, 7);
-    ctx.lineTo(-22, -17);
-    ctx.lineTo(-9, -7);
-    ctx.lineTo(0, -24);
-    ctx.lineTo(10, -7);
-    ctx.lineTo(24, -17);
-    ctx.lineTo(25, 7);
-    ctx.quadraticCurveTo(0, 22, -25, 7);
-  } else {
-    ctx.moveTo(-25, 0);
-    ctx.quadraticCurveTo(-3, -19, 24, 0);
-    ctx.quadraticCurveTo(-3, 19, -25, 0);
-    ctx.lineTo(-34, -11);
-    ctx.lineTo(-34, 11);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#062337';
-  ctx.beginPath();
-  ctx.arc(9, -3, 3, 0, 7);
-  ctx.fill();
-  ctx.restore();
+function paint(t = performance.now()) {
+  if (screen !== 'game' || !data.run) return;
+  paintSea(app.querySelector('canvas')!, data.run, {
+    guided,
+    pressed: touching,
+    preview,
+    quiet: data.settings.reducedMotion,
+    time: t,
+  });
 }
 function draw(t: number) {
   raf = 0;
@@ -382,108 +444,17 @@ function draw(t: number) {
   last = t;
   while (acc >= 100) {
     const before = r.phase;
-    step(r, holding);
+    if (!guided) step(r, holding);
     if (before !== 'lost' && r.phase === 'lost') data.stats.lost++;
     acc -= 100;
   }
   hud();
-  const canvas = app.querySelector('canvas')!,
-    box = canvas.getBoundingClientRect(),
-    ctx = canvas.getContext('2d')!,
-    dpr = Math.min(devicePixelRatio, 2);
-  if (
-    canvas.width !== Math.round(box.width * dpr) ||
-    canvas.height !== Math.round(box.height * dpr)
-  ) {
-    canvas.width = Math.round(box.width * dpr);
-    canvas.height = Math.round(box.height * dpr);
-  }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const w = box.width,
-    h = box.height,
-    hy = h * 0.55,
-    scale = h / 65;
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, ['#126276', '#7d383e', '#334c8c', '#144564', '#3c365c', '#0a3546'][r.region]);
-  g.addColorStop(1, '#041626');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  for (let n = 0; n < 22; n++) {
-    const y = (((n * 41 - r.depth * scale) % h) + h) % h;
-    ctx.strokeStyle = '#5de7d225';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(12, y);
-    ctx.lineTo(w - 12, y);
-    ctx.stroke();
-    if (n % 3 === 0 && y > 35 && r.depth + (y - hy) / scale >= 0) {
-      ctx.fillStyle = '#a5d9d2';
-      ctx.font = '9px system-ui';
-      ctx.fillText(`${Math.floor(r.depth + (y - hy) / scale)}m`, 6, y - 3);
-    }
-  }
-  for (let n = 0; n < 9; n++) {
-    const y = (n * 57 + (data.settings.reducedMotion ? 0 : r.tick * 2)) % h,
-      x = 25 + ((n * 73) % Math.max(1, w - 50));
-    ctx.strokeStyle = '#68e1de44';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + current(r) * 700, y - 5);
-    ctx.stroke();
-  }
-  const sonar = (r.region === 4 ? 15 : 35) * r.gear.vision,
-    nextFish = r.fish.find((f) => !f.taken && f.depth >= r.depth);
-  for (const f of r.fish) {
-    const y = hy + (f.depth - r.depth) * scale;
-    if (f.taken || y < 0 || y > h || Math.abs(f.depth - r.depth) > sonar) continue;
-    const s = SPECIES[f.species],
-      x = fishX(r, f) * w;
-    specimen(
-      ctx,
-      x,
-      y,
-      s.shape,
-      ['#5fe9d2', '#ff8b79', '#b2a1ff', '#ffdb62', '#ffa35d', '#f69dde'][f.species % 6],
-      0.7,
-    );
-    ctx.fillStyle = '#e7f2ce';
-    ctx.font = '9px system-ui';
-    ctx.textAlign = 'center';
-    if (f === nextFish) ctx.fillText(s.name, Math.max(65, Math.min(w - 65, x)), y + 26);
-  }
-  ctx.textAlign = 'left';
-  const hx = hazardX(r) * w;
-  ctx.strokeStyle = '#ff6557';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(hx - 14, hy + 20);
-  ctx.lineTo(hx, hy - 8);
-  ctx.lineTo(hx + 14, hy + 20);
-  ctx.stroke();
-  ctx.strokeStyle = '#efc255';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(w * 0.5, 0);
-  ctx.quadraticCurveTo(r.line * w + current(r) * 500, hy * 0.6, r.line * w, hy);
-  ctx.stroke();
-  ctx.fillStyle = '#f8cb57';
-  ctx.beginPath();
-  ctx.arc(r.line * w, hy, 8, 0, 7);
-  ctx.fill();
-  ctx.strokeStyle = '#fff0c1';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(r.line * w, hy, r.gear.radius * w, 0, 7);
-  ctx.stroke();
-  ctx.fillStyle = '#f1d795';
-  ctx.font = 'bold 11px system-ui';
-  ctx.fillText(r.phase === 'ascent' ? '↑ ASCENT' : '↓ DESCENT', 12, 22);
-  ctx.fillStyle = '#061d2ed9';
-  ctx.fillRect(0, h - 29, w, 29);
-  ctx.fillStyle = '#f1d795';
-  ctx.fillText(`WARRANT ${r.commission + 1} · HAUL ${r.chain}`, 12, h - 11);
+  paint(t);
   if (!['landed', 'lost'].includes(r.phase)) raf = requestAnimationFrame(draw);
 }
+window.addEventListener('blur', () => {
+  if (screen === 'game') show('pause');
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'game') show('pause');
 });

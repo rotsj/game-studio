@@ -46,7 +46,7 @@ export type State = {
     seed: number;
     next: number;
   }[];
-  last: { from: number; to: number; value: number }[];
+  last: { from: number; to: number; value: number; merged?: boolean }[];
 };
 export const WILD = 9999,
   ANCHOR = 10000;
@@ -160,7 +160,7 @@ export function slide(s: State, input: Direction, record = true, finish = true) 
     s.wild += (a === WILD ? 1 : 0) + (b === WILD ? 1 : 0);
     used.add(j);
     changed = true;
-    s.last.push({ from: i, to: j, value: result });
+    s.last.push({ from: i, to: j, value: result, merged: true });
     for (const at of [i, j])
       for (const k of [at - w, at + w, at - 1, at + 1])
         if (
@@ -204,6 +204,14 @@ export function slide(s: State, input: Direction, record = true, finish = true) 
 }
 export function clone(s: State): State {
   return { ...s, board: [...s.board], history: [], last: [] };
+}
+export function previewSlide(s: State, input: Direction) {
+  const copy = clone(s);
+  const changed = slide(copy, input, false, false);
+  return {
+    changed,
+    moves: copy.last.map((m) => ({ ...m, merged: Boolean(m.merged) })),
+  };
 }
 export function undo(s: State) {
   const old = s.history.pop();

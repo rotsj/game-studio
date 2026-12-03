@@ -2,12 +2,6 @@
 name: 08 - Cairnfall
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/08-cairnfall/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/08-cairnfall/**']
   workflow_dispatch:
 
 permissions:

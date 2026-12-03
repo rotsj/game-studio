@@ -1,23 +1,33 @@
-# Rookwake — game design
+# Rookwake — the coast stays alight
 
-30 operations across three districts, six terrain templates and three distinct objective families; two playable loadouts.
+## Core decision
 
-Rescue lanterns one at a time, activate numbered relays in order and reach a specified exit, or open a lock and carry heavy cargo at one square per move. Every action advances visible storm threats.
+The rook can sail up to four unobstructed squares horizontally or vertically. Lanterns are picked up only when it lands. Collect every light, then reach the lighthouse within a finite tide budget. Three hull points provide room for calculated risk.
 
-## Progression and replay
+A safe detour consumes scarce time and breaks the lantern chain. A direct run preserves escalating rewards but may land inside the next storm strike. Because storm locations are telegraphed, the consequence belongs to the player's choice.
 
-Cobalt Quay teaches targeted strikes; Signal Heights adds sweeping rows; Redwater Works adds pulsing floods. Thirty unique combinations of terrain, objectives, routes and exit placement are verified. Guard carries two shields with two-square movement; Scout trades a shield for three-square reach. Replay for fewer actions, better survival and three-star citations.
+## Chain and scoring
 
-## Touch flow
+Consecutive pickups score 100, 200, then 300 points; further consecutive pickups stay at 300. Reaching the third pickup earns one ward and one extra tide move. Taking a non-pickup action resets the chain. Unprotected damage breaks the chain before a new pickup is counted. A previously earned ward absorbs a strike, preserving a pickup chain; wards do not stack beyond one.
 
-Tap a legal straight-line destination. Wait or spend a shield when a telegraphed strike blocks the route. Select a loadout before deployment. Menu, interactive tutorial, play, pause, settings, retry, result and saved continuation remain independent flows.
+The lighthouse opens after the last pickup. A successful rescue adds 50 points per remaining effective move, shown on the result receipt. Three-star rescue: at least two hull remaining, best chain at least three, and at least one move to spare. Two stars require at least two hull remaining; other wins earn one.
 
-## Persistence
+## Escalation
 
-v4 profile; v2/v3 settings, medals and unlocks retained while incompatible active operations reset. Storage failures keep the current session playable. No accounts or cloud saves.
+18 authored finite watches replace the former 30 loose generated operations. Salt Quay introduces routes and sparse threats. Gale Reach sweeps a row with one gap. Storm Shelf threatens crossing rows and columns. Later charts use unique wall/lantern/exit geometry and up to six lanterns. Completing a watch unlocks the next; all unlocked watches can be replayed for citations.
 
-## Observed depth
+The opening watch has no damaging storm. Its intended four-action route is C1 → C3 → E3 → E5 → E6 (board rows counted from the bottom). It demonstrates a complete three-pickup chain before the lighthouse finish. Later charts demand detours, deliberate waits, or ward use.
 
-Legal tactical search completes all 30 operations with both loadouts. A generic nearest-lantern escort policy clears 14/30; objective-aware planning clears 30/30. Scout finds shorter solutions in 18/30 operations. Touch play completes operations 1, 2, 3, 15, 23 and 30, covering every objective and district; the final operation and next-operation buttons are checked.
+## First contact and controls
 
-These are automated policy comparisons and actual browser-input playthroughs, not a claim that a human study established entertainment value or session length. Full data: [policy matrix](evidence/depth-policy.json).
+Fresh launch opens directly onto the playable chart. An illuminated first lantern and looping ghost gesture indicate the first move. The gesture disappears on the first screen touch. Every tile reacts immediately on press. The held destination displays a dotted route, a ghost rook and a concise consequence preview. Pointer release commits once; cancellation does nothing.
+
+There are no instruction modals. The goal is represented by lantern pips leading to the lighthouse. Hull, remaining moves and the three-step chain occupy separate stable areas. Threats use both hatching and an exclamation marker. Empty reachable tiles use diamond marks.
+
+## Failure and return
+
+The tide or hull can end a watch. The result reports the remaining objective, including a one-move near miss when the open lighthouse is reachable. Retry immediately creates the same deterministic watch with no transition delay or menu. Pause, settings and the voyage chart preserve progress. The final lighthouse closes the campaign with a dedicated ending.
+
+## Verification
+
+Pure-model tests verify legal lines, storm/ward/chain ordering, scoring, terminal states, save validation and campaign solutions. Browser tests use actual touch input to complete the authored campaign, hold before releasing, cancel a drag, restore a chain after reload, lose near the lighthouse, and measure retry-to-next-frame latency. See TEST-REPORT.md for measured results and device limitations.

@@ -1,16 +1,16 @@
 # Bramble Atlas — asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+All game-specific text, woodland illustrations, card plants, guardian scenes, interface glyphs, SVG geometry, CSS textures and procedural Web Audio code were created for this project. The application icons are rasterizations of the original local SVG artwork. No stock art, downloaded fonts, external recording, remote media or runtime CDN is required.
 
-No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
+System fonts remain supplied by the player’s operating system. There is no third-party media attribution requirement for the game assets. No separate redistribution license has been assigned to the original project material.
 
 ## Runtime dependencies
 
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
+Versions and license identifiers below are read from the packages pinned by this game's lockfile.
 
 | Package | Version | License |
 | --- | --- | --- |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+Vite, TypeScript, Vitest, Playwright, Wrangler and related development tooling are declared in `package.json` and pinned in `package-lock.json`; their own package license files are authoritative.

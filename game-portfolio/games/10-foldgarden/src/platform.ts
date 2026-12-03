@@ -14,7 +14,7 @@ export function notice(message: string) {
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
     n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
+      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px 14px;background:#ebe2d0;color:#232621;font:13px system-ui,sans-serif;border:1px dashed rgba(35,38,33,0.35);border-radius:2px;box-shadow:0 3px 0 #d5cbb8;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;
@@ -88,6 +88,16 @@ export class Sound {
       osc.disconnect();
       gain.disconnect();
     };
+  }
+  chime(comboStep: number, volume = 0.08) {
+    const semitones = Math.max(0, Math.min(comboStep, 16));
+    const freq = 392 * Math.pow(2, semitones / 12);
+    this.tone(freq, 0.16, volume, false);
+  }
+  sealChord() {
+    this.tone(392, 0.28, 0.07, false);
+    setTimeout(() => this.tone(493.88, 0.34, 0.07, false), 90);
+    setTimeout(() => this.tone(587.33, 0.5, 0.08, false), 180);
   }
   start() {
     this.active = true;

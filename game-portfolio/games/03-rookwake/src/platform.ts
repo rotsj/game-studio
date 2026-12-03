@@ -1,7 +1,7 @@
 // This file is owned by this application; no portfolio runtime dependency.
 export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean };
 export const defaultAudio = (): AudioSettings => ({
-  music: true,
+  music: false,
   sfx: true,
   reducedMotion:
     typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -59,7 +59,9 @@ export class Sound {
   ) {}
   unlock() {
     try {
-      this.context ??= new AudioContext();
+      const LegacyContext = (window as Window & { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+      this.context ??= new (window.AudioContext ?? LegacyContext)();
       void this.context.resume().catch(() => {});
     } catch {
       /* Visual feedback remains available. */
@@ -89,6 +91,16 @@ export class Sound {
       gain.disconnect();
     };
   }
+  /** A brass bell rising one semitone for each lantern in the active chain. */
+  combo(step: number) {
+    const safeStep = Math.max(1, Math.min(8, Math.floor(step)));
+    const frequency = 440 * 2 ** ((safeStep - 1) / 12);
+    this.tone(frequency, 0.16, 0.075);
+    this.tone(frequency * 2, 0.075, 0.022);
+  }
+  tap() {
+    this.tone(174.61, 0.055, 0.035);
+  }
   start() {
     this.active = true;
     if (this.timer) return;
@@ -96,10 +108,13 @@ export class Sound {
       if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
     }, 900);
   }
-  stop() {
+  stopMusic() {
     this.active = false;
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+  }
+  stop() {
+    this.stopMusic();
     void this.context?.suspend().catch(() => {});
   }
   resume() {

@@ -11,6 +11,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4336',
     viewport: { width: 440, height: 956 },
     hasTouch: true,
+    isMobile: true,
     deviceScaleFactor: 2,
   },
   projects: [

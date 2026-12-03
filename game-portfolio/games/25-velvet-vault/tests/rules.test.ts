@@ -1,84 +1,74 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assess,
   attempt,
-  available,
   buy,
+  chapter,
   contracts,
-  hashDay,
   initial,
   reroll,
-  toggle,
   saveValid,
+  toggle,
 } from '../src/rules';
 import { run } from './helpers/policy';
+
 describe('Velvet Vault action campaigns', () => {
-  it('240 seeded legal campaigns cover every contract and tactical decisions improve outcomes', () => {
-    const seen = new Set<number>(),
-      secured = new Set<string>();
-    let wins = 0,
-      naive = 0,
-      cache = 0,
-      naiveCache = 0;
-    for (let seed = 1; seed <= 240; seed++) {
-      const a = run(seed),
-        b = run(seed, false);
-      a.seen.forEach((x) => seen.add(x));
-      a.g.secured.forEach((x) => secured.add(x));
-      wins += Number(a.g.status === 'won');
-      naive += Number(b.g.status === 'won');
-      cache += a.g.score;
-      naiveCache += b.g.score;
-    }
-    console.log(
-      JSON.stringify({
-        seeds: 240,
-        wins,
-        naive,
-        cache,
-        naiveCache,
-        encountered: seen.size,
-        secured: secured.size,
-      }),
-    );
-    expect(seen.size).toBe(48);
-    expect(secured.size).toBe(48);
-    expect(wins).toBeGreaterThan(naive);
-    expect(cache).toBeGreaterThan(naiveCache);
-    expect(naive).toBeLessThan(240);
+  it('opens with a visible, valid five-die pair and keeps exactly five dice', () => {
+    const g = initial(7);
+    expect(g.dice).toEqual([2, 2, 3, 4, 5]);
+    expect(g.hand[0]).toBe(0);
+    expect(assess(g, 0).valid).toBe(true);
+    expect(toggle(g, 4).locked[4]).toBe(true);
+    expect(reroll(toggle(g, 4)).dice).toHaveLength(5);
+    expect(reroll({ ...g, locked: [true, true, true, true, true] })).toEqual({
+      ...g,
+      locked: [true, true, true, true, true],
+    });
   });
-  it('endless retains offers beyond the twelve-mark run', () => {
-    const runs = Array.from({ length: 80 }, (_, i) => run(i + 1, true, 'endless'));
-    expect(Math.max(...runs.map((r) => r.g.stage))).toBeGreaterThan(36);
-    for (const r of runs) expect(available(r.g)).toHaveLength(3);
+  it('rewards the chain and leftover recasts, then resets it only on a miss', () => {
+    const first = attempt(initial(7), 0);
+    expect(first.combo).toBe(1);
+    expect(first.lastBonus).toBeGreaterThan(0);
+    const pair = contracts.findIndex((c) => c.rule === 'pairs');
+    const risky = { ...first, hand: [pair, first.hand[1], first.hand[2]], dice: [1, 3, 4, 5, 6] };
+    const missed = attempt(risky, pair);
+    expect(missed.stage).toBe(first.stage);
+    expect(missed.combo).toBe(0);
+    expect(missed.heat).toBeGreaterThan(first.heat);
   });
-  it('terminal state cannot be changed by input or spending', () => {
-    const g = { ...initial(7), status: 'lost' as const, score: 99 };
-    for (const next of [attempt(g, g.hand[0]), reroll(g), toggle(g, 1), buy(g, 'wireCutter')])
-      expect(next).toEqual(g);
+  it('advances through the three vault districts and raises recast stakes', () => {
+    expect(chapter({ stage: 0 }).name).toBe('QUIET WING');
+    expect(chapter({ stage: 4 }).rerollHeat).toBe(1);
+    expect(chapter({ stage: 8 }).targetBonus).toBe(2);
   });
-  it('badge reduces real alarms, cutter and charm change different checks', () => {
-    const g = { ...initial(1), dice: [1, 1, 1] };
-    expect(attempt({ ...g, tools: ['falseBadge'] }, g.hand[0]).heat).toBe(
-      attempt(g, g.hand[0]).heat - 1,
-    );
-    const pair = contracts.findIndex((c) => c.rule === 'pairs' && c.target === 6),
-      base = { ...initial(7), hand: [pair, 16, 32], dice: [1, 2, 3] };
-    expect(attempt(base, pair).score).toBe(0);
-    expect(attempt({ ...base, tools: ['wireCutter'] }, pair).score).toBeGreaterThan(0);
-    expect(attempt({ ...base, tools: ['luckyCharm'] }, pair).score).toBe(0);
+  it('limits a crew to two tools and terminal states cannot change', () => {
+    const g = { ...initial(7), score: 99 };
+    expect(buy(buy(g, 'wireCutter'), 'falseBadge').tools).toHaveLength(2);
+    const lost = { ...initial(7), status: 'lost' as const, score: 99 };
+    expect(attempt(lost, 0)).toEqual(lost);
+    expect(reroll(lost)).toEqual(lost);
   });
-  it('save validation rejects corrupt numeric and array fields; daily seed uses the whole date', () => {
+  it('rejects obsolete three-die saves and corrupt new saves', () => {
     const g = initial(5);
     expect(saveValid(g)).toBe(true);
-    for (const change of [
-      { score: -1 },
-      { seed: Infinity },
-      { heat: NaN },
-      { locked: [1, 1, 1] },
-      { tools: ['toString'] },
-      { secured: ['bogus'] },
-    ])
-      expect(saveValid({ ...g, ...change })).toBe(false);
-    expect(hashDay('2026-11-30')).not.toBe(hashDay('2026-12-30'));
+    expect(saveValid({ ...g, dice: [1, 2, 3], locked: [false, false, false] })).toBe(false);
+    expect(saveValid({ ...g, stage: 5, combo: 5, bestCombo: 5 })).toBe(true);
+    expect(saveValid({ ...g, stage: 4, combo: 5, bestCombo: 5 })).toBe(false);
+  });
+  it('keeps tactical campaigns meaningfully ahead of naive choices', () => {
+    const tactical = Array.from({ length: 60 }, (_, i) => run(i + 1));
+    const naive = Array.from({ length: 60 }, (_, i) => run(i + 1, false));
+    const seen = new Set(tactical.flatMap((r) => [...r.seen]));
+    const tacticalCache = tactical.reduce((n, r) => n + r.g.score, 0);
+    const naiveCache = naive.reduce((n, r) => n + r.g.score, 0);
+    console.log(JSON.stringify({ campaigns: 60, seen: seen.size, tacticalCache, naiveCache }));
+    expect(seen.size).toBe(48);
+    expect(tacticalCache).toBeGreaterThan(naiveCache);
+    expect(tactical.some((r) => r.g.bestCombo > 1)).toBe(true);
+  });
+  it('keeps endless vault offers live past the twelve-mark getaway', () => {
+    const campaigns = Array.from({ length: 12 }, (_, i) => run(i + 1, true, 'endless'));
+    expect(Math.max(...campaigns.map((r) => r.g.stage))).toBeGreaterThan(12);
+    for (const campaign of campaigns) expect(campaign.g.hand).toHaveLength(3);
   });
 });

@@ -82,6 +82,10 @@ export type Run = {
   mode?: 'campaign' | 'daily';
   talents: number[];
   discovered: string[];
+  combo?: number;
+  lastStrikeTurn?: number;
+  bestCombo?: number;
+  score?: number;
 };
 export const BIOMES: Biome[] = [
   'Mossvault',
@@ -505,7 +509,9 @@ function hurt(r: Run, n: number, src: string) {
 function kill(r: Run, e: Enemy) {
   r.enemies = r.enemies.filter((q) => q !== e);
   r.player.xp += 2 + r.floor / 5;
-  r.player.coins += 2;
+  const comboBonus = (r.combo ?? 1) >= 2 ? 1 : 0;
+  r.player.coins += 2 + comboBonus;
+  r.score = (r.score ?? 0) + 25 * Math.max(1, r.combo ?? 1);
   r.player.hp = Math.min(r.player.maxHp, r.player.hp + (r.player.classId === 'warden' ? 3 : 0));
   if (e.behavior === 'split' && e.phase === 0)
     for (const dx of [-1, 1]) {
@@ -530,12 +536,18 @@ function attack(r: Run, e: Enemy) {
   const gears = gearDefs(r.player),
     families = gears.map((g) => g.effect);
   gears.forEach((g) => applyItemSide(r, g, e));
+  const continuing = r.lastStrikeTurn !== undefined && r.turns - r.lastStrikeTurn <= 3;
+  r.combo = continuing ? (r.combo ?? 0) + 1 : 1;
+  r.lastStrikeTurn = r.turns;
+  r.bestCombo = Math.max(r.bestCombo ?? 0, r.combo);
   let d =
     r.player.weapon +
     Math.floor(r.player.level * 0.8) +
     gears.filter((g) => g.kind === 'blade').reduce((n, g) => n + Math.ceil(g.value * 0.5), 0) +
     (r.player.strikes % 3) +
-    (families.includes('keen') ? 2 : 0);
+    (families.includes('keen') ? 2 : 0) +
+    (r.combo >= 2 ? Math.min(4, r.combo - 1) : 0) +
+    (r.player.light <= 12 ? 2 : 0);
   if (families.includes('sunder')) d += 1;
   if (families.includes('spike')) effect(e, 'bleed', 3);
   if (families.includes('ember')) effect(e, 'burn', 3);
@@ -579,7 +591,8 @@ function attack(r: Run, e: Enemy) {
 
   e.hp -= d;
   r.player.strikes++;
-  say(r, `${e.name}: ${d} damage.`);
+  r.score = (r.score ?? 0) + d * Math.max(1, r.combo ?? 1);
+  say(r, `${e.name}: ${d} damage${(r.combo ?? 1) >= 2 ? ` (${r.combo}x combo)` : ''}.`);
   if (e.hp <= 0) {
     if (e.behavior === 'revive' && e.phase === 0) {
       e.phase = 1;
@@ -784,6 +797,7 @@ function resolve(r: Run) {
 }
 function after(r: Run) {
   r.turns++;
+  if (r.combo && r.lastStrikeTurn !== undefined && r.turns - r.lastStrikeTurn > 3) r.combo = 0;
   if (has(r.player, 'burn')) r.player.hp -= has(r.player, 'wet') ? 0 : 1;
   if (has(r.player, 'poison')) r.player.hp--;
   if (has(r.player, 'bleed')) r.player.hp--;
@@ -926,14 +940,21 @@ export function descend(r: Run): Run {
   r.player.level = 1 + Math.floor(r.floor / 3);
   r.player.hp = Math.min(r.player.maxHp, r.player.hp + 12);
   if (r.talents.includes(11)) effect(r.player, 'barrier', 3);
+  const supplyBonus = Math.floor(r.player.light / 10) + Math.floor(r.player.hunger / 15);
+  r.player.coins += supplyBonus;
   const next = makeFloor(r.seed, r.floor + 1, r.player);
   next.identified = r.identified;
   next.discovered = r.discovered;
   next.oath = r.oath;
   next.mode = r.mode;
   next.talents = r.talents;
+  next.combo = r.combo ?? 0;
+  next.lastStrikeTurn = r.lastStrikeTurn;
+  next.bestCombo = r.bestCombo ?? 0;
+  next.score = (r.score ?? 0) + r.floor * 50 + supplyBonus * 10;
   if (r.floor % 2 === 0) next.player.talentPoints++;
   next.turns = r.turns;
+  if (supplyBonus > 0) say(next, `Clean descent: +${supplyBonus} embers.`);
   reveal(next);
   return next;
 }

@@ -1,77 +1,81 @@
 import { test, expect, type Page } from '@playwright/test';
+
 async function begin(page: Page) {
-  await page.getByTestId('new-game').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    await page.screenshot({ path: 'evidence/onboarding.png', fullPage: true });
-    if (await tutorial.isDisabled()) {
-      const practice = page.locator('[data-action="lesson"]');
-      if (await practice.count()) await practice.click();
-      for (const bell of await page.locator('[data-try]').all()) await bell.click();
-    }
-    await tutorial.click();
-  }
+  await page.getByTestId('new-game').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
 }
-test('new game, onboarding, pause, resume, restart, and saved continuation', async ({
+
+test('starts directly on the trail, previews a held card, and commits only on release', async ({
   page,
-}, info) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  const failures: string[] = [];
-  page.on('response', (r) => {
-    if (r.status() >= 400) failures.push(r.url() + ': ' + r.status());
-  });
+}) => {
+  await page.setViewportSize({ width: 440, height: 956 });
   await page.goto('/');
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
   await begin(page);
-  await page.screenshot({ path: `evidence/${info.project.name}-game.png`, fullPage: true });
-  await page.getByTestId('pause').click();
+  await expect(page.getByTestId('ghost-gesture')).toBeVisible();
+  const card = page.locator('[data-card]').first();
+  const before = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run.hand,
+  );
+  const box = await card.boundingBox();
+  if (!box) throw Error('First living page is not visible');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(card).toHaveAttribute('data-previewing', 'true');
+  await expect(page.getByTestId('ghost-gesture')).toHaveCount(0);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run.hand),
+  ).toEqual(before);
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run.hand),
+    )
+    .not.toEqual(before);
+});
+
+test('a cancelled touch preview leaves the card and run unchanged', async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 956 });
+  await page.goto('/');
+  await begin(page);
+  const card = page.locator('[data-card]').first();
+  const before = await page.evaluate(() => localStorage.getItem('bramble-atlas-profile'));
+  const box = await card.boundingBox();
+  if (!box) throw Error('First living page is not visible');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(card).toHaveAttribute('data-previewing', 'true');
+  await card.dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse' });
+  await expect(card).not.toHaveAttribute('data-previewing', 'true');
+  await page.mouse.move(-10, -10);
+  await page.mouse.up();
+  expect(await page.evaluate(() => localStorage.getItem('bramble-atlas-profile'))).toBe(before);
+});
+
+test('pause, resume, settings, and saved continuation retain the active trail', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await begin(page);
+  const trail = await page.locator('.journey').getAttribute('aria-label');
+  await page.getByTestId('pause').tap();
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.screenshot({ path: `evidence/${info.project.name}-pause.png`, fullPage: true });
-  await page.getByTestId('resume').click();
-  await expect(page.getByTestId('game-board')).toBeVisible();
-  await page.getByTestId('pause').click();
-  await page.getByTestId('restart').click();
-  const tutorial = page.getByTestId('tutorial-start');
-  if (await tutorial.count()) {
-    if (await tutorial.isDisabled()) {
-      for (const item of await page.locator('[data-action=lesson],[data-try]').all())
-        await item.click();
-    }
-    await tutorial.click();
-  }
+  await page.getByTestId('settings').tap();
+  const reduced = page.getByTestId('reducedMotion');
+  await expect(reduced).toBeVisible();
+  const wasReduced = await reduced.isChecked();
+  await reduced.setChecked(!wasReduced);
+  await page.getByTestId('back').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
   await page.reload();
   await expect(page.getByTestId('continue')).toBeVisible();
-  await page.getByTestId('continue').click();
-  await expect(page.getByTestId('game-board')).toBeVisible();
+  await page.getByTestId('continue').tap();
+  await expect(page.locator('.journey')).toHaveAttribute('aria-label', trail!);
   expect(errors).toEqual([]);
-  expect(failures).toEqual([]);
 });
-test('independent audio settings survive reload and credits are reachable', async ({
-  page,
-}, info) => {
-  await page.goto('/');
-  await page.getByTestId('settings').click();
-  const music = page.getByTestId('music'),
-    sfx = page.getByTestId('sfx');
-  await expect(music).toBeVisible();
-  const originalMusic = await music.isChecked(),
-    originalSfx = await sfx.isChecked();
-  await music.setChecked(!originalMusic);
-  await sfx.setChecked(!originalSfx);
-  await page.screenshot({ path: `evidence/${info.project.name}-settings.png`, fullPage: true });
-  await page.reload();
-  await page.getByTestId('settings').click();
-  await expect(music).toBeChecked({ checked: !originalMusic });
-  await expect(sfx).toBeChecked({ checked: !originalSfx });
-  await page.getByTestId('back').click();
-  await page.getByTestId('credits').click();
-  await expect(page.getByTestId('back')).toBeVisible();
-});
-test('portrait viewports retain visible touch controls', async ({ page }) => {
+
+test('portrait viewports keep the cover and game controls inside the screen', async ({ page }) => {
   for (const size of [
     { width: 320, height: 640 },
     { width: 390, height: 844 },
@@ -84,57 +88,43 @@ test('portrait viewports retain visible touch controls', async ({ page }) => {
       true,
     );
     await begin(page);
+    await expect(page.getByTestId('pause')).toBeVisible();
+    const turn = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run.turn,
+    );
+    await page.locator('[data-action="end-turn"]').tap();
+    await expect
+      .poll(() =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run.turn),
+      )
+      .toBeGreaterThan(turn);
+    await page.screenshot({ path: `evidence/portrait-${size.width}.png`, fullPage: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
       true,
     );
-    const pause = await page.getByTestId('pause').boundingBox();
-    expect(pause?.x).toBeGreaterThanOrEqual(0);
-    expect(pause?.y).toBeGreaterThanOrEqual(0);
   }
 });
-test('production service worker precaches a complete offline launch', async ({ page, context }) => {
+
+test('production service worker precaches an offline launch', async ({ page, context }) => {
   await page.goto('/');
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-  });
+  await page.evaluate(async () => navigator.serviceWorker.ready);
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  const manifest = await page.evaluate(async () => {
-    const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')!;
-    return fetch(link.href).then((r) => r.json());
-  });
-  expect(manifest.display).toBe('standalone');
-  expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByTestId('new-game')).toBeVisible();
   await begin(page);
   await context.setOffline(false);
 });
-test('corrupt saves recover without uncaught exceptions', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
-  await begin(page);
-  const keys = await page.evaluate(() => Object.keys(localStorage));
-  expect(keys.length).toBeGreaterThan(0);
-  await page.evaluate((keys) => {
-    for (const key of keys) localStorage.setItem(key, '{bad json');
-  }, keys);
-  await page.reload();
-  await expect(page.getByTestId('new-game')).toBeVisible();
-  await begin(page);
-  expect(errors).toEqual([]);
-});
 
-test('storage denial is recoverable and resumed screens survive suspension', async ({ page }) => {
+test('corrupt storage and suspension recover without an uncaught exception', async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = function () {
       throw new DOMException('Quota exceeded', 'QuotaExceededError');
     };
   });
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await begin(page);
   await page.evaluate(() => {
@@ -142,46 +132,17 @@ test('storage denial is recoverable and resumed screens survive suspension', asy
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await expect(page.getByTestId('resume')).toBeVisible();
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.getByTestId('resume').click();
+  await page.getByTestId('resume').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('measures browser startup and presentation cadence', async ({ page }, info) => {
+
+test('corrupt saved JSON returns to a playable cover', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('bramble-atlas-profile', '{not json'));
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
+  await expect(page.getByTestId('new-game')).toBeVisible();
   await begin(page);
-  const measurements = await page.evaluate(async () => {
-    const timings: number[] = [];
-    let previous = performance.now();
-    await new Promise<void>((resolve) => {
-      const frame = (t: number) => {
-        timings.push(t - previous);
-        previous = t;
-        if (timings.length < 90) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
-    const sorted = timings.slice(1).sort((a, b) => a - b);
-    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-    return {
-      browser: navigator.userAgent,
-      viewport: [innerWidth, innerHeight],
-      domInteractiveMs: navigation.domInteractive,
-      rafMedianMs: sorted[Math.floor(sorted.length * 0.5)],
-      rafP95Ms: sorted[Math.floor(sorted.length * 0.95)],
-      samples: sorted.length,
-      note: 'Desktop browser emulation. RAF cadence, not physical-device GPU/frame time.',
-    };
-  });
-  await import('node:fs/promises').then((fs) =>
-    fs.writeFile(
-      `evidence/${info.project.name}-performance.json`,
-      JSON.stringify(measurements, null, 2),
-    ),
-  );
-  expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
+  expect(errors).toEqual([]);
 });

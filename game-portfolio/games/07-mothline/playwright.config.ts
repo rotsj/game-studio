@@ -9,8 +9,10 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'evidence/browser-results.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:4316',
+    actionTimeout: 8000,
     viewport: { width: 440, height: 956 },
     hasTouch: true,
+    isMobile: true,
     deviceScaleFactor: 2,
     trace: process.env.CI ? 'off' : 'retain-on-failure',
     screenshot: 'only-on-failure',

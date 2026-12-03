@@ -2,12 +2,6 @@
 name: 28 - Saffron Shift
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/28-saffron-shift/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/28-saffron-shift/**']
   workflow_dispatch:
 
 permissions:

@@ -1,15 +1,17 @@
 # The Ninth Seal — asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+All game-specific material is original to this project: the authored dossier text, 72 evidence records, relationship and contradiction writing, interface graphics, `src/art.ts` SVG archive/evidence/seal/ghost-hand artwork, icon SVG, icon rasterizations, and procedural sound code. The PNG application icons are rasterizations of the local original `public/icon.svg`.
+
+No stock art, reference screenshots, external recordings, downloaded fonts, remote media, or runtime font delivery is used. Garamond/Baskerville/Georgia and `ui-monospace` resolve through device-installed fonts. The game has no analytics, accounts, or runtime content service.
 
 No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
 
-## Runtime dependencies
+## Runtime dependency
 
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
+The dependency version and license below were read from the package matching this game's lockfile.
 
 | Package | Version | License |
 | --- | --- | --- |
 | vue | 3.5.46 | MIT |
 
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+Vite, TypeScript, Vitest, Playwright, Wrangler, and associated plugins are development tools declared in `package.json` and pinned in `package-lock.json`; their own package license files remain authoritative.

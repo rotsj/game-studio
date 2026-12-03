@@ -3,6 +3,7 @@ import { PLANETS, TOOLS, type ToolId } from './content';
 import {
   aim,
   buyTool,
+  comboMultiplier,
   createGame,
   launch,
   nextSector,
@@ -14,6 +15,7 @@ import {
   validGame,
   type GameState,
 } from './game';
+import { drawCavern, titleArt } from './art';
 import { defaultAudio, readStored, registerPWA, Sound, writeStored } from './platform';
 
 type Save = {
@@ -22,292 +24,259 @@ type Save = {
   screen: string;
   settings: ReturnType<typeof defaultAudio>;
   seen?: boolean;
+  aim?: { angle: number; power: number };
 };
-const key = 'corebound-save-v1',
-  app = document.querySelector<HTMLDivElement>('#app')!;
-let settings = defaultAudio(),
-  sound = new Sound(settings),
-  game: GameState | undefined,
-  screen = 'menu',
+const key = 'corebound-save-v1';
+const app = document.querySelector<HTMLDivElement>('#app')!;
+let settings = defaultAudio();
+const sound = new Sound(settings, [65.41, 98, 130.81, 146.83], 'sine');
+let game: GameState | undefined;
+let screen = 'menu',
+  backScreen = 'menu',
   raf = 0,
-  drag: { x: number; y: number } | undefined;
+  lastFrame = 0,
+  accumulator = 0;
 let seen = false,
-  practiced = false;
-const store = () => game && writeStored(key, { version: 1, game, screen, settings, seen });
+  hasSave = false,
+  overdrive = false,
+  pointer: number | undefined;
+let drag: { x: number; y: number } | undefined;
+let keyboardTarget = { x: 135, y: 500 };
+let lastAim = { angle: -Math.PI / 2, power: 13 };
+let lastCombo = 0,
+  lastSoundAt = 0,
+  outcomeAt = 0;
+const store = () => {
+  if (game) {
+    hasSave = true;
+    writeStored(key, { version: 1, game, screen, settings, seen, aim: lastAim });
+  }
+};
 const saved = () =>
   readStored<Save>(
     key,
     () => ({ version: 1, game: createGame(), screen: 'menu', settings, seen: false }),
-    (v): v is Save =>
-      !!v &&
-      typeof v === 'object' &&
-      (v as Save).version === 1 &&
-      validGame((v as Save).game) &&
-      !!(v as Save).settings &&
-      ['music', 'sfx', 'reducedMotion'].every(
-        (k) => typeof (v as Save).settings[k as keyof typeof settings] === 'boolean',
-      ),
+    (v): v is Save => {
+      if (!v || typeof v !== 'object') return false;
+      const s = v as Save;
+      const valid =
+        s.version === 1 &&
+        validGame(s.game) &&
+        !!s.settings &&
+        ['music', 'sfx', 'reducedMotion'].every(
+          (k) => typeof s.settings[k as keyof typeof settings] === 'boolean',
+        );
+      if (valid) hasSave = true;
+      return valid;
+    },
   );
-(window as unknown as { __coreboundState?: () => GameState | undefined }).__coreboundState = () =>
+(window as unknown as { __coreboundState: () => GameState | undefined }).__coreboundState = () =>
   game;
+const icon = (name: string) => {
+  const paths: Record<string, string> = {
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    settings: '<path d="M4 7h16M4 17h16"/><path d="M9 3v8M16 13v8"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    ore: '<path d="m12 3 8 9-8 9-8-9zM4 12h16M12 3v18"/>',
+    charge: '<path d="m13 2-8 12h6l-1 8 9-13h-7z"/>',
+    home: '<path d="m3 11 9-8 9 8M6 9v12h12V9"/>',
+  };
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">${paths[name] ?? paths.ore}</svg>`;
+};
 function button(id: string, label: string, action: string, extra = '') {
   return `<button data-testid="${id}" data-action="${action}" ${extra}>${label}</button>`;
 }
+function panel(title: string, text: string, content: string, className = '') {
+  return `<main class="panel ${className}"><div class="panel-mast"><span class="mini-brand">COREBOUND</span><span class="kicker">DEEP SPACE EXCAVATION</span></div><h1>${title}</h1>${text ? `<p class="panel-intro">${text}</p>` : ''}<div class="actions">${content}</div></main>`;
+}
 function render() {
   cancelAnimationFrame(raf);
+  pointer = undefined;
   drag = undefined;
+  lastFrame = 0;
+  accumulator = 0;
+  document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
   if (screen !== 'game') sound.stop();
-  if (screen === 'tutorial') {
-    app.innerHTML = panel(
-      'FIND THE ANGLE',
-      'Drag from the round launch cradle toward the rocks, then release. Walls ricochet; removing a support drops its shelf. Pink cores finish a sector, but rushing straight at armor can waste every volley.',
-      `<svg class=practice viewBox="0 0 300 200"><path d="M20 15V190H280V15" fill="none" stroke="#a476e8" stroke-width="8"/><rect x="185" y="28" width="65" height="35" rx="10" fill="#f4b64b"/><path d="${practiced ? 'M150 175L25 100 200 45' : 'M150 175L150 90'}" fill="none" stroke="#ff54a6" stroke-width="4" stroke-dasharray="6 6"/><circle cx="150" cy="175" r="13" fill="#fff"/></svg>${button('practice', 'TRY A BANK SHOT', 'practice', 'data-try="angle"')}${button('tutorial-start', 'ENTER THE SHAFT', 'tutorial', practiced ? '' : 'disabled')}`,
-    );
-    return;
-  }
-  const has = !!game;
   if (screen === 'game' && game) {
-    app.innerHTML = `<main class="game"><header><span class="brand">COREBOUND</span><span>◈ ${game.crystals} · VOLLEY ${game.volley}/${game.volleyMax}</span>${button('pause', 'Ⅱ', 'pause')}</header><canvas data-testid="game-board" aria-label="Excavation shaft: drag from the launch cradle and release to fire" width="${420 * Math.min(3, window.devicePixelRatio || 1)}" height="${700 * Math.min(3, window.devicePixelRatio || 1)}"></canvas><footer><b>${game.spec.title}</b><span>${game.tool.toUpperCase()} · ${game.status === 'aim' ? 'DRAG FROM CRADLE' : game.status.toUpperCase()}</span>${game.tool === 'tether' && game.status === 'flight' ? button('recall', 'RECALL', 'recall') : ''}</footer></main>`;
-    draw();
+    overdrive = overdrive && game.volley >= 2;
+    app.innerHTML = `<main class="game"><header class="telemetry"><span class="world-stat">WORLD <b>${String(game.sector + 1).padStart(2, '0')}</b></span><span class="ore-stat">${icon('ore')}<b data-stat="ore">${game.crystals}</b><small>ORE</small></span><span class="shots-stat"><b data-stat="shots">${game.volley}</b><small>SHOTS</small></span>${button('pause', icon('pause'), 'pause', 'class="icon-button" aria-label="Pause"')}</header><div class="cavern"><canvas data-testid="game-board" tabindex="0" aria-label="Excavation cavern. Drag from the glowing launcher toward a rock, or pull back below the launcher, and release. Arrow keys aim; Space fires." width="840" height="1400"></canvas><div class="cavern-caption"><span>${PLANETS[Math.floor(game.sector / 8) % 8].name}</span><small>${game.stageModifier === 'fracture' ? 'RICH FRACTURES · +25%' : game.stageModifier === 'pressure' ? 'PRESSURE · HOT CORE +2' : 'LOOSE SEAMS'}</small></div><div class="depth-mark">${String((game.sector + 1) * 120).padStart(4, '0')} M</div><div class="combo-readout" data-testid="combo" aria-live="polite" hidden></div></div><footer class="trajectory"><div class="trajectory-readout"><span>ANGLE <b data-stat="angle">${initialAngle()}°</b></span><span class="rig-label">${game.tool.toUpperCase()}</span><span>POWER <b data-stat="power">100%</b></span></div><div class="power-track" aria-hidden="true"><i></i></div>${button('overdrive', `${icon('charge')}<span><b>OVERDRIVE</b><small>2 shots · +2 impact · ×2 ore</small></span><span class="switch" aria-hidden="true"></span>`, 'overdrive', `class="overdrive" aria-pressed="${overdrive}" ${game.volley < 2 ? 'disabled' : ''}`)}${game.tool === 'tether' ? button('recall', 'RECALL VOLLEY', 'recall', `class="recall" ${game.status !== 'flight' ? 'disabled' : ''}`) : ''}</footer></main>`;
+    outcomeAt = 0;
+    lastCombo = game.combo ?? 0;
+    draw(performance.now());
     return;
   }
   if (screen === 'pause') {
-    sound.stop();
     app.innerHTML = panel(
-      'PAUSED',
-      'Physics sleeps while the shaft is sealed.',
-      `${button('resume', 'RESUME', 'resume')}${button('restart', 'RESTART SECTOR', 'restart')}${button('home', 'QUIT TO MENU', 'home')}`,
+      'Shaft<br>sealed.',
+      'Your next angle can wait.',
+      `${button('resume', 'Resume descent', 'resume', 'class="primary"')}${button('restart', 'Restart world', 'restart')}${button('settings', 'Sound & motion', 'settings')}${button('home', 'Return to surface', 'home')}`,
+      'pause-panel',
     );
     return;
   }
-  if (screen === 'win' && game) {
-    sound.stop();
+  if ((screen === 'win' || screen === 'loss') && game) {
+    const won = screen === 'win';
+    const core = game.blocks.find((b) => b.core);
+    const left = Math.max(0, core?.hp ?? 0);
+    const remaining = Math.ceil(left / (3 + game.upgrades[game.tool]));
+    const nearMiss =
+      remaining === 1
+        ? 'One clean hit from the core.'
+        : `${left} core integrity left. Another angle awaits.`;
     app.innerHTML = panel(
-      'CORE OPEN',
-      `Sector ${game.sector + 1} complete. You recovered <b>${game.crystals} crystals</b>; your rig bank now holds <b>${game.bank}</b>.`,
-      `${button('next-sector', game.mode !== 'campaign' || game.sector < 63 ? 'NEXT SECTOR' : 'CAMPAIGN COMPLETE', 'next')}${button('rig-bay', 'RIG BAY', 'shop')}${button('map', 'PLANET MAP', 'map')}${button('home', 'RETURN TO MENU', 'home')}`,
+      won ? 'Core<br>opened.' : 'Pressure<br>closed.',
+      won ? `World ${String(game.sector + 1).padStart(2, '0')} excavated.` : nearMiss,
+      `<div class="result-emblem ${won ? 'victory' : ''}">${icon(won ? 'ore' : 'charge')}<span>${won ? 'EXTRACTION COMPLETE' : 'PRESSURE CLOSED'}</span></div><div class="result-stats"><div><b>${game.crystals}</b><span>ORE ${won ? 'BANKED' : 'RECOVERED'}</span></div><div><b>×${comboMultiplier(game.bestCombo)}</b><span>BEST CHAIN</span></div><div><b data-testid="stage-bonus">${won ? `+${game.stageBonus ?? 0}` : left}</b><span>${won ? 'SPARE SHOT BONUS' : 'CORE INTEGRITY'}</span></div></div>${won ? `<div class="world-progress" aria-label="${Math.min(64, game.sector + 1)} of 64 worlds complete"><i style="width:${((game.sector + 1) / 64) * 100}%"></i></div><p class="next-label">${game.sector < 63 ? `NEXT / ${PLANETS[Math.floor((game.sector + 1) / 8) % 8].name}` : 'ALL 64 CORES OPEN'}</p>${button('next-sector', game.mode !== 'campaign' || game.sector < 63 ? 'Descend deeper' : 'Campaign complete', 'next', 'class="primary"')}` : `${button('retry', 'Try that angle again', 'retry', 'class="primary"')}<p class="loss-note">${game.crystals} unbanked ore left in the shaft.</p>`}<div class="paired">${button('rig-bay', 'Rig bay', 'shop')}${button('map', 'World atlas', 'map')}</div>${button('home', 'Return to surface', 'home', 'class="quiet"')}`,
+      won ? 'result win' : 'result loss',
     );
-    return;
-  }
-  if (screen === 'loss' && game) {
-    sound.stop();
-    app.innerHTML = panel(
-      'PRESSURE CLOSED',
-      'The core held. Change the ricochet route or prepare your rig; no crystals were banked.',
-      `${button('retry', 'TRY THIS SECTOR AGAIN', 'retry')}${button('rig-bay', 'RIG BAY', 'shop')}${button('map', 'PLANET MAP', 'map')}${button('home', 'RETURN TO MENU', 'home')}`,
-    );
+    if (won && !settings.reducedMotion && game.stageBonus > 0) {
+      const bonus = game.stageBonus,
+        started = performance.now();
+      const tally = (now: number) => {
+        const node = app.querySelector('[data-testid=stage-bonus]');
+        if (!node || screen !== 'win') return;
+        node.textContent = `+${Math.round(bonus * Math.min(1, (now - started) / 500))}`;
+        if (now - started < 500) raf = requestAnimationFrame(tally);
+      };
+      raf = requestAnimationFrame(tally);
+    }
     return;
   }
   if (screen === 'settings') {
     app.innerHTML = panel(
-      'SIGNAL CABINET',
-      'Audio and motion are independent controls.',
-      `<label>Music <input data-testid="music" type="checkbox" ${settings.music ? 'checked' : ''}></label><label>Impact sound <input data-testid="sfx" type="checkbox" ${settings.sfx ? 'checked' : ''}></label><label>Reduced motion <input data-testid="motion" type="checkbox" ${settings.reducedMotion ? 'checked' : ''}></label>${button('back', 'BACK', 'back')}`,
+      'Sound<br>& motion.',
+      '',
+      `<label>Ambient score<input data-testid="music" type="checkbox" ${settings.music ? 'checked' : ''}></label><label>Impact sound<input data-testid="sfx" type="checkbox" ${settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-testid="motion" type="checkbox" ${settings.reducedMotion ? 'checked' : ''}></label>${button('back', 'Back', 'back', 'class="primary"')}`,
     );
     return;
   }
   if (screen === 'credits') {
     app.innerHTML = panel(
-      'CREDITS',
-      'Corebound · original excavation game<br>Physics: Matter.js · Art direction: charcoal strata / amber mineral / magenta crystal.',
-      button('back', 'BACK', 'back'),
+      'Below<br>the surface.',
+      'Corebound is an original ricochet excavation game. Physics by Matter.js. Obsidian, quartz, molten rock, and drill-laser cyan. Artwork and sound are generated locally.',
+      button('back', 'Back', 'back', 'class="primary"'),
     );
     return;
   }
   if (screen === 'shop' && game) {
-    const rows = TOOLS.map((t) => {
-      const owned = game!.owned.includes(t.id),
-        available = game!.unlocked >= t.unlock,
-        cost = 8 + 7 * game!.upgrades[t.id];
-      const primary = owned
-        ? button(
-            `equip-${t.id}`,
-            game!.tool === t.id ? 'EQUIPPED' : 'EQUIP',
-            'tool',
-            `data-tool="${t.id}"`,
-          )
-        : button(
-            `buy-${t.id}`,
-            available ? `BUY ${t.cost} ◈` : `UNLOCKS AT ${t.unlock + 1}`,
-            'buy',
-            `data-tool="${t.id}" ${available ? '' : 'disabled'}`,
-          );
-      const up =
-        owned && game!.upgrades[t.id] < 3
-          ? button(
-              `upgrade-${t.id}`,
-              `UPGRADE ${cost} ◈`,
-              'upgrade',
-              `data-tool="${t.id}" ${game!.bank >= cost ? '' : 'disabled'}`,
-            )
-          : '';
-      return `<article class="tool"><b>${t.name} · ${game!.upgrades[t.id]}/3</b><small>${t.description}</small>${primary}${up}</article>`;
-    }).join('');
     app.innerHTML = panel(
-      'RIG BAY',
-      `Banked crystals: <b data-testid="bank">${game!.bank}</b><br>Select one active tool. Purchases and ranks persist across sectors and modes.`,
-      rows + button('back', 'BACK', 'back'),
+      'The<br>rig bay.',
+      `<span data-testid="bank">${game.bank}</span> banked ore · One active module.`,
+      TOOLS.map((t) => {
+        const owned = game!.owned.includes(t.id),
+          available = game!.unlocked >= t.unlock;
+        const cost = 8 + 7 * game!.upgrades[t.id];
+        return `<article class="tool"><b>${t.name}<span>${game!.upgrades[t.id]}/3</span></b><small>${t.description}</small>${owned ? button(`equip-${t.id}`, game!.tool === t.id ? 'Equipped' : 'Equip', 'tool', `data-tool="${t.id}" aria-pressed="${game!.tool === t.id}"`) : button(`buy-${t.id}`, available ? `${t.cost} ore` : `World ${t.unlock + 1}`, 'buy', `data-tool="${t.id}" ${available && game!.bank >= t.cost ? '' : 'disabled'}`)}${owned && game!.upgrades[t.id] < 3 ? button(`upgrade-${t.id}`, `Upgrade · ${cost}`, 'upgrade', `data-tool="${t.id}" ${game!.bank >= cost ? '' : 'disabled'}`) : ''}</article>`;
+      }).join('') + button('back', 'Back', 'back', 'class="primary"'),
     );
     return;
   }
   if (screen === 'map' && game) {
     app.innerHTML = panel(
-      'PLANETARY STRATA',
-      `${game.bestShots.filter(Boolean).length}/64 cores opened. Choose an unlocked sector; your best volley count stays in the atlas.`,
+      'World<br>atlas.',
+      `${game.bestShots.filter(Boolean).length} / 64 cores opened.`,
       PLANETS.map(
         (p, i) =>
-          `<section><h2>${p.name}</h2><p>${p.rule}</p>${Array.from({ length: 8 }, (_, n) => button(`sector-${i * 8 + n}`, `${n + 1}`, `sector`, i * 8 + n > game!.unlocked ? 'disabled' : '')).join('')}</section>`,
-      ).join('') + button('back', 'BACK', 'back'),
+          `<section class="planet"><h2>${p.name}</h2><p>${p.rule}</p>${Array.from({ length: 8 }, (_, n) => button(`sector-${i * 8 + n}`, `${String(i * 8 + n + 1).padStart(2, '0')}${game!.bestShots[i * 8 + n] ? '<i>◆</i>' : ''}`, 'sector', i * 8 + n > game!.unlocked ? 'disabled' : '')).join('')}</section>`,
+      ).join('') + button('back', 'Back', 'back', 'class="primary"'),
     );
     return;
   }
-  const continueButton = has ? button('continue', 'CONTINUE DESCENT', 'continue') : '';
-  app.innerHTML = `<main class="menu"><svg class="orb" viewBox="0 0 320 190" aria-hidden="true"><ellipse cx="160" cy="95" rx="140" ry="38" fill="none" stroke="#a476e8" stroke-width="9" transform="rotate(-22 160 95)"/><circle cx="160" cy="95" r="70" fill="#f4b64b"/><path d="M109 49L200 145M92 91L175 162M144 28L224 111" stroke="#df873b" stroke-width="16"/><circle cx="166" cy="86" r="24" fill="#ff54a6"/><circle cx="260" cy="56" r="15" fill="#f9f1e8"/><path d="M254 52V57M265 52V57" stroke="#291a35" stroke-width="3"/></svg><p class="kicker">DEEP SPACE EXCAVATION</p><h1>CORE<br>BOUND</h1><p>Drag from the launch point to aim bouncing balls at the rock. Break a path to the buried core before you run out of shots.</p>${button('new-game', 'Start digging', 'new')}${continueButton}${button('daily', 'DAILY SHAFT', 'daily')}${button('endless', 'ENDLESS SHAFT', 'endless')}${button('map', 'PLANET MAP', 'map')}${button('settings', 'SETTINGS', 'settings')}${button('credits', 'CREDITS', 'credits')}</main>`;
+  app.innerHTML = `<main class="menu"><header class="menu-mast"><span class="brand-mark">${icon('ore')}</span><span>DEEP SPACE<br>EXCAVATION</span>${button('settings', icon('settings'), 'settings', 'class="icon-button" aria-label="Settings"')}</header><div class="title-copy"><p class="kicker">64 WORLDS. ONE WAY DOWN.</p><h1>CORE<br><span>BOUND</span><i>.</i></h1><p class="tagline">Every shot cuts deeper.</p></div><div class="title-art">${titleArt()}<div class="art-coordinate"><span>01 / CINDER SHELF</span><span>DEPTH 0120 M</span></div></div><div class="menu-actions">${hasSave ? button('continue', `Continue descent ${icon('arrow')}`, 'continue', 'class="primary"') : button('new-game', `Start digging ${icon('arrow')}`, 'new', 'class="primary"')}${hasSave ? button('new-game', 'New descent', 'new', 'class="quiet new-descent"') : ''}<div class="paired">${button('daily', 'Daily shaft', 'daily')}${button('endless', 'Endless shaft', 'endless')}</div><nav>${button('map', 'World atlas', 'map', 'class="quiet"')}${button('credits', 'Credits', 'credits', 'class="quiet"')}</nav></div></main>`;
 }
-function panel(title: string, text: string, buttons: string) {
-  return `<main class="panel"><p class="kicker">COREBOUND</p><h1>${title}</h1><p>${text}</p><div class="actions">${buttons}</div></main>`;
+function initialTarget() {
+  const b = game?.blocks.find((b) => b.core && b.alive);
+  return b ? { x: b.x, y: b.y } : { x: 135, y: 500 };
 }
-function draw() {
+function initialAngle() {
+  const t = initialTarget();
+  return Math.round((Math.atan2(648 - t.y, t.x - 210) * 180) / Math.PI);
+}
+function textStat(name: string, value: string | number) {
+  const e = app.querySelector(`[data-stat="${name}"]`);
+  if (e && e.textContent !== String(value)) e.textContent = String(value);
+}
+function draw(now: number) {
   if (!game || screen !== 'game') return;
-  const c = document.querySelector('canvas')!,
-    x = c.getContext('2d')!;
+  const c = app.querySelector('canvas')!;
+  const x = c.getContext('2d')!;
   const dpr = Math.min(3, window.devicePixelRatio || 1);
-  x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const planet = PLANETS[Math.floor(game.sector / 8) % 8];
-  x.fillStyle = '#171521';
-  x.fillRect(0, 0, 420, 700);
-  x.fillStyle = planet.color + '16';
-  for (let y = 12; y < 620; y += 65) {
-    x.beginPath();
-    x.moveTo(0, y);
-    x.bezierCurveTo(130, y + 38, 260, y - 30, 420, y + 10);
-    x.lineTo(420, y + 30);
-    x.bezierCurveTo(260, y - 10, 130, y + 58, 0, y + 20);
-    x.closePath();
-    x.fill();
-  }
-  x.fillStyle = '#282135';
-  x.fillRect(0, 0, 10, 700);
-  x.fillRect(410, 0, 10, 700);
-  for (const b of game.blocks.filter((b) => b.alive)) {
-    const colors: Record<string, string> = {
-      ore: planet.color,
-      armor: '#b6a6c8',
-      anchor: '#8e6bb2',
-      glass: '#ecddff',
-      volatile: '#ff7d3f',
-      gravity: '#8361c2',
-      splitter: '#d4ef79',
-    };
-    x.fillStyle = '#09071188';
-    x.beginPath();
-    x.roundRect(b.x - 18, b.y - 14, 36, 35, 8);
-    x.fill();
-    x.fillStyle = b.core ? '#ff54a6' : colors[b.kind];
-    x.beginPath();
-    x.roundRect(b.x - 18, b.y - 18, 36, 34, b.kind === 'anchor' ? 2 : 8);
-    x.fill();
-    x.strokeStyle = '#ffffff55';
-    x.lineWidth = 1;
-    x.beginPath();
-    x.moveTo(b.x - 10, b.y - 14);
-    x.lineTo(b.x + 10, b.y - 14);
-    x.stroke();
-    x.fillStyle = '#211529';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.font = 'bold 16px ui-rounded,system-ui';
-    x.fillText(b.core ? '◆' : String(Math.ceil(b.hp)), b.x, b.y);
-    if (b.kind === 'armor') {
-      x.strokeStyle = '#51415f';
-      x.lineWidth = 2;
-      x.strokeRect(b.x - 14, b.y - 14, 28, 26);
-    }
-    if (b.kind === 'anchor') {
-      x.fillStyle = '#e9d8ff';
-      for (const dx of [-13, 13]) {
-        x.beginPath();
-        x.arc(b.x + dx, b.y - 12, 2, 0, 7);
-        x.fill();
-      }
-    }
-    if (b.kind === 'glass') {
-      x.strokeStyle = '#a88cb7';
-      x.beginPath();
-      x.moveTo(b.x - 15, b.y + 12);
-      x.lineTo(b.x - 3, b.y - 12);
-      x.stroke();
-    }
-    if (b.kind === 'gravity') {
-      x.strokeStyle = '#d8b7ff88';
-      x.lineWidth = 1;
-      x.beginPath();
-      x.arc(b.x, b.y, 24, 0, 7);
-      x.stroke();
-    }
-  }
-  for (const b of game.balls.filter((b) => b.alive)) {
-    x.fillStyle = '#fff6e7';
-    x.beginPath();
-    x.arc(b.x, b.y, b.radius, 0, 7);
-    x.fill();
-    x.fillStyle = '#2a1835';
-    for (const dx of [-2, 2]) {
-      x.beginPath();
-      x.arc(b.x + dx, b.y - 1, 1, 0, 7);
-      x.fill();
-    }
-  }
-  x.fillStyle = '#3b2a4a';
-  x.beginPath();
-  x.ellipse(210, 657, 28, 9, 0, 0, 7);
-  x.fill();
-  x.fillStyle = '#f8eee5';
-  x.beginPath();
-  x.arc(210, 648, 12, 0, 7);
-  x.fill();
-  x.fillStyle = '#2b1b32';
-  x.fillRect(204, 644, 3, 4);
-  x.fillRect(213, 644, 3, 4);
-  x.textAlign = 'center';
-  x.fillStyle = '#c8b6d4';
-  x.font = '11px ui-monospace,monospace';
-  x.fillText(
-    game.status === 'aim' ? 'DRAG FROM HERE · RELEASE TO FIRE' : 'FOLLOW THE BOUNCE',
-    210,
-    684,
-  );
-  if (drag && game.status === 'aim') {
-    const a = aim(game, drag.x, drag.y);
-    x.strokeStyle = '#f8d56f';
-    x.lineWidth = 2;
-    x.setLineDash([5, 7]);
-    x.beginPath();
-    x.moveTo(210, 648);
-    x.lineTo(a.preview.x, a.preview.y);
-    x.stroke();
-    x.setLineDash([]);
+  if (c.width !== 420 * dpr) {
+    c.width = 420 * dpr;
+    c.height = 700 * dpr;
   }
   if (game.status === 'flight') {
-    step(game, 1);
+    accumulator += Math.min(50, lastFrame ? now - lastFrame : 16.67);
+    while (accumulator >= 1000 / 60 && game.status === 'flight') {
+      step(game, 1);
+      accumulator -= 1000 / 60;
+    }
     if (game.ticks % 30 === 0 || game.status !== 'flight') store();
-    raf = requestAnimationFrame(draw);
+  }
+  if (game.combo > lastCombo && now - lastSoundAt > 65) {
+    sound.tone(261.63 * 2 ** (Math.min(24, lastCombo++) / 12), 0.1, 0.035);
+    lastSoundAt = now;
+  }
+  lastFrame = now;
+  const target = drag ?? (!seen ? initialTarget() : undefined);
+  const a =
+    game.status === 'aim'
+      ? aim(game, (target ?? keyboardTarget).x, (target ?? keyboardTarget).y)
+      : lastAim;
+  if (game.status === 'aim') lastAim = a;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCavern(x, game, {
+    time: now,
+    reducedMotion: settings.reducedMotion,
+    onboarding: !seen,
+    target,
+    pressed: !!drag,
+    power: a.power || 13,
+    angle: a.angle,
+  });
+  textStat('ore', game.crystals);
+  textStat('shots', game.volley);
+  textStat('angle', `${Math.round((-a.angle * 180) / Math.PI)}°`);
+  textStat('power', `${Math.round((a.power / 13) * 100)}%`);
+  const power = app.querySelector<HTMLElement>('.power-track i');
+  if (power) power.style.width = `${(a.power / 13) * 100}%`;
+  const toggle = app.querySelector<HTMLButtonElement>('[data-testid="overdrive"]');
+  if (toggle) {
+    toggle.disabled = game.volley < 2 || game.status !== 'aim';
+    if (game.volley < 2 && game.status === 'aim') {
+      overdrive = false;
+      toggle.setAttribute('aria-pressed', 'false');
+    }
+  }
+  const combo = app.querySelector<HTMLElement>('.combo-readout');
+  if (combo) {
+    combo.hidden = game.combo < 2;
+    if (!combo.hidden)
+      combo.innerHTML = `<b>×${comboMultiplier(game.combo)}</b><span>${game.combo} ROCK CHAIN<small>+${game.lastGain} ORE${game.overdrive ? ' · OVERDRIVE' : ''}</small></span>`;
   }
   if (game.status === 'won' || game.status === 'lost') {
-    sound.tone(game.status === 'won' ? 660 : 120);
-    screen = game.status === 'won' ? 'win' : 'loss';
-    render();
+    if (!outcomeAt) {
+      outcomeAt = now;
+      store();
+      sound.tone(game.status === 'won' ? 523.25 : 98, 0.3);
+    }
+    if (now - outcomeAt >= (settings.reducedMotion ? 0 : 650)) {
+      screen = game.status === 'won' ? 'win' : 'loss';
+      store();
+      render();
+      return;
+    }
   }
+  raf = requestAnimationFrame(draw);
 }
 function inheritProgress(fresh: GameState) {
-  const prior = game;
-  if (prior) {
-    fresh.unlocked = prior.unlocked;
-    fresh.bestShots = [...prior.bestShots];
-    fresh.bank = prior.bank;
-    fresh.owned = [...prior.owned];
-    fresh.upgrades = { ...prior.upgrades };
-    fresh.tool = prior.owned.includes(prior.tool) ? prior.tool : 'drill';
+  if (game) {
+    fresh.unlocked = game.unlocked;
+    fresh.bestShots = [...game.bestShots];
+    fresh.bank = game.bank;
+    fresh.owned = [...game.owned];
+    fresh.upgrades = { ...game.upgrades };
+    fresh.tool = game.owned.includes(game.tool) ? game.tool : 'drill';
   }
   return fresh;
 }
@@ -319,9 +288,11 @@ function start(mode: 'campaign' | 'daily' | 'endless' = 'campaign', sector = 0) 
       sector,
     ),
   );
-  screen = seen ? 'game' : 'tutorial';
-  sound.unlock();
-  sound.start();
+  overdrive = false;
+  screen = 'game';
+  lastCombo = 0;
+  keyboardTarget = initialTarget();
+  sound.resume();
   store();
   render();
 }
@@ -329,28 +300,24 @@ app.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
   if (!el) return;
   const a = el.dataset.action;
-  if (a === 'practice') {
-    practiced = true;
-    render();
-  } else if (a === 'tutorial') {
-    seen = true;
-    screen = 'game';
-    store();
-    sound.resume();
-    render();
-  } else if (a === 'new') start();
+  sound.unlock();
+  if (a === 'new') start();
   else if (a === 'daily') start('daily');
   else if (a === 'endless') start('endless');
   else if (a === 'continue') {
     const s = saved();
-    game = s.game;
+    game = rebuild(s.game);
     settings = s.settings;
     seen = s.seen ?? true;
     sound.settings = settings;
-    rebuild(game);
-    screen = 'game';
+    screen = game.status === 'won' ? 'win' : game.status === 'lost' ? 'loss' : 'game';
+    keyboardTarget = initialTarget();
     sound.resume();
     render();
+  } else if (a === 'overdrive' && game?.status === 'aim' && game.volley >= 2) {
+    overdrive = !overdrive;
+    el.setAttribute('aria-pressed', String(overdrive));
+    sound.tone(overdrive ? 196 : 130.81, 0.1);
   } else if (a === 'pause') {
     screen = 'pause';
     store();
@@ -361,27 +328,26 @@ app.addEventListener('click', (e) => {
     render();
   } else if (a === 'restart' || a === 'retry') start(game?.mode ?? 'campaign', game?.sector ?? 0);
   else if (a === 'next' && game) {
-    if (nextSector(game)) {
-      screen = 'game';
-      sound.unlock();
-      sound.start();
-      store();
-      render();
-    } else {
-      screen = 'menu';
-      store();
-      render();
-    }
-  } else if (a === 'home' || a === 'back') {
-    sound.stop();
+    screen = nextSector(game) ? 'game' : 'menu';
+    keyboardTarget = initialTarget();
+    overdrive = false;
+    sound.resume();
+    store();
+    render();
+  } else if (a === 'home') {
     screen = 'menu';
     store();
     render();
+  } else if (a === 'back') {
+    screen = backScreen;
+    render();
   } else if (a === 'map') {
     game ??= createGame();
+    backScreen = screen;
     screen = 'map';
     render();
   } else if (a === 'settings' || a === 'credits' || a === 'shop') {
+    backScreen = screen;
     screen = a;
     render();
   } else if (a === 'sector') {
@@ -392,7 +358,8 @@ app.addEventListener('click', (e) => {
     store();
     render();
   } else if (a === 'buy' && game) {
-    if (buyTool(game, el.dataset.tool as ToolId)) store();
+    buyTool(game, el.dataset.tool as ToolId);
+    store();
     render();
   } else if (a === 'tool' && game) {
     selectTool(game, el.dataset.tool as ToolId);
@@ -410,37 +377,91 @@ app.addEventListener('change', (e) => {
   if (t.dataset.testid === 'sfx') settings.sfx = t.checked;
   if (t.dataset.testid === 'motion') settings.reducedMotion = t.checked;
   sound.settings = settings;
-  writeStored(key, { version: 1, game: game ?? createGame(), screen, settings, seen });
+  document.documentElement.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
+  writeStored(key, {
+    version: 1,
+    game: game ?? createGame(),
+    screen,
+    settings,
+    seen,
+    aim: lastAim,
+  });
 });
+function position(e: PointerEvent) {
+  const r = app.querySelector('canvas')!.getBoundingClientRect();
+  const x = ((e.clientX - r.left) * 420) / r.width,
+    y = ((e.clientY - r.top) * 700) / r.height;
+  return y > 656 ? { x: 210 - (x - 210) * 8, y: 648 - (y - 648) * 8 } : { x, y };
+}
 app.addEventListener('pointerdown', (e) => {
-  if (!game || screen !== 'game' || game.status !== 'aim') return;
+  if (!game || screen !== 'game' || game.status !== 'aim' || pointer !== undefined) return;
   const canvas = (e.target as HTMLElement).closest('canvas');
-  const r = canvas?.getBoundingClientRect();
-  if (!r || !canvas) return;
-  canvas.setPointerCapture(e.pointerId);
-  drag = { x: ((e.clientX - r.left) * 420) / r.width, y: ((e.clientY - r.top) * 700) / r.height };
-  draw();
+  if (!canvas) return;
+  pointer = e.pointerId;
+  if (canvas.hasPointerCapture(e.pointerId) || e.isTrusted) canvas.setPointerCapture(e.pointerId);
+  drag = position(e);
+  seen = true;
+  canvas.classList.add('pressed');
+  sound.unlock();
 });
 app.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  const r = document.querySelector('canvas')?.getBoundingClientRect();
-  if (r) {
-    drag = { x: ((e.clientX - r.left) * 420) / r.width, y: ((e.clientY - r.top) * 700) / r.height };
-    draw();
-  }
+  if (drag && pointer === e.pointerId) drag = position(e);
 });
-const release = () => {
+app.addEventListener('pointerup', (e) => {
+  if (pointer !== e.pointerId) return;
   if (game && drag) {
     const a = aim(game, drag.x, drag.y);
-    if (a.power > 7) launch(game, a.angle, a.power);
-    drag = undefined;
-    draw();
+    if (
+      Math.hypot(drag.x - 210, drag.y - 648) > 24 &&
+      drag.y < 640 &&
+      launch(game, a.angle, a.power, overdrive)
+    ) {
+      lastAim = a;
+      lastCombo = 0;
+      sound.tone(overdrive ? 130.81 : 196, 0.12);
+      store();
+    }
   }
-};
-app.addEventListener('pointerup', release);
-app.addEventListener('pointercancel', () => {
+  pointer = undefined;
   drag = undefined;
-  draw();
+  app.querySelector('canvas')?.classList.remove('pressed');
+});
+app.addEventListener('pointercancel', (e) => {
+  if (pointer === e.pointerId) {
+    pointer = undefined;
+    drag = undefined;
+    app.querySelector('canvas')?.classList.remove('pressed');
+  }
+});
+app.addEventListener('keydown', (e) => {
+  if (
+    !game ||
+    screen !== 'game' ||
+    game.status !== 'aim' ||
+    !(e.target instanceof HTMLCanvasElement)
+  )
+    return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault();
+    keyboardTarget.x += e.key === 'ArrowLeft' ? -12 : e.key === 'ArrowRight' ? 12 : 0;
+    keyboardTarget.y = Math.min(
+      410,
+      keyboardTarget.y + (e.key === 'ArrowDown' ? 12 : e.key === 'ArrowUp' ? -12 : 0),
+    );
+    drag = { ...keyboardTarget };
+    seen = true;
+  }
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    const a = aim(game, keyboardTarget.x, keyboardTarget.y);
+    launch(game, a.angle, a.power, overdrive);
+    lastAim = a;
+    seen = true;
+    drag = undefined;
+    lastCombo = 0;
+    sound.resume();
+    store();
+  }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'game') {
@@ -450,9 +471,12 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 const boot = saved();
-game = boot.game;
+if (boot.aim && Number.isFinite(boot.aim.angle) && boot.aim.power >= 7 && boot.aim.power <= 13)
+  lastAim = boot.aim;
+game = rebuild(boot.game);
 settings = boot.settings;
 seen = boot.seen ?? false;
 sound.settings = settings;
+hasSave = hasSave || game.shots > 0 || game.unlocked > 0 || boot.screen !== 'menu';
 registerPWA();
 render();

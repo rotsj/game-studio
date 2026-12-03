@@ -14,6 +14,7 @@ import {
   SCENARIOS,
   SYMBOLS,
   MACHINES,
+  CONTRACTS,
   chooseDraft,
   addMachine,
   skipDraft,
@@ -22,6 +23,7 @@ import {
   offers,
   removeSymbol,
   spin,
+  payout,
   starter,
   validFactory,
   rent,
@@ -29,8 +31,10 @@ import {
   machine,
   continueEndless,
   type Factory,
+  type SymbolDef,
 } from './factory';
-import { cabinet, icon } from './art';
+import { cabinet, ghostHand, icon } from './art';
+
 type Save = {
   v: 3;
   settings: AudioSettings;
@@ -42,6 +46,7 @@ type Save = {
   recorded: boolean;
   mastery: number[];
 };
+
 const fresh = (): Save => ({
   v: 3,
   settings: defaultAudio(),
@@ -53,6 +58,7 @@ const fresh = (): Save => ({
   recorded: false,
   mastery: Array(6).fill(0),
 });
+
 const valid = (v: unknown): v is Save => {
   const x = v as Save;
   return (
@@ -72,43 +78,123 @@ const valid = (v: unknown): v is Save => {
     x.mastery.every((n) => Number.isInteger(n) && n >= 0)
   );
 };
+
+function draftSynergyTag(d: SymbolDef, r: Factory): { label: string; isOrder: boolean } {
+  const order = CONTRACTS[Math.min(19, r.contract)].order;
+  if (d.family === order) return { label: 'ORDER +2', isOrder: true };
+  const sameFamily = r.bag.filter((p) => symbol(p.id).family === d.family).length;
+  if (d.variant === 1 && sameFamily > 0) return { label: 'PAIR ×2', isOrder: false };
+  if (d.family === 'gear' && sameFamily > 0) return { label: `GEAR +${sameFamily * 3}`, isOrder: false };
+  if (d.family === 'star' && sameFamily > 0) return { label: `STAR ×${sameFamily + 1}`, isOrder: false };
+  if (d.family === 'worker' && r.bag.some((p) => symbol(p.id).family === 'fruit'))
+    return { label: 'FED +6¤', isOrder: false };
+  if (d.family === 'tool' && r.bag.some((p) => symbol(p.id).family === 'ore'))
+    return { label: 'FORGE +8¤', isOrder: false };
+  if (d.family === 'fruit') return { label: '+FOOD', isOrder: false };
+  if (d.family === 'power') return { label: '+CHARGE', isOrder: false };
+  if (d.family === 'ore') return { label: '+METAL', isOrder: false };
+  return { label: `+${d.value}¤`, isOrder: false };
+}
+
+function recommendedDraftId(choices: SymbolDef[], r: Factory): string {
+  const order = CONTRACTS[Math.min(19, r.contract)].order;
+  const scored = choices.map((d) => {
+    let score = d.value;
+    if (d.family === order) score += 5;
+    if (r.bag.some((p) => symbol(p.id).family === d.family)) score += 3;
+    if (d.family === 'worker' && r.bag.some((p) => symbol(p.id).family === 'fruit')) score += 4;
+    if (d.family === 'tool' && r.bag.some((p) => symbol(p.id).family === 'ore')) score += 4;
+    return { id: d.id, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored[0]?.id ?? '';
+}
+
 function App() {
-  const [s, set] = useState(() => readStored('lucky-factory', fresh, valid)),
-    [screen, setScreen] = useState('menu'),
-    [returnTo, setReturn] = useState('menu'),
-    [kit, setKit] = useState(0),
-    [scenario, setScenario] = useState(0),
-    [lesson, setLesson] = useState(false),
-    [inspect, setInspect] = useState<number | null>(null),
-    [replace, setReplace] = useState(0),
-    [seedText, setSeedText] = useState('');
+  const [s, set] = useState(() => readStored('lucky-factory', fresh, valid));
+  const [screen, setScreen] = useState('menu');
+  const [returnTo, setReturn] = useState('menu');
+  const [kit, setKit] = useState(0);
+  const [scenario, setScenario] = useState(0);
+  const [inspect, setInspect] = useState<number | null>(null);
+  const [replace, setReplace] = useState(0);
+  const [seedText, setSeedText] = useState('');
+  const [tileValues, setTileValues] = useState<Record<number, number>>({});
+  const [spinAnimKey, setSpinAnimKey] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [firstTouchDone, setFirstTouchDone] = useState(false);
+
   const sound = useRef<Sound | null>(null);
-  sound.current ??= new Sound(s.settings, [98, 130.81, 146.83, 196, 164.81, 130.81], 'square');
+  sound.current ??= new Sound(s.settings, [130.81, 164.81, 196, 261.63, 220, 164.81], 'triangle');
   const r = s.run;
+
   const save = (next: Save) => {
     set(next);
     writeStored('lucky-factory', next);
   };
+
   const go = (to: string) => {
     setScreen(to);
     window.scrollTo(0, 0);
   };
-  const mutate = (f: (r: Factory) => unknown) => {
+
+  const mutate = (f: (r: Factory) => unknown, isSpin = false) => {
     if (!r) return;
+    setFirstTouchDone(true);
+    const snapshot = isSpin ? structuredClone(r) : null;
     const next = structuredClone(s);
-    f(next.run!);
+    const ok = f(next.run!);
+    if (ok === false) return;
+
     next.best = Math.max(next.best, next.run!.contract);
+    if (next.run!.spins >= 1 && !next.tutorial) {
+      next.tutorial = true;
+    }
+
     if (next.run!.status !== 'active' && !next.recorded) {
       next.recorded = true;
       if (next.run!.status === 'won') {
         next.wins++;
         next.mastery[next.run!.starter]++;
-      } else next.losses++;
+      } else {
+        next.losses++;
+      }
     }
+
     save(next);
     sound.current!.unlock();
-    sound.current!.tone(next.run!.status === 'lost' ? 98 : 196, 0.12);
+
+    if (isSpin && snapshot) {
+      snapshot.board = [...next.run!.board];
+      const preview = payout(snapshot);
+      setTileValues(preview.values);
+      setSpinAnimKey((k) => k + 1);
+
+      const due = rent(next.run!);
+      const pace = Math.max(1, Math.ceil(due / 4));
+      if (next.run!.lastPayout >= pace) {
+        setStreak((c) => c + 1);
+      } else {
+        setStreak(0);
+      }
+
+      if (next.run!.status === 'lost') {
+        sound.current!.fail();
+      } else {
+        sound.current!.crank();
+        const scoringTiles = Object.values(preview.values).filter((v) => v > 0);
+        const steps = Math.min(scoringTiles.length, 8);
+        for (let i = 0; i < steps; i++) {
+          setTimeout(() => sound.current?.comboStep(i, 261.63), 60 + i * 48);
+        }
+      }
+    } else if (next.run!.status === 'lost') {
+      sound.current!.fail();
+    } else {
+      sound.current!.comboStep(Math.min(streak, 6), 220);
+    }
   };
+
   const start = (mode: Factory['mode'] = 'campaign') => {
     const seed =
       mode === 'daily'
@@ -116,6 +202,9 @@ function App() {
         : seedText.trim()
           ? Number(seedText) >>> 0
           : Math.floor(Math.random() * 1e8);
+    setTileValues({});
+    setStreak(0);
+    setFirstTouchDone(false);
     save({
       ...s,
       run: starter(
@@ -127,8 +216,9 @@ function App() {
       recorded: false,
     });
     sound.current!.unlock();
-    go(s.tutorial ? 'game' : 'tutorial');
+    go('game');
   };
+
   useEffect(() => {
     sound.current!.settings = s.settings;
     if (screen === 'game') sound.current!.resume();
@@ -139,45 +229,59 @@ function App() {
     document.addEventListener('visibilitychange', hide);
     return () => document.removeEventListener('visibilitychange', hide);
   }, [screen, s.settings]);
+
   useEffect(() => () => sound.current?.dispose(), []);
+
   const settings = () => {
     setReturn(screen);
     go('settings');
   };
+
   const restart = () => {
     if (r) {
+      setTileValues({});
+      setStreak(0);
+      setFirstTouchDone(false);
       save({ ...s, run: starter(r.starter, r.seed, r.scenario, r.mode), recorded: false });
       go('game');
     }
   };
+
   const backButton = (
     <button data-testid="back" onClick={() => go(returnTo)}>
       Back
     </button>
   );
+
+  const inspectedPiece = r && inspect !== null ? r.bag.find((p) => p.uid === inspect) : null;
+  const inspectedFamily = inspectedPiece ? symbol(inspectedPiece.id).family : null;
+
   return (
     <main className={s.settings.reducedMotion ? 'quiet' : ''}>
       {screen === 'menu' ? (
         <section className="menu">
-          <span className="eyebrow">A SMALL MACHINE WITH BIG PLANS</span>
+          <div className="menu-top">
+            <span className="eyebrow">BAUHAUS ASSEMBLY · 13</span>
+            {s.best > 0 && <span className="eyebrow mono">BEST {s.best}/20</span>}
+          </div>
           <h1>
             LUCKY
             <br />
             <i>FACTORY</i>
-            <b>✦</b>
           </h1>
           <div className="cabinet-art" dangerouslySetInnerHTML={{ __html: cabinet }} />
           <p className="tagline">
-            Choose parts and run your factory. Earn enough coins to fill each contract before the
-            deadline.
+            Draft parts, wire synergies, and meet escalating assembly contracts before rent comes due.
           </p>
           {r && (
             <button data-testid="continue" className="primary" onClick={() => go('game')}>
-              Continue shift <small>Contract {r.contract + 1}</small>
+              <span>Continue shift</span>
+              <span className="mono">CONTRACT {r.contract + 1}/20</span>
             </button>
           )}
-          <button data-testid="new-game" className="lime" onClick={() => start()}>
-            Start a factory <b>↗</b>
+          <button data-testid="new-game" className="signal" onClick={() => start()}>
+            <span>Start a factory</span>
+            <span className="mono">PLAY →</span>
           </button>
           <div className="duo">
             <button onClick={() => start('daily')}>Daily shift</button>
@@ -185,7 +289,7 @@ function App() {
           </div>
           <div className="setup">
             <label>
-              Starting workshop
+              Workshop
               <select value={kit} onChange={(e) => setKit(Number(e.target.value))}>
                 {STARTERS.map((n, i) => (
                   <option key={n} value={i}>
@@ -195,7 +299,7 @@ function App() {
               </select>
             </label>
             <label>
-              Factory charter
+              Charter
               <select value={scenario} onChange={(e) => setScenario(Number(e.target.value))}>
                 {SCENARIOS.map((n, i) => (
                   <option key={n.name} value={i}>
@@ -206,18 +310,19 @@ function App() {
             </label>
             <p>{SCENARIOS[scenario].detail}</p>
             <label className="seed-label">
-              Replay seed (optional)
+              Seed
               <input
                 data-testid="seed"
                 inputMode="numeric"
                 value={seedText}
                 onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, '').slice(0, 10))}
-                placeholder="Fresh every time"
+                placeholder="Random"
               />
             </label>
           </div>
-          <button onClick={() => go('almanac')}>
-            Parts &amp; records <small>72 parts · 40 machines</small>
+          <button className="surface-btn" onClick={() => go('almanac')}>
+            <span>Parts &amp; records</span>
+            <span className="mono">72 · 40</span>
           </button>
           <div className="duo">
             <button data-testid="settings" onClick={settings}>
@@ -234,106 +339,143 @@ function App() {
             </button>
           </div>
         </section>
-      ) : screen === 'tutorial' ? (
-        <section className="paper">
-          <span className="eyebrow">FIRST DAY ON THE FLOOR</span>
-          <h2>
-            Feed the machine.
-            <br />
-            Pay the contract.
-          </h2>
-          <div className="example">
-            <span dangerouslySetInnerHTML={{ __html: icon('fruit') }} />
-            <b>→</b>
-            <span dangerouslySetInnerHTML={{ __html: icon('worker') }} />
-            <b>→ ¤7</b>
-          </div>
-          <p>
-            Fruit produces food. A worker consumes it for a bigger payout. Every shift draws up to
-            twelve parts from your bag and shuffles them onto the reels.
-          </p>
-          <button
-            data-action="lesson"
-            onClick={() => {
-              setLesson(true);
-              sound.current!.unlock();
-              sound.current!.tone(260);
-            }}
-          >
-            {lesson ? 'Food consumed. Wages earned!' : 'Practice a fruit → worker chain'}
-          </button>
-          <p>
-            Draft one part after each shift. Pay rent every four shifts. Each paid contract earns
-            one machine choice and a removal token. Four machines fit; replacing one is a real
-            choice.
-          </p>
-          <p>
-            Skip weak parts, remove clutter, and read position-dependent machines. An empty treasury
-            ends the run, even with a full bag.
-          </p>
-          <button
-            className="lime"
-            data-testid="tutorial-start"
-            disabled={!lesson}
-            onClick={() => {
-              save({ ...s, tutorial: true });
-              go('game');
-            }}
-          >
-            Clock in
-          </button>
-        </section>
       ) : screen === 'game' && r ? (
-        <>
+        <div className="game-shell">
           <header>
-            <strong>LUCKY FACTORY</strong>
-            <button data-testid="pause" aria-label="Pause" onClick={() => go('pause')}>
-              Ⅱ
-            </button>
+            <div className="brand">
+              <span className="brand-mark" aria-hidden="true">
+                LF
+              </span>
+              <strong>LUCKY FACTORY</strong>
+            </div>
+            <div className="header-actions">
+              <button
+                className="icon-btn"
+                aria-label={s.settings.sfx ? 'Mute sound effects' : 'Enable sound effects'}
+                onClick={() => {
+                  const nextSfx = !s.settings.sfx;
+                  save({ ...s, settings: { ...s.settings, sfx: nextSfx } });
+                }}
+              >
+                {s.settings.sfx ? '♪' : '×'}
+              </button>
+              <button
+                className="icon-btn"
+                data-testid="pause"
+                aria-label="Pause"
+                onClick={() => go('pause')}
+              >
+                Ⅱ
+              </button>
+            </div>
           </header>
-          <div className="ledger">
-            <span>
-              CONTRACT <b>{r.contract + 1}</b>
-            </span>
-            <strong>¤{r.cash}</strong>
-            <span>
-              DUE <b>{rent(r)}</b>
-            </span>
-          </div>
-          <div className="shift-strip">
-            <b>SHIFT {(r.spins % 4) + 1}/4</b>
-            <span>{SCENARIOS[r.scenario].name}</span>
-            <b>+{r.lastPayout}</b>
-          </div>
+
+          {/* TOP CONTRACT TICKER BANNER */}
+          {(() => {
+            const due = rent(r);
+            const pct = Math.max(0, Math.min(100, Math.round((r.cash / Math.max(1, due)) * 100)));
+            const shiftInCycle = r.spins % 4;
+            const orderFamily = CONTRACTS[Math.min(19, r.contract)].order;
+            const behind = r.status === 'lost' || r.cash < 0 || (r.cash < due && shiftInCycle >= 2);
+            return (
+              <section className="ticker" aria-label="Contract status">
+                <div className="ticker-top">
+                  <span className="ticker-contract">
+                    CONTRACT {String(r.contract + 1).padStart(2, '0')}/20
+                  </span>
+                  <div className="shift-pips" aria-label={`Shift ${shiftInCycle + 1} of 4`}>
+                    <span>SHIFT {shiftInCycle + 1}/4</span>
+                    {[0, 1, 2, 3].map((idx) => (
+                      <i
+                        key={idx}
+                        className={
+                          'pip ' +
+                          (idx < shiftInCycle ? 'done' : idx === shiftInCycle ? 'current' : '')
+                        }
+                      />
+                    ))}
+                  </div>
+                  <span className="order-chip" title={`Priority order: ${orderFamily} (+2 coins each)`}>
+                    <span className="mini-icon" dangerouslySetInnerHTML={{ __html: icon(orderFamily) }} />
+                    +2¤
+                  </span>
+                </div>
+                <div className="ticker-main">
+                  <strong className={'cash-readout ' + (behind ? 'behind' : '')}>
+                    {r.cash < 0 ? `-¤${-r.cash}` : `¤${r.cash}`}
+                  </strong>
+                  <span className="due-readout">DUE ¤{due}</span>
+                </div>
+                <div className="progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <div className={'progress-fill ' + (behind ? 'behind' : '')} style={{ width: `${pct}%` }} />
+                </div>
+                <div className="ticker-meta">
+                  <span>{SCENARIOS[r.scenario].name.toUpperCase()}</span>
+                  {streak >= 2 ? (
+                    <span className={'chain-badge ' + (streak >= 4 ? 'hot' : '')}>
+                      PACE ×{streak}
+                    </span>
+                  ) : (
+                    <span>LAST +¤{r.lastPayout}</span>
+                  )}
+                </div>
+              </section>
+            );
+          })()}
+
+          {/* 4x3 ASSEMBLY GRID */}
           <section className="reel" data-testid="game-board">
             {Array.from({ length: 12 }, (_, i) => {
-              const p = r.bag.find((p) => p.uid === r.board[i]),
-                d = p ? symbol(p.id) : null;
+              const p = r.bag.find((part) => part.uid === r.board[i]);
+              const d = p ? symbol(p.id) : null;
+              const val = p ? tileValues[p.uid] : undefined;
+              const isLinked =
+                !!d && !!inspectedFamily && d.family === inspectedFamily;
               return (
                 <button
-                  key={i}
-                  className={'symbol ' + (d ? '' : 'empty')}
-                  aria-label={d ? `${d.name}, ${d.description}` : 'Empty reel position'}
+                  key={`${i}-${spinAnimKey}`}
+                  className={
+                    'symbol ' +
+                    (d ? '' : 'empty ') +
+                    (val && val > 0 ? 'fired ' : '') +
+                    (isLinked ? 'linked' : '')
+                  }
+                  aria-label={d ? `${d.name}, ${d.description}` : 'Empty slot'}
                   disabled={!p}
                   onClick={() => setInspect(p?.uid ?? null)}
                 >
                   {d ? (
                     <>
-                      <span dangerouslySetInnerHTML={{ __html: icon(d.family) }} />
+                      {val !== undefined && val > 0 && (
+                        <span className={'tile-payout ' + (val >= 6 ? 'big' : '')}>+{val}</span>
+                      )}
+                      <span className="tile-icon" dangerouslySetInnerHTML={{ __html: icon(d.family) }} />
                       <small>{d.name}</small>
                     </>
                   ) : (
-                    <span>·</span>
+                    <span>+</span>
                   )}
                 </button>
               );
             })}
           </section>
+
+          {/* RESOURCE STOCK & 4-SOCKET MACHINE BELT */}
           <div className="stock">
-            <span>Food {r.stock.fruit}</span>
-            <span>Charge {r.stock.power}</span>
-            <span>Metal {r.stock.ore}</span>
+            <span className="stock-pill">
+              <span>FOOD</span>
+              <b>{r.stock.fruit}</b>
+            </span>
+            <span className="stock-pill">
+              <span>CHARGE</span>
+              <b>{r.stock.power}</b>
+            </span>
+            <span className="stock-pill">
+              <span>METAL</span>
+              <b>{r.stock.ore}</b>
+            </span>
           </div>
+
           <div className="machine-belt">
             {Array.from({ length: 4 }, (_, i) => (
               <button
@@ -342,52 +484,82 @@ function App() {
                 onClick={() => setReplace(i)}
                 title={r.machines[i] ? machine(r.machines[i]).description : 'Empty machine slot'}
               >
-                <b>{i + 1}</b>
-                <small>{r.machines[i] ? machine(r.machines[i]).name : 'Empty socket'}</small>
+                <b>M{i + 1}</b>
+                <small>{r.machines[i] ? machine(r.machines[i]).name : 'Empty'}</small>
               </button>
             ))}
           </div>
+
+          {/* BOTTOM STICKY ACTION DRAWER */}
           {r.status === 'active' ? (
-            <>
+            <section className="action-drawer">
               {r.drafts > 0 ? (
-                <section className="draft">
+                <>
                   <div className="section-title">
-                    <strong>ONE PART. YOUR CALL.</strong>
-                    <small>
-                      {r.bag.length}/{SCENARIOS[r.scenario].capacity} in bag
-                    </small>
+                    <span>DRAFT PART</span>
+                    <span className="mono">
+                      BAG {r.bag.length}/{SCENARIOS[r.scenario].capacity}
+                    </span>
                   </div>
-                  <div className="choices">
-                    {offers(r).map((d) => (
-                      <button
-                        key={d.id}
-                        data-draft={d.id}
-                        disabled={r.bag.length >= SCENARIOS[r.scenario].capacity}
-                        onClick={() => mutate((f) => chooseDraft(f, d.id))}
-                      >
-                        <span dangerouslySetInnerHTML={{ __html: icon(d.family) }} />
-                        <strong>{d.name}</strong>
-                        <small>{d.description}</small>
-                      </button>
-                    ))}
-                  </div>
+                  {(() => {
+                    const currentOffers = offers(r);
+                    const recId = recommendedDraftId(currentOffers, r);
+                    const showGhost = r.spins === 0 && !firstTouchDone && !s.tutorial;
+                    return (
+                      <div className="choices">
+                        {currentOffers.map((d) => {
+                          const tag = draftSynergyTag(d, r);
+                          const isRec = showGhost && d.id === recId;
+                          return (
+                            <button
+                              key={d.id}
+                              data-draft={d.id}
+                              className={isRec ? 'recommended' : ''}
+                              disabled={r.bag.length >= SCENARIOS[r.scenario].capacity}
+                              onClick={() => mutate((f) => chooseDraft(f, d.id))}
+                            >
+                              <span className={'synergy-tag ' + (tag.isOrder ? 'order' : '')}>
+                                {tag.label}
+                              </span>
+                              <span
+                                className="card-icon"
+                                dangerouslySetInnerHTML={{ __html: icon(d.family) }}
+                              />
+                              <strong>{d.name}</strong>
+                              <small>{d.description}</small>
+                              {isRec && (
+                                <span
+                                  className="ghost-hand"
+                                  aria-hidden="true"
+                                  dangerouslySetInnerHTML={{ __html: ghostHand }}
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                   <div className="duo">
                     <button data-skip="part" onClick={() => mutate(skipDraft)}>
-                      Skip this part
+                      Skip
                     </button>
-                    <button disabled={r.cash < 4 + r.rerolls * 2} onClick={() => mutate(reroll)}>
+                    <button
+                      disabled={r.cash < 4 + r.rerolls * 2}
+                      onClick={() => mutate(reroll)}
+                    >
                       Reroll ¤{4 + r.rerolls * 2}
                     </button>
                   </div>
-                </section>
+                </>
               ) : r.machineCredits > 0 ? (
-                <section className="draft">
+                <>
                   <div className="section-title">
-                    <strong>CONTRACT PAID. PICK A MACHINE.</strong>
+                    <span>CONTRACT PAID · PICK MACHINE</span>
                   </div>
                   {r.machines.length === 4 && (
                     <p className="hint">
-                      Replaces socket {replace + 1}. Tap a different socket above to choose.
+                      Replaces socket M{replace + 1}. Tap a socket above to change.
                     </p>
                   )}
                   <div className="machine-choices">
@@ -405,66 +577,103 @@ function App() {
                   <button data-skip="machine" onClick={() => mutate(skipDraft)}>
                     Keep this engine
                   </button>
-                </section>
+                </>
               ) : (
-                <button className="lever" data-testid="spin" onClick={() => mutate(spin)}>
-                  PULL THE LEVER <span>↧</span>
-                </button>
+                <>
+                  <div className="lever-row">
+                    <button
+                      className="bag-pill"
+                      onClick={() => go('bag')}
+                      aria-label={`Bag · ${r.bag.length} parts`}
+                    >
+                      <span>Bag · {r.bag.length}</span>
+                      <small>/{SCENARIOS[r.scenario].capacity} MAX</small>
+                    </button>
+                    <button
+                      className="lever"
+                      data-testid="spin"
+                      onClick={() => mutate(spin, true)}
+                    >
+                      <span>RUN SHIFT</span>
+                      <span>▶</span>
+                      {r.spins === 0 && !s.tutorial && (
+                        <span
+                          className="ghost-hand"
+                          aria-hidden="true"
+                          dangerouslySetInnerHTML={{ __html: ghostHand }}
+                        />
+                      )}
+                    </button>
+                  </div>
+                  <p className="dispatch" role="status">
+                    {r.log[0]}
+                  </p>
+                </>
               )}
-              <p className="dispatch" role="status">
-                {r.log[0]}
-              </p>
-              <div className="duo">
-                <button onClick={() => go('bag')}>Bag · {r.bag.length} parts</button>
-                <button onClick={() => go('almanac')}>Part handbook</button>
-              </div>
-            </>
+            </section>
           ) : (
             <section className="result" data-testid="result">
               <span className="eyebrow">
-                {r.status === 'won'
-                  ? 'TWENTY CONTRACTS. ONE INCREDIBLE ENGINE.'
-                  : 'THE BOOKS DO NOT BALANCE'}
+                {r.status === 'won' ? '20/20 CONTRACTS CLEARED' : 'INSOLVENCY REPORT'}
               </span>
-              <h2>{r.status === 'won' ? 'A working wonder.' : 'Time to retool.'}</h2>
+              <h2>{r.status === 'won' ? 'A working wonder.' : 'Just short of quota.'}</h2>
               <p>
                 {r.status === 'won'
-                  ? `All 20 contracts paid. ${r.cash} coins remain.`
-                  : `Contract ${r.contract + 1} missed by ${-r.cash} coins. Draft a tighter bag or change your machine positions.`}
+                  ? `All 20 contracts paid. ${r.cash} coins remain in treasury.`
+                  : `Contract ${r.contract + 1} missed by ¤${-r.cash}. Trim weak parts or target the Priority Order (+2¤).`}
               </p>
+              <div className="result-stats">
+                <div className="result-stat">
+                  <span>Contract</span>
+                  <b>{r.contract + (r.status === 'won' ? 0 : 1)}/20</b>
+                </div>
+                <div className="result-stat">
+                  <span>{r.status === 'won' ? 'Treasury' : 'Shortfall'}</span>
+                  <b>{r.status === 'won' ? `¤${r.cash}` : `-¤${-r.cash}`}</b>
+                </div>
+                <div className="result-stat">
+                  <span>Best</span>
+                  <b>{s.best}/20</b>
+                </div>
+              </div>
               {r.status === 'won' && (
                 <button
-                  className="lime"
+                  className="primary"
                   data-testid="endless-continue"
                   onClick={() => {
                     mutate(continueEndless);
                     go('game');
                   }}
                 >
-                  Keep it running · endless
+                  <span>Keep running · endless</span>
+                  <span className="mono">∞</span>
                 </button>
               )}
-              <button data-testid="restart" onClick={restart}>
-                Rebuild this seed
+              <button className="signal" data-testid="restart" onClick={restart}>
+                <span>Instant retry · same seed</span>
+                <span className="mono">↻</span>
               </button>
-              <button onClick={() => go('menu')}>Choose a new workshop</button>
+              <button onClick={() => go('menu')}>New workshop</button>
             </section>
           )}
+
           {inspect !== null && (
-            <div className="modal">
-              <section className="paper">
+            <div className="modal" onClick={() => setInspect(null)}>
+              <section className="paper" onClick={(e) => e.stopPropagation()}>
                 {(() => {
-                  const p = r.bag.find((p) => p.uid === inspect);
+                  const p = r.bag.find((part) => part.uid === inspect);
                   if (!p) return null;
                   const d = symbol(p.id);
                   return (
                     <>
+                      <span className="eyebrow">{d.family.toUpperCase()}</span>
                       <h2>{d.name}</h2>
                       <p>{d.description}</p>
-                      <p>
-                        {p.age} appearances · {p.stored} stored coins
+                      <p className="mono">
+                        {p.age} shifts · {p.stored} stored ¤
                       </p>
                       <button
+                        className="signal"
                         disabled={r.removals === 0 || r.bag.length <= 3}
                         onClick={() => {
                           mutate((f) => removeSymbol(f, p.uid));
@@ -480,36 +689,33 @@ function App() {
               </section>
             </div>
           )}
-        </>
+        </div>
       ) : screen === 'pause' ? (
         <section className="paper">
-          <span className="eyebrow">THE NIGHT WATCH HAS IT</span>
-          <h2>
-            Tools down.
-            <br />
-            Take a breather.
-          </h2>
-          <button className="lime" data-testid="resume" onClick={() => go('game')}>
+          <span className="eyebrow">SHIFT PAUSED</span>
+          <h2>Tools down.</h2>
+          <button className="primary" data-testid="resume" onClick={() => go('game')}>
             Resume production
           </button>
           <button data-testid="restart" onClick={restart}>
-            Rebuild this seed
+            Instant retry · same seed
           </button>
           <button data-testid="settings" onClick={settings}>
             Settings
           </button>
+          <button onClick={() => go('almanac')}>Part handbook</button>
           <button onClick={() => go('menu')}>Front door</button>
         </section>
       ) : screen === 'settings' ? (
         <section className="paper">
-          <span className="eyebrow">TUNE THE CABINET</span>
-          <h2>Your workshop.</h2>
+          <span className="eyebrow">WORKSHOP AUDIO &amp; MOTION</span>
+          <h2>Settings</h2>
           {(['music', 'sfx', 'reducedMotion'] as const).map((k) => (
             <label className="toggle" key={k}>
               {k === 'music'
                 ? 'Factory tune'
                 : k === 'sfx'
-                  ? 'Mechanical sounds'
+                  ? 'Mechanical chimes'
                   : 'Reduced motion'}
               <input
                 type="checkbox"
@@ -523,10 +729,10 @@ function App() {
         </section>
       ) : screen === 'bag' && r ? (
         <section className="paper">
-          <span className="eyebrow">A TIGHT BAG IS A STRONG ENGINE</span>
-          <h2>Keep the good parts.</h2>
-          <p>
-            {r.removals} removal tokens. Each paid contract earns one. No fewer than three parts.
+          <span className="eyebrow">BAG INVENTORY · {r.bag.length}/{SCENARIOS[r.scenario].capacity}</span>
+          <h2>Keep the tightest parts.</h2>
+          <p className="mono">
+            {r.removals} removal tokens · min 3 parts
           </p>
           <div className="bag-list">
             {r.bag.map((p) => (
@@ -546,16 +752,16 @@ function App() {
               </article>
             ))}
           </div>
-          <button data-testid="back" onClick={() => go('game')}>
-            Back to the reels
+          <button className="primary" data-testid="back" onClick={() => go('game')}>
+            Back to assembly
           </button>
         </section>
       ) : screen === 'almanac' ? (
         <section className="paper">
-          <span className="eyebrow">THE FACTORY ALMANAC</span>
-          <h2>Know your machine.</h2>
-          <p>
-            {s.wins} complete factories · {s.losses} missed contracts · best contract {s.best}
+          <span className="eyebrow">FACTORY ALMANAC</span>
+          <h2>Parts &amp; Machines</h2>
+          <p className="mono">
+            {s.wins} wins · {s.losses} losses · best {s.best}/20
           </p>
           <p>{STARTERS.map((n, i) => `${n}: ${s.mastery[i]}`).join(' · ')}</p>
           <h3>72 parts</h3>
@@ -578,15 +784,15 @@ function App() {
         </section>
       ) : (
         <section className="paper">
-          <span className="eyebrow">ORIGINAL PARTS, ORIGINAL FACTORY</span>
+          <span className="eyebrow">BAUHAUS ASSEMBLY LINE</span>
           <h2>Lucky Factory</h2>
           <p>
-            A portrait economic roguelite inspired by Luck be a Landlord’s vivid orange, black and
-            white slot cabinet presentation. Original symbols, factory fiction and production rules.
+            A portrait economic roguelite with 72 parts, 40 scoped machines, 12 charters, and 20
+            escalating contracts.
           </p>
           <p>
-            React powers the interface. All SVG artwork and square-wave tones were made for this
-            game. No ads, purchases or account. Installed games play offline.
+            All SVG artwork and synthesized WebAudio chimes are generated locally. Offline-ready PWA
+            with no ads or tracking.
           </p>
           {backButton}
         </section>
@@ -594,5 +800,6 @@ function App() {
     </main>
   );
 }
+
 createRoot(document.getElementById('app')!).render(<App />);
 registerPWA();

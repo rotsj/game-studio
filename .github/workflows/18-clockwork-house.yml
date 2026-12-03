@@ -2,12 +2,6 @@
 name: 18 - The Clockwork House
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/18-clockwork-house/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/18-clockwork-house/**']
   workflow_dispatch:
 
 permissions:

@@ -52,11 +52,19 @@ export class Sound {
   private timer?: ReturnType<typeof setInterval>;
   private note = 0;
   private active = false;
+  private readonly unlockOnGesture = () => this.unlock();
   constructor(
     public settings: AudioSettings,
     private notes = [130.81, 164.81, 196, 261.63],
     private wave: OscillatorType = 'sine',
-  ) {}
+  ) {
+    // Mobile Safari only permits an AudioContext to start from a direct gesture.
+    // Installing this once on the game root means the very first card touch is
+    // enough; the UI never has to ask the player to enable sound.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', this.unlockOnGesture, { once: true, passive: true });
+    }
+  }
   unlock() {
     try {
       this.context ??= new AudioContext();
@@ -89,6 +97,14 @@ export class Sound {
       gain.disconnect();
     };
   }
+  /** A short wood-and-string cue. Each chain step rises exactly one equal-tempered semitone. */
+  combo(step: number) {
+    const semitone = Math.max(0, Math.min(11, Math.floor(step)));
+    const frequency = 196 * Math.pow(2, semitone / 12);
+    this.tone(frequency, 0.15, 0.09);
+    // The little fifth makes the cue read as plucked rather than a UI beep.
+    this.tone(frequency * 1.5, 0.1, 0.035);
+  }
   start() {
     this.active = true;
     if (this.timer) return;
@@ -107,6 +123,8 @@ export class Sound {
     this.start();
   }
   dispose() {
+    if (typeof document !== 'undefined')
+      document.removeEventListener('pointerdown', this.unlockOnGesture);
     this.stop();
     void this.context?.close().catch(() => {});
   }

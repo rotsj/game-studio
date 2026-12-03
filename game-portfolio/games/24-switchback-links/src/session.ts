@@ -45,6 +45,8 @@ export type SessionSave = {
   active?: ActiveRun;
   dailyBest: Record<string, number>;
   stats: { shots: number; holes: number; wins: number };
+  streak?: number;
+  bestStreak?: number;
 };
 export const techniques = ['draw', 'punch', 'skip', 'brake', 'bank', 'windcut'];
 export const freshSession = (): SessionSave => ({
@@ -65,6 +67,8 @@ export const freshSession = (): SessionSave => ({
   reduced: false,
   dailyBest: {},
   stats: { shots: 0, holes: 0, wins: 0 },
+  streak: 0,
+  bestStreak: 0,
 });
 export const validSession = (x: unknown): x is SessionSave => {
   if (!x || typeof x !== 'object') return false;
@@ -138,6 +142,8 @@ export const validSession = (x: unknown): x is SessionSave => {
         Number.isInteger(s.stats[k as keyof typeof s.stats]) &&
         s.stats[k as keyof typeof s.stats] >= 0,
     ) &&
+    (s.streak === undefined || (Number.isInteger(s.streak) && s.streak >= 0)) &&
+    (s.bestStreak === undefined || (Number.isInteger(s.bestStreak) && s.bestStreak >= 0)) &&
     (!a ||
       ((a.mode === 'career' || a.mode === 'daily') &&
         Number.isInteger(a.hole) &&
@@ -190,6 +196,12 @@ export const bankScore = (
   if (rank > before) {
     grades[hole] = rank;
     save.coins += rank - before;
+  }
+  if (strokes <= par) {
+    save.streak = (save.streak ?? 0) + 1;
+    save.bestStreak = Math.max(save.bestStreak ?? 0, save.streak);
+  } else {
+    save.streak = 0;
   }
   if (!save.medals.includes(hole)) save.medals.push(hole);
   save.stats.holes++;

@@ -49,8 +49,6 @@ test('waiting SW update preserves play, repairs cache, and reloads offline', asy
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     await page.getByTestId('new-game').click();
-    await page.getByRole('button', { name: 'TAP A FLIPPER' }).click();
-    await page.getByTestId('tutorial-start').click();
     await expect(page.getByTestId('game-board')).toBeVisible();
     await page.evaluate(() => localStorage.setItem('qa-update-sentinel', 'still here'));
     revision = true;

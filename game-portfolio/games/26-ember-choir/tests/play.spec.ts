@@ -8,8 +8,6 @@ const snap = (p: Page) =>
 async function start(p: Page) {
   await p.goto('/');
   await p.locator('[data-a=new]').tap();
-  for (let i = 0; i < 3; i++) await p.locator(`[data-lesson="${i}"]`).tap();
-  await p.locator('[data-a=start]').tap();
 }
 async function turn(p: Page, naive = false) {
   const a = (await snap(p)).save.active!;

@@ -89,6 +89,18 @@ export class Sound {
       gain.disconnect();
     };
   }
+  comboStep(step: number, baseFreq = 261.63) {
+    const freq = baseFreq * Math.pow(2, Math.min(step, 16) / 12);
+    this.tone(freq, 0.11, 0.065, false);
+  }
+  crank() {
+    this.tone(146.83, 0.06, 0.05, false);
+    setTimeout(() => this.tone(196, 0.08, 0.05, false), 45);
+  }
+  fail() {
+    this.tone(164.81, 0.14, 0.07, false);
+    setTimeout(() => this.tone(110, 0.24, 0.07, false), 110);
+  }
   start() {
     this.active = true;
     if (this.timer) return;

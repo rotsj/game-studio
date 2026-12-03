@@ -14,7 +14,7 @@ export function notice(message: string) {
     n.id = 'platform-notice';
     n.setAttribute('role', 'status');
     n.style.cssText =
-      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px;background:#182329;color:#fff;font:14px system-ui;border:1px solid #eee;pointer-events:none';
+      'position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;z-index:9999;padding:10px 12px;background:#212f2d;color:#f2e7d0;font:14px system-ui;border:1px solid rgba(212,154,58,0.45);border-radius:4px;pointer-events:none';
     document.body.append(n);
   }
   n.textContent = message;
@@ -88,6 +88,11 @@ export class Sound {
       osc.disconnect();
       gain.disconnect();
     };
+  }
+  /** Pitch-escalating horology chime (+1 semitone per combo step). */
+  chime(step = 0, base = 220) {
+    const freq = base * Math.pow(2, Math.min(14, Math.max(0, step)) / 12);
+    this.tone(freq, 0.14, 0.08, false);
   }
   start() {
     this.active = true;

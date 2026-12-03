@@ -41,6 +41,8 @@ export type City = {
   happiness?: number;
   mode?: Mode;
   seed?: number;
+  combo?: number;
+  lastSynergy?: string;
 };
 export type Building = { kind: Kind; cost: number; effect: string; role: string };
 const defs: [Kind, number, string, string][] = [
@@ -302,6 +304,51 @@ export function stats(c: City) {
     score: Math.floor(pop + jobs + appeal + tourism - pollution),
   };
 }
+export function synergyAt(c: City, index: number, kind: Kind): { bonus: number; label: string } {
+  const neighbors = adj(index)
+    .map((j) => c.cells[j]?.kind)
+    .filter((k): k is Kind => !!k);
+  if (kind === 'road') {
+    const roadNeighbors = neighbors.filter((k) => k === 'road').length;
+    return roadNeighbors >= 2 ? { bonus: 1, label: 'Junction' } : { bonus: 0, label: '' };
+  }
+  const pairs: Partial<Record<Kind, [Kind[], number, string]>> = {
+    home: [['park', 'shop', 'market', 'school', 'library', 'clinic'], 2, 'Neighborhood'],
+    tower: [['park', 'shop', 'market', 'school', 'library', 'clinic'], 3, 'Metro Core'],
+    shop: [['home', 'tower', 'port', 'hotel'], 3, 'Commerce Link'],
+    market: [['home', 'tower', 'farm', 'port'], 3, 'Market Square'],
+    farm: [['water', 'dam', 'market'], 2, 'Irrigated Yield'],
+    solar: [['lab', 'dam', 'factory'], 3, 'Grid Boost'],
+    wind: [['lab', 'dam', 'factory'], 3, 'Coastal Grid'],
+    hotel: [['park', 'port', 'library', 'stadium'], 4, 'Scenic Appeal'],
+    stadium: [['park', 'hotel', 'police', 'fire'], 4, 'Festival Hub'],
+    recycle: [['factory', 'mine'], 3, 'Clean Loop'],
+    park: [['home', 'tower', 'hotel', 'library'], 2, 'Civic Green'],
+    clinic: [['home', 'tower', 'school'], 2, 'Care Reach'],
+    fire: [['home', 'tower', 'factory', 'hotel'], 2, 'Safety Net'],
+  };
+  const rule = pairs[kind];
+  if (!rule) return { bonus: 0, label: '' };
+  const matches = neighbors.filter((k) => rule[0].includes(k)).length;
+  return matches > 0 ? { bonus: rule[1] * matches, label: rule[2] } : { bonus: 0, label: '' };
+}
+export function validParcels(c: City, kind: Kind): number[] {
+  if (c.status !== 'active' || c.cash < D(kind).cost) return [];
+  if (kind === 'tower' && !c.research.includes(2)) return [];
+  const net = connected(c);
+  const entrance = SCENARIOS[c.scenario].entrance;
+  const out: number[] = [];
+  for (let i = 0; i < 36; i++) {
+    const cell = c.cells[i];
+    if (!cell || cell.kind || !allowed(cell.terrain ?? 'land', kind)) continue;
+    if (kind === 'road') {
+      if (i === entrance || adj(i).some((j) => net.has(j))) out.push(i);
+    } else if (adj(i).some((j) => net.has(j))) {
+      out.push(i);
+    }
+  }
+  return out;
+}
 export function build(c: City, index: number, kind: Kind) {
   const cell = c.cells[index];
   if (
@@ -322,11 +369,17 @@ export function build(c: City, index: number, kind: Kind) {
     !adj(index).some((i) => connected(c).has(i))
   )
     return { ...c, log: note(c, 'Roads must extend from the entrance.') };
+  const syn = synergyAt(c, index, kind);
+  const nextCombo = syn.bonus > 0 ? Math.min(8, (c.combo ?? 0) + 1) : kind === 'road' ? (c.combo ?? 0) : 0;
+  const synergyCash = syn.bonus > 0 ? syn.bonus + Math.max(0, nextCombo - 1) : 0;
+  const synText = syn.bonus > 0 ? ` · ${syn.label} +¤${synergyCash}` : '';
   return {
     ...c,
-    cash: c.cash - D(kind).cost,
+    cash: c.cash - D(kind).cost + synergyCash,
+    combo: nextCombo,
+    lastSynergy: syn.bonus > 0 ? `${syn.label} ×${nextCombo} (+¤${synergyCash})` : undefined,
     cells: c.cells.map((v, i) => (i === index ? { ...v, kind } : v)),
-    log: note(c, `${kind} built: ${D(kind).effect}`),
+    log: note(c, `${kind} built${synText}: ${D(kind).effect}`),
   };
 }
 export function demolish(c: City, index: number) {
@@ -395,6 +448,8 @@ export function advance(c: City): City {
       month: c.month + 1,
       population: Math.max(0, pop - stormEvacuation),
       happiness,
+      combo: 0,
+      lastSynergy: undefined as string | undefined,
       disaster: undefined as string | undefined,
     },
     met = objectiveStatus(next).every((x) => x.met),
@@ -450,6 +505,17 @@ export function objectiveStatus(c: City) {
       met: family[i][1] >= family[i][2],
     })),
   ];
+}
+export function nearMissSummary(c: City): string {
+  if (c.cash < 0) return `Treasury fell ¤${Math.abs(Math.floor(c.cash))} short!`;
+  const unmet = objectiveStatus(c).filter((o) => !o.met);
+  if (unmet.length === 1) {
+    const o = unmet[0];
+    const diff = Math.max(1, Math.ceil(o.target - o.current));
+    return `Just ${diff} ${o.label.toLowerCase()} short of charter!`;
+  }
+  if (!stats(c).served) return 'Homes needed connected power, water & food before Month 4.';
+  return `${unmet.length} charter targets remained.`;
 }
 export function validCity(v: unknown): v is City {
   if (!v || typeof v !== 'object') return false;

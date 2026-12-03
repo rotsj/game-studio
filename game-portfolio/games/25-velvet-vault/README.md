@@ -1,10 +1,10 @@
 # Velvet Vault
 
-A portrait dice-heist strategy game. Twelve-mark cases combine dice locking, limited recasts, six contract rules, heat management and spending score on tools. Collect 48 treasures across repeated seeded runs, earn four crew tools, choose two for future cases, compare daily scores or continue in Endless Night.
+A portrait five-dice heist in emerald felt, ivory, and champagne gold. Open twelve vaults across three escalating wings, build a clean-chain multiplier up to ×4, and balance cash-in rewards against recast heat and tool costs. Collect 48 treasures, equip two crew tools, or play Daily and Endless cases.
 
-Tap **Open a Case** for the interactive lock/recast lesson. Each mark requires its pattern and total; success reduces heat by one, failure adds the displayed alarm. Ten heat ends the case. The Fence spends cache, so tools compete with score. Daily starts with no crew tools. The starter Velvet Glove is owned immediately; collecting 12/24/36 unique treasures unlocks the other starting tools. Missing treasures remain visible in the Ledger.
+**Open a case** starts directly with a valid hand. A pulsing die and ghost hand demonstrate the first lock; pressing a die previews the lock, and pressing Cash in previews its exact outcome. There is no instruction modal. Successful vaults build a chain and pay leftover-recast bonuses. Misses break the chain and raise heat; ten heat ends the run. Retry is immediate.
 
-The 12-mark endpoint ends one run, not the collection. All 48 treasures were encountered and secured across the tested seed set. Endless has no configured stage endpoint; the automated sample stops at 96 for a bounded test.
+The theme contract is entry 25 of the repository `THEME_MANIFEST.md`. Local mobile review captures are generated at `screenshots/01-title.png` through `screenshots/04-gameover.png`; these and other generated evidence are ignored by Git.
 
 ## Run and verify
 

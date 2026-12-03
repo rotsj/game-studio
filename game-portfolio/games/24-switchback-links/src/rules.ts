@@ -107,8 +107,39 @@ export function shot(
 }
 const inside = (b: Ball, q: Zone) =>
   b.x >= q.x && b.x <= q.x + q.w && b.y >= q.y && b.y <= q.y + q.h;
-const terrainAt = (b: Ball, h: Hole) =>
-  (h.zones ?? [z(h.terrain, 0, 0, 320, 430)]).filter((q) => inside(b, q)).at(-1)?.kind ?? 'fairway';
+export const terrainAt = (b: { x: number; y: number }, h: Hole) =>
+  (h.zones ?? [z(h.terrain, 0, 0, 320, 430)]).filter((q) => inside(b as Ball, q)).at(-1)?.kind ??
+  'fairway';
+export const maxStrokes = (h: Hole) => h.par + 4;
+export const distanceToCup = (b: { x: number; y: number }, h: Hole) =>
+  Math.round(Math.hypot(b.x - h.cup, b.y - h.cupY));
+export function scoreLabel(strokes: number, par: number) {
+  const diff = strokes - par;
+  if (strokes === 1) return 'HOLE IN ONE';
+  if (diff <= -2) return 'EAGLE';
+  if (diff === -1) return 'BIRDIE';
+  if (diff === 0) return 'PAR';
+  if (diff === 1) return 'BOGEY';
+  return `+${diff}`;
+}
+export function previewPath(
+  h: Hole,
+  angle: number,
+  power: number,
+  tech: Technique,
+  from?: Ball,
+  alt = false,
+  startTime = 0,
+  maxSteps = 28,
+) {
+  const b = shot(h, angle, power, tech, from, alt);
+  const points: { x: number; y: number }[] = [{ x: b.x, y: b.y }];
+  for (let i = 0; i < maxSteps && !b.wet && !b.holed && !b.resting; i++) {
+    tick(b, h, tech, startTime + i / 60);
+    if (i % 2 === 1 || b.wet || b.holed || b.resting) points.push({ x: b.x, y: b.y });
+  }
+  return { points, end: b };
+}
 export function gatePos(g: Gate, t: number) {
   return g.axis === 'x'
     ? { x: g.x + Math.sin(t * g.speed) * g.span, y: g.y }

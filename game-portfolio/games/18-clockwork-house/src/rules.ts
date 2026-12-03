@@ -322,6 +322,67 @@ export function undo(s: State) {
   s.log = 'The clock turns back one beat.';
   return true;
 }
+export function sightlineTiles(s: State): Set<number> {
+  const seen = new Set(s.room.open);
+  const tiles = new Set<number>();
+  s.guards.forEach((g, index) => {
+    if (s.room.guards[index].kind === 'listener') return;
+    for (let d = 1; d <= 3; d++) {
+      const x = (g.at % 7) + [0, 1, 0, -1][g.facing] * d;
+      const y = Math.floor((g.at % 63) / 7) + [-1, 0, 1, 0][g.facing] * d;
+      const tile = Math.floor(g.at / 63) * 63 + y * 7 + x;
+      if (x < 0 || x >= 7 || !seen.has(tile) || (tile === s.room.gate && !gateOpen(s))) break;
+      tiles.add(tile);
+    }
+  });
+  return tiles;
+}
+export function previewAction(
+  s: State,
+  action: Action,
+): { valid: boolean; target: number; crateTarget: number; dangerous: boolean; closeShave: boolean } {
+  if (s.status !== 'active') {
+    return { valid: false, target: -1, crateTarget: -1, dangerous: false, closeShave: false };
+  }
+  const sim = clone(s);
+  if (!act(sim, action, false)) {
+    return { valid: false, target: -1, crateTarget: -1, dangerous: false, closeShave: false };
+  }
+  const sightAfter = sightlineTiles(sim);
+  const dangerous = sim.status === 'lost' || sightAfter.has(sim.at);
+  const nearSight =
+    !dangerous &&
+    [0, 1, 2, 3].some((d) => {
+      const nb = neighbor(sim.at, d);
+      return nb >= 0 && sightAfter.has(nb);
+    });
+  return {
+    valid: true,
+    target: sim.at,
+    crateTarget: sim.crate !== s.crate ? sim.crate : -1,
+    dangerous,
+    closeShave: nearSight || (s.room.shadows.includes(sim.at) && sim.guards.length > 0),
+  };
+}
+export function firstSafeDirection(s: State): Direction | null {
+  const dirs: Direction[] = ['up', 'right', 'down', 'left'];
+  const goal = s.key ? s.room.exit : s.room.key;
+  let best: Direction | null = null;
+  let bestDist = 999;
+  for (const dir of dirs) {
+    const p = previewAction(s, dir);
+    if (!p.valid || p.dangerous) continue;
+    const d = distance(p.target, goal);
+    if (d < bestDist) {
+      bestDist = d;
+      best = dir;
+    }
+  }
+  return best;
+}
+export function distanceToGoal(s: State): number {
+  return distance(s.at, s.key ? s.room.exit : s.room.key);
+}
 export function keyOf(s: State) {
   return `${s.at},${s.crate},${+s.key},${+s.relic},${+s.lever},${+s.lamp},${s.room.gateRule === 'clock' || s.room.gears.length ? s.turn % 4 : 0},${s.bell}|${s.guards.map((g) => `${g.at},${g.index},${g.facing},${g.alert},${g.target}`).join(';')}`;
 }

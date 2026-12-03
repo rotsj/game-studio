@@ -20,11 +20,6 @@ for (const viewport of [
     );
     await page.locator('[data-a=new]').tap();
     await page.screenshot({
-      path: `evidence/${info.project.name}-${viewport.width}-tutorial.png`,
-      fullPage: true,
-    });
-    await page.locator('[data-a=practice]').tap();
-    await page.screenshot({
       path: `evidence/${info.project.name}-${viewport.width}-play.png`,
       fullPage: true,
     });

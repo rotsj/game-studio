@@ -1,8 +1,8 @@
 # The Ninth Seal
 
-Inspect records, compare pairs and resolve three independent conclusions per dossier. Incorrect conclusions explain the conflicting evidence and cost distinction; correct partial work persists across mistakes and reloads.
+An offline portrait mystery PWA with 12 authored forensic dossiers, 72 evidence records, and 36 evidence-backed conclusions. Read records, pin a pair to the desk, and decide which theory survives the archive.
 
-**Content:** 12 finite authored dossiers, 72 evidence records and 36 separate conclusions, with authored relationships and contradictions.
+The first dossier teaches by motion rather than a tutorial screen: its first supporting pair has a wax-pinned pulse and a brief ghost-hand cue. Pressing a record lifts it and previews the relevant evidence slot before release; opening it pins it to the comparison desk.
 
 ## Run independently
 
@@ -24,7 +24,7 @@ npm run build
 npm run preview -- --port 4318
 ```
 
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
+`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Service workers register only in production builds.
 
 ## Browser checks
 
@@ -33,35 +33,34 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+The Playwright configuration uses a 440×956 touch viewport. Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Local evidence is ignored by Git; see [TEST-REPORT.md](TEST-REPORT.md) for recorded results and limits.
 
-## Play and progress
+## Play and progression
 
-Cases ask about authorship, motive, access, routes, altered objects, mechanisms, chronology and exclusion of alternative explanations. Correct-choice positions vary. Resolve all twelve dossiers, revisit unlocked files and improve distinction. This is a finite mystery campaign: replay revisits known stories and does not invent new mysteries.
+Each dossier has three conclusions. A conclusion unlocks only after its supporting records are opened. The binder has three tabs: **Records** for the evidence pinboard, **Compare** for the two-record inspector, and **Seal** for the stage rules and distinction ledger.
 
-Tap records to open them, then choose two to read their relationship. Each conclusion requires its supporting records. Select a theory when ready; hints name a useful pair and cost distinction.
+Correct deductions build an unbanked chain from ×1 through ×5. A correct answer adds the current stage value multiplied by that chain; the chain carries through a clean dossier closing. Bank the unsealed reward to protect it and reset the chain, or arm a Wager to double the next correct deduction. A wagered false conclusion costs two integrity.
 
-v4 case state preserves earlier best distinction and unlock records while retiring incompatible active deductions. Separate sound preferences remain intact. Only valid recorded conclusions restore.
+There are three four-dossier acts:
+
+| Act | Rule | Base value |
+| --- | --- | --- |
+| Open files | 3 integrity; first false conclusion costs 1 | 100 |
+| Pressure files | 3 integrity; first false conclusion costs 2 | 125 |
+| Sealed files | 2 integrity | 150 |
+
+A closed dossier also grants a bonus for remaining integrity and unread records, scaled by the act. A failure immediately offers a retry. The checkpoint restores the distinction held at the start of that dossier, so retries cannot farm banked score or carry a failed wager forward.
+
+This is a finite mystery campaign. Replaying an unlocked file revisits authored records; it does not generate new cases.
+
+## Persistence and offline play
+
+Validated local storage saves campaign progress, settings, score, integrity, and the active dossier. Save schema v6 migrates v4 and v5 data while retaining older best distinction and unlocked dossiers; incompatible active-state fields are reset safely. Storage failures keep the current in-memory session playable.
+
+The production build writes a content-hashed, integrity-checked service worker to `dist/sw.js`. All game data, art, sound, and icons are local; no account, analytics, runtime CDN, or network data is required after installation.
 
 ## Implementation
 
-Vue reactive state suits authored records and notebook comparisons. Independent functions own evidence gathering, deductions, penalties and case transitions.
+Vue renders the binder and uses a small authored rules module for evidence, deductions, scoring, stage transitions, and save validation. `src/art.ts` supplies original inline SVG archive, evidence, wax-seal, and ghost-hand art. `src/platform.ts` owns persistence, WebAudio, and PWA registration. Synthesized room tone and paper/seal feedback have separate switches; reduced motion follows the system preference by default.
 
-Event-driven DOM; no continuous animation or network data. Quiet brass-like triangle room tones with paper/seal feedback. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
-
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
-
-## Cloudflare Pages
-
-The independent project is **ten-worlds-the-ninth-seal**, production branch `main`, output directory `dist`. Create that Pages project once, then deploy a validated build:
-
-```sh
-npx wrangler pages project create ten-worlds-the-ninth-seal --production-branch main
-npm run deploy -- --project-name ten-worlds-the-ninth-seal --branch main
-```
-
-Authenticate Wrangler locally or supply `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The repository workflow uses GitHub Secrets and validates only affected games. No Cloudflare dashboard Git integration is needed. No live deployment has been performed in this workspace.
-
-For iPhone installation, open the deployed HTTPS URL in Safari and use Share → Add to Home Screen. Actual installed iPhone behavior remains a physical-device verification step.
-
-Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visuals: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).
+Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visual system: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).
