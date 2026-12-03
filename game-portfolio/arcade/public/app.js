@@ -8,6 +8,36 @@ const empty = document.querySelector('.empty');
 const notice = document.querySelector('.collection-notice');
 const FAVORITES = 'small-worlds:favorites:v1';
 const RECENT = 'small-worlds:recent:v1';
+const STORAGE_KEYS = {
+  '01-tideglass': 'tideglass-save',
+  '02-kilnkeeper': 'kilnkeeper-save',
+  '03-rookwake': 'rookwake-save',
+  '04-bramble-atlas': 'bramble-atlas-profile',
+  '05-countercurrent': 'countercurrent-save',
+  '06-bellwether': 'bellwether-save',
+  '07-mothline': 'mothline-save',
+  '08-cairnfall': 'cairnfall-save',
+  '09-the-ninth-seal': 'ninth-seal-save',
+  '10-foldgarden': 'foldgarden-save',
+  '11-redline-descent': 'redline-descent-save',
+  '12-ashen-expedition': 'ashen-expedition-save',
+  '13-lucky-factory': 'lucky-factory',
+  '14-crown-and-consequence': 'crown-and-consequence-save',
+  '15-corebound': 'corebound-save-v1',
+  '16-tint-tactics': 'tint-tactics-save',
+  '17-sunward-city': 'sunward-city',
+  '18-clockwork-house': 'clockwork-house-save',
+  '19-wordweft': 'wordweft-save',
+  '20-dreadkeep': 'dreadkeep-save',
+  '21-ricochet-radio': 'ricochet-radio-save',
+  '22-brine-and-brass': 'brine-brass-save',
+  '23-vellum-oath': 'vellum-oath-save',
+  '24-switchback-links': 'switchback-links-save',
+  '25-velvet-vault': 'velvet-vault-save-v2',
+  '26-ember-choir': 'ember-choir-save',
+  '27-junction-bloom': 'junction-bloom-save',
+  '28-saffron-shift': 'saffron-shift-save',
+};
 const art = ['prism', 'orbit', 'terrain', 'signal'];
 const artBackdrops = {
   tide: 'prism',
@@ -62,6 +92,55 @@ function save(key, value) {
     notice.hidden = false;
   }
 }
+function readGameProgress(game) {
+  const badges = [];
+  let parsed = null;
+  try {
+    const key = STORAGE_KEYS[game.slug];
+    const raw = key ? localStorage.getItem(key) : null;
+    if (raw) {
+      const value = JSON.parse(raw);
+      if (value && typeof value === 'object') parsed = value;
+    }
+  } catch {
+    return badges;
+  }
+  if (parsed) {
+    const best =
+      typeof parsed.bestScore === 'number'
+        ? parsed.bestScore
+        : typeof parsed.highScore === 'number'
+          ? parsed.highScore
+          : typeof parsed.best === 'number'
+            ? parsed.best
+            : null;
+    if (best !== null && Number.isFinite(best) && best > 0) {
+      badges.push({ label: `Best ${Math.floor(best)}`, highlight: true });
+    }
+    const stage =
+      typeof parsed.stage === 'number'
+        ? parsed.stage
+        : typeof parsed.level === 'number'
+          ? parsed.level
+          : typeof parsed.floor === 'number'
+            ? parsed.floor
+            : typeof parsed.world === 'number'
+              ? parsed.world
+              : null;
+    if (stage !== null && Number.isFinite(stage) && stage > 1) {
+      badges.push({ label: `Stage ${Math.floor(stage)}`, highlight: false });
+    } else if (typeof parsed.wins === 'number' && parsed.wins > 0) {
+      badges.push({
+        label: `${parsed.wins} ${parsed.wins === 1 ? 'win' : 'wins'}`,
+        highlight: true,
+      });
+    }
+  }
+  if (!badges.length && (parsed || recent.includes(game.slug))) {
+    badges.push({ label: 'Played', highlight: false });
+  }
+  return badges.slice(0, 2);
+}
 function artPath(game) {
   return `./library-art/${artBackdrops[game.art] || art[Number(game.slug.slice(0, 2)) % art.length]}.svg`;
 }
@@ -108,9 +187,22 @@ function render(returnFocus) {
     const cardArt = node.querySelector('.card-art');
     cardArt.style.setProperty('--card-bg', game.background || '#29354b');
     cardArt.style.backgroundImage = `linear-gradient(135deg, ${game.background || '#29354b'}bb, ${game.foreground || '#d7ff37'}70), url(${artPath(game)})`;
+    const swatch = node.querySelector('.accent-swatch');
+    if (swatch) swatch.style.background = game.foreground || game.background || '#d7ff37';
     node.querySelector('.card-genre').textContent = game.genre;
     node.querySelector('h3').textContent = game.name;
     node.querySelector('.card-description').textContent = game.description;
+    const badgesEl = node.querySelector('.card-badges');
+    const badges = readGameProgress(game);
+    if (badgesEl && badges.length) {
+      badgesEl.hidden = false;
+      badges.forEach((badge) => {
+        const pill = document.createElement('span');
+        pill.className = badge.highlight ? 'progress-badge is-highlight' : 'progress-badge';
+        pill.textContent = badge.label;
+        badgesEl.append(pill);
+      });
+    }
     const saved = favorites.includes(game.slug);
     star.dataset.favorite = game.slug;
     star.setAttribute('aria-pressed', saved);

@@ -94,6 +94,16 @@ export async function finalizeGame(directory, game, template, navigation, update
   await fs.writeFile(path.join(directory, 'arcade-updates.js'), updates);
   await fs.rm(path.join(directory, '_headers'), { force: true });
   await fs.rm(path.join(directory, 'build-info.json'), { force: true });
+  const manifestFile = path.join(directory, 'manifest.webmanifest');
+  try {
+    const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8'));
+    manifest.id = gamePath(game.slug);
+    manifest.start_url = './';
+    manifest.scope = './';
+    await fs.writeFile(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
+  } catch {
+    // Minimal fixtures in unit tests may omit manifest.webmanifest.
+  }
   const files = (await walk(directory)).filter((file) => !file.endsWith('/sw.js'));
   const integrity = {},
     hash = createHash('sha256').update(template);

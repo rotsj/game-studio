@@ -5,14 +5,22 @@ import { monitorUpdates } from './arcade-updates.js';
 const tools = document.createElement('div');
 tools.className = 'small-worlds-menu-tools';
 const link = document.createElement('a');
-link.href = '/';
+link.href = '../../';
 link.className = 'small-worlds-library-link';
-link.textContent = 'Back to all games';
+link.textContent = '← Arcade';
 link.setAttribute('aria-label', 'Back to the Small Worlds game library');
 const style = document.createElement('style');
-style.textContent = `.small-worlds-library-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin:0 0 8px;padding:0 12px;border:1px solid currentColor;border-radius:6px;color:inherit;background:transparent;font:600 14px/1.3 system-ui,sans-serif;letter-spacing:normal;text-decoration:none;text-transform:none}.small-worlds-library-link:focus-visible{outline:3px solid currentColor;outline-offset:3px}`;
-style.textContent += `.small-worlds-menu-tools{max-width:100%;text-align:left;font:400 14px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none}.small-worlds-menu-tools details{margin-bottom:8px}.small-worlds-menu-tools summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0}.small-worlds-menu-tools p{font:inherit;margin:4px 0 10px}.small-worlds-menu-tools button{min-height:44px;padding:8px 12px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px}.small-worlds-menu-tools button:disabled{opacity:.6}`;
+style.textContent = `.small-worlds-library-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin:0 0 8px;padding:0 14px;border:1px solid currentColor;border-radius:999px;color:inherit;background:transparent;font:600 14px/1.3 system-ui,sans-serif;letter-spacing:normal;text-decoration:none;text-transform:none;touch-action:manipulation}.small-worlds-library-link[hidden]{display:none}.small-worlds-library-link:focus-visible{outline:3px solid currentColor;outline-offset:3px}`;
+style.textContent += `.small-worlds-menu-tools{max-width:100%;padding-top:env(safe-area-inset-top,0px);text-align:left;font:400 14px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none}.small-worlds-menu-tools details{margin-bottom:8px}.small-worlds-menu-tools summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0;touch-action:manipulation}.small-worlds-menu-tools p{font:inherit;margin:4px 0 10px}.small-worlds-menu-tools button{min-height:44px;padding:8px 12px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;touch-action:manipulation}.small-worlds-menu-tools button:disabled{opacity:.6}`;
 document.head.append(style);
+const standaloneQuery =
+  typeof window.matchMedia === 'function' ? window.matchMedia('(display-mode: standalone)') : null;
+const syncStandalone = () => {
+  const standalone = Boolean(standaloneQuery?.matches || window.navigator?.standalone === true);
+  link.hidden = standalone;
+};
+syncStandalone();
+standaloneQuery?.addEventListener?.('change', syncStandalone);
 const details = document.createElement('details');
 const summary = document.createElement('summary');
 summary.textContent = 'Game updates';

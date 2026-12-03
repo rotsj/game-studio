@@ -131,8 +131,7 @@ export const comboFrequency = (base: number, chain = 1) =>
   base * 2 ** ((Math.max(1, chain) - 1) / 12);
 export function registerPWA() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker
-    .register('./sw.js')
+  void navigator.serviceWorker.register('./sw.js', { scope: './' })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
