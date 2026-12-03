@@ -17,7 +17,7 @@ on:
       - "game-portfolio/tools/**"
       - "game-portfolio/package*.json"
       - ".gitignore"
-      - ".github/workflows/arcade.yml"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     paths:
@@ -27,7 +27,7 @@ on:
       - "game-portfolio/tools/**"
       - "game-portfolio/package*.json"
       - ".gitignore"
-      - ".github/workflows/arcade.yml"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -37,8 +37,42 @@ env:
   CLOUDFLARE_SEND_METRICS: "false"
 
 jobs:
-  verify:
-    name: Verify whole arcade
+  registry:
+    name: Select every registered game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      games: ${{ steps.registry.outputs.games }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: "26.13.0"
+          package-manager-cache: false
+      - name: Read the complete game registry
+        id: registry
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const games = JSON.parse(readFileSync('game-portfolio/games.json', 'utf8'));
+          appendFileSync(process.env.GITHUB_OUTPUT, `games=${JSON.stringify(games.map(({ slug }) => slug))}\n`);
+          NODE
+
+  games:
+    name: Verify ${{ matrix.game }}
+    needs: registry
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.registry.outputs.games) }}
+    uses: ./.github/workflows/_game-ci.yml
+    with:
+      game: ${{ matrix.game }}
+
+  arcade:
+    name: Verify combined site
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -65,6 +99,9 @@ jobs:
         run: |
           node ../tools/arcade-build.mjs --check
           node ../tools/arcade-release.mjs validate
+      - name: Test built service-worker navigation and integrity
+        working-directory: game-portfolio
+        run: npm run test:built
       - name: Verify repository policy and release tooling
         working-directory: game-portfolio
         run: |
@@ -83,6 +120,26 @@ jobs:
       - name: Validate Worker deployment without publishing
         working-directory: game-portfolio/arcade
         run: npx --no-install wrangler deploy --dry-run
+      - name: Confirm generated output remains ignored
+        working-directory: game-portfolio
+        run: node tools/repository-hygiene.mjs
+
+  verify:
+    name: Verify whole arcade
+    if: always()
+    needs: [games, arcade]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GAMES_RESULT: ${{ needs.games.result }}
+      ARCADE_RESULT: ${{ needs.arcade.result }}
+    steps:
+      - name: Require every game and combined-site check to pass
+        run: |
+          if [ "$GAMES_RESULT" != "success" ] || [ "$ARCADE_RESULT" != "success" ]; then
+            echo "::error::Whole arcade verification failed: games=$GAMES_RESULT, arcade=$ARCADE_RESULT"
+            exit 1
+          fi
 
   deploy:
     name: Deploy verified current main
@@ -130,6 +187,7 @@ jobs:
           cd arcade
           npm ci
           node ../tools/arcade-build.mjs --check
+          npm --prefix .. run test:built
           node ../tools/arcade-release.mjs validate
           npm run check
           npx --no-install playwright install --with-deps chromium webkit

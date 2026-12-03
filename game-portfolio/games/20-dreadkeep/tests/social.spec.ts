@@ -17,9 +17,7 @@ test('friend links use the requested equal daily and online unavailability leave
 }) => {
   await page.goto('/#daily=20261117');
   await page.locator('[data-action="friend-daily"]').click();
-  while (await page.locator('[data-action-lesson]').count())
-    await page.locator('[data-action-lesson]').click();
-  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('dreadkeep-save')!).run.seed),
   ).toBe(20261117);

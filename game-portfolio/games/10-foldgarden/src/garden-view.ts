@@ -11,7 +11,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import '@babylonjs/core/Culling/ray';
 import '@babylonjs/core/Shaders/default.vertex';
 import '@babylonjs/core/Shaders/default.fragment';
-import { chapters, type Garden } from './game';
+import { type Garden } from './game';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture';
 export class GardenView {
   private engine: Engine;
@@ -29,8 +29,7 @@ export class GardenView {
     this.engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true }, false);
     this.engine.setHardwareScalingLevel(lowQuality ? 1 : 1 / Math.min(devicePixelRatio, 2));
     this.scene = new Scene(this.engine);
-    const palette = chapters[Math.floor(g.level / 8)],
-      sky = Color3.FromHexString('#f6f1e7');
+    const sky = Color3.FromHexString('#f6f1e7');
     this.scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
     const camera = new ArcRotateCamera(
       'view',

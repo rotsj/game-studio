@@ -160,12 +160,11 @@ test('daily rooms use a repeatable date selection and hints work from the curren
 }) => {
   await page.goto('/');
   await page.locator('[data-action="daily"]').click();
-  await page.locator('[data-action="lesson"]').click();
-  await page.getByTestId('tutorial-start').click();
+  await expect(page.getByTestId('game-board')).toBeVisible();
   const before = await read(page);
   expect(before.run.mode).toBe('daily');
   await page.locator('[data-action="hint"]').click();
-  await expect(page.locator('.hint')).toContainText('Try ', { timeout: 15000 });
+  await expect(page.getByRole('status')).toContainText('Try ', { timeout: 15000 });
   expect((await read(page)).hints).toBe(1);
   await page.reload();
   await page.getByTestId('continue').click();

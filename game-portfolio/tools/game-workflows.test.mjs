@@ -11,17 +11,13 @@ const games = JSON.parse(fs.readFileSync(path.join(root, 'game-portfolio', 'game
 const wrappers = games.map((game) => `${game.slug}.yml`);
 
 const readWorkflow = (name) => fs.readFileSync(path.join(workflowDir, name), 'utf8');
-const pathsIn = (source) =>
-  [...source.matchAll(/^\s*paths:\s*\[([^\]]*)\]$/gm)].map((match) =>
-    match[1].split(',').map((entry) => entry.trim().replace(/^['"]|['"]$/g, '')),
-  );
 const actionRefs = (source) =>
   [...source.matchAll(/^\s*uses:\s*(actions\/[^@\s]+)@([^\s#]+)/gm)].map((match) => ({
     action: match[1],
     ref: match[2],
   }));
 
-test('generator produces exactly one isolated wrapper for every manifest game', () => {
+test('generator produces exactly one manual-only wrapper for every manifest game', () => {
   const actual = fs
     .readdirSync(workflowDir)
     .filter((file) => /^\d\d-.*\.yml$/.test(file))
@@ -32,12 +28,10 @@ test('generator produces exactly one isolated wrapper for every manifest game', 
   for (const game of games) {
     const source = readWorkflow(`${game.slug}.yml`);
     assert.equal(source, workflowFor(game), `${game.slug} must match the generator`);
-    assert.deepEqual(pathsIn(source), [
-      [`game-portfolio/games/${game.slug}/**`],
-      [`game-portfolio/games/${game.slug}/**`],
-    ]);
     assert.equal(source.includes('.github/workflows/'), true, 'wrapper calls the reusable job');
     assert.match(source, /workflow_dispatch:\s*\n\npermissions:/);
+    assert.doesNotMatch(source, /^\s*(?:push|pull_request):/m);
+    assert.doesNotMatch(source, /^\s*paths:/m);
     assert.match(source, /cancel-in-progress: true/);
     assert.doesNotMatch(source, /deploy|secrets:/i);
   }

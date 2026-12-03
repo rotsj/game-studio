@@ -6,12 +6,6 @@ export const workflowFor = (game) => `# Maintained by game-portfolio/tools/game-
 name: ${game.slug.slice(0, 2)} - ${game.name}
 
 on:
-  push:
-    branches: [main]
-    paths: ['game-portfolio/games/${game.slug}/**']
-  pull_request:
-    branches: [main]
-    paths: ['game-portfolio/games/${game.slug}/**']
   workflow_dispatch:
 
 permissions:

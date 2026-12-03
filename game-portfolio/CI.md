@@ -1,8 +1,8 @@
 # Continuous integration and arcade releases
 
-The combined arcade uses `.github/workflows/arcade.yml`: relevant pushes to `main` automatically deploy the one `small-worlds-arcade` Worker after full aggregate verification passes, while pull requests only verify. A current-main check prevents obsolete runs from publishing. See [the arcade release guide](ARCADE.md) for setup. Individual game workflows are verification-only; they do not deploy the retired standalone Pages projects.
+The combined arcade uses `.github/workflows/arcade.yml`: relevant pushes to `main` automatically deploy the one `small-worlds-arcade` Worker after full verification passes, while pull requests only verify. Changes anywhere under `.github/workflows/` are relevant. A current-main check prevents obsolete runs from publishing. See [the arcade release guide](ARCADE.md) for setup. Individual game workflows are manual verification entry points only; they do not deploy the retired standalone Pages projects.
 
-Every registered game has `.github/workflows/<game-slug>.yml`. Push and pull-request path filters contain exactly `game-portfolio/games/<game-slug>/**`. The shared `_game-ci.yml` also has a manual game-selection entry point. `repository-policy.yml` tests shared scripts, ignore rules, action pins and workflow contracts. Shared workflow/tooling changes require manually verifying the affected games; they deliberately do not broaden game path filters.
+The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix, so every game receives locked installation, lint, typecheck, unit/content checks, build, and Chromium/WebKit touch-browser coverage for the same SHA. Its independent aggregate-site job rebuilds every game, validates the release configuration and built service workers, runs `npm run test:built` after the aggregate build, checks arcade code, browser-tests the library and all entry points, and performs a dry-run Worker deployment. The final **Verify whole arcade** gate requires both the game matrix and aggregate-site job to succeed; a failure, cancellation, or skip blocks deployment. `repository-policy.yml` tests shared scripts, ignore rules, action pins and the manual-only workflow contracts.
 
 ## Verify
 
@@ -39,6 +39,8 @@ Previously the shared workflow had only `workflow_call`, so GitHub did not show 
 ## Deploy the arcade
 
 Only `.github/workflows/arcade.yml` publishes. It rebuilds and verifies every game, then deploys the current `main` commit to the combined Worker. Configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as described in [the arcade release guide](ARCADE.md). The token must permit Workers deployment and access to Dreadkeep's existing `LEADERBOARD` KV namespace. Preserve that namespace and the Worker binding when cleaning up obsolete Pages projects.
+
+The deployment job rebuilds each game and repeats the non-browser game gates, then repeats aggregate-site validation, built service-worker regression tests, arcade checks, and library browser tests without transferring generated output. The full per-game browser suites have already passed through the matrix for that exact SHA.
 
 ## Output policy
 

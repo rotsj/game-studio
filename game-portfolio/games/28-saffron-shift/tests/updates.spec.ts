@@ -93,7 +93,7 @@ test('waiting updates preserve session, repair missing/corrupt cache, and reload
     expect(corrupt).toBe(true);
     await context.setOffline(true);
     await after.reload();
-    await expect(after.getByRole('button', { name: 'APRON ON' })).toBeVisible();
+    await expect(after.getByRole('button', { name: 'CONTINUE · ENDLESS #1' })).toBeVisible();
     await context.setOffline(false);
     await after.close();
   } finally {

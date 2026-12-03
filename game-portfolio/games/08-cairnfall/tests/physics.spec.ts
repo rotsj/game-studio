@@ -36,7 +36,7 @@ for (const trial of [1, 3, 4, 5, 7, 12, 19, 24])
         await page.mouse.move(x, y + angle * 130);
         await page.mouse.up();
       }
-      await page.clock.runFor(11000);
+      await page.clock.runFor(3500);
     }
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cairnfall-save')!));
     expect(saved.ended).toBe('won');

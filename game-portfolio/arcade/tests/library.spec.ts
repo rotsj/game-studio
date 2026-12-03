@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './browser';
 import games from '../../games.json' with { type: 'json' };
 
 test('library search, filters, favorites, recent games and return navigation work on mobile', async ({

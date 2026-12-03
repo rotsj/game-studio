@@ -27,15 +27,31 @@ npx --no-install playwright install chromium webkit
 npm run test:e2e
 ```
 
-`--check` runs every game's lint, typecheck and unit suite before making its production build. The generated `dist/` directory is ignored and is never transferred between CI jobs.
+`--check` runs every game's lint, typecheck and unit suite before making its production build. Run the built service-worker regression suite after that aggregate build:
+
+```sh
+cd ..
+npm run test:built
+```
+
+To reproduce the full individual-game browser matrix locally after installing each game's browser engines, run:
+
+```sh
+for game in games/*; do (cd "$game" && npx --no-install playwright install chromium webkit); done
+for game in games/*; do (cd "$game" && npm run test:e2e -- --reporter=line); done
+```
+
+The generated `dist/` directory is ignored and is never transferred between CI jobs.
 
 ## Release
 
-The **Small Worlds arcade** GitHub Actions workflow automatically deploys pushes to `main` that change a game, the library, shared tooling/dependencies, or its workflow. Pull requests run verification without publishing. Verification rebuilds and browser-tests the whole library. The deployment job checks out that exact SHA, repeats all checks and only publishes if that SHA is still the tip of `main`. It then compares `site-build.json`, `build-info.json` and `sw.js` for every deployed game byte-for-byte with the verified output.
+The **Small Worlds arcade** GitHub Actions workflow automatically deploys pushes to `main` that change a game, the library, shared tooling/dependencies, `.gitignore`, or any workflow under `.github/workflows/`. Pull requests run verification without publishing. It reads `games.json` and runs the reusable game workflow for every registered game in a `fail-fast: false` matrix, including each game's full Chromium and WebKit touch-browser suite. An independent aggregate-site job rebuilds the combined site, runs built service-worker regression tests after that build, validates the release configuration, browser-tests the library and entry points, and performs a Worker dry run. **Verify whole arcade** requires both jobs to succeed; a failed, cancelled, or skipped dependency blocks deployment.
+
+The deployment job checks out that exact SHA, rebuilds every game and repeats its non-browser gates plus aggregate-site checks, then only publishes if that SHA is still the tip of `main`. The matrix has already completed the full individual-game browser suites for that same SHA. It then compares `site-build.json`, `build-info.json` and `sw.js` for every deployed game byte-for-byte with the verified output.
 
 Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as repository or `production` environment secrets. The token needs Account **Workers Scripts: Edit**, **Account Settings: Read**, and **Workers KV Storage: Edit** access for the account; the existing `LEADERBOARD` KV namespace remains bound for Dreadkeep's replay-verified scorebook. Workers deploys use the account's `workers.dev` hostname until a custom domain is attached.
 
-The Worker name is `small-worlds-arcade`. The workflow also has a manual **Run workflow** option for the same combined Worker: leave `deploy` unchecked for verification only, or enable it to redeploy the current `main`. Deployments serialize so they cannot overwrite each other concurrently; an outdated commit is skipped immediately before publishing. Individual game workflows only verify their game and cannot deploy standalone Pages projects.
+The Worker name is `small-worlds-arcade`. The workflow also has a manual **Run workflow** option for the same combined Worker: leave `deploy` unchecked for verification only, or enable it to redeploy the current `main`. Deployments serialize so they cannot overwrite each other concurrently; an outdated commit is skipped immediately before publishing. Individual game workflows are manual-only, verify their selected game, and cannot deploy standalone Pages projects.
 
 When deleting the obsolete Pages projects, preserve Dreadkeep's existing `LEADERBOARD` KV namespace and its binding in the arcade Worker. The combined scorebook continues to use that data.
 

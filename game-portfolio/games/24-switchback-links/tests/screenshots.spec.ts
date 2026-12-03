@@ -1,8 +1,38 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { HOLES, legalPlan } from '../src/rules';
 
 test.use({ viewport: { width: 440, height: 956 }, hasTouch: true });
+
+async function settleShot(page: Page, frames: number) {
+  await page.clock.runFor(((frames + 4) * 1000) / 60);
+  let state = await page.evaluate(() =>
+    (
+      window as unknown as {
+        __switchbackSnapshot: () => {
+          ball?: { resting: boolean; wet: boolean; holed: boolean };
+        };
+      }
+    ).__switchbackSnapshot(),
+  );
+  for (
+    let n = 0;
+    n < 200 && !(state.ball?.resting || state.ball?.wet || state.ball?.holed);
+    n++
+  ) {
+    await page.clock.runFor(100);
+    state = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __switchbackSnapshot: () => {
+            ball?: { resting: boolean; wet: boolean; holed: boolean };
+          };
+        }
+      ).__switchbackSnapshot(),
+    );
+  }
+  expect(state.ball?.resting || state.ball?.wet || state.ball?.holed).toBe(true);
+}
 
 test('capture mobile overhaul screenshots 01-title through 04-gameover', async ({ page }) => {
   mkdirSync('screenshots', { recursive: true });
@@ -43,7 +73,7 @@ test('capture mobile overhaul screenshots 01-title through 04-gameover', async (
       { steps: 4 },
     );
     await page.mouse.up();
-    await page.clock.runFor(((step.frames + 5) * 1000) / 60);
+    await settleShot(page, step.frames);
   }
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.locator('[data-a=bank]').tap();

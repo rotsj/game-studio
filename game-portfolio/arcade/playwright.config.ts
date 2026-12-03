@@ -19,7 +19,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { browserName: 'chromium', ...(process.env.CI ? {} : { channel: 'chrome' }) },
+      use: {
+        browserName: 'chromium',
+        launchOptions: { args: ['--mute-audio'] },
+        ...(process.env.CI ? {} : { channel: 'chrome' }),
+      },
     },
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],

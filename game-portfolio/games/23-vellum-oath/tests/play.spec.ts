@@ -132,6 +132,7 @@ test('onboarding, touch seals, failure, restart, pause, settings and retained sa
   await page.goto('/');
   await page.screenshot({ path: 'screenshots/01-title.png' });
   await page.screenshot({ path: `evidence/${info.project.name}-menu.png`, fullPage: true });
+  await page.locator('.seed-field input').fill('1');
   await page.getByTestId('new-game').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();
   await expect(page.locator('.onboarding-target')).toBeVisible();
