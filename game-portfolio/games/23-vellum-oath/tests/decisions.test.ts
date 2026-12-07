@@ -163,11 +163,17 @@ describe('decisions change outcomes', () => {
 it('a clause-order policy underperforms tactical evaluation across schools and seeds', () => {
   const rows = SCHOOLS.flatMap((s) =>
     [1, 9, 42].map((seed) => {
-      const tactical = campaign(s.id, seed);
-      const simple = campaign(s.id, seed, 48, (r) => {
-        const index = r.hand.findIndex((id) => cost(r, id) <= r.energy);
-        return index >= 0 && r.played < 8 ? { kind: 'play', index } : { kind: 'end', index: 0 };
-      });
+      const tactical = campaign(s.id, seed, 48, undefined, 2);
+      const simple = campaign(
+        s.id,
+        seed,
+        48,
+        (r) => {
+          const index = r.hand.findIndex((id) => cost(r, id) <= r.energy);
+          return index >= 0 && r.played < 8 ? { kind: 'play', index } : { kind: 'end', index: 0 };
+        },
+        2,
+      );
       return {
         school: s.id,
         seed,

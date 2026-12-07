@@ -1,19 +1,15 @@
 import { createRoot } from 'react-dom/client';
 import { useState, useEffect, useRef, type ReactNode, type PointerEvent } from 'react';
 import {
-  fresh,
   play,
-  endTurn,
-  reward,
-  route,
   cards,
   intent,
   boss,
   bossIndex,
   bossPattern,
   encounterType,
-  retryEncounter,
   turnLimit,
+  createBrambleAtlasHost,
   type Card,
   type Run,
 } from './rules';
@@ -100,6 +96,10 @@ function App() {
     [announcement, setAnnouncement] = useState(''),
     [burst, setBurst] = useState(0);
   const run = profile.run;
+  const hostRef = useRef<ReturnType<typeof createBrambleAtlasHost> | null>(null);
+  if (!hostRef.current) {
+    hostRef.current = createBrambleAtlasHost(initial.run ? { run: initial.run } : {});
+  }
   const persist = (p: Profile) => {
     setProfile(p);
     writeStored(KEY, p);
@@ -116,7 +116,11 @@ function App() {
     setAnnouncement(n.log[0]);
   };
   const begin = () => {
-    const n = fresh(83491 + profile.volumes * 97, style);
+    const seed = 83491 + profile.volumes * 97;
+    const n = hostRef.current!.dispatch({
+      type: 'START_RUN',
+      payload: { seed, style },
+    }).snapshot.entities;
     persist({ ...profile, run: n, volumes: profile.volumes + 1 });
     setPage('game');
     setPanel(null);
@@ -152,7 +156,8 @@ function App() {
   const commit = (id: string) => {
     if (!run || panel) return;
     setGuide(false);
-    const next = play(run, id);
+    const result = hostRef.current!.dispatch({ type: 'PLAY_CARD', payload: { id } });
+    const next = result.snapshot.entities;
     setHeld(null);
     if (next === run) return;
     sound.combo(next.lastBloom ? 2 : next.chain.length - 1);
@@ -207,7 +212,11 @@ function App() {
         }}
         onClick={
           isReward
-            ? () => put(reward(run!, id))
+            ? () =>
+                put(
+                  hostRef.current!.dispatch({ type: 'CHOOSE_REWARD', payload: { id } }).snapshot
+                    .entities,
+                )
             : (e) => {
                 if (e.detail === 0) commit(id);
               }
@@ -590,7 +599,10 @@ function App() {
                   onClick={() => {
                     setHeld(null);
                     sound.tone(146.83, 0.1);
-                    put(endTurn(run));
+                    put(
+                      hostRef.current!.dispatch({ type: 'END_TURN', payload: {} }).snapshot
+                        .entities,
+                    );
                   }}
                 >
                   <span>{remaining === 1 ? 'Last light' : 'End turn'}</span>
@@ -616,7 +628,14 @@ function App() {
                 <button
                   className="text-button"
                   data-reward="skip"
-                  onClick={() => put(reward(run, 'skip'))}
+                  onClick={() =>
+                    put(
+                      hostRef.current!.dispatch({
+                        type: 'CHOOSE_REWARD',
+                        payload: { id: 'skip' },
+                      }).snapshot.entities,
+                    )
+                  }
                 >
                   Keep a smaller atlas
                 </button>
@@ -629,7 +648,14 @@ function App() {
                 <button
                   className="route-choice"
                   data-route="shelter"
-                  onClick={() => put(route(run, 'shelter'))}
+                  onClick={() =>
+                    put(
+                      hostRef.current!.dispatch({
+                        type: 'CHOOSE_ROUTE',
+                        payload: { choice: 'shelter' },
+                      }).snapshot.entities,
+                    )
+                  }
                 >
                   <Icon name="seed" />
                   <span>
@@ -640,7 +666,14 @@ function App() {
                 <button
                   className="route-choice ridge"
                   data-route="ridge"
-                  onClick={() => put(route(run, 'ridge'))}
+                  onClick={() =>
+                    put(
+                      hostRef.current!.dispatch({
+                        type: 'CHOOSE_ROUTE',
+                        payload: { choice: 'ridge' },
+                      }).snapshot.entities,
+                    )
+                  }
                 >
                   <Icon name="thorn" />
                   <span>
@@ -694,7 +727,10 @@ function App() {
                       begin();
                       return;
                     }
-                    put(retryEncounter(run));
+                    put(
+                      hostRef.current!.dispatch({ type: 'RETRY_ENCOUNTER', payload: {} }).snapshot
+                        .entities,
+                    );
                     setHeld(null);
                     setGuide(run.encounter === 0);
                     setBurst(0);

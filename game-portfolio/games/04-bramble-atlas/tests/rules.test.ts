@@ -19,7 +19,7 @@ import { policy } from './policy';
 describe('living deck', () => {
   it('completes twelve-encounter volumes with all three asymmetric starters', () => {
     for (const [seed, style] of [
-      [83491, 0],
+      [83685, 0],
       [83588, 1],
       [83491, 2],
     ]) {
@@ -140,7 +140,7 @@ describe('living deck', () => {
       new Set(cards.map(({ id: _, name: __, text: ___, ...c }) => JSON.stringify(c))).size,
     ).toBeGreaterThanOrEqual(30);
     expect(fresh(99)).toEqual(fresh(99));
-    expect(fresh(99).hand).not.toEqual(fresh(100).hand);
+    expect(fresh(99).deck).not.toEqual(fresh(100).deck);
   });
   it('varies guardians and starters across replay seeds', () => {
     expect(cards).toHaveLength(30);

@@ -3,14 +3,8 @@
   import { ARCS, CHARACTERS, ERAS, TRAITS, ENDINGS } from './content';
   import {
     AXES,
-    choose,
-    chooseLegacy,
     eligibleEndings,
     currentCard,
-    newReign,
-    nextEra,
-    successor,
-    record,
     freshDynasty,
     validDynasty,
     validReign,
@@ -18,6 +12,7 @@
     type Mode,
     type Reign,
   } from './rules';
+  import { createCrownHost } from './sim/kernel';
   import { crown, portrait } from './art';
   import { defaultAudio, readStored, writeStored, Sound, type AudioSettings } from './platform';
 
@@ -26,6 +21,7 @@
     run: Reign | null;
     dynasty: ReturnType<typeof freshDynasty>;
     tutorial: boolean;
+    kernel?: string;
   };
 
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -49,6 +45,34 @@
       valid,
     ),
   );
+
+  const host = createCrownHost();
+  function syncHostFromSave() {
+    if (typeof save.kernel === 'string') {
+      try {
+        const loaded = host.load(save.kernel);
+        save.run = loaded.entities.reign;
+        save.dynasty = loaded.entities.dynasty;
+        return;
+      } catch {
+        /* Fall back to hydrating from legacy run/dynasty fields. */
+      }
+    }
+    if (save.run) {
+      host.boot(save.run.seed);
+      const hydrated = host.dispatch({
+        type: 'HYDRATE_REIGN',
+        payload: {
+          reign: $state.snapshot(save.run),
+          dynasty: $state.snapshot(save.dynasty),
+        },
+      });
+      save.run = hydrated.snapshot.entities.reign;
+      save.dynasty = hydrated.snapshot.entities.dynasty;
+      save.kernel = host.save();
+    }
+  }
+  syncHostFromSave();
 
   let audio = $state(
     readStored<AudioSettings>(
@@ -111,7 +135,14 @@
       mode === 'daily'
         ? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''))
         : Math.floor(Math.random() * 999999);
-    save.run = newReign(seed, mode, selectedTrait, era);
+    host.boot(seed);
+    const result = host.dispatch({
+      type: 'START_REIGN',
+      payload: { mode, trait: selectedTrait, era, dynasty: $state.snapshot(save.dynasty) },
+    });
+    save.run = result.snapshot.entities.reign;
+    save.dynasty = result.snapshot.entities.dynasty;
+    save.kernel = host.save();
     save.tutorial = true;
     hintActive = true;
     streak = 0;
@@ -130,21 +161,24 @@
     if (!run || run.status !== 'court') return;
     dismissHint();
     sound.unlock();
-    choose(run, side);
-    if (run.status === 'court') {
-      const balanced = run.resources.every((v) => v >= 22 && v <= 78);
+    const result = host.dispatch({ type: 'CHOOSE', payload: { side } });
+    const nextRun = result.snapshot.entities.reign;
+    save.run = nextRun;
+    save.dynasty = result.snapshot.entities.dynasty;
+    save.kernel = host.save();
+    if (nextRun.status === 'court') {
+      const balanced = nextRun.resources.every((v) => v >= 22 && v <= 78);
       streak = balanced ? streak + 1 : 0;
       bestStreak = Math.max(bestStreak, streak);
       const base = side === 'left' ? 196 : 164.81;
       const semitone = Math.min(streak, 12);
       sound.tone(base * Math.pow(2, semitone / 12), 0.18);
-    } else if (run.status === 'dead') {
+    } else if (nextRun.status === 'dead') {
       streak = 0;
       sound.tone(110, 0.35);
     } else {
       sound.tone(293.66, 0.25);
     }
-    record(save.dynasty, run);
     persist();
     drag = 0;
     isDragging = false;
@@ -154,8 +188,10 @@
   function advance() {
     if (!run) return;
     sound.unlock();
-    if (run.status === 'dead') successor(run, selectedTrait);
-    else nextEra(run, selectedTrait);
+    const result = host.dispatch({ type: 'ADVANCE', payload: { trait: selectedTrait } });
+    save.run = result.snapshot.entities.reign;
+    save.dynasty = result.snapshot.entities.dynasty;
+    save.kernel = host.save();
     streak = 0;
     persist();
     sound.tone(220, 0.2);
@@ -476,8 +512,13 @@
               id="legacy"
               value={run.ending ?? ''}
               onchange={(e) => {
-                chooseLegacy(run!, e.currentTarget.value);
-                record(save.dynasty, run!);
+                const result = host.dispatch({
+                  type: 'CHOOSE_LEGACY',
+                  payload: { endingId: e.currentTarget.value },
+                });
+                save.run = result.snapshot.entities.reign;
+                save.dynasty = result.snapshot.entities.dynasty;
+                save.kernel = host.save();
                 persist();
               }}
             >

@@ -1,5 +1,11 @@
 import { computed, createApp, h, onMounted, ref } from 'vue';
-import { bank, cases, componentReady, deduce, fresh, inspect, migrate, reopen, stageRule, toggleRisk, valid, type Save } from './cases';
+import { cases, componentReady, fresh, migrate, stageRule, valid, type Save } from './sim/cases';
+import {
+  createSimulation,
+  restoreSimulation,
+  validSimulationSave,
+  type SealAction,
+} from './sim';
 import { archiveCover, evidenceArt, ghostHand, sealArt } from './art';
 import { defaultAudio, readStored, registerPWA, Sound, writeStored, type AudioSettings } from './platform';
 import './style.css';
@@ -13,7 +19,29 @@ const pad = (n: number) => String(n).padStart(2, '0');
 createApp({
   setup() {
     const view = ref('menu');
-    const save = ref<Save>(readStored('ninth-seal-save', fresh, valid, migrate));
+    const initialSave = readStored('ninth-seal-save', fresh, valid, migrate);
+    const initialCheckpoint = (() => {
+      try {
+        return localStorage.getItem('ninth-seal-checkpoint') ?? undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+    let host: ReturnType<typeof createSimulation>;
+    try {
+      host = restoreSimulation(
+        initialSave,
+        validSimulationSave(initialCheckpoint, initialSave) ? initialCheckpoint : undefined,
+      );
+    } catch {
+      host = createSimulation();
+    }
+    const save = ref<Save>(host.getState().entities);
+    const dispatch = (action: SealAction) => {
+      const result = host.dispatch(action);
+      save.value = result.snapshot.entities;
+      return result;
+    };
     const settings = ref(readStored('ninth-seal-settings', defaultAudio, validAudio));
     const tab = ref('Records');
     const compare = ref<string[]>([]);
@@ -37,6 +65,11 @@ createApp({
     const record = (id: string) => current.value.clues.find(c => c.id === id)!;
     const persist = () => {
       writeStored('ninth-seal-save', save.value);
+      try {
+        localStorage.setItem('ninth-seal-checkpoint', host.save());
+      } catch {
+        /* Storage availability is reported by writeStored. */
+      }
       writeStored('ninth-seal-settings', settings.value);
     };
     const button = (label: unknown, test: string, fn: () => void, cls = '', disabled = false, extra = {}) =>
@@ -47,14 +80,14 @@ createApp({
     };
     const resume = () => { view.value = 'game'; paused.value = false; sound.resume(); persist(); };
     const start = () => {
-      save.value = { ...fresh(save.value.best, save.value.unlocked), started: true };
+      dispatch({ type: 'START', payload: { best: save.value.best, unlocked: save.value.unlocked } });
       resetDesk(); touched.value = false; resume();
     };
-    const retry = () => { save.value = reopen(save.value); resetDesk(); resume(); };
+    const retry = () => { dispatch({ type: 'REOPEN', payload: {} }); resetDesk(); resume(); };
     const find = (id: string) => {
       if (paused.value || save.value.ended || transition.value) return;
       touched.value = true; pressed.value = '';
-      save.value = inspect(save.value, id);
+      dispatch({ type: 'INSPECT', payload: { id } });
       compare.value = [...compare.value.filter(x => x !== id), id].slice(-2);
       message.value = '';
       sound.tone(261.63, 0.09, 0.035); persist();
@@ -62,7 +95,7 @@ createApp({
     const conclude = (answer: string) => {
       const before = save.value;
       const part = component.value;
-      save.value = deduce(before, part.id, answer);
+      dispatch({ type: 'DEDUCE', payload: { componentId: part.id, answer } });
       if (before === save.value) return;
       if (answer !== part.answer) {
         message.value = `Not sustained. ${part.contradictions[answer]}`;
@@ -133,7 +166,7 @@ createApp({
       ]),
       h('footer', { class: 'cover-footer' }, [stamp(`${pad(save.value.unlocked + 1)} / 12 dossiers unsealed`), stamp(`Best ${save.value.best} / 100`)]),
       save.value.unlocked > 0 ? h('div', { class: 'case-select', 'aria-label': 'Revisit a dossier' }, cases.slice(0, save.value.unlocked + 1).map((_, i) => button(pad(i + 1), 'case-select', () => {
-        save.value = { ...fresh(save.value.best, save.value.unlocked), started: true, caseIndex: i, solved: i, integrity: stageRule(i).integrity };
+        dispatch({ type: 'SELECT_CASE', payload: { caseIndex: i, best: save.value.best, unlocked: save.value.unlocked } });
         resetDesk(); touched.value = true; resume();
       }, 'secondary', false, { 'aria-label': `Revisit dossier ${i + 1}` }))) : null,
     ]);
@@ -197,8 +230,8 @@ createApp({
       message.value ? h('p', { class: 'feedback', role: 'status' }, message.value) : null,
       h('div', { class: 'reward-strip' }, [
         h('div', { class: 'chain-meter', 'data-testid': 'chain' }, [h('b', `×${Math.min(5, save.value.chain + 1)}`), stamp('Next link')]),
-        button([stamp('Bank'), h('b', String(save.value.stake))], 'bank', () => { const points = save.value.stake; save.value = bank(save.value); message.value = `${points} distinction secured.`; sound.tone(261.63, 0.2); persist(); }, 'bank-button', !save.value.stake),
-        button([h('b', save.value.risk ? 'Wager armed' : 'Wager ×2'), stamp('Risk 2 integrity')], 'risk', () => { save.value = toggleRisk(save.value); persist(); }, save.value.risk ? 'risk-button armed' : 'risk-button', !ready.value || !!save.value.conclusions[component.value.id], { 'aria-pressed': save.value.risk }),
+        button([stamp('Bank'), h('b', String(save.value.stake))], 'bank', () => { const points = save.value.stake; dispatch({ type: 'BANK', payload: {} }); message.value = `${points} distinction secured.`; sound.tone(261.63, 0.2); persist(); }, 'bank-button', !save.value.stake),
+        button([h('b', save.value.risk ? 'Wager armed' : 'Wager ×2'), stamp('Risk 2 integrity')], 'risk', () => { dispatch({ type: 'TOGGLE_RISK', payload: {} }); persist(); }, save.value.risk ? 'risk-button armed' : 'risk-button', !ready.value || !!save.value.conclusions[component.value.id], { 'aria-pressed': save.value.risk }),
       ]),
     ]);
     const result = () => h('main', { class: ['verdict', { failed: save.value.failed }], 'data-testid': 'gameover' }, [

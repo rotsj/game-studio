@@ -5,18 +5,15 @@ import {
   FAMILIES,
   WILD,
   ANCHOR,
-  newGame,
-  endlessGame,
-  slide,
-  undo,
   previewSlide,
-  validState,
   value,
-  hash,
   type State,
-  type Puzzle,
   type Direction,
 } from './rules';
+import {
+  defaultProgress, validProgress, restoreTintHost, saveTintProgress,
+  type Progress, type SavedProgress, type TintAction,
+} from './sim/kernel';
 import {
   Sound,
   defaultAudio,
@@ -26,20 +23,6 @@ import {
   type AudioSettings,
 } from './platform';
 
-type Progress = {
-  version: 1;
-  run: State | null;
-  stars: number[];
-  best: number;
-  played: number;
-  hints: number;
-  undos: number;
-  tutorial: boolean;
-  difficulty: 0 | 1 | 2;
-  daily: Record<string, number>;
-  recorded: boolean;
-};
-
 const PALETTE = {
   bg: '#ffffff',
   surface: '#f0f0f2',
@@ -48,43 +31,14 @@ const PALETTE = {
   alert: '#ff3b6b',
 } as const;
 
-const valid = (v: unknown): v is Progress => {
-  const s = v as Progress;
-  return (
-    !!s &&
-    s.version === 1 &&
-    (s.run === null || validState(s.run)) &&
-    Array.isArray(s.stars) &&
-    s.stars.length === 48 &&
-    s.stars.every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
-    ['best', 'played', 'hints', 'undos'].every(
-      (k) => Number.isInteger(s[k as keyof Progress]) && Number(s[k as keyof Progress]) >= 0,
-    ) &&
-    typeof s.tutorial === 'boolean' &&
-    typeof s.recorded === 'boolean' &&
-    [0, 1, 2].includes(s.difficulty) &&
-    !!s.daily &&
-    Object.values(s.daily).every(Number.isFinite)
-  );
+const stored = readStored<SavedProgress>('tint-tactics-save', defaultProgress, validProgress);
+const host = restoreTintHost(stored);
+let data: Readonly<Progress> = host.getState().entities;
+const dispatch = (action: TintAction) => {
+  const result = host.dispatch(action);
+  data = result.snapshot.entities;
+  return result.events;
 };
-
-const data = readStored<Progress>(
-  'tint-tactics-save',
-  () => ({
-    version: 1,
-    run: null,
-    stars: Array(48).fill(0),
-    best: 0,
-    played: 0,
-    hints: 0,
-    undos: 0,
-    tutorial: false,
-    difficulty: 0,
-    daily: {},
-    recorded: false,
-  }),
-  valid,
-);
 
 const audio = readStored<AudioSettings>(
   'tint-tactics-audio',
@@ -112,7 +66,7 @@ let dragDir: Direction | null = null;
 
 const button = (text: string, action: string, more = '') =>
   `<button data-action="${action}" ${more}>${text}</button>`;
-const persist = () => writeStored('tint-tactics-save', data);
+const persist = () => writeStored('tint-tactics-save', saveTintProgress(host));
 const day = () => Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
 
 function tileSwatch(number: number): { fill: string; ink: string; bar: string | null } {
@@ -289,17 +243,8 @@ function go(to: string) {
 
 function start(id = 0, mode: State['mode'] = 'campaign') {
   sound.unlock();
-  const seed = mode === 'daily' ? day() : Math.floor(Math.random() * 1e8);
-  const p = structuredClone(puzzles[mode === 'daily' ? hash(seed) % 48 : id]) as Puzzle;
-  if (data.difficulty === 1) p.budget = Math.max(p.par, p.budget - 2);
-  if (data.difficulty === 2) p.budget = p.par;
-  data.run =
-    mode === 'endless'
-      ? endlessGame(seed, data.difficulty)
-      : newGame(p, mode, seed, data.difficulty);
-  data.hints = 0;
-  data.undos = 0;
-  data.recorded = false;
+  const seed = mode === 'daily' ? day() : crypto.getRandomValues(new Uint32Array(1))[0];
+  dispatch({ type: 'START', payload: { id, mode, seed } });
   combo = 0;
   bestCombo = 0;
   hasTouched = false;
@@ -308,13 +253,11 @@ function start(id = 0, mode: State['mode'] = 'campaign') {
 }
 
 function move(d: Direction) {
-  const r = data.run;
-  if (screen !== 'game' || !r) return;
+  if (screen !== 'game' || !data.run) return;
   hasTouched = true;
-  if (!data.tutorial) {
-    data.tutorial = true;
-  }
-  if (slide(r, d)) {
+  const events = dispatch({ type: 'SLIDE', payload: { direction: d } });
+  const r = data.run!;
+  if (events.some(event => event.type === 'SLID')) {
     sound.unlock();
     const mergesInMove = r.last.filter((t) => t.merged).length;
     if (mergesInMove > 0) {
@@ -331,7 +274,6 @@ function move(d: Direction) {
       sound.tone(220, 0.08, 0.05);
     }
     hint = '';
-    settle();
     if (r.status === 'won') {
       setTimeout(() => sound.tone(523.25, 0.16, 0.08), 80);
       setTimeout(() => sound.tone(659.25, 0.22, 0.08), 180);
@@ -344,20 +286,6 @@ function move(d: Direction) {
     sound.tone(150, 0.06, 0.04);
     hint = 'Edge locked — try another direction.';
     render();
-  }
-}
-
-function settle() {
-  const r = data.run!;
-  data.best = Math.max(data.best, r.score);
-  if (r.status === 'active' || data.recorded) return;
-  data.recorded = true;
-  data.played++;
-  if (r.status === 'won') {
-    const stars = data.hints ? 1 : data.undos || r.moves > r.puzzle.par ? 2 : 3;
-    if (r.mode === 'campaign') data.stars[r.puzzle.id] = Math.max(data.stars[r.puzzle.id], stars);
-    if (r.mode === 'daily')
-      data.daily[String(r.seed)] = Math.max(data.daily[String(r.seed)] ?? 0, stars);
   }
 }
 
@@ -629,7 +557,7 @@ function wire() {
   );
 
   root.querySelector<HTMLSelectElement>('[data-difficulty]')?.addEventListener('change', (e) => {
-    data.difficulty = Number((e.target as HTMLSelectElement).value) as 0 | 1 | 2;
+    dispatch({ type: 'SET_DIFFICULTY', payload: { difficulty: Number((e.target as HTMLSelectElement).value) as 0 | 1 | 2 } });
     persist();
   });
 
@@ -691,9 +619,7 @@ function act(action: string) {
   else if (action === 'restart') start(data.run?.puzzle.id ?? 0, data.run?.mode ?? 'campaign');
   else if (action === 'next') start(data.run!.puzzle.id + 1);
   else if (action === 'undo' && data.run) {
-    if (undo(data.run)) {
-      data.undos++;
-      data.recorded = false;
+    if (dispatch({ type: 'UNDO', payload: null }).some(event => event.type === 'UNDONE')) {
       combo = 0;
       persist();
       render();
@@ -712,7 +638,7 @@ function act(action: string) {
       hint = e.data
         ? `Try ${String(e.data).toUpperCase()} — on optimal route.`
         : 'No route within search budget. Undo a step.';
-      if (e.data) data.hints++;
+      if (e.data) dispatch({ type: 'HINT_USED', payload: null });
       persist();
       render();
       hintWorker?.terminate();

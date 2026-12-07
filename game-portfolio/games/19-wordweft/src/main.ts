@@ -5,18 +5,9 @@ import {
   FAMILIES,
   DICTIONARY,
   bank,
-  check,
-  createWeave,
-  erase,
-  hint,
   makePuzzle,
-  put,
   regionOf,
   seal,
-  select,
-  undo,
-  validWeave,
-  upgradeWeave,
   stageRule,
   remaining,
   completedWords,
@@ -31,72 +22,41 @@ import {
   writeStored,
   type AudioSettings,
 } from './platform';
-type Save = {
-  version: 1;
-  weave: Weave | null;
-  unlocked: number;
-  seals: number[];
-  best: number[];
-  tutorial: boolean;
-  settings: AudioSettings;
-  daily: Record<string, { seal: number; seconds: number }>;
-  stats: { letters: number; solved: number; hints: number; remixes: number };
-};
-const blank = (): Save => ({
-  version: 1,
-  weave: null,
-  unlocked: 0,
-  seals: Array(120).fill(0),
-  best: Array(120).fill(0),
-  tutorial: false,
-  settings: defaultAudio(),
-  daily: {},
-  stats: { letters: 0, solved: 0, hints: 0, remixes: 0 },
-});
+import {
+  defaultProgress, restoreWordweftHost, upgradeProgress, validProgress,
+  type SavedProgress, type WordweftAction,
+} from './sim/kernel';
+type Save = SavedProgress & { settings: AudioSettings };
+const blank = (): Save => ({ ...defaultProgress(), settings: defaultAudio() });
 function valid(v: unknown): v is Save {
-  if (!v || typeof v !== 'object') return false;
+  if (!validProgress(v)) return false;
   const s = v as Save;
-  return (
-    s.version === 1 &&
-    (s.weave === null || validWeave(s.weave)) &&
-    Number.isInteger(s.unlocked) &&
-    s.unlocked >= 0 &&
-    s.unlocked < 120 &&
-    Array.isArray(s.seals) &&
-    s.seals.length === 120 &&
-    s.seals.every((n) => Number.isInteger(n) && n >= 0 && n <= 3) &&
-    Array.isArray(s.best) &&
-    s.best.length === 120 &&
-    s.best.every((n) => Number.isFinite(n) && n >= 0) &&
-    typeof s.tutorial === 'boolean' &&
-    !!s.settings &&
-    ['music', 'sfx', 'reducedMotion'].every(
-      (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
-    ) &&
-    !!s.daily &&
-    Object.values(s.daily).every(
-      (d) =>
-        Number.isInteger(d.seal) &&
-        d.seal >= 0 &&
-        d.seal <= 3 &&
-        Number.isFinite(d.seconds) &&
-        d.seconds >= 0,
-    ) &&
-    !!s.stats &&
-    Object.values(s.stats).every((n) => Number.isFinite(n) && n >= 0)
+  return !!s.settings && ['music', 'sfx', 'reducedMotion'].every(
+    k => typeof s.settings[k as keyof AudioSettings] === 'boolean',
   );
 }
-const save = reactive(readStored('wordweft-save', blank, valid, (value) => {
-  if (value && typeof value === 'object' && 'weave' in value && value.weave)
-    value.weave = upgradeWeave(value.weave);
-  return value;
-}));
+const stored = readStored('wordweft-save', blank, valid, value => {
+  const progress = upgradeProgress(value);
+  return progress ? { ...value as Save, ...progress } : value;
+});
+// Entropy and wall-clock readings stay at the browser boundary. The host owns
+// all subsequent random draws, transitions, and serializable game progress.
+const host = restoreWordweftHost(stored, crypto.getRandomValues(new Uint32Array(1))[0]);
+const save = reactive<Save>({ ...stored, ...structuredClone(host.getState().entities) });
 const sound = new Sound(
   save.settings,
   [261.63, 329.63, 392, 523.25, 440, 392, 329.63, 293.66],
   'sine',
 );
-const persist = () => writeStored('wordweft-save', save);
+const persist = () => {
+  save.kernel = host.save();
+  return writeStored('wordweft-save', save);
+};
+function dispatch(action: WordweftAction) {
+  const result = host.dispatch(action);
+  Object.assign(save, structuredClone(result.snapshot.entities));
+  return result.events;
+}
 const colors = ['#c85a32', '#2b7a78', '#1e2433'];
 createApp({
   setup() {
@@ -109,11 +69,10 @@ createApp({
       handVisible = ref(false),
       preview = ref(''),
       burst = ref(''),
-      recorded = ref(false),
       busy = ref(false);
     let timer: ReturnType<typeof setInterval> | undefined,
       lastTick = 0;
-    const current = computed(() => save.weave!),
+    const current = computed<Readonly<Weave>>(() => save.weave!),
       activeRegion = computed(() =>
         save.weave ? regionOf(save.weave.puzzle, save.weave.selected) : -1,
       );
@@ -163,7 +122,7 @@ createApp({
         timer = setInterval(() => {
           if (current.value.status === 'playing') {
             const now = Date.now();
-            current.value.seconds += Math.min(2, (now - lastTick) / 1000);
+            dispatch({ type: 'STEP', payload: { seconds: (now - lastTick) / 1000 } });
             lastTick = now;
             if (Math.floor(current.value.seconds) % 5 === 0) persist();
           }
@@ -172,63 +131,37 @@ createApp({
     }
     function start(mode: Puzzle['mode'] = 'campaign', id = save.unlocked) {
       const day = Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
-      const seed =
-        mode === 'campaign' ? 0 : mode === 'daily' ? day : Math.floor(Math.random() * 999999);
-      if (mode === 'daily') id = (day * 37) % 120;
-      if (mode === 'remix' || mode === 'sprint') id = Math.floor(Math.random() * 120);
-      save.weave = createWeave(makePuzzle(id, seed, mode));
-      recorded.value = false;
+      dispatch({ type: 'START', payload: { mode, id: Math.min(119, id), seed: mode === 'daily' ? day : undefined } });
       persist();
       guidance.value = !save.tutorial;
       change('play');
     }
-    function win() {
-      if (current.value.status !== 'won' || recorded.value) return;
-      recorded.value = true;
-      const w = current.value,
-        n = seal(w);
-      save.stats.solved++;
-      save.stats.hints += w.hints;
-      if (w.puzzle.mode === 'campaign') {
-        save.seals[w.puzzle.id] = Math.max(save.seals[w.puzzle.id], n);
-        save.unlocked = Math.max(save.unlocked, Math.min(119, w.puzzle.id + 1));
-        if (!save.best[w.puzzle.id] || w.seconds < save.best[w.puzzle.id])
-          save.best[w.puzzle.id] = w.seconds;
-      } else if (w.puzzle.mode === 'daily') {
-        const old = save.daily[String(w.puzzle.seed)];
-        if (!old || n > old.seal || (n === old.seal && w.seconds < old.seconds))
-          save.daily[String(w.puzzle.seed)] = { seal: n, seconds: w.seconds };
-      } else save.stats.remixes++;
-      persist();
-      sound.tone(523.25, 0.4);
-    }
     function letter(c: string) {
       preview.value = '';
       const w = current.value, before = w.moves, oldScore = w.score, oldCombo = w.combo;
-      if (put(w, c)) {
-        if (w.moves > before) {
-          save.stats.letters++;
+      const events = dispatch({ type: 'PUT', payload: { letter: c } });
+      const next = current.value;
+      if (events.some(event => event.type === 'LETTER_PLACED')) {
+        if (next.moves > before) {
           guidance.value = false;
-          save.tutorial = true;
         }
-        if (w.score > oldScore) {
-          burst.value = `+${w.score - oldScore} · ${w.combo > 1 ? 'CROSSING CHAIN' : 'WORD WOVEN'}`;
+        if (next.score > oldScore) {
+          burst.value = `+${next.score - oldScore} · ${next.combo > 1 ? 'CROSSING CHAIN' : 'WORD WOVEN'}`;
           setTimeout(() => burst.value = '', 1800);
         }
-        sound.tone(261.63 * 2 ** (Math.max(0, w.combo - 1) / 12), w.combo > oldCombo ? 0.22 : 0.09);
-        win();
+        sound.tone(261.63 * 2 ** (Math.max(0, next.combo - 1) / 12), next.combo > oldCombo ? 0.22 : 0.09);
+        if (events.some(event => event.type === 'WON')) sound.tone(523.25, 0.4);
         persist();
       }
     }
-    function act(fn: (w: Weave) => unknown) {
-      fn(current.value);
+    function act(type: 'ERASE' | 'UNDO' | 'CHECK' | 'HINT' | 'PENCIL') {
+      const events = dispatch({ type, payload: null });
       preview.value = '';
-      win();
+      if (events.some(event => event.type === 'WON')) sound.tone(523.25, 0.4);
       persist();
     }
     function retry() {
-      save.weave = createWeave(current.value.puzzle);
-      recorded.value = false;
+      dispatch({ type: 'RETRY', payload: null });
       guidance.value = false;
       burst.value = '';
       persist();
@@ -290,7 +223,6 @@ createApp({
             ? b(
                 ['Continue your weave', h('small', save.weave.puzzle.title)],
                 () => {
-                  recorded.value = save.weave?.status === 'won';
                   change('play');
                 },
                 'secondary',
@@ -327,7 +259,7 @@ createApp({
           h('span', { class: 'spool-name' }, String.fromCharCode(65 + ri)),
           h('small', left ? String(left).padStart(2, '0') : '✓'),
         ], () => {
-          select(w, r.cells.find(i => !w.board[i]) ?? r.cells.find(i => !w.puzzle.anchors[i]) ?? r.cells[0]);
+          dispatch({ type: 'SELECT', payload: { cell: r.cells.find(i => !w.board[i]) ?? r.cells.find(i => !w.puzzle.anchors[i]) ?? r.cells[0] } });
           guidance.value = false;
           persist();
         }, `spool ${activeRegion.value === ri ? 'current' : ''}`, {
@@ -358,7 +290,7 @@ createApp({
             !c && w.notes[i]?.length ? h('span', { class: 'pencil-notes' }, w.notes[i].join(' ')) : null,
             p.restrictions[i] ? h('span', { class: 'restriction', 'aria-hidden': 'true' }, p.restrictions[i] === 'vowel' ? '•••' : '///') : null,
           ], () => {
-            select(w, i);
+            dispatch({ type: 'SELECT', payload: { cell: i } });
             preview.value = '';
             persist();
           }, `letter-cell ${selected ? 'selected' : ''} ${active ? 'active-region' : ''} ${p.anchors[i] ? 'anchored' : ''} ${w.mistakes.includes(i) ? 'mistake' : ''} ${woven ? 'woven' : ''} ${ghost ? 'first-target' : ''}`, {
@@ -378,7 +310,7 @@ createApp({
           h('span', ['SPOOL ', h('b', String.fromCharCode(65 + activeRegion.value))]),
           h('span', { class: 'crossings', 'aria-label': 'Crossing preview' }, p.slots.filter(slot => slot.includes(w.selected))
             .map(slot => slot.map(i => i === w.selected && preview.value ? preview.value : w.board[i] || '·').join('')).join(' / ')),
-          b('Erase', () => act(erase), 'erase', { 'data-testid': 'erase', disabled: !w.board[w.selected] || !!p.anchors[w.selected] }),
+          b('Erase', () => act('ERASE'), 'erase', { 'data-testid': 'erase', disabled: !w.board[w.selected] || !!p.anchors[w.selected] }),
         ]),
         h('div', { class: 'letter-tray', 'aria-label': 'Available letters' }, Array.from({ length: 8 }, (_, index) => {
           const c = unique[index];
@@ -402,15 +334,15 @@ createApp({
           });
         })),
         h('div', { class: 'tools' }, [
-          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '╱'), w.pencil ? 'Pen' : 'Pencil'], () => { w.pencil = !w.pencil; persist(); }, '', { 'aria-pressed': w.pencil, 'data-testid': 'pencil' }),
-          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '✓'), 'Check', h('small', '−1')], () => act(check), 'check', { 'data-testid': 'check', 'aria-label': 'Check crossing, costs one stitch' }),
-          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '↶'), 'Undo'], () => act(undo), '', { disabled: !w.history.length, 'data-testid': 'undo' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '╱'), w.pencil ? 'Pen' : 'Pencil'], () => act('PENCIL'), '', { 'aria-pressed': w.pencil, 'data-testid': 'pencil' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '✓'), 'Check', h('small', '−1')], () => act('CHECK'), 'check', { 'data-testid': 'check', 'aria-label': 'Check crossing, costs one stitch' }),
+          b([h('span', { class: 'tool-symbol', 'aria-hidden': 'true' }, '↶'), 'Undo'], () => act('UNDO'), '', { disabled: !w.history.length, 'data-testid': 'undo' }),
         ]),
         h('div', { class: 'hint-row' }, [
           h('span', { class: 'stitch-rule' }, w.pencil ? 'PENCIL · no stitches spent' : 'Every crossing, a word.'),
           b(busy.value ? 'Finding…' : 'Reveal a thread', () => {
             busy.value = true;
-            setTimeout(() => { act(hint); guidance.value = false; busy.value = false; }, 20);
+            setTimeout(() => { act('HINT'); guidance.value = false; busy.value = false; }, 20);
           }, 'hint', { disabled: busy.value, 'data-testid': 'hint' }),
         ]),
         h('span', { class: 'sr-only', role: 'status' }, w.message),
@@ -549,7 +481,7 @@ createApp({
             'Your puzzle book is saved on this device. Offline play includes the full dictionary and all 120 puzzles. No subscription or purchases.',
           ),
           b('See the first thread again', () => {
-            save.tutorial = false; start('campaign', 0);
+            dispatch({ type: 'RESET_TUTORIAL', payload: null }); start('campaign', 0);
           }),
         ]),
       ];

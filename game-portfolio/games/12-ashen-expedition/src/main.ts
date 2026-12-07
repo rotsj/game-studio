@@ -10,11 +10,7 @@ import {
 import {
   ITEM_DEFS,
   TALENT_EFFECTS,
-  chooseTalent,
   classInfo,
-  descend,
-  move,
-  newRun,
   planAction,
   planStep,
   tileAt,
@@ -22,13 +18,14 @@ import {
   type ClassId,
   type Pos,
   type Run,
-  useItem,
 } from './rules';
+import { createAshenHost, type AshenAction } from './sim/kernel';
 import { paintDungeon, entranceArt } from './dungeon-view';
 
 type Save = {
   version: 2;
   run?: Run;
+  kernelCheckpoint?: string;
   settings: AudioSettings;
   seen: boolean;
   recorded: boolean;
@@ -45,6 +42,7 @@ const valid = (v: unknown): v is Save => {
     !!s &&
     s.version === 2 &&
     (!s.run || validRun(s.run)) &&
+    (!s.kernelCheckpoint || typeof s.kernelCheckpoint === 'string') &&
     !!s.settings &&
     ['music', 'sfx', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
@@ -71,6 +69,25 @@ const fresh = (): Save => ({
 });
 
 let save = readStored(key, fresh, valid);
+const host = createAshenHost();
+if (save.kernelCheckpoint) {
+  try {
+    const restored = host.load(save.kernelCheckpoint);
+    save.run = restored.entities.run;
+  } catch {
+    if (save.run) {
+      host.boot(save.run.seed);
+      const hydrated = host.dispatch({ type: 'HYDRATE_RUN', payload: { run: save.run } });
+      save.run = hydrated.snapshot.entities.run;
+      save.kernelCheckpoint = host.save();
+    }
+  }
+} else if (save.run) {
+  host.boot(save.run.seed);
+  const hydrated = host.dispatch({ type: 'HYDRATE_RUN', payload: { run: save.run } });
+  save.run = hydrated.snapshot.entities.run;
+  save.kernelCheckpoint = host.save();
+}
 const sound = new Sound(save.settings, [130.81, 155.56, 196, 233.08], 'triangle');
 const app = document.getElementById('app')!;
 
@@ -232,6 +249,16 @@ function snapshotPrev(r: Run) {
   };
 }
 
+function dispatchAction(
+  action: AshenAction,
+  prev?: { hp: number; floor: number; strikes: number; coins: number },
+) {
+  const result = host.dispatch(action);
+  save.run = result.snapshot.entities.run;
+  save.kernelCheckpoint = host.save();
+  changed(prev);
+}
+
 function begin(id: ClassId, daily = false) {
   lastClass = id;
   const seed = daily
@@ -239,9 +266,18 @@ function begin(id: ClassId, daily = false) {
     : seedText
       ? Number(seedText) >>> 0
       : Math.floor(Math.random() * 999999);
-  save.run = newRun(id, seed);
-  save.run.oath = daily ? 'standard' : oath;
-  save.run.mode = daily ? 'daily' : 'campaign';
+  host.boot(seed);
+  const result = host.dispatch({
+    type: 'START_RUN',
+    payload: {
+      classId: id,
+      oath: daily ? 'standard' : oath,
+      mode: daily ? 'daily' : 'campaign',
+      seed,
+    },
+  });
+  save.run = result.snapshot.entities.run;
+  save.kernelCheckpoint = host.save();
   save.seen = true;
   save.recorded = false;
   persist();
@@ -518,12 +554,10 @@ function wire() {
       } else if (a === 'back') go(back);
       else if (a === 'descend' && save.run) {
         const prev = snapshotPrev(save.run);
-        save.run = descend(save.run);
-        changed(prev);
+        dispatchAction({ type: 'DESCEND', payload: {} }, prev);
       } else if (a === 'wait' && save.run) {
         const prev = snapshotPrev(save.run);
-        move(save.run, 0, 0);
-        changed(prev);
+        dispatchAction({ type: 'MOVE', payload: { dx: 0, dy: 0 } }, prev);
       } else go(a);
     };
   });
@@ -549,8 +583,7 @@ function wire() {
     b.onclick = () => {
       if (!save.run) return;
       const prev = snapshotPrev(save.run);
-      move(save.run, v[0], v[1]);
-      changed(prev);
+      dispatchAction({ type: 'MOVE', payload: { dx: v[0], dy: v[1] } }, prev);
     };
   });
 
@@ -588,25 +621,21 @@ function wire() {
       const dy = p.y - save.run.player.y;
       if (Math.abs(dx) + Math.abs(dy) === 1) {
         const prev = snapshotPrev(save.run);
-        move(save.run, dx, dy);
-        changed(prev);
+        dispatchAction({ type: 'MOVE', payload: { dx, dy } }, prev);
       } else if (dx === 0 && dy === 0) {
         if (tileAt(save.run, save.run.player) === 'stairs' && save.run.bossDefeated) {
           const prev = snapshotPrev(save.run);
-          save.run = descend(save.run);
-          changed(prev);
+          dispatchAction({ type: 'DESCEND', payload: {} }, prev);
         } else {
           const prev = snapshotPrev(save.run);
-          move(save.run, 0, 0);
-          changed(prev);
+          dispatchAction({ type: 'MOVE', payload: { dx: 0, dy: 0 } }, prev);
         }
       } else {
         // Tap any direction relative to player for quick 1-step navigation
         const stepX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
         const stepY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
         const prev = snapshotPrev(save.run);
-        move(save.run, stepX, stepY);
-        changed(prev);
+        dispatchAction({ type: 'MOVE', payload: { dx: stepX, dy: stepY } }, prev);
       }
     };
     canvas.onpointercancel = () => {
@@ -620,8 +649,7 @@ function wire() {
       (b.onclick = () => {
         if (!save.run) return;
         const prev = snapshotPrev(save.run);
-        useItem(save.run, Number(b.dataset.item));
-        changed(prev);
+        dispatchAction({ type: 'USE_ITEM', payload: { index: Number(b.dataset.item) } }, prev);
       }),
   );
 
@@ -630,8 +658,7 @@ function wire() {
       (b.onclick = () => {
         if (!save.run) return;
         const prev = snapshotPrev(save.run);
-        chooseTalent(save.run, Number(b.dataset.talent));
-        changed(prev);
+        dispatchAction({ type: 'CHOOSE_TALENT', payload: { index: Number(b.dataset.talent) } }, prev);
       }),
   );
 
@@ -669,8 +696,7 @@ document.addEventListener('keydown', (e) => {
   if (screen === 'game' && save.run && d[e.key]) {
     e.preventDefault();
     const prev = snapshotPrev(save.run);
-    move(save.run, d[e.key][0], d[e.key][1]);
-    changed(prev);
+    dispatchAction({ type: 'MOVE', payload: { dx: d[e.key][0], dy: d[e.key][1] } }, prev);
   }
 });
 

@@ -16,6 +16,7 @@ on:
       - "game-portfolio/games.json"
       - "game-portfolio/tools/**"
       - "game-portfolio/package*.json"
+      - "vendor/**"
       - ".gitignore"
       - ".github/workflows/**"
   pull_request:
@@ -26,6 +27,7 @@ on:
       - "game-portfolio/games.json"
       - "game-portfolio/tools/**"
       - "game-portfolio/package*.json"
+      - "vendor/**"
       - ".gitignore"
       - ".github/workflows/**"
 
@@ -114,7 +116,7 @@ jobs:
       - name: Install browser engines
         working-directory: game-portfolio/arcade
         run: npx --no-install playwright install --with-deps chromium webkit
-      - name: Test library navigation and all game entry points
+      - name: Test library navigation, portfolio smoke gate, and all game entry points
         working-directory: game-portfolio/arcade
         run: xvfb-run --auto-servernum npm run test:e2e -- --reporter=line
       - name: Validate Worker deployment without publishing

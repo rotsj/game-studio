@@ -4,58 +4,80 @@ import {
   H,
   STAGES,
   resolve,
-  won,
   goalText,
-  daily,
   validChain,
   neighbors,
   objectiveKey,
-  emptyObjectives,
   type Cell,
   type Kind,
-  type Objectives,
 } from './rules';
 import { fresh, valid, type Save, type Active } from './session';
+import {
+  createEmberChoirHost,
+  crownsFor,
+  turnLimit,
+  verseStatus,
+} from './sim/kernel';
 import { readStored, writeStored, registerPWA, Sound, defaultAudio } from './platform';
 
 const KEY = 'ember-choir-save';
+const KERNEL_KEY = 'ember-choir-kernel-v1';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-const save = readStored<Save>(
+const initialSave = readStored<Save>(
   KEY,
   () => ({ ...fresh(), reduced: defaultAudio().reducedMotion }),
   valid,
 );
+const host = createEmberChoirHost();
+(() => {
+  try {
+    const rawKernel = localStorage.getItem(KERNEL_KEY);
+    if (rawKernel) {
+      const loaded = host.load(rawKernel);
+      if (JSON.stringify(loaded.entities.save) === JSON.stringify(initialSave)) {
+        if (loaded.entities.paused) host.dispatch({ type: 'RESUME', payload: {} });
+        if (loaded.entities.view !== 'home') {
+          host.dispatch({ type: 'SET_VIEW', payload: { view: 'home' } });
+        }
+        return;
+      }
+    }
+  } catch {
+    /* Fall back to hydrating from initialSave. */
+  }
+  host.dispatch({
+    type: 'HYDRATE_SAVE',
+    payload: { save: initialSave, view: 'home', paused: false },
+  });
+})();
+
+const entities = () => host.getState().entities;
+const getSave = () => entities().save;
 const sound = new Sound(
-  { music: save.music, sfx: save.audio, reducedMotion: save.reduced },
+  { music: getSave().music, sfx: getSave().audio, reducedMotion: getSave().reduced },
   [164.81, 220, 261.63, 329.63],
   'triangle',
 );
 
-let view = 'home';
-let paused = false;
 let onboardDismissed = false;
-let message = '';
-let result = { day: '', turns: 0 };
 let dragging = false;
 let dragMoved = false;
 
 const today = () => new Date().toISOString().slice(0, 10);
-const persist = () => writeStored(KEY, save);
-const run = () => save.active!;
+const persist = () => {
+  writeStored(KEY, getSave());
+  try {
+    localStorage.setItem(KERNEL_KEY, host.save());
+  } catch {
+    /* Primary save already persisted or noticed by writeStored. */
+  }
+};
+const run = () => getSave().active!;
 const stage = () => STAGES[run().stage];
 
-const limit = () =>
-  stage().limit +
-  (run().loadout.includes('candle') ? 2 : 0) +
-  (run().bonusTurns ?? 0) -
-  (run().mode === 'endless' ? Math.min(3, Math.floor(run().chain / 12)) : 0);
+const limit = () => turnLimit(run());
 
-const status = () =>
-  won(stage(), run().objectives)
-    ? 'won'
-    : run().turns >= limit() || run().objectives.pressure >= 12
-      ? 'lost'
-      : 'playing';
+const status = () => verseStatus(run());
 
 const relics = ['chorister', 'spark', 'candle', 'ward'] as const;
 const relicLetter: Record<string, string> = {
@@ -71,35 +93,9 @@ const relicText: Record<string, string> = {
   ward: 'Seals begin with one fewer layer.',
 };
 
-function makeRun(id: number, mode: Active['mode'], carry?: Active): Active {
-  const loadout = mode === 'daily' ? ['chorister'] : [...save.equipped];
-  const cells = STAGES[id].cells.map((c) => (c ? { ...c } : null));
-  if (loadout.includes('ward')) {
-    for (const c of cells) if (c?.kind === 'seal' && c.hp) c.hp = Math.max(1, c.hp - 1);
-  }
-  return {
-    stage: id,
-    cells,
-    objectives: emptyObjectives(),
-    turns: 0,
-    mode,
-    loadout,
-    day: carry?.day ?? today(),
-    index: carry?.index ?? 0,
-    total: carry?.total ?? 0,
-    chain: carry?.chain ?? 0,
-    path: [],
-    resonance: 0,
-    bonusTurns: 0,
-  };
-}
-
 function begin(mode: Active['mode'], id = 0) {
-  save.active = makeRun(mode === 'daily' ? daily(today())[0] : id, mode);
-  paused = false;
+  host.dispatch({ type: 'START_RUN', payload: { mode, stageId: id, day: today() } });
   onboardDismissed = false;
-  view = 'play';
-  message = '';
   persist();
   render();
 }
@@ -227,13 +223,6 @@ function ghostHandHtml(guide: number[]) {
   </svg>`;
 }
 
-function crownsFor(turns: number, maxTurns: number): number {
-  const ratio = turns / Math.max(1, maxTurns);
-  if (ratio <= 0.65) return 3;
-  if (ratio <= 0.85) return 2;
-  return 1;
-}
-
 function nearMissReason(a: Active, s: ReturnType<typeof stage>, maxTurns: number): string {
   const key = objectiveKey(s);
   const remaining = Math.max(0, s.goal - a.objectives[key]);
@@ -250,6 +239,7 @@ function card(html: string) {
 }
 
 function render() {
+  const { save, view, paused, result } = entities();
   document.documentElement.dataset.motion = save.reduced ? 'reduced' : 'full';
   if (view !== 'play' || paused || status() !== 'playing') sound.stop();
   else sound.resume();
@@ -464,7 +454,7 @@ function render() {
           a.path.length >= 2 ? 'primary ready-accent' : ''
         }" ${a.path.length < 2 || paused || state !== 'playing' ? 'disabled' : ''}>
           <span class="chain-count">${a.path.length >= 2 ? `COMMIT ${a.path.length}` : a.path.length === 1 ? '1 SELECTED' : 'EMBER CHOIR'}</span>
-          <span class="chain-preview">${message && a.path.length === 0 ? message : chainPreviewText(a)}</span>
+          <span class="chain-preview">${entities().lastMessage && a.path.length === 0 ? entities().lastMessage : chainPreviewText(a)}</span>
         </button>
       </div>
 
@@ -502,6 +492,7 @@ function render() {
 }
 
 function syncSelectionUI() {
+  const { paused, lastMessage } = entities();
   const a = run();
   const state = status();
   app.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach((btn) => {
@@ -540,13 +531,13 @@ function syncSelectionUI() {
       a.path.length >= 2 ? 'primary ready-accent' : ''
     }" ${a.path.length < 2 || paused || state !== 'playing' ? 'disabled' : ''}>
       <span class="chain-count">${a.path.length >= 2 ? `COMMIT ${a.path.length}` : a.path.length === 1 ? '1 SELECTED' : 'EMBER CHOIR'}</span>
-      <span class="chain-preview">${message && a.path.length === 0 ? message : chainPreviewText(a)}</span>
+      <span class="chain-preview">${lastMessage && a.path.length === 0 ? lastMessage : chainPreviewText(a)}</span>
     </button>`;
     const undoBtn = dock.querySelector<HTMLButtonElement>('[data-a="undo"]');
     if (undoBtn) {
       undoBtn.onclick = () => {
         sound.unlock();
-        run().path.pop();
+        host.dispatch({ type: 'UNDO_PATH', payload: {} });
         persist();
         render();
       };
@@ -562,22 +553,11 @@ function syncSelectionUI() {
 }
 
 function choose(i: number, fromDrag = false) {
+  const { paused } = entities();
   if (paused || status() !== 'playing' || !run().cells[i]) return;
   onboardDismissed = true;
-  message = '';
-  const p = run().path;
-  if (p.at(-1) === i) {
-    if (!fromDrag) p.pop();
-    else return;
-  } else if (p.includes(i)) {
-    run().path = p.slice(0, p.indexOf(i) + 1);
-  } else if (!p.length || validChain(run().cells, [...p, i])) {
-    p.push(i);
-  } else if (!fromDrag) {
-    message = 'ADJACENT SAME-COLOR ONLY';
-  } else {
-    return;
-  }
+  const res = host.dispatch({ type: 'CHOOSE_CELL', payload: { index: i, fromDrag } });
+  if (!res.events.length) return;
   sound.unlock();
   const semitone = Math.max(0, run().path.length - 1);
   sound.tone(261.63 * Math.pow(2, semitone / 12), 0.09, 0.065);
@@ -586,40 +566,18 @@ function choose(i: number, fromDrag = false) {
 }
 
 function commit() {
-  const a = run();
-  if (paused || status() !== 'playing' || !validChain(a.cells, a.path)) return;
-  const chainLen = a.path.length;
-  const r = resolve(stage(), a.cells, a.path, a.loadout);
-  a.cells = r.cells;
-  for (const k of Object.keys(a.objectives) as (keyof Objectives)[]) {
-    a.objectives[k] = Math.max(0, a.objectives[k] + r.gain[k]);
-  }
-  a.turns++;
-  a.path = [];
+  const res = host.dispatch({ type: 'COMMIT_CHAIN', payload: {} });
+  if (!res.events.length) return;
 
-  // Resonance combo & risk-reward tension
-  let res = a.resonance ?? 0;
-  const key = objectiveKey(stage());
-  if (chainLen >= 4) res += 2;
-  else if (chainLen === 3) res += 1;
-  else if (r.gain[key] === 0) res = 0;
-
-  if (res >= 3) {
-    a.resonance = res - 3;
-    a.bonusTurns = (a.bonusTurns ?? 0) + 1;
-    if (stage().family === 'ember') a.objectives.pressure = Math.max(0, a.objectives.pressure - 1);
-    message = 'SURGE! +1 BONUS TURN';
+  if (res.events.some((e) => e.type === 'SURGE_TRIGGERED')) {
     sound.chord([329.63, 440, 523.25, 659.25], 0.28, 0.05);
   } else {
-    a.resonance = res;
-    message = '';
     sound.chord([261.63, 329.63, 392.0], 0.18, 0.045);
   }
 
-  const nextState = status();
-  if (nextState === 'won') {
+  if (res.events.some((e) => e.type === 'VERSE_WON')) {
     sound.chord([261.63, 329.63, 392.0, 523.25], 0.3, 0.055);
-  } else if (nextState === 'lost') {
+  } else if (res.events.some((e) => e.type === 'VERSE_LOST')) {
     sound.chord([220, 196, 164.81], 0.32, 0.05);
   }
 
@@ -628,47 +586,8 @@ function commit() {
 }
 
 function claim() {
-  if (paused || status() !== 'won') return;
-  const a = run();
-  const c = crownsFor(a.turns, limit());
-  const bonus = Math.max(0, limit() - a.turns) * 120 + a.objectives.score * 25;
-  save.totalScore = (save.totalScore ?? 0) + bonus;
-
-  if (a.mode === 'career') {
-    save.wins++;
-    save.bestTurns[a.stage] = save.bestTurns[a.stage]
-      ? Math.min(save.bestTurns[a.stage], a.turns)
-      : a.turns;
-    save.crowns ??= Array(72).fill(0);
-    save.crowns[a.stage] = Math.max(save.crowns[a.stage] ?? 0, c);
-    if (!save.stars.includes(a.stage)) save.stars.push(a.stage);
-    save.unlocked = Math.max(save.unlocked, Math.min(71, a.stage + 1));
-    for (const [i, r] of ['spark', 'candle', 'ward'].entries()) {
-      if (save.stars.length >= (i + 1) * 12 && !save.relics.includes(r)) save.relics.push(r);
-    }
-    if (a.stage === 71) {
-      save.active = undefined;
-      view = 'career-result';
-    } else {
-      save.active = makeRun(a.stage + 1, 'career');
-    }
-  } else if (a.mode === 'daily') {
-    a.total += a.turns;
-    a.index++;
-    if (a.index === 4) {
-      result = { day: a.day, turns: a.total };
-      save.dailyBest[a.day] = Math.min(save.dailyBest[a.day] ?? Infinity, a.total);
-      save.active = undefined;
-      view = 'daily-result';
-    } else {
-      save.active = makeRun(daily(a.day)[a.index], 'daily', a);
-    }
-  } else {
-    a.chain++;
-    save.bestChain = Math.max(save.bestChain, a.chain);
-    save.active = makeRun((a.stage + 17) % 72, 'endless', a);
-  }
-  message = '';
+  const res = host.dispatch({ type: 'CLAIM_VERSE', payload: {} });
+  if (!res.events.length) return;
   persist();
   render();
 }
@@ -681,9 +600,8 @@ function bind() {
       if (a === 'new') {
         begin('career');
         return;
-      } else if (a === 'continue' && save.active) {
-        view = 'play';
-        paused = false;
+      } else if (a === 'continue' && getSave().active) {
+        host.dispatch({ type: 'SET_VIEW', payload: { view: 'play' } });
       } else if (a === 'daily') {
         begin('daily');
         return;
@@ -691,32 +609,28 @@ function bind() {
         begin('endless');
         return;
       } else if (a === 'pause') {
-        paused = true;
+        host.dispatch({ type: 'PAUSE', payload: {} });
         persist();
       } else if (a === 'resume') {
-        paused = false;
+        host.dispatch({ type: 'RESUME', payload: {} });
       } else if (a === 'commit') {
         commit();
         return;
       } else if (a === 'undo') {
-        run().path.pop();
+        host.dispatch({ type: 'UNDO_PATH', payload: {} });
         persist();
       } else if (a === 'retry') {
-        const old = run();
-        save.active =
-          old.mode === 'endless' ? makeRun(0, 'endless') : makeRun(old.stage, old.mode, old);
-        paused = false;
-        message = '';
+        host.dispatch({ type: 'RETRY_VERSE', payload: { day: today() } });
         persist();
       } else if (a === 'claim') {
         claim();
         return;
       } else if (a === 'home') {
-        paused = false;
-        view = 'home';
+        host.dispatch({ type: 'RESUME', payload: {} });
+        host.dispatch({ type: 'SET_VIEW', payload: { view: 'home' } });
         persist();
       } else {
-        view = a!;
+        host.dispatch({ type: 'SET_VIEW', payload: { view: a! } });
       }
       render();
     };
@@ -766,15 +680,16 @@ function bind() {
   app.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach((b) => {
     b.onclick = () => {
       const id = Number(b.dataset.stage);
-      if (id <= save.unlocked) begin('career', id);
+      if (id <= getSave().unlocked) begin('career', id);
     };
   });
 
   app.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((b) => {
     b.onclick = () => {
       const k = b.dataset.t as 'audio' | 'music' | 'reduced';
-      save[k] = !save[k];
-      sound.settings = { music: save.music, sfx: save.audio, reducedMotion: save.reduced };
+      host.dispatch({ type: 'TOGGLE_SETTING', payload: { key: k } });
+      const s = getSave();
+      sound.settings = { music: s.music, sfx: s.audio, reducedMotion: s.reduced };
       persist();
       render();
     };
@@ -783,9 +698,7 @@ function bind() {
   app.querySelectorAll<HTMLButtonElement>('[data-r]').forEach((b) => {
     b.onclick = () => {
       const r = b.dataset.r!;
-      if (!save.relics.includes(r)) return;
-      if (save.equipped.includes(r)) save.equipped = save.equipped.filter((v) => v !== r);
-      else if (save.equipped.length < 3) save.equipped.push(r);
+      host.dispatch({ type: 'TOGGLE_RELIC', payload: { relic: r } });
       persist();
       render();
     };
@@ -793,8 +706,8 @@ function bind() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && view === 'play') {
-    paused = true;
+  if (document.hidden && entities().view === 'play') {
+    host.dispatch({ type: 'PAUSE', payload: {} });
     persist();
     render();
   }
@@ -807,7 +720,15 @@ addEventListener('pagehide', () => {
 
 Object.assign(window as unknown as Record<string, unknown>, {
   __choir: {
-    state: () => structuredClone({ view, paused, save, status: view === 'play' ? status() : null }),
+    state: () => {
+      const e = entities();
+      return structuredClone({
+        view: e.view,
+        paused: e.paused,
+        save: e.save,
+        status: e.view === 'play' ? status() : null,
+      });
+    },
   },
 });
 

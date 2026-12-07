@@ -1,3 +1,4 @@
+import { DeterministicPRNG } from '@nullbound/core';
 import {
   ARCS,
   CARDS,
@@ -64,20 +65,22 @@ export const freshDynasty = (): Dynasty => ({
   chronicle: [],
   records: {},
 });
-const hash = (n: number) => {
-  let x = n | 0;
-  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
-  return (x ^ (x >>> 16)) >>> 0;
-};
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 const has = (r: Reign, f: string) => r.flags.includes(f);
 function flag(r: Reign, f: string) {
   if (!has(r, f)) r.flags.push(f);
 }
-export function newReign(seed = 7183, mode: Mode = 'campaign', trait = 'listener', era = 0): Reign {
+export function newReign(
+  seed = 7183,
+  mode: Mode = 'campaign',
+  trait = 'listener',
+  era = 0,
+  prng?: DeterministicPRNG,
+): Reign {
+  const rng = prng ?? new DeterministicPRNG(seed);
   const t = TRAITS.find((t) => t.id === trait) ?? TRAITS[0],
     resources = [49, 49, 49, 54].map(
-      (n, i) => n + (t.modifier[i] ?? 0) + (hash(seed + i * 19) % 5) - 2,
+      (n, i) => n + (t.modifier[i] ?? 0) + rng.nextInt(-2, 2),
     ) as Vector;
   const r: Reign = {
     version: 1,
@@ -110,10 +113,10 @@ export function newReign(seed = 7183, mode: Mode = 'campaign', trait = 'listener
     peak: [...resources],
     trough: [...resources],
   };
-  draw(r);
+  draw(r, rng);
   return r;
 }
-function draw(r: Reign) {
+function draw(r: Reign, prng?: DeterministicPRNG) {
   const arcs = ERAS[r.era].arcs.filter((id) => r.steps[id] < 10);
   if (!arcs.length) {
     r.status = r.era === 5 && r.mode !== 'endless' ? 'won' : 'era';
@@ -126,13 +129,11 @@ function draw(r: Reign) {
     }
     return;
   }
+  const rng = prng ?? new DeterministicPRNG(r.seed + r.year * 7);
+  const ties = new Map(arcs.map((id) => [id, rng.nextInt(0, 10)]));
   const order = arcs
     .slice()
-    .sort(
-      (a, b) =>
-        r.steps[a] - r.steps[b] ||
-        (hash(r.seed + r.year * 7 + a.length) % 11) - (hash(r.seed + r.year * 7 + b.length) % 11),
-    );
+    .sort((a, b) => r.steps[a] - r.steps[b] || (ties.get(a) ?? 0) - (ties.get(b) ?? 0));
   const arc = order[0];
   let step = r.steps[arc];
   while (step < 10) {
@@ -144,7 +145,7 @@ function draw(r: Reign) {
     step++;
     r.steps[arc] = step;
   }
-  draw(r);
+  draw(r, rng);
 }
 export function currentCard(r: Reign): Card {
   const base = CARDS.find((c) => c.id === r.card) ?? CARDS[0];
@@ -222,7 +223,7 @@ function collapse(r: Reign) {
   r.deaths++;
   return true;
 }
-export function choose(r: Reign, side: 'left' | 'right') {
+export function choose(r: Reign, side: 'left' | 'right', prng?: DeterministicPRNG) {
   if (r.status !== 'court') return false;
   const card = currentCard(r),
     choice = card[side],
@@ -258,10 +259,10 @@ export function choose(r: Reign, side: 'left' | 'right') {
   // A transparent annual budget: trade brings coin; ceremony and patrols need upkeep.
   apply(r, [-1, -0.8, -0.8, 1.2]);
   settle(r, r.year);
-  if (!collapse(r)) draw(r);
+  if (!collapse(r)) draw(r, prng);
   return true;
 }
-export function nextEra(r: Reign, trait = r.trait) {
+export function nextEra(r: Reign, trait = r.trait, prng?: DeterministicPRNG) {
   if (r.status !== 'era' || !TRAITS.some((t) => t.id === trait)) return false;
   r.era++;
   if (r.era > 5) {
@@ -279,10 +280,10 @@ export function nextEra(r: Reign, trait = r.trait) {
   r.ending = null;
   const t = TRAITS.find((t) => t.id === trait)!;
   apply(r, t.modifier.map((n) => Number(n ?? 0) * 0.5) as Vector);
-  if (!collapse(r)) draw(r);
+  if (!collapse(r)) draw(r, prng);
   return true;
 }
-export function successor(r: Reign, trait = r.trait) {
+export function successor(r: Reign, trait = r.trait, prng?: DeterministicPRNG) {
   if (r.status !== 'dead' || !TRAITS.some((t) => t.id === trait)) return false;
   r.ruler++;
   r.reignYear = 0;
@@ -297,7 +298,7 @@ export function successor(r: Reign, trait = r.trait) {
     'An heir takes the chair. Promises, relationships and unfinished petitions survive the funeral.',
   ];
   settle(r, r.year);
-  if (!collapse(r)) draw(r);
+  if (!collapse(r)) draw(r, prng);
   return true;
 }
 export function eligibleEndings(r: Reign) {

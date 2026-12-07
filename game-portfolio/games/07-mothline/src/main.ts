@@ -1,13 +1,8 @@
 import './style.css';
 import {
   initial,
-  place,
-  upgrade,
   routeFor,
   blockedSlots,
-  sell,
-  release,
-  tick,
   medal,
   validGarden,
   gardens,
@@ -20,6 +15,7 @@ import {
   type Garden,
   type Lamp,
 } from './rules';
+import { createMothlineHost, type MothlineAction } from './sim/kernel';
 import { Conservatory, boardGeometry } from './garden-view';
 import { icon, coverArt } from './art';
 import {
@@ -34,6 +30,7 @@ import {
 type Save = {
   version: 3;
   garden: Garden | null;
+  checkpoint?: string;
   unlocked: number;
   medals: number[];
   settings: AudioSettings;
@@ -53,6 +50,7 @@ function valid(v: unknown): v is Save {
   return (
     s.version === 3 &&
     (s.garden === null || validGarden(s.garden)) &&
+    (s.checkpoint === undefined || typeof s.checkpoint === 'string') &&
     Number.isInteger(s.unlocked) &&
     s.unlocked >= 0 &&
     s.unlocked < gardens.length &&
@@ -80,6 +78,19 @@ const save = readStored('mothline-save', blank, valid, (v) => {
   return v;
 });
 const sound = new Sound(save.settings, [130.81, 196, 146.83, 174.61], 'sine');
+const engine = createMothlineHost();
+if (save.checkpoint) {
+  try {
+    const loaded = engine.load(save.checkpoint);
+    save.garden = loaded.entities;
+  } catch {
+    if (save.garden) {
+      engine.dispatch({ type: 'HYDRATE_GARDEN', payload: { garden: save.garden } });
+    }
+  }
+} else if (save.garden) {
+  engine.dispatch({ type: 'HYDRATE_GARDEN', payload: { garden: save.garden } });
+}
 const root = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
 let screen: Screen = 'menu',
@@ -96,7 +107,14 @@ let preview: Lamp['kind'] = 'amber',
   risk = false,
   firstTouch = false,
   dragging = false;
-const persist = () => writeStored('mothline-save', save);
+const persist = () => {
+  if (save.garden) {
+    save.checkpoint = engine.save();
+  } else {
+    delete save.checkpoint;
+  }
+  writeStored('mothline-save', save);
+};
 const number = (n: number) => String(n).padStart(2, '0');
 const branches = (kind: Lamp['kind']): Lamp['branch'][] =>
   kind === 'amber' ? ['wide', 'hot'] : kind === 'moon' ? ['pull', 'slow'] : ['beam', 'burst'];
@@ -111,7 +129,8 @@ const branchCopy: Record<Lamp['branch'], string> = {
 const hearts = (health: number) =>
   Array.from({ length: 10 }, (_, i) => `<i class="${i < health ? 'alive' : ''}"></i>`).join('');
 function start(garden = chosen) {
-  save.garden = initial(garden);
+  const step = engine.dispatch({ type: 'START_GARDEN', payload: { garden } });
+  save.garden = step.snapshot.entities;
   chosen = garden;
   slot = blockedSlots(garden).includes(5) ? 6 : 5;
   preview = 'amber';
@@ -122,10 +141,11 @@ function start(garden = chosen) {
   persist();
   render();
 }
-function mutate(fn: (g: Garden) => Garden) {
+function dispatchAction(action: MothlineAction) {
   if (screen !== 'play' || !save.garden) return;
-  const old = save.garden,
-    next = fn(old);
+  const old = save.garden;
+  const step = engine.dispatch(action);
+  const next = step.snapshot.entities;
   if (old === next) return;
   save.garden = next;
   if (next.lamps.length > old.lamps.length) save.tutorial = true;
@@ -254,7 +274,8 @@ function frame(now: number) {
   if (before.status === 'wave') {
     acc += elapsed;
     while (acc >= 0.05) {
-      save.garden = tick(save.garden, 0.05);
+      const step = engine.dispatch({ type: 'TICK', payload: { dt: 0.05 } });
+      save.garden = step.snapshot.entities;
       acc -= 0.05;
     }
   }
@@ -398,7 +419,7 @@ function bind() {
       dragging = false;
       const target = pointSlot(e.clientX, e.clientY);
       if (moved) {
-        if (target >= 0) mutate((g) => place(g, target, preview));
+        if (target >= 0) dispatchAction({ type: 'PLACE_LAMP', payload: { slot: target, kind: preview } });
         else {
           slot = origin;
           render();
@@ -411,7 +432,11 @@ function bind() {
       render();
     };
     b.onclick = () => {
-      if (!moved) mutate((g) => place(g, slot, b.dataset.lamp as Lamp['kind']));
+      if (!moved)
+        dispatchAction({
+          type: 'PLACE_LAMP',
+          payload: { slot, kind: b.dataset.lamp as Lamp['kind'] },
+        });
     };
   });
   root.querySelectorAll<HTMLButtonElement>('button[data-testid],button[data-action]').forEach(
@@ -450,13 +475,16 @@ function bind() {
           chosen = save.unlocked;
           render();
         } else if (a === 'next') start(Math.min(gardens.length - 1, save.garden!.garden + 1));
-        else if (a === 'wave') mutate((g) => release(g, risk));
+        else if (a === 'wave') dispatchAction({ type: 'RELEASE_WAVE', payload: { risk } });
         else if (a === 'risk') {
           risk = !risk;
           render();
         } else if (a === 'upgrade' || a === 'branch-upgrade')
-          mutate((g) => upgrade(g, slot, b.dataset.branch as Lamp['branch']));
-        else if (a === 'sell') mutate((g) => sell(g, slot));
+          dispatchAction({
+            type: 'UPGRADE_LAMP',
+            payload: { slot, branch: b.dataset.branch as Lamp['branch'] },
+          });
+        else if (a === 'sell') dispatchAction({ type: 'SELL_LAMP', payload: { slot } });
       }),
   );
   root.querySelectorAll<HTMLInputElement>('input').forEach(

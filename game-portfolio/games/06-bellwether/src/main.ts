@@ -1,10 +1,8 @@
 import './style.css';
 import {
   songs,
-  createRun,
-  advance,
-  press,
-  release,
+  createBellwetherHost,
+  restoreBellwetherHost,
   songFor,
   sequence,
   beatDuration,
@@ -28,7 +26,8 @@ type Save = {
   unlocked: number;
   medals: number[];
   best: number[];
-  run: Run | null;
+  run: Readonly<Run> | null;
+  engine?: string;
   settings: AudioSettings;
   offset: number;
   tutorial: boolean;
@@ -104,6 +103,9 @@ const save = readStored('bellwether-save', blank, valid, (v) => {
   return v;
 });
 
+let simulation = save.run ? restoreBellwetherHost(save.run, save.engine) : createBellwetherHost();
+if (save.run) save.run = simulation.getState().entities;
+
 const sound = new Sound(save.settings, [146.83, 196, 220, 293.66], 'sine');
 const app = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
@@ -128,7 +130,10 @@ let particles: Particle[] = [];
 let stamps: Stamp[] = [];
 let hintPad: number | null = null;
 const pointers = new Map<number, number>();
-const persist = () => writeStored('bellwether-save', save);
+const persist = () => {
+  save.engine = save.run ? simulation.save() : undefined;
+  writeStored('bellwether-save', save);
+};
 
 const FOUNDRY_MARK_SVG = `<svg class="foundry-mark" viewBox="0 0 36 36" aria-hidden="true">
   <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -384,7 +389,10 @@ function start(level = selected, seed = 0) {
   particles = [];
   stamps = [];
   hintPad = null;
-  save.run = createRun(level, practice, seed);
+  simulation = createBellwetherHost(seed);
+  save.run = simulation.dispatch({
+    type: 'START', payload: { level, practice, daily: seed !== 0 },
+  }).snapshot.entities;
   save.performances++;
   grade = '';
   lastCue = -1;
@@ -727,7 +735,7 @@ function tick(now: number) {
   if (screen !== 'play' || !save.run) return;
   const dt = Math.min(0.1, Math.max(0.001, (now - last) / 1000));
   const before = save.run;
-  save.run = advance(before, dt);
+  save.run = simulation.dispatch({ type: 'ADVANCE', payload: { dt } }).snapshot.entities;
   last = now;
   const r = save.run;
 
@@ -804,7 +812,13 @@ function tick(now: number) {
   frame = requestAnimationFrame(tick);
 }
 
-function updateResult(result: ReturnType<typeof press>, pad: number) {
+function judge(type: 'PRESS' | 'RELEASE', pad: number) {
+  const result = simulation.dispatch({ type, payload: { pad, offset: save.offset } });
+  const event = result.events.find((event) => event.type === 'JUDGEMENT');
+  return { run: result.snapshot.entities, grade: (event?.data as { grade: string }).grade };
+}
+
+function updateResult(result: ReturnType<typeof judge>, pad: number) {
   if (!save.run) return;
   const prevHits = save.run.hits;
   const prevMistakes = save.run.mistakes;
@@ -840,7 +854,7 @@ function padDown(i: number) {
   activePads.add(i);
   app.querySelector(`[data-pad="${i}"]`)?.classList.add('pressed');
   sound.unlock();
-  const res = press(save.run, i, save.offset);
+  const res = judge('PRESS', i);
   const hitSuccess = res.run.hits > save.run.hits || res.run.pending.length > save.run.pending.length;
   sound.bell(FREQUENCIES[i], 0.42, hitSuccess ? res.run.combo : 0, res.grade === 'Resonant');
   glow[i] = 1;
@@ -852,7 +866,7 @@ function padUp(i: number) {
   app.querySelector(`[data-pad="${i}"]`)?.classList.remove('pressed');
   if (screen !== 'play' || !save.run) return;
   if (!save.run.pending.some((p) => p.pad === i)) return;
-  updateResult(release(save.run, i, save.offset), i);
+  updateResult(judge('RELEASE', i), i);
 }
 
 function releaseAll() {

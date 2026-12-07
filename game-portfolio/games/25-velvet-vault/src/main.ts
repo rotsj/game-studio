@@ -8,22 +8,42 @@ import {
   type AudioSettings,
 } from './platform';
 import {
-  attempt,
   available,
   assess,
-  buy,
   chapter,
   contracts,
   costs,
-  initial,
-  reroll,
-  toggle,
+  saveValid,
   hashDay,
   type Tool,
 } from './rules';
-import { career, load, recordContract, recordFinish, save, setEquipped } from './session';
+import { createVelvetHost } from './sim/kernel';
+import {
+  career,
+  load,
+  loadCheckpoint,
+  recordContract,
+  recordFinish,
+  save,
+  saveCheckpoint,
+  setEquipped,
+} from './session';
 import { glyph, pips, vault, hand } from './art';
-let game = load(),
+const host = createVelvetHost();
+function bootGame() {
+  const checkpoint = loadCheckpoint();
+  if (checkpoint) {
+    try {
+      const snap = host.load(checkpoint);
+      if (saveValid(snap.entities)) return snap.entities;
+    } catch {
+      /* Fall back to primary save if checkpoint is corrupt or stale. */
+    }
+  }
+  const loaded = load();
+  return host.dispatch({ type: 'HYDRATE_RUN', payload: { game: loaded } }).snapshot.entities;
+}
+let game = bootGame(),
   screen = 'menu',
   paused = false,
   shop = false,
@@ -73,13 +93,21 @@ const escapeText = (value: string) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   );
 const digits = (n: number) => String(n).padStart(2, '0');
+function persist() {
+  save(game);
+  saveCheckpoint(host.save());
+}
 function begin(mode: 'run' | 'daily' | 'endless', retry = false) {
   const at = performance.now();
-  game = initial(
-    mode === 'daily' ? hashDay(new Date().toISOString().slice(0, 10)) : Date.now(),
-    mode,
-    mode === 'daily' ? [] : career().equipped,
-  );
+  game = host.dispatch({
+    type: 'START_RUN',
+    payload: {
+      seed: mode === 'daily' ? hashDay(new Date().toISOString().slice(0, 10)) : Date.now(),
+      mode,
+      tools: mode === 'daily' ? [] : career().equipped,
+      day: new Date().getUTCDate(),
+    },
+  }).snapshot.entities;
   selected = game.hand[0];
   screen = 'play';
   paused = false;
@@ -87,7 +115,7 @@ function begin(mode: 'run' | 'daily' | 'endless', retry = false) {
   firstTouch = false;
   feedback = '';
   feedbackKind = '';
-  save(game);
+  persist();
   render();
   if (retry)
     requestAnimationFrame(() => {
@@ -167,7 +195,7 @@ function settingsView() {
 }
 function commit(action: () => void) {
   action();
-  save(game);
+  persist();
   render();
 }
 function bind() {
@@ -206,7 +234,10 @@ function bind() {
       (x.onclick = () => {
         if (paused || shop) return;
         commit(() => {
-          game = toggle(game, +x.dataset.lock!);
+          game = host.dispatch({
+            type: 'TOGGLE_DIE',
+            payload: { index: +x.dataset.lock! },
+          }).snapshot.entities;
           sound.tone(196 * 2 ** (+x.dataset.lock! / 12), 0.09, 0.035);
         });
       }),
@@ -223,7 +254,10 @@ function bind() {
     (x) =>
       (x.onclick = () =>
         commit(() => {
-          game = buy(game, x.dataset.tool as Tool);
+          game = host.dispatch({
+            type: 'BUY_TOOL',
+            payload: { tool: x.dataset.tool as Tool },
+          }).snapshot.entities;
         })),
   );
   root.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach(
@@ -258,7 +292,10 @@ function bind() {
         if (a === 'cash' && !paused && !shop) {
           const before = game,
             prediction = assess(game, selected);
-          game = attempt(game, selected);
+          game = host.dispatch({
+            type: 'ATTEMPT',
+            payload: { index: selected },
+          }).snapshot.entities;
           recordContract(before, game);
           selected = game.hand[0];
           feedback = prediction.valid
@@ -273,7 +310,7 @@ function bind() {
           if (prediction.valid && game.stage % 4 === 0)
             feedback = `${chapter(game).name.toUpperCase()} UNLOCKED`;
         } else if (a === 'reroll' && !paused && !shop) {
-          game = reroll(game);
+          game = host.dispatch({ type: 'REROLL', payload: {} }).snapshot.entities;
           feedback = '';
           sound.tone(146.83, 0.12, 0.04);
         } else if (a === 'continue') {
@@ -285,7 +322,7 @@ function bind() {
         else if (a === 'shop') shop = !shop;
         else if (a === 'settingsBack') screen = previousScreen;
         if (game.status !== 'playing') recordFinish(game);
-        save(game);
+        persist();
         render();
       }),
   );
@@ -308,12 +345,12 @@ Object.defineProperty(window, '__velvetVault', {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'play') {
     paused = true;
-    save(game);
+    persist();
     render();
   }
 });
 addEventListener('pagehide', () => {
-  save(game);
+  persist();
   sound.stop();
 });
 registerPWA();

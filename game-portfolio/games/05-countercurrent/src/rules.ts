@@ -1,3 +1,15 @@
+import {
+  DeterministicPRNG,
+  EngineHost,
+  computeStateChecksum,
+  type EngineAction,
+  type EngineEvent,
+  type EngineSnapshot,
+  type GameDefinition,
+} from '@nullbound/core';
+
+export { DeterministicPRNG, EngineHost, computeStateChecksum };
+
 export type Grammar = 'slalom' | 'fork' | 'rapids';
 export type Gate = {
   z: number;
@@ -411,4 +423,122 @@ export function validRace(v: unknown): v is Race {
     r.charge <= 100 &&
     typeof r.boosting === 'boolean'
   );
+}
+
+export type CountercurrentAction =
+  | EngineAction<'START_RACE', { course: number; hullType: Hull; seed?: number }>
+  | EngineAction<'STEP_TICK', { input: number; dt?: number; wantsBoost?: boolean }>
+  | EngineAction<'RESTORE_RACE', { race: Race }>;
+
+export type CountercurrentSnapshot = EngineSnapshot<
+  null,
+  {
+    readonly race: Race;
+    readonly prngState: number;
+  }
+>;
+
+export const countercurrentDefinition: GameDefinition<
+  CountercurrentAction,
+  CountercurrentSnapshot
+> = {
+  id: 'countercurrent',
+  version: '4',
+  defaultSeed: 0,
+  initialStateFactory: (seed, prng) => ({
+    seed,
+    tick: 0,
+    topology: null,
+    flags: {},
+    entities: {
+      race: initial(0, seed, 'drifter'),
+      prngState: prng.getState(),
+    },
+  }),
+  registerHandlers(kernel) {
+    kernel.registerHandler('START_RACE', (state, action, prng) => {
+      const raceSeed = action.payload.seed ?? state.seed;
+      const race = initial(action.payload.course, raceSeed, action.payload.hullType);
+      return {
+        nextState: {
+          ...state,
+          seed: raceSeed,
+          entities: { race, prngState: prng.getState() },
+        },
+        events: [
+          {
+            type: 'RACE_STARTED',
+            data: { course: race.course, hullType: race.hullType, seed: race.seed },
+            tick: state.tick + 1,
+          },
+        ],
+      };
+    });
+
+    kernel.registerHandler('STEP_TICK', (state, action, prng) => {
+      const prev = state.entities.race;
+      const next = step(
+        prev,
+        action.payload.input,
+        action.payload.dt ?? 1 / 60,
+        action.payload.wantsBoost ?? false,
+      );
+      const events: EngineEvent[] = [];
+      const nextTick = state.tick + 1;
+      if (next.gates !== prev.gates) {
+        events.push({
+          type: next.event === 'perfect' ? 'PERFECT_GATE' : 'GATE_LINKED',
+          data: { gates: next.gates, combo: next.combo, score: next.score },
+          tick: nextTick,
+        });
+      } else if (next.hull !== prev.hull) {
+        events.push({
+          type: 'HULL_STRIKE',
+          data: { hull: next.hull, reason: next.reason },
+          tick: nextTick,
+        });
+      } else if (next.nextGate !== prev.nextGate) {
+        events.push({
+          type: 'GATE_MISSED',
+          data: { nextGate: next.nextGate },
+          tick: nextTick,
+        });
+      }
+      if (prev.status === 'race' && next.status !== 'race') {
+        events.push({
+          type: next.status === 'win' ? 'RACE_WON' : 'RACE_LOST',
+          data: { status: next.status, score: next.score, reason: next.reason },
+          tick: nextTick,
+        });
+      }
+      return {
+        nextState: {
+          ...state,
+          entities: { race: next, prngState: prng.getState() },
+        },
+        events,
+      };
+    });
+
+    kernel.registerHandler('RESTORE_RACE', (state, action, prng) => ({
+      nextState: {
+        ...state,
+        seed: action.payload.race.seed,
+        entities: { race: action.payload.race, prngState: prng.getState() },
+      },
+      events: [
+        {
+          type: 'RACE_RESTORED',
+          data: { course: action.payload.race.course, z: action.payload.race.z },
+          tick: state.tick + 1,
+        },
+      ],
+    }));
+  },
+};
+
+export function createCountercurrentHost(seed = 0) {
+  const host = new EngineHost(countercurrentDefinition);
+  host.boot(seed);
+  return host;
 }

@@ -1,3 +1,13 @@
+import {
+  findShortestPath,
+  isGraphSolvable,
+  validateTopologyInvariants,
+  type TopologyEdge,
+  type TopologyGraph,
+  type TopologyNode,
+  type ValidationReport,
+} from '@nullbound/core';
+
 export type Kind =
   | 'road'
   | 'home'
@@ -204,6 +214,79 @@ export function connected(c: City) {
       }
   }
   return seen;
+}
+
+export function buildCityTopology(c: City): TopologyGraph {
+  const entrance = SCENARIOS[c.scenario].entrance;
+  const nodes = new Map<string, TopologyNode>();
+  const adjacency = new Map<string, string[]>();
+  const edges: TopologyEdge[] = [];
+  const terminalNodeIds: string[] = [];
+
+  for (let i = 0; i < 36; i++) {
+    const cell = c.cells[i];
+    const cellKind = cell?.kind;
+    const id = String(i);
+    const isBuilding = !!cellKind && cellKind !== 'road';
+    if (isBuilding) terminalNodeIds.push(id);
+
+    nodes.set(id, {
+      id,
+      kind: i === entrance ? 'ENTRANCE' : cellKind === 'road' ? 'CORRIDOR' : isBuilding ? 'TERMINAL' : 'CONDUIT',
+      depth: dist(i, entrance),
+      terminal: isBuilding,
+      properties: {
+        index: i,
+        terrain: cell?.terrain ?? 'land',
+        building: cellKind ?? null,
+      },
+    });
+
+    const neighbors: string[] = [];
+    if (cellKind === 'road') {
+      for (const j of adj(i)) {
+        const neighborKind = c.cells[j]?.kind;
+        if (neighborKind) {
+          const toId = String(j);
+          neighbors.push(toId);
+          edges.push({
+            fromNodeId: id,
+            toNodeId: toId,
+            bidirectional: neighborKind === 'road',
+            traversalCost: 1,
+            isBreached: false,
+          });
+        }
+      }
+    }
+    adjacency.set(id, neighbors);
+  }
+
+  const fallbackTerminal = terminalNodeIds[0] ?? String(entrance);
+  return {
+    nodes,
+    adjacency,
+    edges,
+    directed: true,
+    entryNodeId: String(entrance),
+    terminalNodeId: fallbackTerminal,
+    terminalNodeIds: terminalNodeIds.length > 0 ? terminalNodeIds : [fallbackTerminal],
+  };
+}
+
+export function roadPath(c: City, targetIndex: number) {
+  const graph = buildCityTopology(c);
+  return findShortestPath(graph, graph.entryNodeId, String(targetIndex));
+}
+
+export function isCityNetworkSolvable(c: City): boolean {
+  const graph = buildCityTopology(c);
+  if (c.cells[SCENARIOS[c.scenario].entrance]?.kind !== 'road') return false;
+  return isGraphSolvable(graph);
+}
+
+export function validateCityTopology(c: City, requirePathToTerminal = false): ValidationReport {
+  return validateTopologyInvariants(buildCityTopology(c), { requirePathToTerminal });
 }
 const active = (c: City, k: Kind) => {
   const net = connected(c);

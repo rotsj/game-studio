@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { act, fresh, select, stages, marksFor, valid, type Action, type State } from '../src/rules';
-const batches = (ids: number[]) =>
+import { act, fresh, select, stages, marksFor, valid, type Action, type State } from '../src/sim/rules';
+const batches = (ids: readonly number[]) =>
   ids.flatMap((id, i) => [
     [id],
     ...ids.slice(i + 1).map((x) => [id, x]),

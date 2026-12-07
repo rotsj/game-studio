@@ -2,18 +2,28 @@ import './style.css';
 import {
   STAGES,
   stage,
-  freshBoard,
-  daily,
   apply,
   legalActions,
   type Stage,
   type Board,
   type Action,
 } from './rules';
-import { fresh, valid, type Mode, type Active } from './session';
+import { fresh, valid, type Mode } from './session';
+import { createJunctionHost } from './sim/kernel';
 import { readStored, writeStored, Sound, registerPWA } from './platform';
 
+const KERNEL_KEY = 'junction-bloom-kernel-v1';
 const save = readStored('junction-bloom-save', fresh, valid);
+const host = createJunctionHost();
+try {
+  const rawKernel = localStorage.getItem(KERNEL_KEY);
+  const loaded = rawKernel ? host.load(rawKernel) : undefined;
+  if (!loaded || JSON.stringify(loaded.entities.active) !== JSON.stringify(save.active ?? null)) {
+    host.dispatch({ type: 'HYDRATE_RUN', payload: { active: save.active ?? null } });
+  }
+} catch {
+  host.dispatch({ type: 'HYDRATE_RUN', payload: { active: save.active ?? null } });
+}
 const root = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(
   { music: save.music, sfx: save.sfx, reducedMotion: save.reduced },
@@ -30,7 +40,14 @@ let suppressClickUntil = 0,
   retryMs = 0,
   settlementFrame = 0;
 let dailyResult = { day: '', total: 0 };
-const put = () => writeStored('junction-bloom-save', save);
+const put = () => {
+  writeStored('junction-bloom-save', save);
+  try {
+    localStorage.setItem(KERNEL_KEY, host.save());
+  } catch {
+    // Ignore storage quota errors on secondary kernel checkpoint.
+  }
+};
 const today = () => new Date().toISOString().slice(0, 10);
 const active = () => save.active!;
 const icon = (name: string) => {
@@ -55,19 +72,9 @@ const train = (x: number, y: number, ghost = false) =>
 function art() {
   return `<svg class="hero" viewBox="0 0 400 320" aria-hidden="true"><path class="hero-track" d="M-20 290H110Q142 290 142 258V122Q142 90 174 90H260Q292 90 292 122V198Q292 230 260 230H88Q56 230 56 198V62Q56 30 88 30H208"/><path class="hero-branch" d="M142 320V160Q142 128 174 128H320Q352 128 352 96V-20"/><g class="hero-stations"><circle cx="56" cy="91" r="11"/><circle cx="142" cy="193" r="11"/><circle cx="292" cy="176" r="11"/><circle cx="221" cy="230" r="11"/></g><circle class="hero-terminal" cx="208" cy="30" r="25"/><path class="hero-flower" d="M198 30h20m-10-10v20m-7-17 14 14m0-14-14 14"/>${train(142, 275)}<text x="78" y="96">LOCAL</text><text x="235" y="277">EVERY STOP COUNTS.</text></svg>`;
 }
-function make(id: number, mode: Mode, carry?: Active): Active {
-  return {
-    stage: id,
-    mode,
-    board: freshBoard(stage(id)),
-    day: carry?.day ?? today(),
-    index: carry?.index ?? 0,
-    streak: carry?.streak ?? 0,
-    total: carry?.total ?? 0,
-  };
-}
 function start(mode: Mode, id = 0) {
-  save.active = make(mode === 'daily' ? daily(today())[0] : id, mode);
+  const res = host.dispatch({ type: 'START_RUN', payload: { mode, stage: id, day: today() } });
+  save.active = res.snapshot.entities.active ?? undefined;
   paused = false;
   view = 'play';
   msg = '';
@@ -78,14 +85,15 @@ function start(mode: Mode, id = 0) {
 }
 function action(a: Action) {
   if (paused || view !== 'play') return;
-  const q = active(),
-    r = apply(stage(q.stage), q.board, a);
-  q.board = r.board;
-  msg = r.message;
+  const res = host.dispatch({ type: 'APPLY_ACTION', payload: { action: a } });
+  save.active = res.snapshot.entities.active ?? undefined;
+  const q = active();
+  msg = res.snapshot.entities.lastMessage;
   preview = undefined;
   sound.unlock();
-  if (a.kind === 'dispatch' && !r.loss) sound.combo(Math.max(0, q.board.combo - 1));
-  else sound.tone(r.loss ? 110 : a.kind === 'toggle' ? 392 : 196, 0.12);
+  const lost = res.snapshot.entities.lastOutcome === 'loss';
+  if (a.kind === 'dispatch' && !lost) sound.combo(Math.max(0, q.board.combo - 1));
+  else sound.tone(lost ? 110 : a.kind === 'toggle' ? 392 : 196, 0.12);
   put();
   render();
 }
@@ -93,12 +101,17 @@ function claim() {
   const a = active(),
     b = a.board;
   if (!b.won) return;
-  if (a.mode === 'career') {
-    save.best[a.stage] = save.best[a.stage] ? Math.min(save.best[a.stage], b.moves) : b.moves;
+  const res = host.dispatch({ type: 'CLAIM_STAGE', payload: {} });
+  const claimed = res.snapshot.entities.lastClaimed;
+  if (!claimed) return;
+  if (claimed.mode === 'career') {
+    save.best[claimed.stage] = save.best[claimed.stage]
+      ? Math.min(save.best[claimed.stage], claimed.moves)
+      : claimed.moves;
     save.scores ??= Array(48).fill(0);
-    save.scores[a.stage] = Math.max(save.scores[a.stage] ?? 0, b.score ?? 0);
+    save.scores[claimed.stage] = Math.max(save.scores[claimed.stage] ?? 0, claimed.score ?? 0);
     save.wins = save.best.filter((n) => n > 0).length;
-    save.unlocked = Math.max(save.unlocked, Math.min(47, a.stage + 1));
+    save.unlocked = Math.max(save.unlocked, Math.min(47, claimed.stage + 1));
     for (const f of ['crossing', 'order', 'bridge', 'depot', 'branch', 'turns']) {
       if (
         STAGES.filter((s) => s.family === f).every((s) => save.best[s.id] > 0) &&
@@ -106,23 +119,20 @@ function claim() {
       )
         save.badges.push(f);
     }
-    if (a.stage === 47) {
+    if (claimed.careerFinished) {
       save.active = undefined;
       view = 'ending';
-    } else save.active = make(a.stage + 1, 'career');
-  } else if (a.mode === 'daily') {
-    a.total += b.moves;
-    a.index++;
-    if (a.index === 4) {
-      dailyResult = { day: a.day, total: a.total };
-      save.daily[a.day] = Math.min(save.daily[a.day] ?? Infinity, a.total);
+    } else save.active = res.snapshot.entities.active ?? undefined;
+  } else if (claimed.mode === 'daily') {
+    if (claimed.dailyFinished && claimed.dailyTotal !== undefined) {
+      dailyResult = { day: claimed.day, total: claimed.dailyTotal };
+      save.daily[claimed.day] = Math.min(save.daily[claimed.day] ?? Infinity, claimed.dailyTotal);
       save.active = undefined;
       view = 'daily-result';
-    } else save.active = make(daily(a.day)[a.index], 'daily', a);
+    } else save.active = res.snapshot.entities.active ?? undefined;
   } else {
-    a.streak++;
-    save.endlessBest = Math.max(save.endlessBest, a.streak);
-    save.active = make((a.stage + 11) % 48, 'endless', a);
+    save.endlessBest = Math.max(save.endlessBest, claimed.streak);
+    save.active = res.snapshot.entities.active ?? undefined;
   }
   msg = '';
   firstTouch = true;
@@ -386,10 +396,9 @@ function command(x: HTMLButtonElement) {
       claim();
       return;
     case 'retry': {
-      const before = performance.now(),
-        a = active();
-      if (a.mode === 'endless') save.active = make(0, 'endless');
-      else a.board = freshBoard(stage(a.stage));
+      const before = performance.now();
+      const res = host.dispatch({ type: 'RETRY_STAGE', payload: {} });
+      save.active = res.snapshot.entities.active ?? undefined;
       paused = false;
       msg = '';
       firstTouch = true;

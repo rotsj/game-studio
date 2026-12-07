@@ -3,8 +3,6 @@ import {
   BUILDINGS,
   RESEARCH,
   SCENARIOS,
-  act as actCity,
-  fresh,
   nearMissSummary,
   objectiveStatus,
   researchCost,
@@ -15,6 +13,7 @@ import {
   type Kind,
   type Mode,
 } from './city';
+import { createSunwardHost, toSunwardAction } from './sim/kernel';
 import { CityView } from './city-view';
 import { CanvasCityView } from './canvas-city-view';
 import {
@@ -29,6 +28,7 @@ import {
 type Save = {
   v: 3;
   city: City | null;
+  kernel?: string;
   audio: AudioSettings;
   seen: boolean;
   cleared: boolean[];
@@ -45,6 +45,7 @@ const valid = (v: unknown): v is Save => {
     !!s &&
     s.v === 3 &&
     (s.city === null || validCity(s.city)) &&
+    (typeof s.kernel === 'undefined' || typeof s.kernel === 'string') &&
     !!s.audio &&
     ['music', 'sfx', 'reducedMotion'].every(
       (k) => typeof s.audio[k as keyof AudioSettings] === 'boolean',
@@ -84,7 +85,22 @@ const save = readStored<Save>(
 );
 
 const app = document.getElementById('app')!,
-  sound = new Sound(save.audio, [196, 246.94, 293.66, 392, 329.63, 293.66], 'sine');
+  sound = new Sound(save.audio, [196, 246.94, 293.66, 392, 329.63, 293.66], 'sine'),
+  host = createSunwardHost(save.city?.seed ?? 1);
+
+if (save.kernel) {
+  try {
+    const restored = host.load(save.kernel);
+    save.city = restored.entities.city;
+  } catch {
+    if (save.city) {
+      host.boot(save.city.seed ?? 1);
+      host.dispatch({ type: 'HYDRATE_CITY', payload: { city: save.city } });
+    }
+  }
+} else if (save.city) {
+  host.dispatch({ type: 'HYDRATE_CITY', payload: { city: save.city } });
+}
 
 let screen = 'menu',
   back = 'menu',
@@ -172,8 +188,11 @@ function go(next: string) {
 }
 
 function start(id = 0, mode: Mode = 'campaign') {
-  save.city = fresh(id, mode);
-  save.city.seed = mode === 'daily' ? day() : id;
+  const seed = mode === 'daily' ? day() : id === 0 ? 1 : id;
+  host.boot(seed);
+  const res = host.dispatch({ type: 'START_CITY', payload: { scenario: id, mode, seed } });
+  save.city = res.snapshot.entities.city;
+  save.kernel = host.save();
   save.recorded = false;
   save.seen = true;
   selected = -1;
@@ -199,8 +218,10 @@ function settle() {
 function action(a: Action) {
   if (!save.city || save.city.status !== 'active') return;
   const old = save.city,
-    next = actCity(old, a);
+    res = host.dispatch(toSunwardAction(a)),
+    next = res.snapshot.entities.city;
   save.city = next;
+  save.kernel = host.save();
   if (a.type === 'advance' && next.month > old.month) save.months++;
   message =
     next === old

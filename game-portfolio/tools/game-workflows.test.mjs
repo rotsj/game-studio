@@ -3,12 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { format } from 'prettier';
-import { workflowFor, manualTriggerFor } from './game-workflows.mjs';
+import { manualTriggerFor } from './game-workflows.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const workflowDir = path.join(root, '.github', 'workflows');
 const games = JSON.parse(fs.readFileSync(path.join(root, 'game-portfolio', 'games.json'), 'utf8'));
-const wrappers = games.map((game) => `${game.slug}.yml`);
 
 const readWorkflow = (name) => fs.readFileSync(path.join(workflowDir, name), 'utf8');
 const actionRefs = (source) =>
@@ -17,28 +16,16 @@ const actionRefs = (source) =>
     ref: match[2],
   }));
 
-test('generator produces exactly one manual-only wrapper for every manifest game', () => {
+test('no redundant per-game workflow wrappers exist', () => {
   const actual = fs
     .readdirSync(workflowDir)
     .filter((file) => /^\d\d-.*\.yml$/.test(file))
     .sort();
-  assert.deepEqual(actual, [...wrappers].sort());
-  assert.equal(new Set(actual).size, games.length);
-
-  for (const game of games) {
-    const source = readWorkflow(`${game.slug}.yml`);
-    assert.equal(source, workflowFor(game), `${game.slug} must match the generator`);
-    assert.equal(source.includes('.github/workflows/'), true, 'wrapper calls the reusable job');
-    assert.match(source, /workflow_dispatch:\s*\n\npermissions:/);
-    assert.doesNotMatch(source, /^\s*(?:push|pull_request):/m);
-    assert.doesNotMatch(source, /^\s*paths:/m);
-    assert.match(source, /cancel-in-progress: true/);
-    assert.doesNotMatch(source, /deploy|secrets:/i);
-  }
+  assert.deepEqual(actual, []);
 });
 
 test('workflows parse as YAML and never use artifact actions', async () => {
-  for (const name of [...wrappers, '_game-ci.yml', 'repository-policy.yml', 'arcade.yml']) {
+  for (const name of ['_game-ci.yml', 'repository-policy.yml', 'arcade.yml']) {
     const source = readWorkflow(name);
     await format(source, { parser: 'yaml' });
     assert.doesNotMatch(source, /actions\/(?:upload|download)-artifact@/);

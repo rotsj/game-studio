@@ -1,3 +1,5 @@
+import { DeterministicPRNG } from '@nullbound/core';
+
 export type BlockKind = 'ore' | 'armor' | 'anchor' | 'glass' | 'splitter' | 'volatile' | 'gravity';
 export type ToolId =
   | 'drill'
@@ -153,12 +155,6 @@ export const PLANETS = [
 ] as const;
 
 const kinds: BlockKind[] = ['ore', 'armor', 'anchor', 'glass', 'splitter', 'volatile', 'gravity'];
-const hash = (n: number) => {
-  let x = n | 0;
-  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
-  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
-  return (x ^ (x >>> 16)) >>> 0;
-};
 export type LayoutBlock = {
   id: string;
   x: number;
@@ -182,22 +178,24 @@ export type SectorSpec = {
 export function sectorFor(id: number, seed = 0): SectorSpec {
   const planet = Math.max(0, Math.min(7, Math.floor(id / 8))),
     local = id % 8,
-    h = hash(seed + id * 92821),
+    prng = new DeterministicPRNG(((seed + 11) * 2654435761) + id * 92821),
+    h = prng.nextUint32(),
     blocks: LayoutBlock[] = [];
   const columns = 5 + (local % 3),
     rows = 3 + (planet % 3);
   for (let row = 0; row < rows; row++)
     for (let col = 0; col < columns; col++) {
       if ((row + col + local) % 7 === 5) continue;
-      const jitter = ((hash(h + row * 31 + col * 17) % 9) - 4) * 3;
+      const jitter = (prng.nextInt(0, 8) - 4) * 3;
       const x = 78 + col * (264 / (columns - 1)) + jitter,
-        y = 100 + row * 54 + (hash(h + col * 13 + row * 7) % 9);
+        y = 100 + row * 54 + prng.nextInt(0, 8);
+      const randomKind = kinds[prng.nextInt(0, kinds.length - 1)];
       let kind: BlockKind =
         planet === 0
           ? row === 0 && col % 3 === 0
             ? 'glass'
             : 'ore'
-          : kinds[(h + row * 5 + col * 3 + planet + local) % kinds.length];
+          : randomKind;
       if (planet === 7 && row === 0 && col === Math.floor(columns / 2)) kind = 'anchor';
       const hp =
         kind === 'armor'

@@ -1,4 +1,5 @@
-import { Table, fresh, valid, stationFor, stations, advance, type Save } from './rules';
+import { Table, fresh, valid, stationFor, stations, type Save } from './rules';
+import { createRicochetHost, pickDailyStation } from './sim/kernel';
 import { readStored, writeStored, Sound, registerPWA } from './platform';
 import './style.css';
 
@@ -10,9 +11,34 @@ const LUT = {
   alert: '#25855a',
 } as const;
 
+const KERNEL_KEY = 'ricochet-radio-kernel';
+const host = createRicochetHost();
 const app = document.querySelector<HTMLDivElement>('#app')!;
-let save = readStored<Save>('ricochet-radio-save', fresh, valid),
-  table = new Table(save),
+let save = readStored<Save>('ricochet-radio-save', fresh, valid);
+try {
+  const rawKernel = localStorage.getItem(KERNEL_KEY);
+  if (rawKernel) {
+    const restored = host.load(rawKernel);
+    if (
+      restored.entities.station === save.station &&
+      restored.entities.score === save.score &&
+      restored.entities.mode === save.mode &&
+      restored.entities.unlocked === save.unlocked
+    ) {
+      save = restored.entities;
+    } else {
+      host.dispatch({ type: 'HYDRATE_SAVE', payload: { save } });
+      save = host.getState().entities;
+    }
+  } else {
+    host.dispatch({ type: 'HYDRATE_SAVE', payload: { save } });
+    save = host.getState().entities;
+  }
+} catch {
+  host.dispatch({ type: 'HYDRATE_SAVE', payload: { save } });
+  save = host.getState().entities;
+}
+let table = new Table(save),
   screen: 'menu' | 'play' | 'settings' | 'credits' = 'menu',
   paused = false,
   raf = 0,
@@ -35,23 +61,35 @@ const freqFor = (id: number) => (88.1 + id * 0.47).toFixed(1);
 function persist() {
   save.physics = table.snapshot();
   writeStored('ricochet-radio-save', save);
+  try {
+    localStorage.setItem(KERNEL_KEY, host.save());
+  } catch {
+    // Ignore storage quota errors for optional kernel checkpoint.
+  }
 }
 
 function begin(station = selected, mode: Save['mode'] = 'campaign') {
-  save = {
-    ...fresh(station),
-    unlocked: save.unlocked,
-    tuned: save.tuned,
-    circuits: [...save.circuits],
-    daily: { ...save.daily },
-    chain:
-      mode === 'endless' && save.mode === 'endless' && save.ended === 'won' ? save.chain + 1 : 0,
-    bestChain: save.bestChain,
-    active: true,
-    best: [...save.best],
-    settings: save.settings,
-    mode,
-  };
+  host.dispatch({
+    type: 'START_STATION',
+    payload: {
+      station,
+      mode,
+      career: {
+        unlocked: save.unlocked,
+        tuned: save.tuned,
+        circuits: [...save.circuits],
+        daily: { ...save.daily },
+        chain:
+          mode === 'endless' && save.mode === 'endless' && save.ended === 'won'
+            ? save.chain + 1
+            : 0,
+        bestChain: save.bestChain,
+        best: [...save.best],
+        settings: save.settings,
+      },
+    },
+  });
+  save = host.getState().entities;
   table = new Table(save);
   trails = [];
   callouts = [];
@@ -576,7 +614,20 @@ function tick(t: number) {
   while (accumulated >= 1000 / 60 && !save.ended) {
     const prevMission = save.mission;
     const prevScore = save.score;
-    const events = advance(table);
+    const { events, drainedCount } = table.stepPhysics();
+    const dayKey = new Date().toISOString().slice(0, 10);
+    host.dispatch({
+      type: 'STEP_OBSERVATION',
+      payload: {
+        events,
+        drainedCount,
+        physics: table.snapshot(),
+        dayKey,
+      },
+    });
+    save = host.getState().entities;
+    table.save = save;
+    table.sync();
     accumulated -= 1000 / 60;
     for (const e of events) {
       if (e.type === 'relay') {
@@ -660,9 +711,7 @@ function bind() {
         render();
       } else if (a === 'daily') {
         const day = new Date().toISOString().slice(0, 10);
-        let n = 0;
-        for (const c of day) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
-        begin(n % 42, 'daily');
+        begin(pickDailyStation(day), 'daily');
       } else if (a === 'endless') begin(selected, 'endless');
       else if (a === 'prev' || a === 'next') {
         selected = Math.max(0, Math.min(save.unlocked, selected + (a === 'next' ? 1 : -1)));
@@ -714,7 +763,13 @@ function bind() {
   app.querySelectorAll<HTMLInputElement>('input').forEach(
     (i) =>
       (i.onchange = () => {
-        save.settings[i.dataset.testid as keyof Save['settings']] = i.checked;
+        const nextSettings = {
+          ...save.settings,
+          [i.dataset.testid as keyof Save['settings']]: i.checked,
+        };
+        host.dispatch({ type: 'SET_SETTINGS', payload: { settings: nextSettings } });
+        save = host.getState().entities;
+        table.save = save;
         sound.settings = save.settings;
         persist();
       }),

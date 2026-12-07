@@ -1,3 +1,4 @@
+import { DeterministicPRNG } from '@nullbound/core';
 import {
   TOOLS,
   TOOL,
@@ -1114,23 +1115,25 @@ export function achieve(c: Career) {
   for (const [id, ok] of Object.entries(conditions))
     if (ok && !c.achievements.includes(id)) c.achievements.push(id);
 }
-export function draftOptions(g: Run) {
-  const choices = POWERS.filter((p) => !g.powers.includes(p.id))
-    .sort(
-      (a, b) =>
-        ((POWERS.indexOf(a) * 7 + g.seed + g.round * 3) % 13) -
-        ((POWERS.indexOf(b) * 7 + g.seed + g.round * 3) % 13),
-    )
-    .slice(0, 3)
-    .map((p) => p.id);
+export function draftOptions(g: Run, prng?: DeterministicPRNG) {
+  const rng =
+    prng ?? new DeterministicPRNG(((g.seed >>> 0) + Math.imul(g.round + 1, 1009)) >>> 0);
+  const pool = POWERS.filter((p) => !g.powers.includes(p.id)).map((p) => p.id);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = rng.nextInt(0, i);
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const choices = pool.slice(0, 3);
   if (g.loadout.length < 8) {
     const candidates = TOOLS.filter((t) => !g.loadout.includes(t.id));
-    const tool = candidates[(g.seed + g.round * 7) % candidates.length];
-    if (tool) choices[2] = 'tool:' + tool.id;
+    if (candidates.length > 0) {
+      const tool = candidates[rng.nextInt(0, candidates.length - 1)];
+      choices[2] = 'tool:' + tool.id;
+    }
   }
   return choices;
 }
-export function expand(g: Run, chosen?: string) {
+export function expand(g: Run, chosen?: string, prng?: DeterministicPRNG) {
   if (
     g.phase !== 'won' ||
     !['rogue', 'endless'].includes(g.mode) ||
@@ -1139,7 +1142,7 @@ export function expand(g: Run, chosen?: string) {
     return false;
   if (g.mode === 'rogue' && !chosen) {
     g.phase = 'draft';
-    g.draft = draftOptions(g);
+    g.draft = draftOptions(g, prng);
     return true;
   }
   return nextKeep(g, chosen);

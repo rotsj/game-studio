@@ -3,8 +3,6 @@ import {
   HOLES,
   TECHNIQUES,
   TECH_COST,
-  shot,
-  tick,
   gatePos,
   terrainAt,
   maxStrokes,
@@ -17,22 +15,43 @@ import {
 import {
   freshSession,
   validSession,
-  dailyHoles,
-  bankScore,
-  buy,
-  equip,
   type SessionSave,
   type Mode,
 } from './session';
+import { createSwitchbackHost } from './sim/kernel';
 import { readStored, writeStored, registerPWA, Sound, defaultAudio } from './platform';
 
 const KEY = 'switchback-links-save';
+const KERNEL_KEY = 'switchback-links-kernel';
 const app = document.querySelector<HTMLDivElement>('#app')!;
-const save = readStored<SessionSave>(
-  KEY,
-  () => ({ ...freshSession(), reduced: defaultAudio().reducedMotion }),
-  validSession,
-);
+
+function initHost() {
+  const initialSave = readStored<SessionSave>(
+    KEY,
+    () => ({ ...freshSession(), reduced: defaultAudio().reducedMotion }),
+    validSession,
+  );
+  const host = createSwitchbackHost();
+  try {
+    const rawKernel = localStorage.getItem(KERNEL_KEY);
+    if (rawKernel) {
+      const loaded = host.load(rawKernel);
+      if (
+        validSession(loaded.entities.save) &&
+        JSON.stringify(loaded.entities.save) === JSON.stringify(initialSave)
+      ) {
+        return host;
+      }
+    }
+  } catch {
+    // Fall back to hydrating from the validated SessionSave.
+  }
+  host.dispatch({ type: 'HYDRATE_SAVE', payload: { save: initialSave } });
+  return host;
+}
+
+const host = initHost();
+let save: SessionSave = host.getState().entities.save;
 
 let view = 'home';
 let mode: Mode = 'career';
@@ -51,7 +70,6 @@ let idleClock = 0;
 let raf = 0;
 let lastFrame = 0;
 let accumulator = 0;
-let startedAt = 0;
 let onboardingDismissed = false;
 let drag: { x: number; y: number; endX: number; endY: number } | undefined;
 
@@ -82,27 +100,36 @@ const descriptions: Record<Technique, string> = {
   windcut: 'Resists crosswinds across the wind fields.',
 };
 
-function syncRun() {
-  if (view !== 'play') return;
-  save.active = {
-    mode,
-    hole,
-    daily: day,
-    dailyIndex,
-    bag: [...runBag],
-    strokes: ball?.strokes ?? 0,
-    startedAt,
-    ball: ball ? { ...ball } : undefined,
-    clock,
-    tech,
-    alt: runAlt,
-    dailyTotal,
-  };
+function syncFromHost() {
+  const entities = host.getState().entities;
+  save = entities.save;
+  busted = entities.busted;
+  const active = entities.active;
+  if (active) {
+    mode = active.mode;
+    hole = active.hole;
+    day = active.daily;
+    dailyIndex = active.dailyIndex;
+    dailyTotal = active.dailyTotal;
+    runAlt = active.alt;
+    runBag = [...active.bag] as Technique[];
+    tech = active.tech as Technique;
+    ball = active.ball ? ({ ...active.ball } as Ball) : undefined;
+    clock = active.clock;
+  } else {
+    ball = undefined;
+    clock = 0;
+  }
 }
 
 function persist() {
-  syncRun();
+  syncFromHost();
   writeStored(KEY, save);
+  try {
+    localStorage.setItem(KERNEL_KEY, host.save());
+  } catch {
+    // Ignore quota errors on optional kernel checkpoint.
+  }
 }
 
 function stop() {
@@ -111,20 +138,13 @@ function stop() {
 }
 
 function begin(m: Mode, h = 0) {
-  mode = m;
-  day = utc();
-  dailyIndex = 0;
-  dailyTotal = 0;
-  hole = m === 'daily' ? dailyHoles(day)[0] : h;
-  runAlt = m === 'career' && save.alt;
-  runBag = m === 'daily' ? ['draw', 'punch', 'bank'] : ([...save.bag] as Technique[]);
-  tech = runBag[0];
-  ball = undefined;
-  clock = 0;
+  host.dispatch({
+    type: 'START_RUN',
+    payload: { mode: m, hole: h, day: utc(), startedAt: Date.now() },
+  });
+  syncFromHost();
   idleClock = 0;
-  startedAt = Date.now();
   paused = false;
-  busted = false;
   onboardingDismissed = h > 0 || save.stats.shots > 0;
   view = 'play';
   persist();
@@ -134,20 +154,9 @@ function begin(m: Mode, h = 0) {
 function resumeSaved() {
   const active = save.active;
   if (!active) return;
-  mode = active.mode;
-  hole = active.hole;
-  day = active.daily;
-  dailyIndex = active.dailyIndex;
-  dailyTotal = active.dailyTotal;
-  runAlt = active.alt;
-  runBag = [...active.bag] as Technique[];
-  tech = active.tech as Technique;
-  ball = active.ball ? { ...active.ball } : undefined;
-  clock = active.clock;
+  syncFromHost();
   idleClock = 0;
-  startedAt = active.startedAt;
   paused = false;
-  busted = !!ball && !ball.holed && (ball.wet || ball.resting) && ball.strokes >= maxStrokes(current());
   onboardingDismissed = (ball?.strokes ?? 0) > 0 || save.stats.shots > 0;
   view = 'play';
   render();
@@ -382,34 +391,16 @@ function render() {
 
 function bank() {
   if (!ball?.holed) return;
-  if (mode === 'daily') {
-    dailyTotal += ball.strokes;
-    dailyIndex++;
-    if (dailyIndex === 6) {
-      save.dailyBest[day] = Math.min(save.dailyBest[day] ?? Infinity, dailyTotal);
-      save.active = undefined;
-      view = 'daily-result';
-      ball = undefined;
-      writeStored(KEY, save);
-      render();
-      return;
-    }
-    hole = dailyHoles(day)[dailyIndex];
-  } else {
-    bankScore(save, hole, ball.strokes, current().par, runAlt);
-    if (hole === 47) {
-      save.active = undefined;
-      view = 'career-result';
-      ball = undefined;
-      writeStored(KEY, save);
-      render();
-      return;
-    }
-    hole++;
+  const result = host.dispatch({ type: 'BANK_HOLE', payload: {} });
+  syncFromHost();
+  const completed = result.snapshot.entities.lastCompleted;
+  if (completed) {
+    dailyTotal = completed.total;
+    view = completed.mode === 'daily' ? 'daily-result' : 'career-result';
+    persist();
+    render();
+    return;
   }
-  ball = undefined;
-  busted = false;
-  clock = 0;
   persist();
   render();
 }
@@ -443,16 +434,14 @@ function bind() {
         } else if (a === 'resume') {
           paused = false;
         } else if (a === 'retry') {
-          ball = undefined;
-          busted = false;
-          clock = 0;
+          host.dispatch({ type: 'RETRY_HOLE', payload: {} });
           paused = false;
           persist();
         } else if (a === 'bank') {
           bank();
           return;
         } else if (a === 'alt') {
-          save.alt = !save.alt;
+          host.dispatch({ type: 'TOGGLE_ALT', payload: {} });
           persist();
         } else if (b.dataset.hole !== undefined) {
           const id = Number(b.dataset.hole);
@@ -460,21 +449,25 @@ function bind() {
           return;
         } else if (b.dataset.tech) {
           if (!ball || ball.resting) {
-            tech = b.dataset.tech as Technique;
+            host.dispatch({ type: 'SELECT_TECH', payload: { tech: b.dataset.tech as Technique } });
             persist();
           }
         } else if (b.dataset.slot !== undefined) {
-          save.equipped = Number(b.dataset.slot);
+          host.dispatch({ type: 'SELECT_SLOT', payload: { slot: Number(b.dataset.slot) } });
           persist();
         } else if (b.dataset.buy) {
-          buy(save, b.dataset.buy);
+          host.dispatch({ type: 'BUY_TECH', payload: { tech: b.dataset.buy as Technique } });
           persist();
         } else if (b.dataset.fit) {
-          equip(save, save.equipped, b.dataset.fit);
+          host.dispatch({
+            type: 'EQUIP_TECH',
+            payload: { slot: save.equipped, tech: b.dataset.fit as Technique },
+          });
           persist();
         } else if (b.dataset.toggle) {
           const k = b.dataset.toggle as 'audio' | 'music' | 'reduced';
-          save[k] = !save[k];
+          host.dispatch({ type: 'TOGGLE_SETTING', payload: { key: k } });
+          syncFromHost();
           sound.settings = { sfx: save.audio, music: save.music, reducedMotion: save.reduced };
           persist();
         }
@@ -529,8 +522,7 @@ function bind() {
       return;
     }
     const power = Math.min(1, Math.hypot(dx, dy) / 130);
-    ball = shot(current(), Math.atan2(dx, dy), power, tech, ball, runAlt);
-    save.stats.shots++;
+    host.dispatch({ type: 'SHOOT', payload: { angle: Math.atan2(dx, dy), power } });
     persist();
     sound.strike(power);
     render();
@@ -554,37 +546,28 @@ function loop() {
   if (view !== 'play' || paused || busted || !ball || ball.holed || ball.wet || ball.resting) return;
   lastFrame = performance.now();
   accumulator = 0;
-  let lastTag = ball.last;
 
   const frame = (now: number) => {
     if (view !== 'play' || paused || busted || !ball) return;
     accumulator += Math.min(50, Math.max(0, now - lastFrame));
     lastFrame = now;
-    while (accumulator >= 1000 / 60 && !ball.holed && !ball.wet && !ball.resting) {
-      tick(ball, current(), tech, clock / 60);
-      if (ball.last !== lastTag) {
-        if (ball.last === 'bank' || ball.last === 'gate') sound.bank();
-        lastTag = ball.last;
+    const steps = Math.floor(accumulator / (1000 / 60));
+    if (steps > 0) {
+      accumulator -= steps * (1000 / 60);
+      const result = host.dispatch({ type: 'STEP', payload: { steps } });
+      syncFromHost();
+      for (const ev of result.events) {
+        if (ev.type === 'BALL_BOUNCED') sound.bank();
+        else if (ev.type === 'BALL_HOLED') sound.cup(save.streak ?? 0);
+        else if (ev.type === 'HOLE_BUSTED') sound.bust();
+        else if (ev.type === 'BALL_WET') sound.splash();
+        else if (ev.type === 'BALL_RESTED') sound.click();
       }
-      clock++;
-      accumulator -= 1000 / 60;
     }
     draw();
-    if (!ball.holed && !ball.wet && !ball.resting) {
+    if (ball && !ball.holed && !ball.wet && !ball.resting) {
       raf = requestAnimationFrame(frame);
     } else {
-      const limit = maxStrokes(current());
-      if (ball.holed) {
-        sound.cup(save.streak ?? 0);
-      } else if (ball.strokes >= limit) {
-        busted = true;
-        if (save.streak) save.streak = 0;
-        sound.bust();
-      } else if (ball.wet) {
-        sound.splash();
-      } else {
-        sound.click();
-      }
       persist();
       render();
     }

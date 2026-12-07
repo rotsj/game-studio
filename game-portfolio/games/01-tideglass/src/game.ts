@@ -1,3 +1,12 @@
+import {
+  DeterministicPRNG,
+  EngineHost,
+  type EngineAction,
+  type EngineEvent,
+  type EngineSnapshot,
+  type GameDefinition,
+} from '@nullbound/core';
+
 export const N = 1,
   E = 2,
   S = 4,
@@ -65,11 +74,8 @@ export type Chart = {
   version: 4;
 };
 export function random(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
+  const rng = new DeterministicPRNG(seed);
+  return () => rng.nextFloat();
 }
 export function rotate(mask: number, n = 1) {
   for (let i = 0; i < n % 4; i++) mask = ((mask << 1) & 15) | (mask >> 3);
@@ -163,13 +169,13 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
   const opening = !daily && openingChart(level, seed);
   if (opening) return opening;
   const pack = Math.floor(level / 10),
-    rng = random(seed),
+    rng = new DeterministicPRNG(seed),
     size = pack >= 3 ? 6 : 5,
     total = size * size;
   const edge = Array.from({ length: total }, (_, i) => i).filter(
     (i) => i % size === 0 || i % size === size - 1 || i < size || i >= total - size,
   );
-  const source = edge[Math.floor(rng() * edge.length)];
+  const source = edge[rng.nextInt(0, edge.length - 1)];
   const length = Math.min(total - 5, 8 + pack * 2 + (level % 5)),
     path: number[] = [];
   let visits = 0;
@@ -180,7 +186,7 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
       path.pop();
       return false;
     }
-    const options = [0, 1, 2, 3].map((d) => ({ d, r: rng() })).sort((a, b) => a.r - b.r);
+    const options = [0, 1, 2, 3].map((d) => ({ d, r: rng.nextFloat() })).sort((a, b) => a.r - b.r);
     for (const { d } of options) {
       const j = neighbor(i, d, size);
       if (j >= 0 && !path.includes(j) && walk(j)) return true;
@@ -197,7 +203,7 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
     for (let branch = 0; branch < branches; branch++) {
       const roots = path
         .slice(2, -2)
-        .map((i) => ({ i, r: rng() }))
+        .map((i) => ({ i, r: rng.nextFloat() }))
         .sort((a, b) => a.r - b.r);
       let attached = false;
       for (const { i: root } of roots) {
@@ -208,7 +214,7 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
             .map((d) => neighbor(at, d, size))
             .filter((i) => i >= 0 && !network.has(i) && !line.includes(i));
           if (!choices.length) break;
-          const next = choices[Math.floor(rng() * choices.length)];
+          const next = choices[rng.nextInt(0, choices.length - 1)];
           line.push(next);
           at = next;
         }
@@ -228,7 +234,7 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
     }
   }
   const solution = Array.from({ length: total }, () =>
-    rotate(rng() > 0.5 ? 5 : 3, Math.floor(rng() * 4)),
+    rotate(rng.nextFloat() > 0.5 ? 5 : 3, rng.nextInt(0, 3)),
   );
   for (const i of network) solution[i] = 0;
   for (const [a, b] of edges) {
@@ -252,7 +258,7 @@ export function makeChart(level: number, seed = 83471 + level * 97, daily = fals
       pairs.push([candidates[n], candidates[candidates.length - 1 - n]]);
   }
   const rotations = Array.from({ length: total }, (_, i) =>
-    locked[i] ? 0 : Math.floor(rng() * 4),
+    locked[i] ? 0 : rng.nextInt(0, 3),
   );
   for (const [a, b] of pairs) rotations[b] = rotations[a];
   const tiles = solution.map((v, i) => rotate(v, rotations[i])),
@@ -474,4 +480,131 @@ export function restore(v: unknown): Chart | null {
   return (c.status === 'won' && !trace(c).connected) || (c.status === 'lost' && c.used < c.budget)
     ? null
     : c;
+}
+
+export type TideglassAction =
+  | EngineAction<'START_CHART', { level: number; seed?: number; daily?: boolean }>
+  | EngineAction<'TURN', { index: number }>
+  | EngineAction<'RELEASE', Record<string, never>>;
+
+export type TideglassState = EngineSnapshot<null, Chart>;
+
+function chartFlags(chart: Chart): Record<string, boolean | number | string> {
+  return {
+    level: chart.level,
+    status: chart.status,
+    daily: chart.daily,
+    used: chart.used,
+    score: chart.score,
+  };
+}
+
+/** Creates a `@nullbound/core` GameDefinition wrapping Tideglass's pure simulation rules. */
+export function createTideglassDefinition(
+  initial: { level?: number; seed?: number; daily?: boolean; chart?: Chart } = {},
+): GameDefinition<TideglassAction, TideglassState> {
+  const defaultSeed = initial.chart?.seed ?? initial.seed ?? 83471 + (initial.level ?? 0) * 97;
+  return {
+    id: 'tideglass',
+    version: '4',
+    defaultSeed,
+    initialStateFactory: (seed) => {
+      const chart = initial.chart
+        ? { ...initial.chart }
+        : makeChart(initial.level ?? 0, seed, initial.daily ?? false);
+      return {
+        seed: chart.seed,
+        tick: 0,
+        topology: null,
+        flags: chartFlags(chart),
+        entities: chart,
+      };
+    },
+    registerHandlers(kernel) {
+      kernel.registerHandler('START_CHART', (state, action) => {
+        const nextSeed = action.payload.seed ?? 83471 + action.payload.level * 97;
+        const chart = makeChart(action.payload.level, nextSeed, action.payload.daily ?? false);
+        return {
+          nextState: {
+            ...state,
+            seed: chart.seed,
+            topology: null,
+            flags: chartFlags(chart),
+            entities: chart,
+          },
+          events: [
+            {
+              type: 'CHART_STARTED',
+              data: { level: chart.level, seed: chart.seed, daily: chart.daily },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+      kernel.registerHandler('TURN', (state, action) => {
+        const next = turn(state.entities, action.payload.index);
+        const events: EngineEvent[] = [
+          {
+            type: 'PIPE_TURNED',
+            data: {
+              index: action.payload.index,
+              changed: next !== state.entities,
+              used: next.used,
+              combo: next.combo,
+              lastGain: next.lastGain,
+              status: next.status,
+            },
+            tick: state.tick + 1,
+          },
+        ];
+        if (next.status === 'won' && state.entities.status !== 'won') {
+          events.push({
+            type: 'CHART_WON',
+            data: { score: next.score, stars: stars(next) },
+            tick: state.tick + 1,
+          });
+        } else if (next.status === 'lost' && state.entities.status !== 'lost') {
+          events.push({
+            type: 'CHART_LOST',
+            data: { score: next.score },
+            tick: state.tick + 1,
+          });
+        }
+        return {
+          nextState: {
+            ...state,
+            flags: chartFlags(next),
+            entities: next,
+          },
+          events,
+        };
+      });
+      kernel.registerHandler('RELEASE', (state) => {
+        const next = release(state.entities);
+        return {
+          nextState: {
+            ...state,
+            flags: chartFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'TIDE_RELEASED',
+              data: { status: next.status },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+    },
+  };
+}
+
+/** Boots a `@nullbound/core` EngineHost for Tideglass. */
+export function createTideglassHost(
+  initial: { level?: number; seed?: number; daily?: boolean; chart?: Chart } = {},
+): EngineHost<TideglassAction, TideglassState> {
+  const host = new EngineHost(createTideglassDefinition(initial));
+  host.boot(initial.chart?.seed ?? initial.seed);
+  return host;
 }

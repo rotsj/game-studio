@@ -1,3 +1,13 @@
+import {
+  DeterministicPRNG,
+  findShortestPath,
+  isGraphSolvable,
+  validateTopologyInvariants,
+  type TopologyGraph,
+  type TopologyNode,
+} from '@nullbound/core';
+
+export const DEFAULT_SEED = 1;
 export type ClassId = 'vanguard' | 'cinder' | 'warden' | 'seeker';
 export type Biome = 'Mossvault' | 'Cinder Warren' | 'Glass Crypt' | 'Tide Archive' | 'Sunken Crown';
 export type Pos = { x: number; y: number };
@@ -257,15 +267,10 @@ const bosses = [
   ['Tide Archivist', 'flood'],
   ['Dawn Engine', 'summon'],
 ] as const;
-const hash = (n: number) => {
-  let x = n | 0;
-  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
-  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
-  return (x ^ (x >>> 16)) >>> 0;
-};
 const pos = (p: Pos) => `${p.x},${p.y}`;
 const idx = (r: Pick<Run, 'width'>, p: Pos) => p.y * r.width + p.x;
-const inside = (r: Run, p: Pos) => p.x >= 0 && p.y >= 0 && p.x < r.width && p.y < r.height;
+const inside = (r: Pick<Run, 'width' | 'height'>, p: Pos) =>
+  p.x >= 0 && p.y >= 0 && p.x < r.width && p.y < r.height;
 function say(r: Run, s: string) {
   r.log = [s, ...r.log].slice(0, 6);
 }
@@ -283,11 +288,80 @@ function tick<T extends { effects: Partial<Record<Effect, number>> }>(x: T) {
   for (const k of Object.keys(x.effects) as Effect[])
     x.effects[k] = Math.max(0, (x.effects[k] ?? 0) - 1);
 }
-export function tileAt(r: Run, p: Pos): Tile {
+export function tileAt(r: Pick<Run, 'width' | 'height' | 'tiles'>, p: Pos): Tile {
   return inside(r, p) ? r.tiles[idx(r, p)] : 'wall';
 }
 
-function enemy(floor: number, n: number, seed: number): Enemy {
+export function buildFloorTopology(
+  r: Pick<Run, 'width' | 'height' | 'tiles' | 'player'>,
+): TopologyGraph {
+  const nodes = new Map<string, TopologyNode>();
+  const adjacency = new Map<string, string[]>();
+  let terminalNodeId = '7,1';
+
+  for (let y = 0; y < r.height; y++) {
+    for (let x = 0; x < r.width; x++) {
+      const p = { x, y };
+      const t = tileAt(r, p);
+      if (t === 'wall') continue;
+      const id = pos(p);
+      if (t === 'stairs') terminalNodeId = id;
+      const kind =
+        x === r.player.x && y === r.player.y
+          ? 'ENTRANCE'
+          : t === 'stairs'
+            ? 'TERMINAL'
+            : t === 'door'
+              ? 'BULKHEAD'
+              : t === 'chest' || t === 'secret'
+                ? 'VAULT'
+                : 'CORRIDOR';
+      nodes.set(id, {
+        id,
+        kind,
+        depth: Math.abs(x - 1) + Math.abs(y - 9),
+        terminal: t === 'stairs',
+        properties: { x, y, tile: t },
+      });
+    }
+  }
+
+  for (const id of nodes.keys()) {
+    const [xStr, yStr] = id.split(',');
+    const x = Number(xStr);
+    const y = Number(yStr);
+    const neighbors: string[] = [];
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const nid = `${x + dx},${y + dy}`;
+      if (nodes.has(nid)) neighbors.push(nid);
+    }
+    adjacency.set(id, neighbors);
+  }
+
+  return {
+    nodes,
+    adjacency,
+    entryNodeId: pos(r.player),
+    terminalNodeId,
+  };
+}
+
+export function isFloorSolvable(
+  r: Pick<Run, 'width' | 'height' | 'tiles' | 'player'>,
+): boolean {
+  const graph = buildFloorTopology(r);
+  return (
+    isGraphSolvable(graph) &&
+    validateTopologyInvariants(graph, { requirePathToTerminal: true }).valid
+  );
+}
+
+function enemy(floor: number, n: number, prng: DeterministicPRNG): Enemy {
   const b = Math.floor((floor - 1) / 5);
   if (floor % 5 === 0 && n === 0) {
     const [name, behavior] = bosses[b],
@@ -306,8 +380,8 @@ function enemy(floor: number, n: number, seed: number): Enemy {
       phase: 0,
     };
   }
-  const [name, behavior] = defs[((floor - 1) * 3 + n + (hash(seed + n) % 4)) % 20],
-    hp = 7 + Math.floor(floor * 0.45) + (hash(seed + floor * 17 + n) % 3);
+  const [name, behavior] = defs[((floor - 1) * 3 + n + prng.nextInt(0, 3)) % 20],
+    hp = 7 + Math.floor(floor * 0.45) + prng.nextInt(0, 2);
   return {
     x: 0,
     y: 0,
@@ -322,7 +396,8 @@ function enemy(floor: number, n: number, seed: number): Enemy {
     phase: 0,
   };
 }
-function makeFloor(seed: number, floor: number, p: Player): Run {
+function makeFloor(seed: number, floor: number, p: Player, prng?: DeterministicPRNG): Run {
+  const floorRng = (prng ?? new DeterministicPRNG(seed)).fork(`floor-${floor}`);
   const width = 9,
     height = 11,
     tiles: Tile[] = Array(width * height).fill('wall'),
@@ -332,24 +407,24 @@ function makeFloor(seed: number, floor: number, p: Player): Run {
     for (let y = Math.max(1, cy - ry); y <= Math.min(9, cy + ry); y++)
       for (let x = Math.max(1, cx - rx); x <= Math.min(7, cx + rx); x++) set(r, { x, y }, 'floor');
   };
-  const center = { x: 3 + (hash(seed + floor * 31) % 3), y: 4 + (hash(seed + floor * 47) % 3) },
-    branch = { x: hash(seed + floor * 13) % 2 ? 2 : 6, y: hash(seed + floor * 17) % 2 ? 3 : 7 };
+  const center = { x: 3 + floorRng.nextInt(0, 2), y: 4 + floorRng.nextInt(0, 2) },
+    branch = { x: floorRng.nextInt(0, 1) ? 2 : 6, y: floorRng.nextInt(0, 1) ? 3 : 7 };
   room(1, 9, 1, 1);
   room(7, 1, 1, 1);
-  room(center.x, center.y, 1, hash(seed + floor * 19) % 2 ? 1 : 0);
+  room(center.x, center.y, 1, floorRng.nextInt(0, 1));
   room(branch.x, branch.y, 1, 1);
-  carve(r, { x: 1, y: 9 }, center, hash(seed + floor) % 2 === 0);
-  carve(r, center, { x: 7, y: 1 }, hash(seed + floor * 3) % 2 === 0);
+  carve(r, { x: 1, y: 9 }, center, floorRng.nextInt(0, 1) === 0);
+  carve(r, center, { x: 7, y: 1 }, floorRng.nextInt(0, 1) === 0);
   carve(r, center, branch, floor % 2 === 0);
   p.x = 1;
   p.y = 9;
-  const spots = tiles
-    .flatMap((t, i) =>
-      t === 'floor' && i !== 82 && i !== 16 ? [{ x: i % width, y: Math.floor(i / width) }] : [],
-    )
-    .sort(
-      (a, b) => hash(seed + floor * 71 + a.x + a.y * 9) - hash(seed + floor * 71 + b.x + b.y * 9),
-    );
+  const spots = tiles.flatMap((t, i) =>
+    t === 'floor' && i !== 82 && i !== 16 ? [{ x: i % width, y: Math.floor(i / width) }] : [],
+  );
+  for (let i = spots.length - 1; i > 0; i--) {
+    const j = floorRng.nextInt(0, i);
+    [spots[i], spots[j]] = [spots[j], spots[i]];
+  }
   const reserve = new Set<string>(['1,9', '7,1']);
   const place = (t: Tile) => {
     const at = spots.find((q) => !reserve.has(pos(q)));
@@ -368,7 +443,7 @@ function makeFloor(seed: number, floor: number, p: Player): Run {
   for (let n = 0; n < 3; n++) place(terrain[b]);
   if (floor % 5 === 0) place('shop');
   const foes = Array.from({ length: floor % 5 === 0 ? 4 : 3 + (floor % 3 === 0 ? 1 : 0) }, (_, n) =>
-    enemy(floor, n, seed),
+    enemy(floor, n, floorRng),
   );
   const used = new Set<string>();
   for (const e of foes) {
@@ -427,7 +502,8 @@ function carve(r: Pick<Run, 'tiles' | 'width'>, from: Pos, to: Pos, firstHorizon
 }
 export function newRun(
   classId: ClassId = 'vanguard',
-  seed = Math.floor(Math.random() * 999999),
+  seed = DEFAULT_SEED,
+  prng?: DeterministicPRNG,
 ): Run {
   const c = classes[classId],
     p: Player = {
@@ -459,7 +535,7 @@ export function newRun(
       bag: 6,
       talentPoints: 0,
     };
-  return makeFloor(seed, 1, p);
+  return makeFloor(seed, 1, p, prng);
 }
 export function classInfo(id: ClassId) {
   return classes[id];
@@ -748,7 +824,7 @@ function enemies(r: Run) {
     if (!has(e, 'root')) toward(r, e, ['pounce', 'dash'].includes(b) || has(e, 'haste') ? 2 : 1);
   }
 }
-function resolve(r: Run) {
+function resolve(r: Run, prng?: DeterministicPRNG) {
   const p = r.player,
     t = tileAt(r, p);
   if (t === 'trap') {
@@ -771,7 +847,12 @@ function resolve(r: Run) {
   }
   if (t === 'chest') {
     if (r.talents.includes(14)) r.player.light = Math.min(40, r.player.light + 8);
-    const d = ITEM_DEFS[hash(r.seed + r.floor * 43 + r.turns * 17) % 48];
+    const chestRng =
+      prng ??
+      new DeterministicPRNG(
+        (r.seed ^ Math.imul(r.floor + 1, 0x9e3779b1) ^ Math.imul(r.turns + 1, 0x85ebca6b)) >>> 0,
+      );
+    const d = ITEM_DEFS[chestRng.nextInt(0, ITEM_DEFS.length - 1)];
     if (r.player.inventory.length < r.player.bag) r.player.inventory.push(d.name);
     set(r, p, 'floor');
     say(r, 'Found unidentified supply.');
@@ -830,7 +911,7 @@ function after(r: Run) {
     }
   }
 }
-export function move(r: Run, dx: number, dy: number): Run {
+export function move(r: Run, dx: number, dy: number, prng?: DeterministicPRNG): Run {
   if (r.status !== 'active') return r;
   if (
     has(r.player, 'root') &&
@@ -852,7 +933,7 @@ export function move(r: Run, dx: number, dy: number): Run {
   else if (tileAt(r, p) !== 'wall') {
     r.player.x = p.x;
     r.player.y = p.y;
-    resolve(r);
+    resolve(r, prng);
   } else {
     return r;
   }
@@ -928,7 +1009,7 @@ export function chooseTalent(r: Run, n: number) {
   say(r, `Learned ${d.name}: ${d.description}.`);
   return r;
 }
-export function descend(r: Run): Run {
+export function descend(r: Run, prng?: DeterministicPRNG): Run {
   if (r.status !== 'active' || tileAt(r, r.player) !== 'stairs' || !r.bossDefeated) return r;
   if (r.floor === 25) {
     r.status = 'won';
@@ -942,7 +1023,7 @@ export function descend(r: Run): Run {
   if (r.talents.includes(11)) effect(r.player, 'barrier', 3);
   const supplyBonus = Math.floor(r.player.light / 10) + Math.floor(r.player.hunger / 15);
   r.player.coins += supplyBonus;
-  const next = makeFloor(r.seed, r.floor + 1, r.player);
+  const next = makeFloor(r.seed, r.floor + 1, r.player, prng);
   next.identified = r.identified;
   next.discovered = r.discovered;
   next.oath = r.oath;
@@ -959,36 +1040,11 @@ export function descend(r: Run): Run {
   return next;
 }
 function path(r: Run, target: Pos) {
-  const q = [{ x: r.player.x, y: r.player.y }],
-    from = new Map<string, Pos>(),
-    seen = new Set<string>([pos(q[0])]);
-  for (let i = 0; i < q.length; i++) {
-    const p = q[i];
-    if (p.x === target.x && p.y === target.y) {
-      let a = p,
-        prev = from.get(pos(a));
-      while (prev && !(prev.x === r.player.x && prev.y === r.player.y)) {
-        a = prev;
-        prev = from.get(pos(a));
-      }
-      return { x: a.x - r.player.x, y: a.y - r.player.y };
-    }
-    for (const d of [
-      { x: 1, y: 0 },
-      { x: -1, y: 0 },
-      { x: 0, y: 1 },
-      { x: 0, y: -1 },
-    ]) {
-      const n = { x: p.x + d.x, y: p.y + d.y },
-        k = pos(n);
-      if (tileAt(r, n) !== 'wall' && !seen.has(k)) {
-        seen.add(k);
-        from.set(k, p);
-        q.push(n);
-      }
-    }
-  }
-  return { x: 0, y: 0 };
+  const graph = buildFloorTopology(r);
+  const result = findShortestPath(graph, pos(r.player), pos(target));
+  if (!result.reachable || result.path.length < 2) return { x: 0, y: 0 };
+  const [nx, ny] = result.path[1].split(',').map(Number);
+  return { x: nx - r.player.x, y: ny - r.player.y };
 }
 export function planStep(r: Run): 'up' | 'down' | 'left' | 'right' | 'use' | 'descend' {
   if (r.status !== 'active') return 'use';

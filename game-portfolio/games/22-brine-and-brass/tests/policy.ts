@@ -14,14 +14,15 @@ import {
   type Expedition,
   type Save,
 } from '../src/rules';
-export function decision(r: Expedition) {
+export function decision(r: Expedition, goal: 'warrant' | 'catalogue' = 'warrant') {
   const c = COMMISSIONS[r.commission],
-    needed = progress(r) < c.goal;
+    needed = goal === 'catalogue' || progress(r) < c.goal;
   const drop =
     r.phase === 'descent' &&
     r.catches.length > 0 &&
     ((c.kind === 'release' && r.released < c.goal) ||
-      (cargo(r) >= r.gear.capacity - 2 && c.kind === 'tag' && needed));
+      // A catalogue survey keeps space for a three-slot crown after the warrant is done.
+      (cargo(r) >= r.gear.capacity - (goal === 'catalogue' ? 3 : 2) && c.kind === 'tag' && needed));
   const f = r.fish.find(
     (f) =>
       !f.taken &&
@@ -38,11 +39,14 @@ export function decision(r: Expedition) {
     target = Math.max(0.08, Math.min(0.92, hx + (r.line < hx ? -0.2 : 0.2)));
   return { drop, target, hold: r.phase === 'ascent' && r.tension < 65 };
 }
-export function voyage(seed: number, region: number, commission = region * 8, gear: number[] = []) {
+export function voyage(
+  seed: number, region: number, commission = region * 8, gear: number[] = [],
+  goal: 'warrant' | 'catalogue' = 'warrant',
+) {
   const r = start(seed, region, gear, commission);
   let actions = 0;
   while (actions++ < 2200 && !['landed', 'lost'].includes(r.phase)) {
-    const d = decision(r);
+    const d = decision(r, goal);
     if (d.drop) release(r);
     steer(r, d.target);
     step(r, d.hold);

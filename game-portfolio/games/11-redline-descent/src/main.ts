@@ -1,13 +1,10 @@
 import {
   ammoCapacity,
+  createRedlineHost,
   currentRoom,
-  draft,
-  fresh,
   multiplier,
-  service,
   stageModifier,
   stageName,
-  step,
   valid,
   type Run,
   type Suit,
@@ -22,7 +19,14 @@ import {
 } from './platform';
 import { icon, rigArt, ShaftView } from './art';
 import './style.css';
-type Save = { version: 1; run: Run | null; best: number; settings: AudioSettings; suit: Suit };
+type Save = {
+  version: 1;
+  run: Run | null;
+  kernel?: string;
+  best: number;
+  settings: AudioSettings;
+  suit: Suit;
+};
 const blank = (): Save => ({
   version: 1,
   run: null,
@@ -36,6 +40,7 @@ const ok = (v: unknown): v is Save => {
   return (
     s.version === 1 &&
     (s.run === null || valid(s.run)) &&
+    (s.kernel === undefined || typeof s.kernel === 'string') &&
     !!s.settings &&
     ['music', 'sfx', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
@@ -46,6 +51,19 @@ const ok = (v: unknown): v is Save => {
   );
 };
 let save = readStored('redline-descent-save', blank, ok);
+const host = createRedlineHost(save.run?.seed);
+if (save.kernel) {
+  try {
+    host.load(save.kernel);
+  } catch {
+    if (save.run) {
+      host.boot(save.run.seed);
+      host.dispatch({ type: 'RESTORE', payload: { run: save.run } });
+    }
+  }
+} else if (save.run) {
+  host.dispatch({ type: 'RESTORE', payload: { run: save.run } });
+}
 let screen = 'menu',
   held: -1 | 0 | 1 = 0,
   firing = false,
@@ -55,7 +73,10 @@ let steerPointer: number | undefined, firePointer: number | undefined, view: Sha
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(save.settings, [65.41, 65.41, 77.78, 58.27], 'triangle');
 const run = () => save.run!;
-const store = () => writeStored('redline-descent-save', save);
+const store = () => {
+  save.kernel = save.run ? host.save() : undefined;
+  writeStored('redline-descent-save', save);
+};
 const descriptions: Record<string, string> = {
   burst: 'Two-point direct shots with strong braking recoil.',
   arc: 'Hits two nearby enemies across a wider vertical reach.',
@@ -111,7 +132,8 @@ function start(mode: Run['mode'] = 'campaign') {
         ? Math.floor(Date.now() / 86400000)
         : 83491;
   stop();
-  save.run = fresh(seed, save.suit, mode);
+  host.boot(seed);
+  save.run = host.dispatch({ type: 'START', payload: { seed, suit: save.suit, mode } }).snapshot.entities.run;
   onboarding = true;
   screen = 'play';
   store();
@@ -125,22 +147,26 @@ function sync() {
 function advance(fire = false) {
   if (screen !== 'play' || !save.run || onboarding) return;
   const before = run();
-  save.run = step(before, held, fire);
+  const { snapshot, events } = host.dispatch({ type: 'STEP', payload: { intent: held, fire } });
+  save.run = snapshot.entities.run;
   const after = run();
-  if (after.hp < before.hp || (after.roomDamage ?? 0) > (before.roomDamage ?? 0)) {
-    view?.flash('hurt', (before.cargo ?? 0) > 0 ? 'CARGO LOST' : 'HULL HIT');
-    sound.tone(80, 0.12, 0.06);
-  } else if (after.landings > before.landings) {
-    view?.flash('bank', (after.lastBank ?? 0) > 0 ? `+${after.lastBank} BANKED` : 'RELOADED');
-    sound.tone(440, 0.13, 0.04);
-  } else if ((after.combo ?? 0) > (before.combo ?? 0)) {
-    view?.flash('combo', `×${multiplier(after)} CHAIN`);
-    sound.tone(220 * 2 ** (Math.max(0, (after.combo ?? 1) - 1) / 12), 0.11, 0.04);
-  } else if (after.shots > before.shots) {
-    view?.flash('shot');
-    sound.tone(130.81 * 2 ** ((after.combo ?? 0) / 12), 0.07, 0.04);
+  for (const event of events) {
+    if (event.type === 'HURT') {
+      view?.flash('hurt', (before.cargo ?? 0) > 0 ? 'CARGO LOST' : 'HULL HIT');
+      sound.tone(80, 0.12, 0.06);
+    } else if (event.type === 'LANDED') {
+      view?.flash('bank', (after.lastBank ?? 0) > 0 ? `+${after.lastBank} BANKED` : 'RELOADED');
+      sound.tone(440, 0.13, 0.04);
+    } else if (event.type === 'COMBO') {
+      view?.flash('combo', `×${multiplier(after)} CHAIN`);
+      sound.tone(220 * 2 ** (Math.max(0, (after.combo ?? 1) - 1) / 12), 0.11, 0.04);
+    } else if (event.type === 'FIRED') {
+      view?.flash('shot');
+      sound.tone(130.81 * 2 ** ((after.combo ?? 0) / 12), 0.07, 0.04);
+    } else if (event.type === 'SECTOR_CLEARED') {
+      sound.tone(523.25, 0.25, 0.04);
+    }
   }
-  if (after.status === 'draft') sound.tone(523.25, 0.25, 0.04);
   store();
   sync();
   render();
@@ -346,11 +372,17 @@ function wire() {
         advance();
         held = 0;
       } else if (b.dataset.service) {
-        save.run = service(run(), b.dataset.service as 'repair' | 'hull' | 'tune');
+        save.run = host.dispatch({
+          type: 'SERVICE',
+          payload: { choice: b.dataset.service as 'repair' | 'hull' | 'tune' },
+        }).snapshot.entities.run;
         store();
         render();
       } else if (b.dataset.draft) {
-        save.run = draft(run(), b.dataset.draft as never);
+        save.run = host.dispatch({
+          type: 'DRAFT',
+          payload: { choice: b.dataset.draft as never },
+        }).snapshot.entities.run;
         onboarding = false;
         sync();
         store();

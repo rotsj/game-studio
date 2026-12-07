@@ -1,3 +1,5 @@
+import { DeterministicPRNG } from '@nullbound/core';
+
 export type Mode = 'career' | 'daily';
 export type SavedBall = {
   x: number;
@@ -171,10 +173,19 @@ export const validSession = (x: unknown): x is SessionSave => {
         a.startedAt > 0))
   );
 };
-export const dailyHoles = (utc: string) => {
-  let n = 0;
-  for (const c of utc) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  return Array.from({ length: 6 }, (_, i) => (n + i * 17) % 48);
+export const dailyHoles = (utc: string): number[] => {
+  let seed = 2166136261;
+  for (const c of utc) {
+    seed ^= c.charCodeAt(0);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  const rng = new DeterministicPRNG(seed || 1);
+  const picked: number[] = [];
+  while (picked.length < 6) {
+    const candidate = rng.nextInt(0, 47);
+    if (!picked.includes(candidate)) picked.push(candidate);
+  }
+  return picked;
 };
 export const unlockHole = (save: SessionSave, hole: number) => {
   save.holes.push(Math.min(47, hole + 1));

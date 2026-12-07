@@ -104,7 +104,8 @@ describe('factory progression', () => {
     expect(validFactory({ ...f, bag: [{ uid: 0, id: 'unknown' }] })).toBe(false);
   });
   it('a won campaign can continue into genuine escalating endless contracts', () => {
-    const f = play(44);
+    // A verified winning route under the nullbound random stream.
+    const f = play(1);
     expect(f.status).toBe('won');
     expect(continueEndless(f)).toBe(true);
     for (let i = 0; i < 12 && f.status === 'active'; i++) {

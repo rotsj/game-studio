@@ -10,24 +10,16 @@ import {
 } from './wardrobe';
 import { TOOLS, TOOL, HERO, BIOMES, STAGES, EQUIPMENT, POWERS, ACHIEVEMENTS } from './content';
 import {
-  buyEquipment,
-  buyRank,
+  createDreadkeepHost,
+  dreadkeepDefinition,
+  type DreadkeepAction,
+} from './kernel';
+import {
   canPlace,
-  cast,
-  choosePower,
   createRun,
-  expand,
   freshCareer,
-  improve,
   medals,
   place,
-  recycle,
-  release,
-  reward,
-  specialize,
-  step,
-  toggleEquipment,
-  toggleLoadout,
   upgradeCost,
   validCareer,
   validRun,
@@ -55,6 +47,7 @@ type Save = {
   dailyRecords: Record<string, number>;
   appearance: Appearance;
   dailyReplay: DailyReplay | null;
+  kernelCheckpoint?: string;
 };
 const fresh = (): Save => ({
   version: 1,
@@ -96,6 +89,30 @@ const save = readStored('dreadkeep-save', fresh, valid, (value) => {
   }
   return value;
 });
+const host = createDreadkeepHost(save.run?.seed ?? dreadkeepDefinition.defaultSeed);
+if (typeof save.kernelCheckpoint === 'string' && save.kernelCheckpoint.length > 0) {
+  try {
+    const restored = host.load(save.kernelCheckpoint);
+    save.career = restored.entities.career;
+    save.run = restored.entities.run;
+  } catch {
+    host.dispatch({
+      type: 'HYDRATE_STATE',
+      payload: { career: save.career, run: save.run },
+    });
+  }
+} else {
+  host.dispatch({
+    type: 'HYDRATE_STATE',
+    payload: { career: save.career, run: save.run },
+  });
+}
+function dispatch(action: DreadkeepAction) {
+  const res = host.dispatch(action);
+  save.career = res.snapshot.entities.career;
+  save.run = res.snapshot.entities.run;
+  return res;
+}
 const root = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(
   save.settings,
@@ -143,6 +160,7 @@ const challengeSeed = /^#daily=([0-9]{8})$/.exec(location.hash)?.[1];
 const persist = () => {
   if (save.dailyReplay && save.run?.mode === 'daily' && save.dailyReplay.seed === save.run.seed)
     save.dailyReplay.ticks = Math.round(save.run.time * 10);
+  save.kernelCheckpoint = host.save();
   return writeStored('dreadkeep-save', save);
 };
 function record(a: ReplayAction) {
@@ -181,20 +199,18 @@ function change(s: Screen) {
   }
 }
 function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
-  save.run = createRun(
-    save.career,
-    id,
-    mode,
+  const seed =
     mode === 'daily'
       ? (dailySeed ?? Number(new Date().toISOString().slice(0, 10).replaceAll('-', '')))
-      : Math.floor(Date.now() / 1000) % 1000000,
-  );
+      : Math.floor(Date.now() / 1000) % 1000000;
+  dispatch({ type: 'START_RUN', payload: { stageId: id, mode, seed } });
+  const run = save.run!;
   if (mode === 'daily')
-    save.dailyReplay = { version: 1, seed: save.run.seed, ticks: 0, events: [] };
+    save.dailyReplay = { version: 1, seed: run.seed, ticks: 0, events: [] };
   selectedCell = null;
   preview = null;
   lastCombo = 0;
-  selectedTool = save.run.loadout[0];
+  selectedTool = run.loadout[0];
   persist();
   change('play');
 }
@@ -462,9 +478,11 @@ function render() {
   });
 }
 function updateTerminal() {
-  const g = save.run!;
+  let g = save.run!;
   if (['won', 'lost'].includes(g.phase) && !g.rewarded) {
-    const coins = reward(save.career, g);
+    const res = dispatch({ type: 'REWARD', payload: {} });
+    g = save.run!;
+    const coins = Number((res.events[0]?.data as { coins?: number } | undefined)?.coins ?? 0);
     if (g.mode === 'daily' && g.phase === 'won') {
       const day = String(g.seed),
         score = dailyScore(g);
@@ -584,18 +602,18 @@ function updateLive() {
 }
 function frame(now: number) {
   if (screen !== 'play') return;
-  const g = save.run!,
-    dt = Math.min(0.12, (now - last) / 1000);
+  const dt = Math.min(0.12, (now - last) / 1000);
   last = now;
   acc += dt * speed;
   saveClock += dt;
   uiClock += dt;
-  const before = g.phase;
+  const before = save.run!.phase;
   let count = 0;
   while (acc >= 0.1 && count++ < 10) {
-    step(g, 0.1);
+    dispatch({ type: 'TICK', payload: { dt: 0.1 } });
     acc -= 0.1;
   }
+  const g = save.run!;
   const combo = g.combo ?? 0;
   if (combo > lastCombo && combo >= 1) {
     sound.tone(220 * Math.pow(2, (combo - 1) / 12), 0.14, 0.08);
@@ -694,12 +712,13 @@ root.addEventListener('click', (e) => {
     selectedCell = { floor, x: 2 };
     const t = TOOL[selectedTool];
     if (t.surface === 'manual') {
-      const ok = cast(g, t.id, floor);
+      const ok = dispatch({ type: 'CAST', payload: { id: t.id, floor } }).events.length > 0;
+      const updated = save.run!;
       message = ok
         ? `${t.name} unleashed on Floor ${floor + 1}.`
-        : (g.manual[t.id] ?? 0) > 0
+        : (updated.manual[t.id] ?? 0) > 0
           ? 'This device is recharging.'
-          : g.phase !== 'wave'
+          : updated.phase !== 'wave'
             ? 'Start the wave before using this power.'
             : 'Choose a floor with heroes and keep enough fear.';
       if (ok) {
@@ -718,12 +737,15 @@ root.addEventListener('click', (e) => {
     preview = null;
     const t = TOOL[selectedTool];
     if (t.surface === 'manual') {
-      const ok = cast(g, t.id, selectedCell.floor);
+      const ok =
+        dispatch({ type: 'CAST', payload: { id: t.id, floor: selectedCell.floor } }).events.length >
+        0;
+      const updated = save.run!;
       message = ok
         ? `${t.name} unleashed.`
-        : (g.manual[t.id] ?? 0) > 0
+        : (updated.manual[t.id] ?? 0) > 0
           ? 'This device is recharging.'
-          : g.phase !== 'wave'
+          : updated.phase !== 'wave'
             ? 'Start the wave before using this power.'
             : 'Choose a floor with heroes and keep enough fear.';
       if (ok) {
@@ -733,7 +755,12 @@ root.addEventListener('click', (e) => {
     } else {
       const error = canPlace(g, t.id, selectedCell.floor, selectedCell.x);
       if (!error) {
-        if (place(g, t.id, selectedCell.floor, selectedCell.x)) {
+        if (
+          dispatch({
+            type: 'PLACE',
+            payload: { id: t.id, floor: selectedCell.floor, x: selectedCell.x },
+          }).events.length > 0
+        ) {
           save.tutorial = true;
           record({ kind: 'place', id: t.id, floor: selectedCell.floor, x: selectedCell.x });
         }
@@ -746,16 +773,18 @@ root.addEventListener('click', (e) => {
     return;
   }
   if (b.dataset.improve && g) {
-    const ok = improve(g, Number(b.dataset.improve));
-    if (ok) record({ kind: 'improve', uid: Number(b.dataset.improve) });
+    const uid = Number(b.dataset.improve);
+    const ok = dispatch({ type: 'IMPROVE', payload: { uid } }).events.length > 0;
+    if (ok) record({ kind: 'improve', uid });
     message = ok ? 'Defense upgraded.' : 'Not enough fear, or already level III.';
     persist();
     updateLive();
     return;
   }
   if (b.dataset.recycle && g) {
-    if (recycle(g, Number(b.dataset.recycle)))
-      record({ kind: 'recycle', uid: Number(b.dataset.recycle) });
+    const uid = Number(b.dataset.recycle);
+    if (dispatch({ type: 'RECYCLE', payload: { uid } }).events.length > 0)
+      record({ kind: 'recycle', uid });
     message = 'Recycled. Fear returned to the treasury.';
     persist();
     updateLive();
@@ -817,10 +846,15 @@ root.addEventListener('click', (e) => {
   } else if (a === 'lesson-reset') {
     lesson = 0;
     lessonRun = createRun(freshCareer());
-    if (!save.run) save.run = createRun(save.career);
+    if (!save.run) {
+      dispatch({
+        type: 'START_RUN',
+        payload: { stageId: 0, mode: 'campaign', seed: dreadkeepDefinition.defaultSeed },
+      });
+    }
     change('tutorial');
   } else if (a === 'release' && g) {
-    if (release(g)) record({ kind: 'release' });
+    if (dispatch({ type: 'RELEASE', payload: {} }).events.length > 0) record({ kind: 'release' });
     message = 'Keep building while heroes advance. Manual tools target a whole floor.';
     updateLive();
     persist();
@@ -832,37 +866,40 @@ root.addEventListener('click', (e) => {
       chosen = Math.min(89, g.stage.id + 1);
       start('campaign', chosen);
     } else {
-      expand(g);
+      dispatch({ type: 'EXPAND', payload: {} });
       persist();
       change('play');
     }
   } else if (a === 'power' && g && b.dataset.power) {
-    choosePower(g, b.dataset.power);
+    dispatch({ type: 'CHOOSE_POWER', payload: { id: b.dataset.power } });
     persist();
     change('play');
   } else if (a === 'tab') {
     tab = b.dataset.tab as typeof tab;
     render();
   } else if (a === 'equip' && b.dataset.id) {
-    message = toggleLoadout(save.career, b.dataset.id)
-      ? 'Arsenal updated.'
-      : 'Eight tools fit. Unequip one first.';
+    const ok =
+      dispatch({ type: 'WORKSHOP_TOGGLE_LOADOUT', payload: { id: b.dataset.id } }).events.length > 0;
+    message = ok ? 'Arsenal updated.' : 'Eight tools fit. Unequip one first.';
     persist();
     render();
   } else if (a === 'rank' && b.dataset.id) {
-    buyRank(save.career, b.dataset.id);
+    dispatch({ type: 'WORKSHOP_BUY_RANK', payload: { id: b.dataset.id } });
     persist();
     render();
   } else if (a === 'branch' && b.dataset.id) {
-    specialize(save.career, b.dataset.id, Number(b.dataset.branch) as 0 | 1);
+    dispatch({
+      type: 'WORKSHOP_SPECIALIZE',
+      payload: { id: b.dataset.id, branch: Number(b.dataset.branch) as 0 | 1 },
+    });
     persist();
     render();
   } else if (a === 'relic-buy' && b.dataset.id) {
-    buyEquipment(save.career, b.dataset.id);
+    dispatch({ type: 'WORKSHOP_BUY_EQUIPMENT', payload: { id: b.dataset.id } });
     persist();
     render();
   } else if (a === 'relic-equip' && b.dataset.id) {
-    toggleEquipment(save.career, b.dataset.id);
+    dispatch({ type: 'WORKSHOP_TOGGLE_EQUIPMENT', payload: { id: b.dataset.id } });
     persist();
     render();
   } else if (a === 'inspect-tool' || a === 'tool-detail') {

@@ -1,3 +1,12 @@
+import {
+  DeterministicPRNG,
+  findShortestPath,
+  isGraphSolvable,
+  type TopologyEdge,
+  type TopologyGraph,
+  type TopologyNode,
+} from '@nullbound/core';
+
 export type Hue = 'pink' | 'lime' | 'gold' | 'wild';
 export type Kind = 'choir' | 'seal' | 'armor' | 'rescue' | 'ember' | 'boss' | 'switch';
 export type Cell = { hue: Hue; kind: Kind; hp?: number };
@@ -106,7 +115,13 @@ export function validChain(c: (Cell | null)[], p: number[]) {
       (!n || neighbors(p[n - 1]).includes(i)),
   );
 }
-export function resolve(s: Stage, c: (Cell | null)[], p: number[], relics: string[]) {
+export function resolve(
+  s: Stage,
+  c: (Cell | null)[],
+  p: number[],
+  relics: string[],
+  prng?: DeterministicPRNG,
+) {
   const cells = c.map((v) => (v ? { ...v } : null)),
     gain = emptyObjectives();
   if (!validChain(c, p)) return { cells, gain, message: 'Trace adjacent voices of one colour.' };
@@ -143,7 +158,7 @@ export function resolve(s: Stage, c: (Cell | null)[], p: number[], relics: strin
       ),
       stack = positions.map((i) => cells[i]).filter((q): q is Cell => q !== null);
     for (const [n, i] of positions.entries()) {
-      const r = mix(hash + ++refill * 137);
+      const r = prng ? prng.nextUint32() : mix(hash + ++refill * 137);
       cells[i] = stack[n] ?? { hue: r % 11 === 0 ? 'wild' : hues[r % 3], kind: 'choir' };
     }
   }
@@ -172,8 +187,80 @@ export const objectiveKey = (s: Stage): keyof Objectives =>
 export const won = (s: Stage, o: Objectives) => o[objectiveKey(s)] >= s.goal;
 export const goalText = (s: Stage, o: Objectives) =>
   `${objectiveKey(s).toUpperCase()} ${o[objectiveKey(s)]}/${s.goal}`;
-export function daily(seed: string) {
-  let n = 0;
-  for (const c of seed) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0;
-  return Array.from({ length: 4 }, (_, i) => (n + i * 17) % 72);
+export function seedFromString(seed: string): number {
+  let n = 2166136261;
+  for (const c of seed) {
+    n ^= c.charCodeAt(0);
+    n = Math.imul(n, 16777619);
+  }
+  return n >>> 0 || 1;
+}
+
+export function daily(seed: string): number[] {
+  const prng = new DeterministicPRNG(seedFromString(seed));
+  const picked: number[] = [];
+  while (picked.length < 4) {
+    const candidate = prng.nextInt(0, STAGES.length - 1);
+    if (!picked.includes(candidate)) picked.push(candidate);
+  }
+  return picked;
+}
+
+export function buildBoardTopology(cells: (Cell | null)[]): TopologyGraph {
+  const nodes = new Map<string, TopologyNode>();
+  const adjacency = new Map<string, string[]>();
+  const edges: TopologyEdge[] = [];
+  const activeIndices: number[] = [];
+
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    if (!cell) continue;
+    activeIndices.push(i);
+    const id = String(i);
+    nodes.set(id, {
+      id,
+      kind: cell.kind === 'choir' ? 'CORRIDOR' : 'TERMINAL',
+      depth: Math.floor(i / W),
+      properties: { hue: cell.hue, cellKind: cell.kind, hp: cell.hp ?? 1 },
+    });
+    const adj: string[] = [];
+    for (const n of neighbors(i)) {
+      if (!cells[n]) continue;
+      const nid = String(n);
+      adj.push(nid);
+      edges.push({
+        fromNodeId: id,
+        toNodeId: nid,
+        bidirectional: true,
+        traversalCost: 1,
+        isBreached: false,
+      });
+    }
+    adjacency.set(id, adj);
+  }
+
+  const entryNodeId = activeIndices.length ? String(activeIndices[0]) : '0';
+  const terminalNodeId = activeIndices.length
+    ? String(activeIndices[activeIndices.length - 1])
+    : entryNodeId;
+
+  return {
+    nodes,
+    adjacency,
+    entryNodeId,
+    terminalNodeId,
+    edges,
+    directed: false,
+  };
+}
+
+export function isBoardTopologySolvable(cells: (Cell | null)[]): boolean {
+  const graph = buildBoardTopology(cells);
+  if (graph.nodes.size === 0) return false;
+  return isGraphSolvable(graph);
+}
+
+export function findBoardPath(cells: (Cell | null)[], from: number, to: number) {
+  const graph = buildBoardTopology(cells);
+  return findShortestPath(graph, String(from), String(to));
 }

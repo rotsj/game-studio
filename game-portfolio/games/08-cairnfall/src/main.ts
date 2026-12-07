@@ -32,8 +32,8 @@ const restored = readStored('cairnfall-save', fresh, valid, (v) =>
     : v,
 );
 
-let sim = new CairnPhysics(restored),
-  view: 'menu' | 'settings' | 'credits' | 'game' = 'menu',
+const sim = new CairnPhysics(restored);
+let view: 'menu' | 'settings' | 'credits' | 'game' = 'menu',
   paused = false,
   aim = 210,
   rotation = 0,
@@ -66,24 +66,22 @@ const sound = new Sound(
   'sine',
 );
 
-const save = () => writeStored('cairnfall-save', sim.snapshot());
+const save = () => writeStored('cairnfall-save', sim.save());
 
-function replace(s: Trial) {
-  sim.dispose();
-  sim = new CairnPhysics(s);
+function replace(trial: number) {
+  sim.restart(trial);
   aim = 210;
   rotation = 0;
   acc = 0;
   saveClock = 0;
-  vis.touched = s.bodies.length > 0;
+  vis.touched = sim.state.bodies.length > 0;
   vis.pressing = false;
   vis.popups = [];
   vis.particles = [];
 }
 
 function start(trial = selected) {
-  const old = sim.state;
-  replace({ ...fresh(trial), unlocked: Math.max(old.unlocked, trial), medals: [...old.medals] });
+  replace(trial);
   paused = false;
   view = 'game';
   sound.resume();

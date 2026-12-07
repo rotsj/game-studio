@@ -1,3 +1,14 @@
+import {
+  EngineHost,
+  isGraphSolvable,
+  type EngineAction,
+  type EngineEvent,
+  type EngineSnapshot,
+  type GameDefinition,
+  type TopologyGraph,
+  type TopologyNode,
+} from '@nullbound/core';
+
 export type Pos = { x: number; y: number };
 export type Modifier = 'calm' | 'rolling-squall' | 'crosswind';
 export type Mission = {
@@ -397,4 +408,171 @@ export function validState(v: unknown): v is State {
   if (s.status === 'play') return s.health > 0 && elapsed < chart.limit;
   if (s.status === 'loss') return s.health === 0 || elapsed >= chart.limit;
   return s.health > 0 && s.lanterns.length === 0 && same(s.rook, chart.exit);
+}
+
+export type RookwakeAction =
+  | EngineAction<'START_WATCH', { mission: number }>
+  | EngineAction<'MOVE', { to: Pos }>
+  | EngineAction<'WAIT', Record<string, never>>;
+
+export type RookwakeSnapshot = EngineSnapshot<null, State>;
+
+const cloneState = (s: State): State => ({
+  ...s,
+  rook: { ...s.rook },
+  lanterns: s.lanterns.map((q) => ({ ...q })),
+});
+
+const cellId = (q: Pos) => `${q.x},${q.y}`;
+
+/** Builds a `@nullbound/core` `TopologyGraph` for a Rookwake chart's passable 5x6 grid. */
+export function buildMissionTopology(mission: number): TopologyGraph {
+  const chart = missionFor(mission);
+  const startPos = p(2, 5);
+  const nodes = new Map<string, TopologyNode>();
+  const adjacency = new Map<string, string[]>();
+  const blocked = new Set(chart.walls.map(cellId));
+
+  for (let y = 0; y < 6; y++) {
+    for (let x = 0; x < 5; x++) {
+      const pos = p(x, y);
+      const id = cellId(pos);
+      if (blocked.has(id)) continue;
+      const isEntry = same(pos, startPos);
+      const isExit = same(pos, chart.exit);
+      nodes.set(id, {
+        id,
+        kind: isEntry ? 'ENTRANCE' : isExit ? 'TERMINAL' : 'CORRIDOR',
+        depth: Math.abs(pos.x - startPos.x) + Math.abs(pos.y - startPos.y),
+        terminal: isExit,
+        properties: {
+          x,
+          y,
+          hasLantern: chart.lanterns.some((l) => same(l, pos)),
+        },
+      });
+      const neighbors: string[] = [];
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && nx < 5 && ny >= 0 && ny < 6) {
+          const nid = `${nx},${ny}`;
+          if (!blocked.has(nid)) neighbors.push(nid);
+        }
+      }
+      adjacency.set(id, neighbors);
+    }
+  }
+
+  return {
+    nodes,
+    adjacency,
+    entryNodeId: cellId(startPos),
+    terminalNodeId: cellId(chart.exit),
+    directed: false,
+  };
+}
+
+/** Checks whether a Rookwake chart's exit is reachable via `@nullbound/core` topology validation. */
+export function isMissionTopologySolvable(mission: number): boolean {
+  return isGraphSolvable(buildMissionTopology(mission));
+}
+
+/** Creates a `@nullbound/core` `GameDefinition` wrapping Rookwake's pure simulation rules. */
+export function createRookwakeDefinition(
+  initial?: State | number,
+  defaultSeed = 20261203,
+): GameDefinition<RookwakeAction, RookwakeSnapshot> {
+  return {
+    id: 'rookwake',
+    version: '5',
+    defaultSeed,
+    initialStateFactory: (seed) => ({
+      seed,
+      tick: 0,
+      topology: null,
+      flags: {},
+      entities:
+        typeof initial === 'number'
+          ? start(initial)
+          : initial
+            ? cloneState(initial)
+            : start(0),
+    }),
+    registerHandlers(kernel) {
+      kernel.registerHandler('START_WATCH', (state, action) => {
+        const next = start(action.payload.mission);
+        const events: EngineEvent[] = [
+          {
+            type: 'WATCH_STARTED',
+            data: { mission: next.mission },
+            tick: state.tick + 1,
+          },
+        ];
+        return {
+          nextState: { ...state, entities: next },
+          events,
+        };
+      });
+
+      kernel.registerHandler('MOVE', (state, action) => {
+        if (state.entities.status !== 'play' || !legal(state.entities, action.payload.to)) {
+          return { nextState: state, events: [] };
+        }
+        const next = move(state.entities, action.payload.to);
+        const events: EngineEvent[] = [
+          {
+            type: 'ROOK_MOVED',
+            data: {
+              to: next.rook,
+              event: next.lastEvent,
+              gain: next.lastGain,
+              status: next.status,
+            },
+            tick: state.tick + 1,
+          },
+        ];
+        return {
+          nextState: { ...state, entities: next },
+          events,
+        };
+      });
+
+      kernel.registerHandler('WAIT', (state) => {
+        if (state.entities.status !== 'play') {
+          return { nextState: state, events: [] };
+        }
+        const next = endTurn(state.entities);
+        const events: EngineEvent[] = [
+          {
+            type: 'TURN_WAITED',
+            data: {
+              event: next.lastEvent,
+              status: next.status,
+            },
+            tick: state.tick + 1,
+          },
+        ];
+        return {
+          nextState: { ...state, entities: next },
+          events,
+        };
+      });
+    },
+  };
+}
+
+/** Boots a `@nullbound/core` `EngineHost` for Rookwake. */
+export function createRookwakeHost(
+  initial?: State | number,
+  seed = 20261203,
+): EngineHost<RookwakeAction, RookwakeSnapshot> {
+  const host = new EngineHost(createRookwakeDefinition(initial, seed));
+  host.boot(seed);
+  return host;
 }

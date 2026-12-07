@@ -1,15 +1,5 @@
-import {
-  createRun,
-  freshCareer,
-  place,
-  improve,
-  recycle,
-  cast,
-  release,
-  step,
-  medals,
-  type Run,
-} from './rules';
+import { createDreadkeepHost } from './kernel';
+import { medals, type Run } from './rules';
 import { TOOL } from './content';
 export type ReplayAction =
   | { kind: 'place'; id: string; floor: number; x: number }
@@ -55,33 +45,38 @@ export function validReplay(v: unknown): v is DailyReplay {
 }
 export function verifyReplay(input: unknown) {
   if (!validReplay(input)) return null;
-  const g = createRun(freshCareer(), 0, 'daily', input.seed);
+  const host = createDreadkeepHost(input.seed);
+  host.dispatch({
+    type: 'START_RUN',
+    payload: { stageId: 0, mode: 'daily', seed: input.seed },
+  });
   let tick = 0;
   for (const e of input.events) {
     if (e.tick < tick) return null;
     while (tick < e.tick) {
-      if (g.phase !== 'wave') return null;
-      step(g, 0.1);
+      if (host.getState().entities.run?.phase !== 'wave') return null;
+      host.dispatch({ type: 'TICK', payload: { dt: 0.1 } });
       tick++;
     }
-    const ok =
+    const res =
       e.kind === 'place'
-        ? place(g, e.id, e.floor, e.x)
+        ? host.dispatch({ type: 'PLACE', payload: { id: e.id, floor: e.floor, x: e.x } })
         : e.kind === 'cast'
-          ? cast(g, e.id, e.floor)
+          ? host.dispatch({ type: 'CAST', payload: { id: e.id, floor: e.floor } })
           : e.kind === 'improve'
-            ? improve(g, e.uid)
+            ? host.dispatch({ type: 'IMPROVE', payload: { uid: e.uid } })
             : e.kind === 'recycle'
-              ? recycle(g, e.uid)
-              : release(g);
-    if (!ok) return null;
+              ? host.dispatch({ type: 'RECYCLE', payload: { uid: e.uid } })
+              : host.dispatch({ type: 'RELEASE', payload: {} });
+    if (res.events.length === 0) return null;
   }
   while (tick < input.ticks) {
-    if (g.phase !== 'wave') return null;
-    step(g, 0.1);
+    if (host.getState().entities.run?.phase !== 'wave') return null;
+    host.dispatch({ type: 'TICK', payload: { dt: 0.1 } });
     tick++;
   }
-  return g.phase === 'won'
+  const g = host.getState().entities.run;
+  return g && g.phase === 'won'
     ? {
         score: dailyScore(g),
         seconds: Math.floor(g.time),

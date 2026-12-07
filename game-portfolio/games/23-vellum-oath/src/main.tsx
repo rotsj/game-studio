@@ -4,28 +4,19 @@ import './style.css';
 import { CARDS, CARD, SCHOOLS, HOUSES, ENCOUNTERS, cardText, type School } from './content';
 import {
   freshCareer,
-  makeRun,
   copy,
   hash,
   houseOf,
   intent,
   cost,
   previewCard,
-  playCard,
-  sealCard,
-  breakLaw,
-  endBeat,
-  collect,
-  revise,
-  continueChapter,
-  finish,
-  buyRest,
   validCareer,
   validRun,
   type Career,
   type Run,
   type Mode,
 } from './rules';
+import { createVellumHost, type VellumAction } from './sim/kernel';
 import {
   Sound,
   defaultAudio,
@@ -35,7 +26,14 @@ import {
   type AudioSettings,
 } from './platform';
 
-type Save = { version: 1; career: Career; run: Run | null; settings: AudioSettings; seen: boolean };
+type Save = {
+  version: 1;
+  career: Career;
+  run: Run | null;
+  settings: AudioSettings;
+  seen: boolean;
+  checkpoint?: string;
+};
 const KEY = 'vellum-oath-save';
 
 const initial = (): Save => ({
@@ -57,7 +55,8 @@ const valid = (v: unknown): v is Save => {
     ['music', 'sfx', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
     ) &&
-    typeof s.seen === 'boolean'
+    typeof s.seen === 'boolean' &&
+    (s.checkpoint === undefined || typeof s.checkpoint === 'string')
   );
 };
 
@@ -116,9 +115,39 @@ function App() {
 
   const lawsRef = useRef<HTMLDivElement | null>(null);
   const arenaRef = useRef<HTMLElement | null>(null);
+  const hostRef = useRef<ReturnType<typeof createVellumHost> | null>(null);
   const live = useRef(save);
   live.current = save;
   sound.settings = save.settings;
+
+  const getHost = () => {
+    if (hostRef.current) return hostRef.current;
+    const initialSave = live.current;
+    const host = createVellumHost(initialSave.run?.seed ?? 1);
+    let loaded = false;
+    if (initialSave.checkpoint) {
+      try {
+        const restored = host.load(initialSave.checkpoint);
+        if (
+          validCareer(restored.entities.career) &&
+          (restored.entities.run === null || validRun(restored.entities.run))
+        ) {
+          loaded = true;
+        }
+      } catch {
+        /* Corrupt or stale checkpoint falls back to hydrating validated save fields. */
+      }
+    }
+    if (!loaded) {
+      host.boot(initialSave.run?.seed ?? 1);
+      host.dispatch({
+        type: 'HYDRATE_STATE',
+        payload: { career: initialSave.career, run: initialSave.run },
+      });
+    }
+    hostRef.current = host;
+    return host;
+  };
 
   const persist = (s: Save) => {
     setSave(s);
@@ -170,25 +199,30 @@ function App() {
     };
   }, [save.settings.reducedMotion]);
 
-  function action(fn: (r: Run, s: Save) => unknown, cue?: 'write' | 'seal' | 'break' | 'beat') {
-    const s = copy(live.current);
-    if (!s.run) return;
-    const before = s.run.status;
-    const accepted = fn(s.run, s);
-    if (accepted === false) {
+  function action(act: VellumAction, cue?: 'write' | 'seal' | 'break' | 'beat') {
+    const before = live.current.run?.status;
+    if (!live.current.run) return;
+    const host = getHost();
+    const { snapshot, events } = host.dispatch(act);
+    if (events.some((e) => e.type === 'ACTION_REJECTED')) {
       sound.tone(110, 0.09, 0.06);
       return;
     }
-    s.seen = true;
-    collect(s.run, s.career);
-    finish(s.run, s.career);
+    const nextRun = copy(snapshot.entities.run);
+    const s: Save = {
+      ...live.current,
+      career: copy(snapshot.entities.career),
+      run: nextRun,
+      seen: true,
+      checkpoint: host.save(),
+    };
     persist(s);
     setSelected(null);
     setDrag(null);
-    if (s.run.status !== before) {
-      sound.comboTone(s.run.status === 'lost' ? 0 : 7, 293.66, 0.22, 0.09);
-    } else if (cue === 'write') {
-      sound.comboTone(Math.max(0, s.run.played - 1));
+    if (nextRun && nextRun.status !== before) {
+      sound.comboTone(nextRun.status === 'lost' ? 0 : 7, 293.66, 0.22, 0.09);
+    } else if (cue === 'write' && nextRun) {
+      sound.comboTone(Math.max(0, nextRun.played - 1));
     } else if (cue === 'seal') {
       sound.tone(329.63, 0.14, 0.08);
       setTimeout(() => sound.tone(493.88, 0.16, 0.07), 55);
@@ -199,6 +233,41 @@ function App() {
     }
   }
 
+  function startRunWith(
+    runSchool: School,
+    mode: Mode,
+    seed: number,
+    startStage: number,
+    runAscension: number,
+    day: string,
+  ) {
+    const host = getHost();
+    host.boot(seed >>> 0);
+    host.dispatch({
+      type: 'HYDRATE_STATE',
+      payload: { career: live.current.career, run: null },
+    });
+    const { snapshot } = host.dispatch({
+      type: 'START_RUN',
+      payload: {
+        school: runSchool,
+        mode,
+        seed: seed >>> 0,
+        start: startStage,
+        ascension: runAscension,
+        day,
+      },
+    });
+    const s: Save = {
+      ...live.current,
+      career: copy(snapshot.entities.career),
+      run: copy(snapshot.entities.run),
+      checkpoint: host.save(),
+    };
+    persist(s);
+    change('play');
+  }
+
   function start(mode: Mode) {
     const day = new Date().toISOString().slice(0, 10),
       seed =
@@ -207,8 +276,7 @@ function App() {
           : /^\d{1,10}$/.test(seedText.trim())
             ? Number(seedText) >>> 0
             : hash(seedText.trim() || `${Date.now()}-${save.career.duels}`);
-    const s = copy(save);
-    s.run = makeRun(
+    startRunWith(
       mode === 'daily' ? SCHOOLS[seed % 4].id : school,
       mode,
       seed,
@@ -216,8 +284,6 @@ function App() {
       mode === 'daily' ? 0 : ascension,
       mode === 'daily' ? day : '',
     );
-    persist(s);
-    change('play');
   }
 
   function settings() {
@@ -291,9 +357,9 @@ function App() {
     const zone = detectZone(e.clientY, drag.dy);
     setDrag(null);
     if (zone === 'write') {
-      action((g) => playCard(g, index), 'write');
+      action({ type: 'PLAY_CARD', payload: { index } }, 'write');
     } else if (zone === 'seal') {
-      action((g) => sealCard(g, index), 'seal');
+      action({ type: 'SEAL_CARD', payload: { index } }, 'seal');
     } else if (dist < 14) {
       setSelected(index);
       sound.tone(261.63, 0.05, 0.04);
@@ -344,7 +410,7 @@ function App() {
           setDrag(null);
         }}
         onClick={() => {
-          if (opts.reward) action((g) => revise(g, id, route));
+          if (opts.reward) action({ type: 'REVISE', payload: { choice: id, route } });
           else if (!opts.book && idx !== undefined) setSelected(idx);
         }}
         aria-label={`${x.name}. ${cardText(x, up)}. Cost ${r ? cost(r, id) : x.cost}`}
@@ -535,7 +601,7 @@ function App() {
                     <button
                       key={i}
                       data-break={i}
-                      onClick={() => action((g) => breakLaw(g, i), 'break')}
+                      onClick={() => action({ type: 'BREAK_LAW', payload: { index: i } }, 'break')}
                     >
                       <Sigil school={CARD[r.laws[i].id].school} />
                       <span>
@@ -674,14 +740,14 @@ function App() {
                           className="primary"
                           data-testid="write"
                           disabled={r.energy < cost(r, r.hand[selected]) || r.played >= 8}
-                          onClick={() => action((g) => playCard(g, selected), 'write')}
+                          onClick={() => action({ type: 'PLAY_CARD', payload: { index: selected } }, 'write')}
                         >
                           Write · {cost(r, r.hand[selected])} ink
                         </button>
                         <button
                           data-testid="seal"
                           disabled={r.energy < 2 || r.laws.length >= 2 || r.played >= 8}
-                          onClick={() => action((g) => sealCard(g, selected), 'seal')}
+                          onClick={() => action({ type: 'SEAL_CARD', payload: { index: selected } }, 'seal')}
                         >
                           Seal · 2 ink
                         </button>
@@ -691,7 +757,7 @@ function App() {
                   <button
                     className="end-beat"
                     data-testid="end-beat"
-                    onClick={() => action(endBeat, 'beat')}
+                    onClick={() => action({ type: 'END_BEAT', payload: {} }, 'beat')}
                   >
                     End {intent(r).beat}{' '}
                     <span>{Math.max(0, intent(r).damage + r.debt - r.guard)} incoming →</span>
@@ -737,7 +803,7 @@ function App() {
               <button
                 className="primary"
                 data-revise="rest"
-                onClick={() => action((g) => revise(g, 'rest', route))}
+                onClick={() => action({ type: 'REVISE', payload: { choice: 'rest', route } })}
               >
                 Rest · restore 13 heart
               </button>
@@ -751,7 +817,7 @@ function App() {
                     <button
                       key={id}
                       data-refine={id}
-                      onClick={() => action((g) => revise(g, `refine:${id}`, route))}
+                      onClick={() => action({ type: 'REVISE', payload: { choice: `refine:${id}`, route } })}
                     >
                       {CARD[id].name} +
                     </button>
@@ -764,13 +830,13 @@ function App() {
                     key={id}
                     disabled={r.deck.length <= 8}
                     data-purge={id}
-                    onClick={() => action((g) => revise(g, `purge:${id}`, route))}
+                    onClick={() => action({ type: 'REVISE', payload: { choice: `purge:${id}`, route } })}
                   >
                     Remove {CARD[id].name}
                   </button>
                 ))}
               </div>
-              <button disabled={r.coins < 12 || r.hp === r.maxHp} onClick={() => action(buyRest)}>
+              <button disabled={r.coins < 12 || r.hp === r.maxHp} onClick={() => action({ type: 'BUY_REST', payload: {} })}>
                 Spend 12 seals · restore 14 heart ({r.coins} held)
               </button>
             </section>
@@ -790,7 +856,7 @@ function App() {
                 Your deck and upgrades carry forward. This chapter is now a permanent starting
                 point.
               </p>
-              {label('Continue into the next house', () => action(continueChapter), {
+              {label('Continue into the next house', () => action({ type: 'CONTINUE_CHAPTER', payload: {} }), {
                 'data-testid': 'next-chapter',
                 className: 'primary',
               })}
@@ -842,10 +908,7 @@ function App() {
             'Restart this journey',
             () => {
               if (r) {
-                const s = copy(save);
-                s.run = makeRun(r.school, r.mode, r.seed, r.start, r.ascension, r.day);
-                persist(s);
-                change('play');
+                startRunWith(r.school, r.mode, r.seed, r.start, r.ascension, r.day);
               }
             },
             { 'data-testid': 'restart' },

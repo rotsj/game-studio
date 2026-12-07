@@ -17,6 +17,7 @@
     "deploy": "wrangler pages deploy dist"
   },
   "dependencies": {
+    "@nullbound/core": "file:../../../vendor/nullbound-core-0.1.1.tgz",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {

@@ -1,3 +1,5 @@
+import { DeterministicPRNG } from '@nullbound/core';
+
 export type Family = 'gallery' | 'mint' | 'observatory' | 'archive' | 'conservatory' | 'casino';
 export type Tool = 'velvetGlove' | 'wireCutter' | 'falseBadge' | 'luckyCharm';
 export type Mode = 'run' | 'daily' | 'endless';
@@ -133,14 +135,9 @@ export const hashDay = (iso: string) => {
   for (const c of iso) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 };
-export const seeded = (seed: number) => () => {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return seed / 4294967296;
-};
-export const roll = (seed: number) => {
-  const r = seeded(seed);
-  return Array.from({ length: 5 }, () => 1 + Math.floor(r() * 6));
-};
+export const rollWithPrng = (prng: DeterministicPRNG): number[] =>
+  Array.from({ length: 5 }, () => prng.nextInt(1, 6));
+export const roll = (seed: number) => rollWithPrng(new DeterministicPRNG(seed));
 const handFor = (seed: number, stage: number, attempts = 0) =>
   stage === 0 && attempts === 0
     ? [0, 9, 33]
@@ -150,11 +147,16 @@ const handFor = (seed: number, stage: number, attempts = 0) =>
         .filter((_, i) => i % 2 === stage % 2)
         .slice(0, 3);
 const recasts = (tools: Tool[]) => 2 + Number(tools.includes('velvetGlove'));
-export const initial = (seed = Date.now(), mode: Mode = 'run', tools: Tool[] = []): Game => {
+export const initial = (
+  seed = Date.now(),
+  mode: Mode = 'run',
+  tools: Tool[] = [],
+  day = new Date().getUTCDate(),
+): Game => {
   const kit = [...new Set(tools)].slice(0, 2);
   return {
     seed,
-    day: new Date().getUTCDate(),
+    day,
     stage: 0,
     heat: 0,
     score: 0,
@@ -212,18 +214,19 @@ export const toggle = (g: Game, i: number): Game =>
         locked: g.locked.map((v, x) => (x === i ? !v : v)),
         log: [`Die ${i + 1} ${g.locked[i] ? 'released' : 'locked'}.`, ...g.log].slice(0, 4),
       };
-export const reroll = (g: Game): Game => {
+export const reroll = (g: Game, prng?: DeterministicPRNG): Game => {
   if (g.status !== 'playing' || g.rerolls < 1 || g.locked.every(Boolean)) return g;
   const wing = chapter(g),
     heat = g.heat + wing.rerollHeat,
     status: Game['status'] = heat >= 10 ? 'lost' : 'playing';
+  const rolled = prng
+    ? rollWithPrng(prng)
+    : roll(g.seed + g.stage * 31 + g.attempts * 17 + g.rerolls);
   return {
     ...g,
     heat,
     status,
-    dice: roll(g.seed + g.stage * 31 + g.attempts * 17 + g.rerolls).map((v, i) =>
-      g.locked[i] ? g.dice[i] : v,
-    ),
+    dice: rolled.map((v, i) => (g.locked[i] ? g.dice[i] : v)),
     rerolls: g.rerolls - 1,
     log: [
       wing.rerollHeat
@@ -233,7 +236,7 @@ export const reroll = (g: Game): Game => {
     ].slice(0, 4),
   };
 };
-export function attempt(g: Game, idx: number): Game {
+export function attempt(g: Game, idx: number, prng?: DeterministicPRNG): Game {
   if (g.status !== 'playing' || !g.hand.includes(idx)) return g;
   const c = contracts[idx],
     check = assess(g, idx),
@@ -241,6 +244,9 @@ export function attempt(g: Game, idx: number): Game {
   if (!check.valid) {
     const heat = g.heat + check.heat,
       status: Game['status'] = heat >= 10 ? 'lost' : 'playing';
+    const nextDice = prng
+      ? rollWithPrng(prng)
+      : roll(g.seed + g.stage * 97 + nextAttempt * 13);
     return {
       ...g,
       heat,
@@ -251,7 +257,7 @@ export function attempt(g: Game, idx: number): Game {
       misses: g.misses + 1,
       attempts: nextAttempt,
       hand: handFor(g.seed, g.stage, nextAttempt),
-      dice: roll(g.seed + g.stage * 97 + nextAttempt * 13),
+      dice: nextDice,
       locked: [false, false, false, false, false],
       rerolls: recasts(g.tools),
       log: [
@@ -264,6 +270,9 @@ export function attempt(g: Game, idx: number): Game {
     combo = g.combo + 1,
     heat = Math.max(0, g.heat - 1),
     status: Game['status'] = stage >= 12 && g.mode !== 'endless' ? 'won' : 'playing';
+  const nextDice = prng
+    ? rollWithPrng(prng)
+    : roll(g.seed + stage * 97 + nextAttempt * 13);
   return {
     ...g,
     stage,
@@ -277,7 +286,7 @@ export function attempt(g: Game, idx: number): Game {
     secured: [...new Set([...g.secured, c.id])],
     attempts: nextAttempt,
     hand: handFor(g.seed, stage, nextAttempt),
-    dice: roll(g.seed + stage * 97 + nextAttempt * 13),
+    dice: nextDice,
     locked: [false, false, false, false, false],
     rerolls: recasts(g.tools),
     log: [

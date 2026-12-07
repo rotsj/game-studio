@@ -1,4 +1,4 @@
-import type { Glaze, Pot } from './rules';
+import type { Glaze, Pot } from './sim/rules';
 
 export const glazeNames: Record<Glaze, string> = {
   ochre: 'Amber',

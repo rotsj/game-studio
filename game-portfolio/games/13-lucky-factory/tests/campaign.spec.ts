@@ -5,7 +5,8 @@ const state = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('lucky-factory')!).run as Factory);
 async function start(page: Page) {
   await page.goto('/');
-  await page.getByTestId('seed').fill('44');
+  // Keep the full-campaign fixture on a verified nullbound winning seed.
+  await page.getByTestId('seed').fill('1');
   await page.getByTestId('new-game').click();
   if (await page.getByTestId('tutorial-start').count()) {
     await page.locator('[data-action=lesson]').click();

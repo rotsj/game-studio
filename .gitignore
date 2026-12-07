@@ -10,6 +10,7 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+audit-screenshots/
 *.log
 *.tsbuildinfo
 

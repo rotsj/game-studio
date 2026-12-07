@@ -5,32 +5,31 @@ import {
   REGIONS,
   REGION_RULES,
   SPECIES,
-  buy,
-  equip,
   fallback,
-  settle,
-  start,
-  step,
-  steer,
   valid,
-  release,
-  turn,
-  redive,
   cargo,
   haulValue,
   progress,
   fishX,
   dailySeed,
   type Expedition,
+  type Save,
   comboMultiplier,
   safeReturnBonus,
 } from './rules';
 import { bathysphere, hand, icon, paintSea } from './art';
 import { Sound, readStored, registerPWA, writeStored } from './platform';
+import { restoreBrineHost, type BrineAction } from './sim/kernel';
 const KEY = 'brine-brass-save',
   app = document.querySelector<HTMLDivElement>('#app')!;
-let data = readStored(KEY, fallback, valid),
-  screen = 'menu',
+const stored = readStored(KEY, () => {
+  const data = fallback();
+  data.settings.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return data;
+}, valid);
+const host = restoreBrineHost(stored);
+let data: Readonly<Save> = host.getState().entities;
+let screen = 'menu',
   last = 0,
   acc = 0,
   raf = 0,
@@ -45,12 +44,18 @@ let data = readStored(KEY, fallback, valid),
   region = 0,
   commission = 0;
 const sound = new Sound(data.settings, [98, 146.83, 196, 164.81, 110, 146.83], 'sine');
-const save = () => writeStored(KEY, data),
+const save = () => writeStored(KEY, { ...data, kernel: host.save() }),
   btn = (text: string, action: string, extra = '') =>
     `<button data-action="${action}" ${extra}>${text}</button>`;
 const top = (text: string) =>
   `<header><span class="brand-mark">B<span>&</span>B</span><strong>${text}</strong>${screen === 'game' ? btn(icon('pause'), 'pause', 'data-testid="pause" aria-label="Pause dive"') : btn(icon('back'), 'menu', 'aria-label="Return to dock"')}</header>`;
 const money = (n: number) => Math.floor(n).toLocaleString('en');
+function dispatch(action: BrineAction) {
+  const result = host.dispatch(action);
+  data = result.snapshot.entities;
+  sound.settings = data.settings;
+  return result.events;
+}
 function show(next: string) {
   cancelAnimationFrame(raf);
   raf = 0;
@@ -72,13 +77,10 @@ function show(next: string) {
 function launch(mode: Expedition['mode'] = 'survey') {
   const day = new Date().toISOString().slice(0, 10),
     seed = mode === 'daily' ? dailySeed(day) : !data.seen ? 22022 : Date.now() >>> 0;
-  data.run = start(
-    seed,
-    mode === 'daily' ? seed % 6 : region,
-    mode === 'daily' ? [] : data.loadout,
-    mode === 'daily' ? (seed % 6) * 8 : commission,
-    mode,
-  );
+  dispatch({ type: 'START', payload: {
+    seed, region: mode === 'daily' ? seed % 6 : region,
+    commission: mode === 'daily' ? (seed % 6) * 8 : commission, mode,
+  } });
   save();
   guided = !data.seen;
   show('game');
@@ -148,9 +150,8 @@ function render() {
     canvas.onpointerup = (e) => {
       if (!touching) return;
       move(e);
-      if (preview !== null) steer(data.run!, preview);
+      if (preview !== null) dispatch({ type: 'STEER', payload: { position: preview, acknowledge: true } });
       guided = false;
-      data.seen = true;
       touching = false;
       preview = null;
       app.dataset.pressed = 'false';
@@ -195,8 +196,9 @@ function render() {
       if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       e.preventDefault();
       guided = false;
-      data.seen = true;
-      steer(data.run!, data.run!.target + (e.key === 'ArrowLeft' ? -0.07 : 0.07));
+      dispatch({ type: 'STEER', payload: {
+        position: data.run!.target + (e.key === 'ArrowLeft' ? -0.07 : 0.07), acknowledge: true,
+      } });
       hud();
       paint();
     };
@@ -208,7 +210,7 @@ function move(e: PointerEvent) {
   const box = app.querySelector('canvas')!.getBoundingClientRect();
   const x = Math.max(0.04, Math.min(0.96, (e.clientX - box.left) / box.width));
   if (touching) preview = x;
-  if (!guided) steer(data.run, x);
+  if (!guided) dispatch({ type: 'STEER', payload: { position: x } });
   const el = document.getElementById('preview')!;
   el.hidden = !touching;
   el.dataset.target = String(x);
@@ -230,37 +232,31 @@ app.addEventListener('click', (e) => {
     show('game');
   } else if (a === 'pause') show('pause');
   else if (a === 'restart') {
-    if (data.run)
-      data.run = start(
-        data.run.seed,
-        data.run.region,
-        data.run.mode === 'daily' ? [] : data.loadout,
-        data.run.commission,
-        data.run.mode,
-      );
+    dispatch({ type: 'RESTART', payload: {} });
     save();
     show('game');
   } else if (a === 'surface') {
-    if (data.run) turn(data.run);
+    dispatch({ type: 'SURFACE', payload: {} });
     hud();
   } else if (a === 'release') {
-    if (data.run) release(data.run);
+    dispatch({ type: 'RELEASE', payload: {} });
     hud();
     save();
   } else if (a === 'bank') {
-    const earned = settle(data);
+    const banked = dispatch({ type: 'BANK', payload: { day: new Date().toISOString().slice(0, 10) } })
+      .find(event => event.type === 'BANKED');
+    const earned = banked ? (banked.data as { earned: number }).earned : 0;
     region = data.unlocked;
     commission =
       COMMISSIONS.find((c) => c.region === region && !data.completed.includes(c.id))?.id ??
       region * 8;
     app.dataset.lastBank = String(earned);
-    data.run = null;
     save();
     show('ledger');
     sound.unlock();
     sound.tone(660, 0.25);
   } else if (a === 'redive') {
-    if (data.run) data.run = redive(data.run) ?? data.run;
+    dispatch({ type: 'REDIVE', payload: {} });
     save();
     show('game');
   } else if (a.startsWith('region:')) {
@@ -274,11 +270,11 @@ app.addEventListener('click', (e) => {
     commission = Number(a.slice(11));
     render();
   } else if (a.startsWith('buy:')) {
-    buy(data, Number(a.slice(4)));
+    dispatch({ type: 'BUY', payload: { id: Number(a.slice(4)) } });
     save();
     render();
   } else if (a.startsWith('equip:')) {
-    equip(data, Number(a.slice(6)));
+    dispatch({ type: 'EQUIP', payload: { id: Number(a.slice(6)) } });
     save();
     render();
   } else if (a === 'settings') {
@@ -290,8 +286,9 @@ app.addEventListener('click', (e) => {
 app.addEventListener('change', (e) => {
   const el = e.target as HTMLInputElement;
   if (el.dataset.setting) {
-    data.settings[el.dataset.setting as keyof typeof data.settings] = el.checked;
-    sound.settings = data.settings;
+    dispatch({ type: 'SETTINGS', payload: {
+      key: el.dataset.setting as keyof Save['settings'], value: el.checked,
+    } });
     save();
     document.documentElement.classList.toggle('quiet', data.settings.reducedMotion);
   }
@@ -439,18 +436,15 @@ function paint(t = performance.now()) {
 function draw(t: number) {
   raf = 0;
   if (screen !== 'game' || !data.run) return;
-  const r = data.run;
   acc += Math.min(250, t - last);
   last = t;
   while (acc >= 100) {
-    const before = r.phase;
-    if (!guided) step(r, holding);
-    if (before !== 'lost' && r.phase === 'lost') data.stats.lost++;
+    if (!guided) dispatch({ type: 'STEP', payload: { hold: holding } });
     acc -= 100;
   }
   hud();
   paint(t);
-  if (!['landed', 'lost'].includes(r.phase)) raf = requestAnimationFrame(draw);
+  if (!['landed', 'lost'].includes(data.run.phase)) raf = requestAnimationFrame(draw);
 }
 window.addEventListener('blur', () => {
   if (screen === 'game') show('pause');

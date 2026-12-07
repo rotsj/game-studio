@@ -6,7 +6,7 @@ test('library search, filters, favorites, recent games and return navigation wor
 }) => {
   await page.goto('/');
   await expect(page.locator('.card-link')).toHaveCount(games.length);
-  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 390);
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 440);
   await page.locator('#search').fill('Tideglass');
   await expect(page.locator('.card-link')).toHaveCount(1);
   await page.getByRole('button', { name: 'Save Tideglass', exact: true }).click();

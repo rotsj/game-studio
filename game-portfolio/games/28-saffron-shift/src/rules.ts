@@ -1,3 +1,5 @@
+import { DeterministicPRNG } from '@nullbound/core';
+
 export type Station = 'grill' | 'oven' | 'pot';
 export type Family = 'normal' | 'rush' | 'delicate' | 'allergy' | 'blackout' | 'vip';
 export type Equipment = 'warming' | 'bell' | 'sharp' | 'backup';
@@ -79,11 +81,6 @@ export const FAMILY_INFO: Record<Family, string> = {
 };
 const stations: Station[] = ['grill', 'oven', 'pot'];
 const families: Family[] = ['normal', 'rush', 'delicate', 'allergy', 'blackout', 'vip'];
-const mix = (n: number) => {
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-  return (n ^ (n >>> 16)) >>> 0;
-};
 const seedNumber = (s: number | string) =>
   typeof s === 'number'
     ? s >>> 0
@@ -117,11 +114,15 @@ function isBlackout(s: State, station: Station) {
 export function isOpen(s: State, station: Station) {
   return !isBlackout(s, station) || (s.loadout.includes('backup') && !s.backupUsed);
 }
-function generateOrders(shift: Shift, seed: number, loadout: Equipment[]): Order[] {
+function generateOrders(shift: Shift, rng: DeterministicPRNG, loadout: Equipment[]): Order[] {
+  const counts: Record<Station, number> = { grill: 0, oven: 0, pot: 0 };
+  const maxPerStation = Math.ceil(shift.orders / 2);
   return Array.from({ length: shift.orders }, (_, id) => {
-    const r = mix(seed + id * 977 + shift.id * 131),
-      rec = RECIPES[r % RECIPES.length],
-      release = Math.floor(id / 3) * 3 + (shift.family === 'rush' ? id % 2 : 0),
+    const candidates = RECIPES.filter((r) => counts[r.station] < maxPerStation);
+    const pool = candidates.length > 0 ? candidates : RECIPES;
+    const rec = pool[rng.nextInt(0, pool.length - 1)];
+    counts[rec.station]++;
+    const release = Math.floor(id / 3) * 3 + (shift.family === 'rush' ? id % 2 : 0),
       vip = shift.family === 'vip' && (id % 3 === 0 || (id + shift.id) % 7 === 0),
       allergy = shift.family === 'allergy' && id % 2 === 0,
       patience =
@@ -152,13 +153,14 @@ export function create(
   mode: 'career' | 'endless' = 'career',
 ): State {
   const actualSeed = seedNumber(seed),
+    rng = new DeterministicPRNG(actualSeed),
     shift =
       mode === 'endless'
         ? {
             id: 0,
-            family: families[actualSeed % families.length],
+            family: families[rng.nextInt(0, families.length - 1)],
             title: 'Endless Service',
-            orders: 10 + (actualSeed % 5),
+            orders: 10 + rng.nextInt(0, 4),
             limit: 48,
             required: 9,
           }
@@ -177,7 +179,7 @@ export function create(
     served: 0,
     failed: 0,
     loadout: [...loadout],
-    orders: generateOrders(shift, actualSeed, loadout),
+    orders: generateOrders(shift, rng, loadout),
     jobs: emptyJobs(),
     dirty: emptyDirty(),
     backupUsed: false,
@@ -189,7 +191,7 @@ export function create(
     log: [`${shift.title} begins.`],
   };
 }
-function clone(s: State): State {
+export function cloneState(s: State): State {
   return {
     ...s,
     loadout: [...s.loadout],
@@ -265,7 +267,7 @@ export function legalActions(s: State): Action[] {
 }
 export function act(state: State, action: Action): State {
   if (!validState(state) || state.status !== 'playing') return state;
-  const s = clone(state);
+  const s = cloneState(state);
   if (action.type === 'start') {
     const o = s.orders[action.order];
     if (!o || !canStart(s, o)) return state;

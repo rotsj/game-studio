@@ -22,5 +22,8 @@
     "vitest": "5.1.2",
     "@playwright/test": "1.65.1",
     "wrangler": "4.169.1"
+  },
+  "dependencies": {
+    "@nullbound/core": "file:../../../vendor/nullbound-core-0.1.1.tgz"
   }
 }

@@ -1,3 +1,4 @@
+import { DeterministicPRNG } from '@nullbound/core';
 export type Surface = 'floor' | 'ceiling' | 'wall' | 'minion' | 'manual';
 export type Damage = 'physical' | 'fire' | 'acid' | 'frost' | 'arcane' | 'shock';
 export type Tool = {
@@ -920,16 +921,15 @@ export function stageFor(
                   'healer',
                 ];
   const waveCount = 2 + Math.floor(local / 5) + (biome >= 3 ? 1 : 0);
-  const waves = Array.from({ length: waveCount }, (_, w) =>
-    Array.from(
+  const rng = new DeterministicPRNG((seed || n + 1) >>> 0);
+  const poolSize = Math.min(palette.length, 2 + Math.floor(local / 3) + biome);
+  const waves = Array.from({ length: waveCount }, (_, w) => {
+    const offset = rng.nextInt(0, poolSize - 1);
+    return Array.from(
       { length: 6 + biome * 2 + Math.floor(local / 3) + w * 2 },
-      (_, i) =>
-        palette[
-          (i * ((local % 3) + 1) + w + local + seed) %
-            Math.min(palette.length, 2 + Math.floor(local / 3) + biome)
-        ],
-    ),
-  );
+      (_, i) => palette[(i * ((local % 3) + 1) + w + offset) % poolSize],
+    );
+  });
   if (local === 14)
     waves[waves.length - 1].splice(
       Math.floor(waves[waves.length - 1].length / 2),
@@ -966,7 +966,7 @@ export function stageFor(
     goalType,
     modifier:
       mode === 'daily'
-        ? ['Rapid party', 'Costly construction', 'Restless creatures'][seed % 3]
+        ? ['Rapid party', 'Costly construction', 'Restless creatures'][rng.nextInt(0, 2)]
         : mode === 'endless'
           ? ['Crowded corridors', 'Swift rescuers', 'Armored procession'][n % 3]
           : BIOMES[biome].weather,

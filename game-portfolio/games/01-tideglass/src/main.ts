@@ -2,13 +2,13 @@ import './style.css';
 import {
   CHARTS,
   districts,
-  makeChart,
   turn,
   trace,
   stars,
   restore,
   suggestedTurn,
   neighbor,
+  createTideglassHost,
   type Chart,
 } from './game';
 import {
@@ -81,6 +81,7 @@ const save = readStored('tideglass-save', blank, valid, (v) => {
   };
 });
 if (save.current) save.current = restore(save.current);
+let host = save.current ? createTideglassHost({ chart: save.current }) : null;
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(save.settings, [196, 293.66, 261.63, 220], 'sine');
 type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits' | 'atlas';
@@ -166,12 +167,15 @@ function chartSvg(c: Chart, preview = false, pressed = -1) {
 function start(level = selected, mode: 'campaign' | 'daily' | 'remix' = 'campaign', seed?: number) {
   const day = new Date();
   const dailySeed = day.getFullYear() * 10000 + (day.getMonth() + 1) * 100 + day.getDate();
-  save.current = makeChart(
-    level,
+  const resolvedSeed =
     seed ??
-      (mode === 'daily' ? dailySeed : mode === 'remix' ? 7013 + save.voyages * 977 : undefined),
-    mode !== 'campaign',
-  );
+    (mode === 'daily' ? dailySeed : mode === 'remix' ? 7013 + save.voyages * 977 : undefined);
+  host = createTideglassHost({
+    level,
+    seed: resolvedSeed,
+    daily: mode !== 'campaign',
+  });
+  save.current = host.getState().entities;
   save.voyages++;
   selected = level;
   arrival = [];
@@ -267,8 +271,9 @@ function clearPreview() {
 }
 function commit(index: number) {
   if (screen !== 'play' || !save.current) return;
-  const old = save.current,
-    next = turn(old, index);
+  const old = save.current;
+  if (!host || host.getState().entities !== old) host = createTideglassHost({ chart: old });
+  const next = host.dispatch({ type: 'TURN', payload: { index } }).snapshot.entities;
   if (next === old) return;
   const before = new Set(trace(old).wet);
   arrival = trace(next).wet.filter((i) => !before.has(i));

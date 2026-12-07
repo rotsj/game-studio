@@ -1,3 +1,12 @@
+import {
+  DeterministicPRNG,
+  EngineHost,
+  type EngineAction,
+  type EngineEvent,
+  type EngineSnapshot,
+  type GameDefinition,
+} from '@nullbound/core';
+
 export type Suit = 'brake' | 'scout' | 'drill';
 export type Weapon =
   | 'burst'
@@ -136,29 +145,21 @@ export type Run = {
   pending: (Weapon | Perk)[];
   notes: string[];
 };
-const mix = (n: number) => {
-  let x = n | 0;
-  x ^= x << 13;
-  x ^= x >>> 17;
-  x ^= x << 5;
-  return x >>> 0;
-};
-const range = (n: number, a: number, b: number) => a + (mix(n) % (b - a + 1));
 const kinds: EnemyKind[] = ['drone', 'mite', 'wisp', 'turret', 'leech', 'guard'];
 export function roomFor(seed: number, id: number): Room {
+  const prng = new DeterministicPRNG(seed).fork(`room:${id}`);
   const biome = Math.floor(id / 5) % 6,
     guardian = id % 5 === 4,
-    q = mix(seed ^ (id * 7919)),
     kind = guardian
       ? 'guardian'
-      : (['shaft', 'crosswind', 'crumble', 'nest', 'vault'] as const)[q % 5],
+      : (['shaft', 'crosswind', 'crumble', 'nest', 'vault'] as const)[prng.nextInt(0, 4)],
     exit = (8 + biome) * 34 + 28;
   if (id === 0)
     return {
       id,
       biome: 0,
       kind: 'shaft',
-      platforms: [50, ...Array.from({ length: 7 }, (_, i) => range(q + (i + 1) * 41, 20, 80))],
+      platforms: [50, ...Array.from({ length: 7 }, () => prng.nextInt(20, 80))],
       hazards: [],
       enemies: [{ x: 50, y: 44, hp: 2, kind: 'drone', cool: 0, stun: 0 }],
       exit,
@@ -172,9 +173,9 @@ export function roomFor(seed: number, id: number): Room {
     biome,
     kind,
     platforms: Array.from({ length: 8 + biome }, (_, i) =>
-      guardian && i === 6 + biome ? 50 : range(q + i * 41, 14, 86),
+      guardian && i === 6 + biome ? 50 : prng.nextInt(14, 86),
     ),
-    hazards: Array.from({ length: 1 + biome }, (_, i) => 56 + i * 43 + range(q + i * 71, 0, 18)),
+    hazards: Array.from({ length: 1 + biome }, (_, i) => 56 + i * 43 + prng.nextInt(0, 18)),
     enemies: Array.from(
       {
         length: guardian
@@ -184,8 +185,8 @@ export function roomFor(seed: number, id: number): Room {
           : 1 + biome + (kind === 'nest' ? 2 : 0),
       },
       (_, i) => ({
-        x: guardian ? (i === 0 ? 50 : i === 1 ? 32 : 68) : range(q + i * 17, 12, 88),
-        y: guardian ? (i === 0 ? exit - 28 : exit - 65) : 44 + i * 39 + range(q + i * 23, 0, 13),
+        x: guardian ? (i === 0 ? 50 : i === 1 ? 32 : 68) : prng.nextInt(12, 88),
+        y: guardian ? (i === 0 ? exit - 28 : exit - 65) : 44 + i * 39 + prng.nextInt(0, 13),
         hp:
           guardian && i === 0
             ? 5 + biome + Math.min(12, Math.floor(id / 30) * 2)
@@ -196,7 +197,7 @@ export function roomFor(seed: number, id: number): Room {
             : biome === 5
               ? 'wisp'
               : 'mite'
-          : kinds[(q + i + biome) % kinds.length],
+          : kinds[(prng.nextInt(0, kinds.length - 1) + i + biome) % kinds.length],
         cool: 0,
         stun: 0,
       }),
@@ -205,7 +206,7 @@ export function roomFor(seed: number, id: number): Room {
     guardian,
     broken: [],
     collected: [],
-    wind: kind === 'crosswind' || (guardian && biome === 3) ? (q % 2 ? 0.35 : -0.35) : 0,
+    wind: kind === 'crosswind' || (guardian && biome === 3) ? (prng.nextInt(0, 1) === 1 ? 0.35 : -0.35) : 0,
   };
 }
 export const currentRoom = (r: Run) => r.rooms.find((q) => q.id === r.room)!;
@@ -397,7 +398,12 @@ function offers(r: Run): [Weapon | Perk, Weapon | Perk, Weapon | Perk] {
     perks[(r.room * 7 + 3) % 24],
   ];
 }
-export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
+export function step(
+  r: Run,
+  intent: -1 | 0 | 1,
+  fire = false,
+  prng?: DeterministicPRNG,
+): Run {
   if (r.status !== 'play') return r;
   const rm = currentRoom(r);
   let vx = Math.max(-4, Math.min(4, r.vx + intent * 0.65 * stats[r.suit][2])),
@@ -476,7 +482,10 @@ export function step(r: Run, intent: -1 | 0 | 1, fire = false): Run {
         Math.floor(chain / 4) +
         (has(r, 'interest') ? Math.floor(gems / 12) : 0) +
         (has(r, 'recycler') ? 1 : 0) +
-        (has(r, 'lucky') && mix(r.seed + shots + landings) % 3 === 0 ? 2 : 0);
+        (has(r, 'lucky') &&
+        (prng ?? new DeterministicPRNG(r.seed + shots + landings)).nextInt(0, 2) === 0
+          ? 2
+          : 0);
     lastBank = cargo;
     gems += cargo;
     cargo = 0;
@@ -808,4 +817,144 @@ export function naivePolicy(seed: number) {
   for (let n = 0; n < 5000 && !['won', 'lost'].includes(r.status); n++)
     r = r.status === 'draft' ? draft(r, r.pending[0]) : step(r, 0, false);
   return r;
+}
+
+export type RedlineAction =
+  | EngineAction<'START', { seed: number; suit: Suit; mode: Run['mode'] }>
+  | EngineAction<'RESTORE', { run: Run }>
+  | EngineAction<'STEP', { intent: -1 | 0 | 1; fire: boolean }>
+  | EngineAction<'SERVICE', { choice: 'repair' | 'hull' | 'tune' }>
+  | EngineAction<'DRAFT', { choice: Weapon | Perk }>;
+
+export type RedlineSnapshot = EngineSnapshot<null, { readonly run: Run }>;
+
+const snapshotFromRun = (
+  run: Run,
+  tick: number,
+  seed: number = run.seed,
+): RedlineSnapshot => ({
+  seed,
+  tick,
+  topology: null,
+  flags: {
+    status: run.status,
+    room: run.room,
+    mode: run.mode,
+    suit: run.suit,
+  },
+  entities: { run },
+});
+
+export const redlineDefinition: GameDefinition<RedlineAction, RedlineSnapshot> = {
+  id: 'redline-descent',
+  version: '2',
+  defaultSeed: 83491,
+  initialStateFactory: (seed) => snapshotFromRun(fresh(seed, 'brake', 'campaign'), 0, seed),
+  registerHandlers(kernel) {
+    kernel.registerHandler('START', (state, action) => {
+      const nextRun = fresh(action.payload.seed, action.payload.suit, action.payload.mode);
+      return {
+        nextState: snapshotFromRun(nextRun, state.tick + 1, action.payload.seed),
+        events: [
+          {
+            type: 'STARTED',
+            data: { seed: action.payload.seed, suit: action.payload.suit, mode: action.payload.mode },
+            tick: state.tick + 1,
+          },
+        ],
+      };
+    });
+
+    kernel.registerHandler('RESTORE', (state, action) => {
+      const restored = action.payload.run;
+      return {
+        nextState: snapshotFromRun(restored, state.tick + 1, restored.seed),
+        events: [
+          {
+            type: 'RESTORED',
+            data: { seed: restored.seed, room: restored.room, status: restored.status },
+            tick: state.tick + 1,
+          },
+        ],
+      };
+    });
+
+    kernel.registerHandler('STEP', (state, action, prng) => {
+      const before = state.entities.run;
+      const after = step(before, action.payload.intent, action.payload.fire, prng);
+      const nextTick = state.tick + 1;
+      const events: EngineEvent[] = [];
+
+      if (after.hp < before.hp || (after.roomDamage ?? 0) > (before.roomDamage ?? 0)) {
+        events.push({
+          type: 'HURT',
+          data: { cargoLost: (before.cargo ?? 0) > 0 },
+          tick: nextTick,
+        });
+      } else if (after.landings > before.landings) {
+        events.push({
+          type: 'LANDED',
+          data: { lastBank: after.lastBank ?? 0 },
+          tick: nextTick,
+        });
+      } else if ((after.combo ?? 0) > (before.combo ?? 0)) {
+        events.push({
+          type: 'COMBO',
+          data: { combo: after.combo ?? 0, multiplier: multiplier(after) },
+          tick: nextTick,
+        });
+      } else if (after.shots > before.shots) {
+        events.push({
+          type: 'FIRED',
+          data: { combo: after.combo ?? 0 },
+          tick: nextTick,
+        });
+      }
+
+      if (after.status === 'draft') {
+        events.push({ type: 'SECTOR_CLEARED', data: { room: after.room }, tick: nextTick });
+      } else if (after.status === 'won') {
+        events.push({ type: 'RUN_WON', data: { room: after.room }, tick: nextTick });
+      } else if (after.status === 'lost') {
+        events.push({ type: 'RUN_LOST', data: { room: after.room }, tick: nextTick });
+      }
+
+      return {
+        nextState: snapshotFromRun(after, nextTick, state.seed),
+        events,
+      };
+    });
+
+    kernel.registerHandler('SERVICE', (state, action) => {
+      const before = state.entities.run;
+      const after = service(before, action.payload.choice);
+      const nextTick = state.tick + 1;
+      return {
+        nextState: snapshotFromRun(after, nextTick, state.seed),
+        events:
+          after !== before
+            ? [{ type: 'SERVICED', data: { choice: action.payload.choice }, tick: nextTick }]
+            : [],
+      };
+    });
+
+    kernel.registerHandler('DRAFT', (state, action) => {
+      const before = state.entities.run;
+      const after = draft(before, action.payload.choice);
+      const nextTick = state.tick + 1;
+      return {
+        nextState: snapshotFromRun(after, nextTick, state.seed),
+        events:
+          after !== before
+            ? [{ type: 'DRAFTED', data: { choice: action.payload.choice }, tick: nextTick }]
+            : [],
+      };
+    });
+  },
+};
+
+export function createRedlineHost(seed?: number): EngineHost<RedlineAction, RedlineSnapshot> {
+  const host = new EngineHost(redlineDefinition);
+  host.boot(seed);
+  return host;
 }

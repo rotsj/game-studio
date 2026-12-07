@@ -2,9 +2,6 @@ import './style.css';
 import rooms from './rooms.json';
 import {
   WINGS,
-  newGame,
-  act,
-  undo,
   validState,
   previewAction,
   firstSafeDirection,
@@ -15,6 +12,11 @@ import {
   type Action,
   type Direction,
 } from './rules';
+import {
+  DEFAULT_CLOCKWORK_SEED,
+  createClockworkHost,
+  pickDailyRoomIndex,
+} from './sim/kernel';
 import { HouseView } from './house-view';
 import { HousePlanView } from './house-plan-view';
 import {
@@ -39,6 +41,7 @@ type Save = {
   escapes: number;
   falls: number;
   daily: Record<string, number>;
+  kernelCheckpoint?: string;
 };
 
 const valid = (v: unknown): v is Save => {
@@ -65,7 +68,8 @@ const valid = (v: unknown): v is Save => {
       (k) => Number.isInteger(s[k as keyof Save]) && Number(s[k as keyof Save]) >= 0,
     ) &&
     !!s.daily &&
-    Object.values(s.daily).every(Number.isFinite)
+    Object.values(s.daily).every(Number.isFinite) &&
+    (s.kernelCheckpoint === undefined || typeof s.kernelCheckpoint === 'string')
   );
 };
 
@@ -88,6 +92,27 @@ const data = readStored<Save>(
   valid,
 );
 
+const host = createClockworkHost(data.run?.seed ?? DEFAULT_CLOCKWORK_SEED);
+if (data.kernelCheckpoint) {
+  try {
+    const restored = host.load(data.kernelCheckpoint);
+    if (restored.entities.run && validState(restored.entities.run)) {
+      data.run = restored.entities.run;
+    } else if (data.run) {
+      host.boot(data.run.seed);
+      host.dispatch({ type: 'HYDRATE_RUN', payload: { state: data.run } });
+    }
+  } catch {
+    if (data.run) {
+      host.boot(data.run.seed);
+      host.dispatch({ type: 'HYDRATE_RUN', payload: { state: data.run } });
+    }
+  }
+} else if (data.run) {
+  host.boot(data.run.seed);
+  host.dispatch({ type: 'HYDRATE_RUN', payload: { state: data.run } });
+}
+
 const sound = new Sound(data.settings, [146.83, 174.61, 220, 164.81, 130.81, 174.61], 'triangle');
 const app = document.getElementById('app')!;
 
@@ -109,7 +134,10 @@ const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const day = () => Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
-const persist = () => writeStored('clockwork-house-save', data);
+const persist = () => {
+  data.kernelCheckpoint = data.run ? host.save() : undefined;
+  writeStored('clockwork-house-save', data);
+};
 
 const webglAvailable = () => {
   const canvas = document.createElement('canvas');
@@ -166,8 +194,14 @@ function go(to: string) {
 }
 
 function start(id = 0, mode: State['mode'] = 'campaign') {
-  const seed = mode === 'daily' ? day() : 73;
-  data.run = newGame(rooms[mode === 'daily' ? seed % 60 : id] as Room, mode, seed);
+  const seed = mode === 'daily' ? day() : DEFAULT_CLOCKWORK_SEED;
+  const roomIndex = mode === 'daily' ? pickDailyRoomIndex(seed, rooms.length) : id;
+  host.boot(seed);
+  const result = host.dispatch({
+    type: 'START_RUN',
+    payload: { room: rooms[roomIndex] as Room, mode, seed },
+  });
+  data.run = result.snapshot.entities.run;
   data.hints = 0;
   data.recorded = false;
   resetCombo();
@@ -197,7 +231,9 @@ function input(a: Action) {
   const prevKey = data.run.key;
   const prevRelic = data.run.relic;
   const preview = previewAction(data.run, a);
-  if (act(data.run, a)) {
+  const result = host.dispatch({ type: 'STEP', payload: { action: a } });
+  if (result.events.length > 0 && result.snapshot.entities.run) {
+    data.run = result.snapshot.entities.run;
     if (!data.seen) data.seen = true;
     hint = '';
     flashCue = '';
@@ -443,7 +479,9 @@ function wire() {
         bookMode = a === 'workshop' ? 'workshop' : 'campaign';
         go('book');
       } else if (a === 'undo' && data.run) {
-        if (undo(data.run)) {
+        const result = host.dispatch({ type: 'UNDO', payload: {} });
+        if (result.events.length > 0 && result.snapshot.entities.run) {
+          data.run = result.snapshot.entities.run;
           data.recorded = false;
           streak = Math.max(0, streak - 1);
           combo = 1;

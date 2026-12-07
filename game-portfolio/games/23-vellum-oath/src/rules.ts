@@ -1,3 +1,4 @@
+import { DeterministicPRNG } from '@nullbound/core';
 import {
   CARDS,
   CARD,
@@ -89,14 +90,22 @@ export function hash(text: string) {
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
-function random(r: Run) {
-  r.rng = (Math.imul(r.rng, 1664525) + 1013904223) >>> 0;
-  return r.rng / 4294967296;
+function random(r: Run, prng?: DeterministicPRNG) {
+  if (prng) {
+    const value = prng.nextFloat();
+    r.rng = prng.getState();
+    return value;
+  }
+  const local = new DeterministicPRNG(r.rng >>> 0);
+  local.setState(r.rng >>> 0);
+  const value = local.nextFloat();
+  r.rng = local.getState();
+  return value;
 }
-function shuffle(r: Run, list: string[]) {
+function shuffle(r: Run, list: string[], prng?: DeterministicPRNG) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(random(r) * (i + 1));
+    const j = Math.floor(random(r, prng) * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -115,6 +124,7 @@ export function makeRun(
   start = 0,
   ascension = 0,
   day = '',
+  prng?: DeterministicPRNG,
 ): Run {
   const oath = SCHOOLS.find((s) => s.id === school)!;
   const deck = [0, 0, 0, 1, 1, 1, 2, 5, 6, { ember: 14, jade: 3, iron: 9, echo: 10 }[school]].map(
@@ -122,12 +132,13 @@ export function makeRun(
   );
   // Later unlocked chapters start with a coherent, fixed sideboard; no currency or rewards are invented.
   if (start > 0) deck.push(`${school}-7`, `${school}-8`, `${school}-13`);
+  const stream = prng ?? new DeterministicPRNG(seed >>> 0);
   const r: Run = {
     version: 1,
     mode,
     school,
     seed: seed >>> 0,
-    rng: seed >>> 0,
+    rng: stream.getState(),
     stage: start,
     start,
     depth: 0,
@@ -161,7 +172,7 @@ export function makeRun(
     day,
     rewarded: false,
   };
-  beginDuel(r);
+  beginDuel(r, stream);
   return r;
 }
 export const houseOf = (r: Run) => HOUSES[Math.floor((r.stage % 48) / 6)];
@@ -209,17 +220,17 @@ export function intent(r: Run, offset = 0) {
     enraged,
   };
 }
-function drawCards(r: Run, n: number) {
+function drawCards(r: Run, n: number, prng?: DeterministicPRNG) {
   for (let i = 0; i < n && r.hand.length < 8; i++) {
     if (!r.draw.length) {
       if (!r.discard.length) break;
-      r.draw = shuffle(r, r.discard);
+      r.draw = shuffle(r, r.discard, prng);
       r.discard = [];
     }
     r.hand.push(r.draw.pop()!);
   }
 }
-function beginDuel(r: Run) {
+function beginDuel(r: Run, prng?: DeterministicPRNG) {
   const rank = r.stage % 6,
     house = Math.floor((r.stage % 48) / 6),
     hp =
@@ -249,14 +260,14 @@ function beginDuel(r: Run) {
   r.firstAttack = true;
   r.lastSchool = '';
   r.laws = [];
-  r.draw = shuffle(r, r.deck);
+  r.draw = shuffle(r, r.deck, prng);
   r.hand = [];
   r.discard = [];
   r.status = 'battle';
   r.rewarded = false;
   r.offers = [];
   r.energy = r.school === 'echo' ? 4 : 3;
-  drawCards(r, 5);
+  drawCards(r, 5, prng);
   note(r, `${ENCOUNTERS[r.stage % 48].name}. Read the three-beat intent.`);
 }
 export function cost(r: Run, id: string) {
@@ -281,7 +292,7 @@ function damagePlayer(r: Run, n: number, piercing = false) {
   r.guard -= absorbed;
   r.hp = Math.max(0, r.hp - n + absorbed);
 }
-function victory(r: Run) {
+function victory(r: Run, prng?: DeterministicPRNG) {
   if (r.enemy.hp > 0) return false;
   r.status = 'reward';
   const earnedPlay = r.turns > 0 || r.played > 0;
@@ -295,7 +306,7 @@ function victory(r: Run) {
     inkBonus +
     unbrokenBonus;
   r.history.push({ stage: r.stage, turns: r.beat + 1, hp: r.hp, breaks: r.breaks });
-  r.offers = offers(r);
+  r.offers = offers(r, prng);
   note(
     r,
     inkBonus || unbrokenBonus
@@ -346,7 +357,7 @@ export function previewCard(r: Run, index: number) {
     sealLaw: c.law,
   };
 }
-export function playCard(r: Run, index: number) {
+export function playCard(r: Run, index: number, prng?: DeterministicPRNG) {
   if (
     r.status !== 'battle' ||
     r.played >= 8 ||
@@ -399,14 +410,14 @@ export function playCard(r: Run, index: number) {
   r.thorns += e.thorns ?? 0;
   r.poison = Math.max(0, r.poison - (e.cleanse ?? 0));
   r.debt = Math.max(0, r.debt - (e.mend ?? 0));
-  drawCards(r, e.draw ?? 0);
+  drawCards(r, e.draw ?? 0, prng);
   r.lastSchool = c.school;
   if (houseOf(r).edict === 'riposte' && r.played % 3 === 0) damagePlayer(r, 2);
   const tags = [cadence > 0 ? `Cadence +${cadence}` : '', resonance ? 'Resonance +2' : '']
     .filter(Boolean)
     .join(' · ');
   note(r, `${c.name}${r.upgrades.includes(id) ? ' +' : ''} written.${tags ? ` (${tags})` : ''}`);
-  if (!loss(r)) victory(r);
+  if (!loss(r)) victory(r, prng);
   return true;
 }
 export function sealCard(r: Run, index: number) {
@@ -429,7 +440,7 @@ export function sealCard(r: Run, index: number) {
   loss(r);
   return true;
 }
-export function breakLaw(r: Run, index: number) {
+export function breakLaw(r: Run, index: number, prng?: DeterministicPRNG) {
   if (r.status !== 'battle' || index < 0 || index >= r.laws.length || !Number.isInteger(index))
     return false;
   const law = r.laws.splice(index, 1)[0];
@@ -444,16 +455,16 @@ export function breakLaw(r: Run, index: number) {
     r,
     `Law broken: ${7 + law.charges * 2} piercing${inkRefund ? ', +1 ink' : ''}, +2 debt next strike.`,
   );
-  victory(r);
+  victory(r, prng);
   return true;
 }
-export function endBeat(r: Run) {
+export function endBeat(r: Run, prng?: DeterministicPRNG) {
   if (r.status !== 'battle') return false;
   // Afflictions resolve before the telegraphed strike; lethal poison prevents that strike.
   damageEnemy(r, r.enemy.burn + r.enemy.poison, true);
   r.enemy.burn = Math.max(0, r.enemy.burn - 1);
   r.enemy.poison = Math.max(0, r.enemy.poison - 1);
-  if (victory(r)) return true;
+  if (victory(r, prng)) return true;
   const attack = intent(r),
     tribute = houseOf(r).edict === 'tribute' ? r.energy * 2 : 0;
   if (attack.rankRule === 'shatter guard') r.guard = Math.floor(r.guard / 2);
@@ -466,7 +477,7 @@ export function endBeat(r: Run) {
   damagePlayer(r, r.poison, true);
   r.poison = Math.max(0, r.poison - 1);
   if (loss(r)) return true;
-  if (victory(r)) return true;
+  if (victory(r, prng)) return true;
   if (attack.special === 'erase oldest law' && r.laws.length) {
     r.discard.push(r.laws.shift()!.id);
     note(r, 'The Sovereign erased the oldest seal.');
@@ -489,23 +500,23 @@ export function endBeat(r: Run) {
     if (s === 'ember') damageEnemy(r, 3, true);
     if (s === 'jade') r.enemy.poison += 2;
     if (s === 'iron') r.guard += 5;
-    if (s === 'echo') drawCards(r, 1);
+    if (s === 'echo') drawCards(r, 1, prng);
     law.charges--;
   }
   for (const l of r.laws.filter((l) => l.charges <= 0)) r.discard.push(l.id);
   r.laws = r.laws.filter((l) => l.charges > 0);
   if (r.beat > 10) r.enemy.fury += 2;
-  drawCards(r, 5);
+  drawCards(r, 5, prng);
   note(r, `${BEATS[r.beat % 3]}: ${intent(r).damage} incoming. ${r.energy} energy.`);
-  victory(r);
+  victory(r, prng);
   return true;
 }
-function offers(r: Run) {
+function offers(r: Run, prng?: DeterministicPRNG) {
   const pool = CARDS.filter((c) => c.rank <= Math.min(2, 1 + Math.floor(r.depth / 3)));
   const result: string[] = [];
   while (result.length < 3) {
-    const choices = random(r) < 0.65 ? pool.filter((c) => c.school === r.school) : pool;
-    const id = choices[Math.floor(random(r) * choices.length)].id;
+    const choices = random(r, prng) < 0.65 ? pool.filter((c) => c.school === r.school) : pool;
+    const id = choices[Math.floor(random(r, prng) * choices.length)].id;
     if (!result.includes(id)) result.push(id);
   }
   return result;
@@ -527,7 +538,12 @@ export function collect(r: Run, c: Career) {
   }
   return true;
 }
-export function revise(r: Run, choice: string, route: Run['route'] = 'open') {
+export function revise(
+  r: Run,
+  choice: string,
+  route: Run['route'] = 'open',
+  prng?: DeterministicPRNG,
+) {
   if (r.status !== 'reward' || !['open', 'bold', 'sheltered'].includes(route)) return false;
   if (r.offers.includes(choice)) {
     if (r.deck.length >= 36) return false;
@@ -558,21 +574,21 @@ export function revise(r: Run, choice: string, route: Run['route'] = 'open') {
     r.status = 'chapter';
     return true;
   }
-  nextDuel(r);
+  nextDuel(r, prng);
   return true;
 }
-export function nextDuel(r: Run) {
+export function nextDuel(r: Run, prng?: DeterministicPRNG) {
   r.stage =
     r.mode === 'endless'
       ? (r.stage + 1) % 48
       : r.mode === 'daily' || r.mode === 'expedition'
         ? (Math.floor(r.depth / 3) * 12 + (r.depth % 3) * 2 + 1) % 48
         : r.stage + 1;
-  beginDuel(r);
+  beginDuel(r, prng);
 }
-export function continueChapter(r: Run) {
+export function continueChapter(r: Run, prng?: DeterministicPRNG) {
   if (r.status !== 'chapter') return false;
-  nextDuel(r);
+  nextDuel(r, prng);
   return true;
 }
 export function finish(r: Run, c: Career) {

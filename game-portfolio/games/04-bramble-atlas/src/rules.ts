@@ -1,3 +1,12 @@
+import {
+  DeterministicPRNG,
+  EngineHost,
+  type EngineAction,
+  type EngineEvent,
+  type EngineSnapshot,
+  type GameDefinition,
+} from '@nullbound/core';
+
 export type Card = {
   id: string;
   name: string;
@@ -292,22 +301,21 @@ export type Run = {
   log: string[];
 };
 const byId = (id: string) => cards.find((c) => c.id === id)!;
-function random(r: Run) {
-  r.rng = (Math.imul(r.rng, 1664525) + 1013904223) >>> 0;
-  return r.rng / 4294967296;
-}
-function shuffle(r: Run, items: string[]) {
+function shuffle(r: Run, items: string[], prng?: DeterministicPRNG) {
+  const rng = prng ?? new DeterministicPRNG(r.rng);
+  rng.setState(r.rng);
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(random(r) * (i + 1));
+    const j = rng.nextInt(0, i);
     [a[i], a[j]] = [a[j], a[i]];
   }
+  r.rng = rng.getState();
   return a;
 }
-function draw(r: Run, n: number) {
+function draw(r: Run, n: number, prng?: DeterministicPRNG) {
   for (let k = 0; k < n && r.hand.length < 10; k++) {
     if (!r.deck.length) {
-      r.deck = shuffle(r, r.discard);
+      r.deck = shuffle(r, r.discard, prng);
       r.discard = [];
     }
     const id = r.deck.shift();
@@ -317,7 +325,7 @@ function draw(r: Run, n: number) {
 const note = (r: Run, text: string) => ({ ...r, log: [text, ...r.log].slice(0, 4) });
 const openingCards = (style: number) =>
   style === 2 ? ['fern', 'bracken', 'ash'] : ['fern', 'briar', 'elm'];
-function dealEncounter(r: Run) {
+function dealEncounter(r: Run, prng?: DeterministicPRNG) {
   r.hand = [];
   r.deck = [];
   r.discard = [];
@@ -329,14 +337,16 @@ function dealEncounter(r: Run) {
       const index = remaining.indexOf(id);
       if (index >= 0) remaining.splice(index, 1);
     }
-    r.deck = shuffle(r, remaining);
-    draw(r, 2);
+    r.deck = shuffle(r, remaining, prng);
+    draw(r, 2, prng);
     return;
   }
-  r.deck = shuffle(r, r.collection);
-  draw(r, 5);
+  r.deck = shuffle(r, r.collection, prng);
+  draw(r, 5, prng);
 }
-export function fresh(seed = 83491, style = 0): Run {
+export function fresh(seed = 83491, style = 0, prng?: DeterministicPRNG): Run {
+  const rng = prng ?? new DeterministicPRNG(seed);
+  const initialRngState = rng.getState();
   const collection =
     style === 0
       ? ['briar', 'briar', 'rose', 'comet', 'moss', 'fern', 'elm', 'rowan'] // Thornwright: direct damage
@@ -346,7 +356,7 @@ export function fresh(seed = 83491, style = 0): Run {
   const r: Run = {
     version: 5,
     seed,
-    rng: seed,
+    rng: initialRngState,
     style,
     encounter: 0,
     biome: 0,
@@ -370,7 +380,7 @@ export function fresh(seed = 83491, style = 0): Run {
     maxFoe: 19 + (seed % 2),
     checkpointScore: 0,
     checkpointBlooms: 0,
-    checkpointRng: seed,
+    checkpointRng: initialRngState,
     route: 'shelter',
     hand: [],
     deck: [],
@@ -381,7 +391,7 @@ export function fresh(seed = 83491, style = 0): Run {
     log: ['The atlas opens in a breathing forest.'],
   };
   // Every opening shows the three page families: the tutorial is the first hand, not prose.
-  dealEncounter(r);
+  dealEncounter(r, rng);
   return r;
 }
 export const turnLimit = (r: Run) => (boss(r) ? 6 : r.encounter === 0 ? 4 : 5);
@@ -455,18 +465,19 @@ export const enemyRule = (r: Run) =>
         'Eclipse: every fourth turn is dangerous.',
         'Warden: a heavy strike every third turn.',
       ][encounterType(r)];
-function finish(r: Run): Run {
+function finish(r: Run, prng?: DeterministicPRNG): Run {
   if (r.foe > 0 && (r.league < 8 || boss(r))) return r;
   const specimens = r.specimens + 1;
   const bonus = Math.max(0, r.energy) * 5 + Math.max(0, turnLimit(r) - r.turn) * 3;
+  const sealed = { ...r, lastBonus: bonus, score: r.score + bonus };
   const available =
     r.encounter === ENCOUNTERS - 1
       ? []
       : shuffle(
-          r,
+          sealed,
           cards.map((c) => c.id),
+          prng,
         );
-  const sealed = { ...r, lastBonus: bonus, score: r.score + bonus };
   if (r.encounter === ENCOUNTERS - 1)
     return note(
       { ...sealed, specimens, phase: 'won' },
@@ -479,7 +490,7 @@ function finish(r: Run): Run {
       : 'You find a quiet route around the guardian. Choose a living page.',
   );
 }
-export function play(r: Run, id: string): Run {
+export function play(r: Run, id: string, prng?: DeterministicPRNG): Run {
   const index = r.hand.indexOf(id),
     c = byId(id);
   if (r.phase !== 'battle' || index < 0 || !c || c.cost > r.energy) return r;
@@ -513,7 +524,7 @@ export function play(r: Run, id: string): Run {
   };
   n.hand.splice(index, 1);
   (c.exhaust ? n.resting : n.discard).push(id);
-  draw(n, c.draw ?? 0);
+  draw(n, c.draw ?? 0, prng);
   return n.spirit <= 0
     ? note({ ...n, phase: 'lost' }, 'The mirror takes your last light.')
     : finish(
@@ -523,12 +534,13 @@ export function play(r: Run, id: string): Run {
             ? `BLOOM! ${c.name} braids all three families: +4 strike, +3 guard, +1 light.`
             : c.name + ': ' + c.text,
         ),
+        prng,
       );
 }
-export function endTurn(r: Run): Run {
+export function endTurn(r: Run, prng?: DeterministicPRNG): Run {
   if (r.phase !== 'battle') return r;
   const foe = Math.max(0, r.foe - r.poison - r.thorns);
-  if (foe === 0) return finish({ ...r, foe });
+  if (foe === 0) return finish({ ...r, foe }, prng);
   const damage = Math.max(0, intent(r) - r.guard);
   const n = {
     ...r,
@@ -552,7 +564,7 @@ export function endTurn(r: Run): Run {
     return note({ ...n, phase: 'lost' }, 'Your last light fades. The forest keeps this volume.');
   if (r.turn >= turnLimit(r))
     return note({ ...n, phase: 'lost' }, `Dusk closes the page with ${foe} health remaining.`);
-  draw(n, 5);
+  draw(n, 5, prng);
   return note(n, `The guardian strikes for ${damage}. New leaves, new choices.`);
 }
 /** Press feedback can show the real result before the finger releases. */
@@ -579,7 +591,7 @@ export function reward(r: Run, id: string): Run {
     id === 'skip' ? 'A smaller atlas is easier to carry.' : `${byId(id).name} joins your atlas.`,
   );
 }
-export function route(r: Run, choice: 'shelter' | 'ridge'): Run {
+export function route(r: Run, choice: 'shelter' | 'ridge', prng?: DeterministicPRNG): Run {
   if (r.phase !== 'route') return r;
   const encounter = r.encounter + 1,
     biome = Math.floor(encounter / 3),
@@ -617,7 +629,7 @@ export function route(r: Run, choice: 'shelter' | 'ridge'): Run {
       checkpointRng: r.rng,
     };
   n.maxFoe = n.foe;
-  dealEncounter(n);
+  dealEncounter(n, prng);
   return note(
     n,
     choice === 'shelter'
@@ -626,7 +638,7 @@ export function route(r: Run, choice: 'shelter' | 'ridge'): Run {
   );
 }
 /** Reopens exactly this encounter; the collection and route stay intact. */
-export function retryEncounter(r: Run): Run {
+export function retryEncounter(r: Run, prng?: DeterministicPRNG): Run {
   if (r.phase !== 'lost') return r;
   const foe = r.maxFoe || 19;
   const n: Run = {
@@ -654,7 +666,7 @@ export function retryEncounter(r: Run): Run {
     resting: [],
     offered: [],
   };
-  dealEncounter(n);
+  dealEncounter(n, prng);
   return note(n, 'The page unfurls again. Dusk has not moved.');
 }
 export function valid(v: unknown): v is Run {
@@ -709,4 +721,208 @@ export function valid(v: unknown): v is Run {
     Array.isArray(r.log) &&
     r.log.every((x) => typeof x === 'string')
   );
+}
+
+export type BrambleAtlasAction =
+  | EngineAction<'START_RUN', { seed?: number; style: number }>
+  | EngineAction<'PLAY_CARD', { id: string }>
+  | EngineAction<'END_TURN', Record<string, never>>
+  | EngineAction<'CHOOSE_REWARD', { id: string }>
+  | EngineAction<'CHOOSE_ROUTE', { choice: 'shelter' | 'ridge' }>
+  | EngineAction<'RETRY_ENCOUNTER', Record<string, never>>;
+
+export type BrambleAtlasState = EngineSnapshot<null, Run>;
+
+function runFlags(r: Run): Record<string, boolean | number | string> {
+  return {
+    phase: r.phase,
+    encounter: r.encounter,
+    biome: r.biome,
+    style: r.style,
+    spirit: r.spirit,
+    foe: r.foe,
+    score: r.score,
+    blooms: r.blooms,
+    specimens: r.specimens,
+  };
+}
+
+function cloneRun(r: Run): Run {
+  return {
+    ...r,
+    chain: [...r.chain],
+    hand: [...r.hand],
+    deck: [...r.deck],
+    discard: [...r.discard],
+    resting: [...r.resting],
+    collection: [...r.collection],
+    offered: [...r.offered],
+    log: [...r.log],
+  };
+}
+
+function phaseEvents(prev: Run, next: Run, tick: number): EngineEvent[] {
+  if (next.phase === prev.phase) return [];
+  if (next.phase === 'reward') {
+    return [{ type: 'ENCOUNTER_CLEARED', data: { encounter: next.encounter, score: next.score }, tick }];
+  }
+  if (next.phase === 'won') {
+    return [{ type: 'RUN_WON', data: { score: next.score, blooms: next.blooms }, tick }];
+  }
+  if (next.phase === 'lost') {
+    return [{ type: 'RUN_LOST', data: { encounter: next.encounter, foe: next.foe }, tick }];
+  }
+  return [];
+}
+
+/** Creates a `@nullbound/core` GameDefinition wrapping Bramble Atlas's pure simulation rules. */
+export function createBrambleAtlasDefinition(
+  initial: { seed?: number; style?: number; run?: Run } = {},
+): GameDefinition<BrambleAtlasAction, BrambleAtlasState> {
+  const defaultSeed = initial.run?.seed ?? initial.seed ?? 83491;
+  return {
+    id: 'bramble-atlas',
+    version: '5',
+    defaultSeed,
+    initialStateFactory: (seed) => {
+      const r = initial.run ? cloneRun(initial.run) : fresh(seed, initial.style ?? 0);
+      return {
+        seed: r.seed,
+        tick: 0,
+        topology: null,
+        flags: runFlags(r),
+        entities: r,
+      };
+    },
+    registerHandlers(kernel) {
+      kernel.registerHandler('START_RUN', (state, action, prng) => {
+        const nextSeed = action.payload.seed ?? state.seed;
+        const freshRng = new DeterministicPRNG(nextSeed);
+        prng.setState(freshRng.getState());
+        const next = fresh(nextSeed, action.payload.style, prng);
+        return {
+          nextState: {
+            ...state,
+            seed: next.seed,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'RUN_STARTED',
+              data: { seed: next.seed, style: next.style },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+      kernel.registerHandler('PLAY_CARD', (state, action, prng) => {
+        const next = play(state.entities, action.payload.id, prng);
+        const tick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'CARD_PLAYED',
+              data: {
+                id: action.payload.id,
+                changed: next !== state.entities,
+                bloom: next.lastBloom,
+                phase: next.phase,
+              },
+              tick,
+            },
+            ...phaseEvents(state.entities, next, tick),
+          ],
+        };
+      });
+      kernel.registerHandler('END_TURN', (state, _action, prng) => {
+        const next = endTurn(state.entities, prng);
+        const tick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'TURN_ENDED',
+              data: { turn: next.turn, spirit: next.spirit, foe: next.foe, phase: next.phase },
+              tick,
+            },
+            ...phaseEvents(state.entities, next, tick),
+          ],
+        };
+      });
+      kernel.registerHandler('CHOOSE_REWARD', (state, action) => {
+        const next = reward(state.entities, action.payload.id);
+        return {
+          nextState: {
+            ...state,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'REWARD_CHOSEN',
+              data: { id: action.payload.id, phase: next.phase },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+      kernel.registerHandler('CHOOSE_ROUTE', (state, action, prng) => {
+        const next = route(state.entities, action.payload.choice, prng);
+        return {
+          nextState: {
+            ...state,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'ROUTE_CHOSEN',
+              data: {
+                choice: action.payload.choice,
+                encounter: next.encounter,
+                biome: next.biome,
+              },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+      kernel.registerHandler('RETRY_ENCOUNTER', (state, _action, prng) => {
+        const next = retryEncounter(state.entities, prng);
+        return {
+          nextState: {
+            ...state,
+            flags: runFlags(next),
+            entities: next,
+          },
+          events: [
+            {
+              type: 'ENCOUNTER_RETRIED',
+              data: { encounter: next.encounter, checkpointRng: next.checkpointRng },
+              tick: state.tick + 1,
+            },
+          ],
+        };
+      });
+    },
+  };
+}
+
+/** Boots a `@nullbound/core` EngineHost for Bramble Atlas. */
+export function createBrambleAtlasHost(
+  initial: { seed?: number; style?: number; run?: Run } = {},
+): EngineHost<BrambleAtlasAction, BrambleAtlasState> {
+  const host = new EngineHost(createBrambleAtlasDefinition(initial));
+  host.boot(initial.run?.seed ?? initial.seed);
+  return host;
 }

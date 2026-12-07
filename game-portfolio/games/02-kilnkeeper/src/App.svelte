@@ -2,21 +2,22 @@
   import { onMount } from 'svelte';
   import {
     fresh,
-    select,
-    act,
+    select as previewSelection,
     preview,
     valid,
     marksFor,
     stages,
     type State,
     type Pot,
-  } from './rules';
+  } from './sim/rules';
+  import { restoreSimulation, validSimulationSave } from './sim';
   import { readStored, writeStored, defaultAudio, Sound, type AudioSettings } from './platform';
   import { potArt, flame, seal, glazeNames, glyphs } from './art';
 
   type Profile = {
     version: 5;
     state: State;
+    kernel?: string;
     started: boolean;
     settings: AudioSettings;
     unlocked: number;
@@ -42,6 +43,7 @@
     return (
       p.version === 5 &&
       valid(p.state) &&
+      (p.kernel === undefined || validSimulationSave(p.kernel, p.state)) &&
       typeof p.started === 'boolean' &&
       audioValid(p.settings) &&
       Number.isInteger(p.unlocked) &&
@@ -57,9 +59,23 @@
       const old = v as { settings?: unknown };
       return { ...empty(), settings: audioValid(old.settings) ? old.settings : defaultAudio() };
     }
+    if (
+      v &&
+      typeof v === 'object' &&
+      'version' in v &&
+      v.version === 5 &&
+      'state' in v &&
+      valid(v.state) &&
+      'kernel' in v &&
+      !validSimulationSave(v.kernel, v.state)
+    ) {
+      // Keep the validated v5 journey if only its optional checkpoint is damaged.
+      return { ...v, kernel: undefined };
+    }
     return v;
   });
-  let state = profile.state;
+  const simulation = restoreSimulation(profile.state, profile.kernel);
+  let state: Readonly<State> = simulation.getState().entities;
   let settings = profile.settings;
   let screen: 'menu' | 'game' | 'settings' | 'credits' | 'collection' = 'menu';
   let paused = false;
@@ -70,7 +86,7 @@
   const sound = new Sound(settings);
   const chapters = ['The apprentice', 'The artisan', 'The kilnkeeper'];
   $: stage = stages[state.stage];
-  $: candidate = pressedPot === null ? state : select(state, pressedPot);
+  $: candidate = pressedPot === null ? state : previewSelection(state, pressedPot);
   $: displayHeat =
     pressedHeat === 'stoke'
       ? Math.min(9, state.heat + stage.stoke)
@@ -92,7 +108,7 @@
     else menu();
   }
   function persist() {
-    profile = { ...profile, state, settings };
+    profile = { ...profile, state, kernel: simulation.save(), settings };
     writeStored('kilnkeeper-save', profile);
   }
   function wake() {
@@ -104,7 +120,7 @@
     pressedHeat = null;
   }
   function start(index = profile.unlocked) {
-    state = fresh(index);
+    state = simulation.dispatch({ type: 'START', payload: { stage: index } }).snapshot.entities;
     screen = 'game';
     paused = false;
     touched = index !== 0;
@@ -131,13 +147,13 @@
   function pick(id: number) {
     clearPress();
     if (paused) return;
-    state = select(state, id);
+    state = simulation.dispatch({ type: 'SELECT', payload: { id } }).snapshot.entities;
     persist();
   }
   function perform(action: 'stoke' | 'vent' | 'fire') {
     clearPress();
     if (paused) return;
-    const next = act(state, action);
+    const next = simulation.dispatch({ type: 'ACT', payload: { action } }).snapshot.entities;
     if (next === state) return;
     state = next;
     if (state.status === 'won') {

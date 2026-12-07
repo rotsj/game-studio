@@ -15,30 +15,23 @@ import {
   SYMBOLS,
   MACHINES,
   CONTRACTS,
-  chooseDraft,
-  addMachine,
-  skipDraft,
-  reroll,
   machineOffers,
   offers,
-  removeSymbol,
-  spin,
-  payout,
-  starter,
   validFactory,
   rent,
   symbol,
   machine,
-  continueEndless,
   type Factory,
   type SymbolDef,
 } from './factory';
 import { cabinet, ghostHand, icon } from './art';
+import { createSimulation, restoreSimulation, type FactoryAction } from './sim/kernel';
 
 type Save = {
   v: 3;
   settings: AudioSettings;
-  run: Factory | null;
+  run: Readonly<Factory> | null;
+  checkpoint?: string;
   tutorial: boolean;
   wins: number;
   losses: number;
@@ -111,7 +104,14 @@ function recommendedDraftId(choices: SymbolDef[], r: Factory): string {
 }
 
 function App() {
-  const [s, set] = useState(() => readStored('lucky-factory', fresh, valid));
+  const simulation = useRef<ReturnType<typeof createSimulation> | null>(null);
+  const [s, set] = useState(() => {
+    const saved = readStored('lucky-factory', fresh, valid);
+    simulation.current = saved.run
+      ? restoreSimulation(saved.run, saved.checkpoint)
+      : createSimulation();
+    return { ...saved, run: saved.run ? simulation.current.getState().entities : null };
+  });
   const [screen, setScreen] = useState('menu');
   const [returnTo, setReturn] = useState('menu');
   const [kit, setKit] = useState(0);
@@ -129,8 +129,9 @@ function App() {
   const r = s.run;
 
   const save = (next: Save) => {
-    set(next);
-    writeStored('lucky-factory', next);
+    const value = { ...next, checkpoint: next.run ? simulation.current!.save() : undefined };
+    set(value);
+    writeStored('lucky-factory', value);
   };
 
   const go = (to: string) => {
@@ -138,13 +139,15 @@ function App() {
     window.scrollTo(0, 0);
   };
 
-  const mutate = (f: (r: Factory) => unknown, isSpin = false) => {
+  const mutate = (action: FactoryAction) => {
     if (!r) return;
     setFirstTouchDone(true);
-    const snapshot = isSpin ? structuredClone(r) : null;
-    const next = structuredClone(s);
-    const ok = f(next.run!);
-    if (ok === false) return;
+    const result = simulation.current!.dispatch(action);
+    if (result.events.length === 0) {
+      save({ ...s, run: result.snapshot.entities });
+      return;
+    }
+    const next = { ...structuredClone(s), run: result.snapshot.entities };
 
     next.best = Math.max(next.best, next.run!.contract);
     if (next.run!.spins >= 1 && !next.tutorial) {
@@ -164,10 +167,9 @@ function App() {
     save(next);
     sound.current!.unlock();
 
-    if (isSpin && snapshot) {
-      snapshot.board = [...next.run!.board];
-      const preview = payout(snapshot);
-      setTileValues(preview.values);
+    if (action.type === 'SPIN') {
+      const { values } = result.events.find(event => event.type === 'SPUN')!.data as { values: Record<number, number> };
+      setTileValues(values);
       setSpinAnimKey((k) => k + 1);
 
       const due = rent(next.run!);
@@ -182,7 +184,7 @@ function App() {
         sound.current!.fail();
       } else {
         sound.current!.crank();
-        const scoringTiles = Object.values(preview.values).filter((v) => v > 0);
+        const scoringTiles = Object.values(values).filter((v) => v > 0);
         const steps = Math.min(scoringTiles.length, 8);
         for (let i = 0; i < steps; i++) {
           setTimeout(() => sound.current?.comboStep(i, 261.63), 60 + i * 48);
@@ -201,20 +203,16 @@ function App() {
         ? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''))
         : seedText.trim()
           ? Number(seedText) >>> 0
-          : Math.floor(Math.random() * 1e8);
+          : crypto.getRandomValues(new Uint32Array(1))[0] % 1e8;
     setTileValues({});
     setStreak(0);
     setFirstTouchDone(false);
-    save({
-      ...s,
-      run: starter(
-        mode === 'daily' ? seed % 6 : kit,
-        seed,
-        mode === 'daily' ? seed % 12 : scenario,
-        mode,
-      ),
-      recorded: false,
+    simulation.current = createSimulation(seed);
+    const { snapshot } = simulation.current.dispatch({
+      type: 'START',
+      payload: { starter: mode === 'daily' ? seed % 6 : kit, scenario: mode === 'daily' ? seed % 12 : scenario, mode },
     });
+    save({ ...s, run: snapshot.entities, recorded: false });
     sound.current!.unlock();
     go('game');
   };
@@ -242,7 +240,10 @@ function App() {
       setTileValues({});
       setStreak(0);
       setFirstTouchDone(false);
-      save({ ...s, run: starter(r.starter, r.seed, r.scenario, r.mode), recorded: false });
+      const { snapshot } = simulation.current!.dispatch({
+        type: 'START', payload: { starter: r.starter, scenario: r.scenario, mode: r.mode },
+      });
+      save({ ...s, run: snapshot.entities, recorded: false });
       go('game');
     }
   };
@@ -516,7 +517,7 @@ function App() {
                               data-draft={d.id}
                               className={isRec ? 'recommended' : ''}
                               disabled={r.bag.length >= SCENARIOS[r.scenario].capacity}
-                              onClick={() => mutate((f) => chooseDraft(f, d.id))}
+                              onClick={() => mutate({ type: 'CHOOSE_DRAFT', payload: { id: d.id } })}
                             >
                               <span className={'synergy-tag ' + (tag.isOrder ? 'order' : '')}>
                                 {tag.label}
@@ -541,12 +542,12 @@ function App() {
                     );
                   })()}
                   <div className="duo">
-                    <button data-skip="part" onClick={() => mutate(skipDraft)}>
+                    <button data-skip="part" onClick={() => mutate({ type: 'SKIP_DRAFT', payload: {} })}>
                       Skip
                     </button>
                     <button
                       disabled={r.cash < 4 + r.rerolls * 2}
-                      onClick={() => mutate(reroll)}
+                      onClick={() => mutate({ type: 'REROLL', payload: {} })}
                     >
                       Reroll ¤{4 + r.rerolls * 2}
                     </button>
@@ -567,14 +568,14 @@ function App() {
                       <button
                         key={m.id}
                         data-machine={m.id}
-                        onClick={() => mutate((f) => addMachine(f, m.id, replace))}
+                        onClick={() => mutate({ type: 'ADD_MACHINE', payload: { id: m.id, replace } })}
                       >
                         <strong>{m.name}</strong>
                         <small>{m.description}</small>
                       </button>
                     ))}
                   </div>
-                  <button data-skip="machine" onClick={() => mutate(skipDraft)}>
+                  <button data-skip="machine" onClick={() => mutate({ type: 'SKIP_DRAFT', payload: {} })}>
                     Keep this engine
                   </button>
                 </>
@@ -592,7 +593,7 @@ function App() {
                     <button
                       className="lever"
                       data-testid="spin"
-                      onClick={() => mutate(spin, true)}
+                      onClick={() => mutate({ type: 'SPIN', payload: {} })}
                     >
                       <span>RUN SHIFT</span>
                       <span>▶</span>
@@ -641,7 +642,7 @@ function App() {
                   className="primary"
                   data-testid="endless-continue"
                   onClick={() => {
-                    mutate(continueEndless);
+                    mutate({ type: 'CONTINUE_ENDLESS', payload: {} });
                     go('game');
                   }}
                 >
@@ -676,7 +677,7 @@ function App() {
                         className="signal"
                         disabled={r.removals === 0 || r.bag.length <= 3}
                         onClick={() => {
-                          mutate((f) => removeSymbol(f, p.uid));
+                          mutate({ type: 'REMOVE_SYMBOL', payload: { uid: p.uid } });
                           setInspect(null);
                         }}
                       >
@@ -745,7 +746,7 @@ function App() {
                 <button
                   data-remove={p.uid}
                   disabled={!r.removals || r.bag.length <= 3}
-                  onClick={() => mutate((f) => removeSymbol(f, p.uid))}
+                  onClick={() => mutate({ type: 'REMOVE_SYMBOL', payload: { uid: p.uid } })}
                 >
                   −
                 </button>

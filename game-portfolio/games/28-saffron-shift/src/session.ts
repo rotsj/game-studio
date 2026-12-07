@@ -1,3 +1,4 @@
+import { DeterministicPRNG } from '@nullbound/core';
 import { type State, validState } from './rules';
 import { defaultAudio, readStored, writeStored, type AudioSettings } from './platform';
 export const GEAR = ['warming', 'bell', 'sharp', 'backup'] as const;
@@ -104,6 +105,11 @@ export const daySeed = (day: string) => {
   return x >>> 0;
 };
 export const dailyShifts = (day: string) => {
-  const seed = daySeed(day);
-  return [seed % 48, (seed + 17) % 48, (seed + 34) % 48];
+  const rng = new DeterministicPRNG(daySeed(day));
+  const picks: number[] = [];
+  while (picks.length < 3) {
+    const id = rng.nextInt(0, 47);
+    if (!picks.includes(id)) picks.push(id);
+  }
+  return picks;
 };

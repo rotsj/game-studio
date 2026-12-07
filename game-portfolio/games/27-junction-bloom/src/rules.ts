@@ -1,3 +1,15 @@
+import {
+  DeterministicPRNG,
+  findShortestPath,
+  isGraphSolvable,
+  validateTopologyInvariants,
+  type PathResult,
+  type TopologyEdge,
+  type TopologyGraph,
+  type TopologyNode,
+  type ValidationReport,
+} from '@nullbound/core';
+
 export type Family = 'crossing' | 'order' | 'bridge' | 'depot' | 'branch' | 'turns';
 export type Node = { id: string; label: string; kind: string; x: number; y: number };
 export type Edge = { from: string; to: string; lever?: number; value?: number; cost?: number };
@@ -424,8 +436,92 @@ export function validBoard(s: Stage, x: unknown): x is Board {
     (b.failure === undefined || typeof b.failure === 'string')
   );
 }
-export function daily(date: string) {
-  let x = 0;
-  for (const c of date) x = (Math.imul(x, 31) + c.charCodeAt(0)) >>> 0;
-  return Array.from({ length: 4 }, (_, i) => (x + i * 11) % 48);
+export function hashDateSeed(date: string): number {
+  let x = 2166136261;
+  for (const c of date) {
+    x ^= c.charCodeAt(0);
+    x = Math.imul(x, 16777619) >>> 0;
+  }
+  return x || 1;
+}
+
+export function daily(date: string, prng = new DeterministicPRNG(hashDateSeed(date))): number[] {
+  const picked: number[] = [];
+  while (picked.length < 4) {
+    const candidate = prng.nextInt(0, STAGES.length - 1);
+    if (!picked.includes(candidate)) picked.push(candidate);
+  }
+  return picked;
+}
+
+/**
+ * Builds a directed `@nullbound/core` TopologyGraph for a stage's rail network.
+ */
+export function buildStageTopology(s: Stage): TopologyGraph {
+  const adj = new Map<string, string[]>();
+  for (const node of s.nodes) adj.set(node.id, []);
+  for (const edge of s.edges) {
+    const list = adj.get(edge.from);
+    if (list && !list.includes(edge.to)) list.push(edge.to);
+  }
+
+  const depths = new Map<string, number>([['start', 0]]);
+  const queue = ['start'];
+  for (let i = 0; i < queue.length; i++) {
+    const cur = queue[i];
+    const d = depths.get(cur) ?? 0;
+    for (const next of adj.get(cur) ?? []) {
+      if (!depths.has(next)) {
+        depths.set(next, d + 1);
+        queue.push(next);
+      }
+    }
+  }
+
+  const nodes = new Map<string, TopologyNode>();
+  for (const n of s.nodes) {
+    nodes.set(n.id, {
+      id: n.id,
+      kind: n.kind,
+      depth: depths.get(n.id) ?? 0,
+      terminal: n.id === 'goal',
+      properties: { label: n.label, x: n.x, y: n.y },
+    });
+  }
+
+  const edges: TopologyEdge[] = s.edges.map((e) => ({
+    fromNodeId: e.from,
+    toNodeId: e.to,
+    bidirectional: false,
+    traversalCost: e.cost ?? 1,
+    isBreached: false,
+  }));
+
+  return {
+    nodes,
+    adjacency: adj,
+    entryNodeId: 'start',
+    terminalNodeId: 'goal',
+    edges,
+    directed: true,
+  };
+}
+
+export function isStageTopologySolvable(s: Stage): boolean {
+  return isGraphSolvable(buildStageTopology(s));
+}
+
+export function findStagePath(s: Stage, fromId = 'start', toId = 'goal'): PathResult {
+  const graph = buildStageTopology(s);
+  return findShortestPath(graph, fromId, toId, (from, to) => {
+    const edge = s.edges.find((e) => e.from === from && e.to === to);
+    return edge?.cost ?? 1;
+  });
+}
+
+export function validateStageTopology(s: Stage): ValidationReport {
+  return validateTopologyInvariants(buildStageTopology(s), {
+    requirePathToTerminal: true,
+    maxBranchingFactor: 2,
+  });
 }

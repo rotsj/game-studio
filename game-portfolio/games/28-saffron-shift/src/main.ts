@@ -2,14 +2,17 @@ import './style.css';
 import {
   RECIPES,
   SHIFTS,
-  create,
-  act,
   legalActions,
   isOpen,
   type State,
   type Action,
   type Station,
 } from './rules';
+import {
+  KERNEL_STORAGE_KEY,
+  createSaffronHost,
+  tryLoadSaffronHost,
+} from './sim/kernel';
 import {
   load,
   persist,
@@ -28,16 +31,40 @@ const save = load(),
   root = document.querySelector<HTMLDivElement>('#app')!;
 const sound = new Sound(save.settings, [196, 246.94, 293.66, 349.23, 293.66, 246.94], 'triangle');
 
+function readKernelCheckpoint(): string | null {
+  try {
+    return localStorage.getItem(KERNEL_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeKernelCheckpoint(serialized?: string) {
+  try {
+    if (serialized) localStorage.setItem(KERNEL_STORAGE_KEY, serialized);
+    else localStorage.removeItem(KERNEL_STORAGE_KEY);
+  } catch {
+    /* Storage errors are already surfaced by persist(save). */
+  }
+}
+
+const kernelHost = tryLoadSaffronHost(readKernelCheckpoint(), save.active?.game);
+let practiceHost: ReturnType<typeof createSaffronHost> | undefined;
+
+function persistAll() {
+  persist(save);
+  writeKernelCheckpoint(save.active ? kernelHost.save() : undefined);
+}
+
 let view = 'home',
   paused = false,
   selected = -1,
-  practice: State | undefined,
   guideDismissed = false,
   result = { day: '', score: 0 };
 
 const stations: Station[] = ['grill', 'oven', 'pot'],
   today = () => new Date().toISOString().slice(0, 10),
-  current = () => (view === 'lesson' ? practice! : save.active!.game);
+  current = () => (view === 'lesson' ? practiceHost!.getState().entities : save.active!.game);
 
 const gearNames: Record<Gear, string> = {
   warming: 'Warming Lamp',
@@ -64,17 +91,23 @@ const recipe = (id: number) => RECIPES.find((r) => r.id === id)!;
 
 function make(id: number, mode: Active['mode'], carry?: Active): Active {
   const day = carry?.day ?? today();
+  const seed =
+    mode === 'daily'
+      ? daySeed(day) + id
+      : mode === 'endless'
+        ? daySeed(day) + (carry?.chain ?? 0) * 7919
+        : id + 1;
+  kernelHost.dispatch({
+    type: 'START_SHIFT',
+    payload: {
+      shiftNumber: id + 1,
+      seed,
+      loadout: mode === 'daily' ? [] : save.equipped,
+      mode: mode === 'endless' ? 'endless' : 'career',
+    },
+  });
   return {
-    game: create(
-      id + 1,
-      mode === 'daily'
-        ? daySeed(day) + id
-        : mode === 'endless'
-          ? daySeed(day) + (carry?.chain ?? 0) * 7919
-          : id + 1,
-      mode === 'daily' ? [] : save.equipped,
-      mode === 'endless' ? 'endless' : 'career',
-    ),
+    game: kernelHost.getState().entities,
     mode,
     day,
     index: carry?.index ?? 0,
@@ -90,7 +123,7 @@ function begin(mode: Active['mode'], id = 0) {
   paused = false;
   selected = -1;
   guideDismissed = false;
-  persist(save);
+  persistAll();
   render();
 }
 
@@ -123,16 +156,17 @@ function playSfx(action: Action, before: State, next: State) {
 
 function runAction(action: Action) {
   if (paused || current().status !== 'playing') return;
-  const before = current(),
-    next = act(before, action);
+  const host = view === 'lesson' ? practiceHost! : kernelHost;
+  const before = host.getState().entities;
+  host.dispatch({ type: 'ACT', payload: { action } });
+  const next = host.getState().entities;
   if (before === next) return;
-  if (view === 'lesson') practice = next;
-  else {
+  if (view !== 'lesson') {
     save.active!.game = next;
     for (const o of next.orders)
       if (o.state === 'served' && before.orders.find((b) => b.id === o.id)?.state !== 'served')
         save.recipes[o.recipe]++;
-    persist(save);
+    persistAll();
   }
   if (action.type === 'serve' || next.turn > 1) guideDismissed = true;
   playSfx(action, before, next);
@@ -165,7 +199,7 @@ function claim() {
     save.active = make((a.game.shift + 10) % 48, 'endless', a);
   }
   selected = -1;
-  persist(save);
+  persistAll();
   render();
 }
 
@@ -503,7 +537,11 @@ function bind() {
         sound.unlock();
         switch (b.dataset.a) {
           case 'new':
-            practice = create(1, 1, []);
+            practiceHost = createSaffronHost(1);
+            practiceHost.dispatch({
+              type: 'START_SHIFT',
+              payload: { shiftNumber: 1, seed: 1, loadout: [], mode: 'career' },
+            });
             view = 'lesson';
             selected = -1;
             paused = false;
@@ -544,7 +582,7 @@ function bind() {
               paused = false;
               selected = -1;
               guideDismissed = false;
-              persist(save);
+              persistAll();
             }
             break;
           }
@@ -557,16 +595,19 @@ function bind() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && (view === 'play' || view === 'lesson')) {
     paused = true;
-    persist(save);
+    persistAll();
     render();
   }
 });
 addEventListener('pagehide', () => {
-  persist(save);
+  persistAll();
   sound.stop();
 });
 Object.assign(window as unknown as Record<string, unknown>, {
-  __saffron: { state: () => structuredClone({ view, paused, selected, practice, save }) },
+  __saffron: {
+    state: () =>
+      structuredClone({ view, paused, selected, practice: practiceHost?.getState().entities, save }),
+  },
 });
 registerPWA();
 render();

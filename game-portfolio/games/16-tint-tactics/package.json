@@ -16,7 +16,9 @@
     "test:e2e": "playwright test",
     "deploy": "wrangler pages deploy dist"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@nullbound/core": "file:../../../vendor/nullbound-core-0.1.1.tgz"
+  },
   "devDependencies": {
     "vite": "8.4.0",
     "typescript": "7.0.2",

@@ -9,6 +9,10 @@ on:
       - 'game-portfolio/tools/**'
       - 'game-portfolio/games.json'
       - 'game-portfolio/package*.json'
+      - 'game-portfolio/arcade/package*.json'
+      - 'game-portfolio/arcade/catalog.json'
+      - 'game-portfolio/arcade/wrangler.jsonc'
+      - 'vendor/**'
   pull_request:
     branches: [main]
     paths:
@@ -17,6 +21,10 @@ on:
       - 'game-portfolio/tools/**'
       - 'game-portfolio/games.json'
       - 'game-portfolio/package*.json'
+      - 'game-portfolio/arcade/package*.json'
+      - 'game-portfolio/arcade/catalog.json'
+      - 'game-portfolio/arcade/wrangler.jsonc'
+      - 'vendor/**'
   workflow_dispatch:
 
 permissions:
@@ -40,7 +48,7 @@ jobs:
           package-manager-cache: false
       - name: Verify ignore policy and prohibit artifact actions
         run: node game-portfolio/tools/repository-hygiene.mjs
-      - name: Verify every game has a manual-only verification workflow
+      - name: Verify shared game workflow dropdown matches registry
         run: node game-portfolio/tools/game-workflows.mjs
       - name: Install locked tooling dependencies
         working-directory: game-portfolio

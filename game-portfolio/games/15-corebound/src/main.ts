@@ -7,9 +7,10 @@ import {
   createGame,
   launch,
   nextSector,
-  rebuild,
   recall,
+  restoreWithKernel,
   selectTool,
+  serializeKernel,
   step,
   upgrade,
   validGame,
@@ -21,6 +22,7 @@ import { defaultAudio, readStored, registerPWA, Sound, writeStored } from './pla
 type Save = {
   version: 1;
   game: GameState;
+  kernel?: string;
   screen: string;
   settings: ReturnType<typeof defaultAudio>;
   seen?: boolean;
@@ -49,7 +51,15 @@ let lastCombo = 0,
 const store = () => {
   if (game) {
     hasSave = true;
-    writeStored(key, { version: 1, game, screen, settings, seen, aim: lastAim });
+    writeStored(key, {
+      version: 1,
+      game,
+      kernel: serializeKernel(game),
+      screen,
+      settings,
+      seen,
+      aim: lastAim,
+    });
   }
 };
 const saved = () =>
@@ -306,7 +316,7 @@ app.addEventListener('click', (e) => {
   else if (a === 'endless') start('endless');
   else if (a === 'continue') {
     const s = saved();
-    game = rebuild(s.game);
+    game = restoreWithKernel(s.game, s.kernel);
     settings = s.settings;
     seen = s.seen ?? true;
     sound.settings = settings;
@@ -473,7 +483,7 @@ document.addEventListener('visibilitychange', () => {
 const boot = saved();
 if (boot.aim && Number.isFinite(boot.aim.angle) && boot.aim.power >= 7 && boot.aim.power <= 13)
   lastAim = boot.aim;
-game = rebuild(boot.game);
+game = restoreWithKernel(boot.game, boot.kernel);
 settings = boot.settings;
 seen = boot.seen ?? false;
 sound.settings = settings;

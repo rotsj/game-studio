@@ -38,4 +38,4 @@ it('records physical objectives, baseline failures and small placement perturbat
   writeFileSync('evidence/depth-physics.json', JSON.stringify(results, null, 2));
   expect(results.filter((r) => r.result !== 'won').map((r) => r.trial)).toEqual([]);
   expect(results.filter((r) => r.centered !== 'won').length).toBeGreaterThan(8);
-});
+}, 20_000); // 96 full physical routes also journal/checksum every kernel transition.

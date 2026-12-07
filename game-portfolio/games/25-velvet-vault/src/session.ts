@@ -1,6 +1,7 @@
 import { type Game, initial, saveValid, contracts, type Tool } from './rules';
 import { readStored, writeStored } from './platform';
 const KEY = 'velvet-vault-save-v2',
+  KERNEL_KEY = 'velvet-vault-kernel-v1',
   CAREER = 'velvet-vault-career-v2';
 export type Career = {
   v: 2;
@@ -117,7 +118,22 @@ export const recordFinish = (g: Game) => {
 };
 export const load = () => readStored<Game>(KEY, () => initial(), saveValid);
 export const save = (g: Game) => writeStored(KEY, g);
+export const loadCheckpoint = (): string | null => {
+  try {
+    return localStorage.getItem(KERNEL_KEY);
+  } catch {
+    return null;
+  }
+};
+export const saveCheckpoint = (serialized: string) => {
+  try {
+    localStorage.setItem(KERNEL_KEY, serialized);
+  } catch {
+    /* Optional checkpoint storage; primary save remains in KEY. */
+  }
+};
 export const clear = () => {
   localStorage.removeItem(KEY);
+  localStorage.removeItem(KERNEL_KEY);
   localStorage.removeItem(CAREER);
 };

@@ -2,16 +2,13 @@ import './style.css';
 import {
   GARDENS,
   chapters,
-  createGarden,
-  turnGarden,
-  liftGarden,
   follow,
-  releaseSeed,
   medal,
   restoreGarden,
   findHintMove,
+  createFoldGardenHost,
   type Garden,
-} from './game';
+} from './sim';
 import { GardenView } from './garden-view';
 import {
   Sound,
@@ -33,6 +30,7 @@ type Save = {
   tutorial: boolean;
   remixes: number;
   bestScore?: number;
+  kernelCheckpoint?: string;
 };
 
 const blank = (): Save => ({
@@ -92,7 +90,22 @@ const sound = new Sound(save.settings, [196, 220, 261.63, 329.63], 'triangle'),
   app = document.querySelector<HTMLDivElement>('#app')!;
 
 type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
-type UndoEntry = { garden: Garden; score: number; combo: number };
+
+const host = createFoldGardenHost(save.garden?.seed);
+if (save.kernelCheckpoint) {
+  try {
+    const loaded = host.load(save.kernelCheckpoint);
+    if (!loaded.entities.garden && save.garden) {
+      host.dispatch({ type: 'RESTORE_GARDEN', payload: { garden: save.garden } });
+    }
+  } catch {
+    if (save.garden) {
+      host.dispatch({ type: 'RESTORE_GARDEN', payload: { garden: save.garden } });
+    }
+  }
+} else if (save.garden) {
+  host.dispatch({ type: 'RESTORE_GARDEN', payload: { garden: save.garden } });
+}
 
 let screen: Screen = 'menu',
   back: Screen = 'menu',
@@ -101,13 +114,23 @@ let screen: Screen = 'menu',
   chapter = Math.floor(level / 8),
   angle = 0,
   view: GardenView | null = null,
-  combo = 0,
-  bestCombo = 0,
-  score = 0,
-  undoStack: UndoEntry[] = [],
+  combo = host.getState().entities.combo,
+  bestCombo = host.getState().entities.bestCombo,
+  score = host.getState().entities.score,
+  undoDepth = 0,
   hintTarget: { tile: number; kind: 'turn' | 'lift' } | null = null,
   hasTouched = save.tutorial,
-  message = '';
+  message = host.getState().entities.lastMessage;
+
+function syncFromHost() {
+  const snap = host.getState();
+  save.garden = snap.entities.garden;
+  score = snap.entities.score;
+  combo = snap.entities.combo;
+  bestCombo = snap.entities.bestCombo;
+  message = snap.entities.lastMessage;
+  save.kernelCheckpoint = host.save();
+}
 
 const persist = () => writeStored('foldgarden-save', save);
 
@@ -157,23 +180,25 @@ function ghostHandSvg() {
 }
 
 function start(l = level, mode: 'campaign' | 'daily' | 'remix' = 'campaign', seed?: number) {
-  save.garden = createGarden(
-    l,
+  const resolvedSeed =
     seed ??
-      (mode === 'daily'
-        ? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''))
-        : mode === 'remix'
-          ? 91033 + save.remixes++ * 709
-          : undefined),
-    mode !== 'campaign',
-  );
-  selected = save.garden.start;
-  combo = 0;
-  bestCombo = 0;
-  score = 0;
-  undoStack = [];
+    (mode === 'daily'
+      ? Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''))
+      : mode === 'remix'
+        ? 91033 + save.remixes++ * 709
+        : undefined);
+  host.dispatch({
+    type: 'START_GARDEN',
+    payload: {
+      level: l,
+      seed: resolvedSeed,
+      daily: mode !== 'campaign',
+    },
+  });
+  syncFromHost();
+  selected = save.garden!.start;
+  undoDepth = 0;
   hintTarget = null;
-  message = chapters[Math.floor(l / 8)].rule;
   screen = 'play';
   sound.resume();
   persist();
@@ -248,7 +273,7 @@ function render() {
         </div>
       </div>
       <div class="hud-top-right">
-        <button data-action="undo" class="circle-btn" aria-label="Undo move" ${undoStack.length === 0 || g.status !== 'playing' ? 'disabled' : ''}>↶</button>
+        <button data-action="undo" class="circle-btn" aria-label="Undo move" ${undoDepth === 0 || g.status !== 'playing' ? 'disabled' : ''}>↶</button>
         <button data-testid="pause" class="circle-btn" aria-label="Pause">Ⅱ</button>
       </div>
       <div class="scene">
@@ -435,10 +460,10 @@ function bind() {
           angle = (angle + (a === 'camera-left' ? 3 : 1)) % 4;
           render();
         } else if (a === 'undo') {
-          const prev = undoStack.pop();
-          if (prev) {
-            save.garden = prev.garden;
-            score = prev.score;
+          if (undoDepth > 0 && save.garden?.status === 'playing') {
+            host.rewind(1);
+            undoDepth--;
+            syncFromHost();
             combo = 0;
             hintTarget = null;
             message = 'Fold undone.';
@@ -461,60 +486,40 @@ function bind() {
           hasTouched = true;
           save.tutorial = true;
           hintTarget = null;
-          const g = save.garden!;
-          const prevRoute = follow(g);
-          const next = a === 'lift' ? liftGarden(g, selected) : turnGarden(g, selected);
-          if (next === g) {
-            message = 'No turns remain, or this terrace is fixed.';
+          const res = host.dispatch({
+            type: a === 'lift' ? 'LIFT_TERRACE' : 'TURN_TERRACE',
+            payload: { tile: selected },
+          });
+          syncFromHost();
+          const ev = res.events[0];
+          if (!ev || ev.type === 'MOVE_REJECTED') {
             sound.tone(160, 0.1, 0.05);
           } else {
-            undoStack.push({ garden: g, score, combo });
-            save.garden = next;
-            const nextRoute = follow(next);
-            const prevTrees = g.trees.filter((t) => prevRoute.path.includes(t)).length;
-            const nextTrees = g.trees.filter((t) => nextRoute.path.includes(t)).length;
-            const extended =
-              nextRoute.won ||
-              nextRoute.path.length > prevRoute.path.length ||
-              nextTrees > prevTrees;
-            if (extended) {
-              combo += 1;
-              bestCombo = Math.max(bestCombo, combo);
-              score += 100 * combo;
-              sound.chime(combo);
+            undoDepth++;
+            const data = ev.data as { extended?: boolean; combo?: number };
+            if (data.extended) {
+              sound.chime(data.combo ?? combo);
             } else {
-              combo = 0;
               sound.tone(240, 0.1, 0.05);
             }
-            message =
-              a === 'lift'
-                ? `Terrace ${selected + 1} rises to H${next.heights[selected]}.`
-                : g.links.some((p) => p.includes(selected))
-                  ? 'Paired hinge turns together.'
-                  : extended && combo >= 2
-                    ? `Harmony ×${combo}! Route extended.`
-                    : 'Bridge folded a quarter turn.';
           }
           persist();
           render();
         } else if (a === 'release') {
           hasTouched = true;
           save.tutorial = true;
-          const g = save.garden!,
-            route = follow(g);
-          message = route.reason;
-          save.garden = releaseSeed(g);
-          if (save.garden.status === 'won') {
-            const bonus = (g.budget - g.moves) * 150 + save.garden.attempts * 200;
-            score += bonus;
+          const res = host.dispatch({ type: 'RELEASE_SEED', payload: {} });
+          syncFromHost();
+          undoDepth = 0;
+          const g = save.garden!;
+          if (g.status === 'won') {
             save.bestScore = Math.max(save.bestScore ?? 0, score);
             if (!g.daily) {
-              save.medals[g.level] = Math.max(save.medals[g.level], medal(save.garden));
+              save.medals[g.level] = Math.max(save.medals[g.level], medal(g));
               save.unlocked = Math.max(save.unlocked, Math.min(GARDENS - 1, g.level + 1));
             }
             sound.sealChord();
-          } else {
-            combo = 0;
+          } else if (res.events.length > 0) {
             sound.tone(174, 0.3);
           }
           persist();

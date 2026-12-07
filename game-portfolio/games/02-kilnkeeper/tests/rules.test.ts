@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, fresh, preview, select, stages, valid } from '../src/rules';
+import { act, fresh, preview, select, stages, valid } from '../src/sim/rules';
 describe('kiln puzzle rules', () => {
   it('opens with an exact two-pair combo that clears the first commission', () => {
     let s = fresh();

@@ -10,9 +10,9 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: process.env.ARCADE_ORIGIN ?? 'http://127.0.0.1:4340',
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 440, height: 956 },
     hasTouch: true,
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 3,
     trace: process.env.CI ? 'off' : 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -21,6 +21,7 @@ export default defineConfig({
       name: 'chromium',
       use: {
         browserName: 'chromium',
+        isMobile: true,
         launchOptions: { args: ['--mute-audio'] },
         ...(process.env.CI ? {} : { channel: 'chrome' }),
       },

@@ -1,7 +1,5 @@
 import {
-  start,
-  move,
-  endTurn,
+  createRookwakeHost,
   medal,
   same,
   missions,
@@ -18,6 +16,7 @@ import { icon, hero, compass } from './art';
 import './style.css';
 
 const save = readStored('rookwake-save', blank, validSave, migrateSave);
+const host = createRookwakeHost(save.state);
 const sound = new Sound(save.settings, [110, 164.81, 146.83, 123.47], 'triangle');
 const root = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'play' | 'chart' | 'pause' | 'settings' | 'credits';
@@ -151,7 +150,7 @@ function render() {
   focus?.focus({ preventScroll: true });
 }
 function startWatch(mission: number) {
-  save.state = start(mission);
+  save.state = host.dispatch({ type: 'START_WATCH', payload: { mission } }).snapshot.entities;
   selected = mission;
   screen = 'play';
   announcement = '';
@@ -245,7 +244,7 @@ function bind() {
       if (a === 'new-game') startWatch(selected);
       else if (a === 'restart') startWatch(save.state.mission);
       else if (a === 'next') startWatch(Math.min(missions.length - 1, save.state.mission + 1));
-      else if (a === 'wait') act(endTurn(save.state));
+      else if (a === 'wait') act(host.dispatch({ type: 'WAIT', payload: {} }).snapshot.entities);
       else if (a === 'pause') {
         screen = 'pause';
         sound.stop();
@@ -317,7 +316,7 @@ function bind() {
     const p = positionAt(e);
     pressed = null;
     clearPreview();
-    if (p) act(move(save.state, p));
+    if (p) act(host.dispatch({ type: 'MOVE', payload: { to: p } }).snapshot.entities);
   };
   chart.onpointercancel = chart.onlostpointercapture = () => {
     pressed = null;
@@ -329,7 +328,7 @@ function bind() {
       sound.unlock();
       save.touched = true;
       const [x, y] = tile.dataset.cell!.split(',').map(Number);
-      act(move(save.state, { x, y }));
+      act(host.dispatch({ type: 'MOVE', payload: { to: { x, y } } }).snapshot.entities);
     };
     tile.onfocus = () => {
       if (!pressed) {

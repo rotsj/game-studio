@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const outputPath =
-  /(^|\/)(node_modules|dist|build|evidence|coverage|\.nyc_output|test-results|playwright-report|blob-report|\.cache|\.vite|\.vitest|\.wrangler)(\/|$)|\.(?:log|tsbuildinfo)$/;
+  /(^|\/)(node_modules|dist|build|evidence|coverage|\.nyc_output|test-results|playwright-report|blob-report|audit-screenshots|\.cache|\.vite|\.vitest|\.wrangler)(\/|$)|\.(?:log|tsbuildinfo)$/;
 const artifactAction = /\bactions\/(?:upload|download)-artifact@/;
 
 export class HygieneError extends Error {

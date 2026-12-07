@@ -277,7 +277,7 @@ it('reading visible specimens and avoiding shear outperforms a centered line', (
     centered = 0;
   for (let region = 0; region < 6; region++)
     for (let seed = 1; seed <= 20; seed++) {
-      const a = voyage(seed, region).r;
+      const a = voyage(seed, region, region * 8, [], 'catalogue').r;
       if (a.phase === 'landed') adapted += a.tagged.length;
       const b = start(seed, region);
       for (let n = 0; n < 1500 && !['landed', 'lost'].includes(b.phase); n++) {

@@ -1,7 +1,6 @@
 import './style.css';
 import {
-  initial,
-  step,
+  createCountercurrentHost,
   courses,
   hulls,
   medal,
@@ -17,6 +16,10 @@ import { Sound, readStored, writeStored, registerPWA, type AudioSettings } from 
 import { blank, validSave, migrateSave } from './save';
 
 const save = readStored('countercurrent-save', blank, validSave, migrateSave);
+const host = createCountercurrentHost(save.race?.seed ?? 0);
+if (save.race) {
+  host.dispatch({ type: 'RESTORE_RACE', payload: { race: save.race } });
+}
 const sound = new Sound(save.settings, [65.41, 98, 73.42, 87.31], 'sine');
 const app = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'menu' | 'race' | 'pause' | 'settings' | 'credits' | 'courses' | 'fleet';
@@ -62,7 +65,12 @@ function header(label: string, right = action('settings', 'Settings')) {
   return `<header><span class="brand-mark" aria-label="Countercurrent">c<span>c</span><i></i></span><span class="eyebrow">${label}</span>${right}</header>`;
 }
 function start(course = selected, seed = 0) {
-  save.race = initial(course, seed, save.selectedHull);
+  host.boot(seed);
+  const res = host.dispatch({
+    type: 'START_RACE',
+    payload: { course, hullType: save.selectedHull, seed },
+  });
+  save.race = res.snapshot.entities.race;
   save.runs++;
   ready = true;
   ghost = true;
@@ -207,7 +215,11 @@ function tick(now: number) {
     while (acc >= 1 / 60) {
       const before = save.race;
       const input = target === null ? steer : helmInput(before, target);
-      save.race = step(before, input, 1 / 60, boost);
+      const res = host.dispatch({
+        type: 'STEP_TICK',
+        payload: { input, dt: 1 / 60, wantsBoost: boost },
+      });
+      save.race = res.snapshot.entities.race;
       acc -= 1 / 60;
       if (before.gates !== save.race.gates) {
         sound.tone(440 * 2 ** ((save.race.combo - 1) / 12), 0.13, 0.065);
