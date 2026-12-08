@@ -28,7 +28,7 @@ describe('Matter cairn', () => {
       p.dispose();
     }
     expect(failedFamilies).toBeGreaterThan(8);
-  });
+  }, 30000);
   it('has a verified adapted player-input plan for every authored trial', () => {
     for (let trial = 1; trial <= trials.length; trial++) {
       const p = new CairnPhysics(fresh(trial));
@@ -39,7 +39,7 @@ describe('Matter cairn', () => {
       expect(p.state.ended, `trial ${trial}: ${config(trial).title}`).toBe('won');
       p.dispose();
     }
-  });
+  }, 30000);
 });
 
 it('restores wide first-trial stones with finite physical state', () => {

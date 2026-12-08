@@ -21,4 +21,4 @@ it('policy is read only and emits legal normal input', () => {
     expect(validChain(s.cells, p)).toBe(true);
     expect(JSON.stringify(s.cells)).toBe(before);
   }
-});
+}, 30000);

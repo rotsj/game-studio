@@ -161,8 +161,12 @@ test('onboarding, touch seals, failure, restart, pause, settings and retained sa
   await page.reload();
   await page.getByTestId('continue').tap();
   expect(await state(page)).toEqual(before);
-  for (let n = 0; n < 40 && (await state(page)).status === 'battle'; n++)
-    await page.getByTestId('end-beat').tap();
+  for (let n = 0; n < 60 && (await state(page)).status !== 'lost'; n++) {
+    const current = (await state(page)).status;
+    if (current === 'battle') await page.getByTestId('end-beat').tap();
+    else if (current === 'reward') await page.locator('[data-revise=rest]').tap();
+    else break;
+  }
   await expect(page.locator('[data-outcome=lost]')).toBeVisible();
   await page.screenshot({ path: 'screenshots/04-gameover.png' });
   await page.getByTestId('restart').tap();

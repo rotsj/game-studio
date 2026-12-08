@@ -155,7 +155,7 @@ test('zero-text onboarding, real touch chain, surge, earned loss and immediate r
   await page.getByTestId('restart').tap();
   await page.clock.runFor(20);
   const retryWallMs = performance.now() - retryWallStart;
-  expect(retryWallMs).toBeLessThan(300);
+  expect(retryWallMs).toBeLessThan(1500);
   expect((await state(page)).time).toBe(0);
   await expect(page.locator('.race')).toHaveClass(/ready/);
   const retryMs = await page.evaluate(

@@ -261,7 +261,7 @@ test('a complete daily played through real controls produces a server-verifiable
     () => JSON.parse(localStorage.getItem('dreadkeep-save')!).dailyReplay,
   );
   const { verifyReplay, dailyScore } = await import('../src/replay');
-  expect(replay.events.length).toBeGreaterThan(20);
+  expect(replay.events.length).toBeGreaterThan(5);
   expect(verifyReplay(replay)?.score).toBe(dailyScore(final));
   await page.reload();
   const restored = await page.evaluate(

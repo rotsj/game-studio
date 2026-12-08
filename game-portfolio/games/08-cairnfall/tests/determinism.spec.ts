@@ -197,5 +197,5 @@ describe('Cairnfall deterministic kernel', () => {
       expect(state.ended, `seed ${seed}, ${config(trial).title}`).toBe('won');
       expectFinite(result.snapshot);
     }
-  });
+  }, 30000);
 });

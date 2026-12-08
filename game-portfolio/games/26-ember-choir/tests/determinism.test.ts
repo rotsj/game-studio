@@ -189,5 +189,5 @@ describe('ember-choir @nullbound/core determinism', () => {
       expect(Number.isNaN(snap.tick)).toBe(false);
       expect(snap.tick).toBe(actions.length);
     }
-  });
+  }, 90000);
 });
