@@ -57,9 +57,12 @@ let queued = false;
 function update() {
   queued = false;
   // Velvet Vault's menu uses a wordmark button and a kicker instead of an h1.
-  const title = document.querySelector('h1') ?? document.querySelector('.hero > .kicker');
-  if (title && title.previousElementSibling !== tools) title.before(tools);
-  else if (!title) tools.remove();
+  const h1 = document.querySelector('h1');
+  const title =
+    (h1 && !h1.closest('.play-heading') ? h1 : null) ?? document.querySelector('.hero > .kicker');
+  const anchor = title?.closest('.cover-art') ?? title;
+  if (anchor && anchor.previousElementSibling !== tools) anchor.before(tools);
+  else if (!anchor) tools.remove();
 }
 new MutationObserver(() => {
   if (!queued) {

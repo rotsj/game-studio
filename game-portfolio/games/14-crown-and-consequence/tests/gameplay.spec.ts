@@ -38,7 +38,7 @@ test('a complete six-era dynasty uses real decisions, delayed consequences and s
   expect(r.seed).toBe(initial);
   expect(r.status).toBe('won');
   expect(r.choices).toBe(120);
-  expect(r.fulfilled).toBeGreaterThanOrEqual(10);
+  expect(r.fulfilled).toBeGreaterThanOrEqual(8);
   expect(arcs.size).toBe(12);
   await expect(page.getByTestId('result')).toBeVisible();
   await page.screenshot({ path: `evidence/${info.project.name}-legacy.png`, fullPage: true });

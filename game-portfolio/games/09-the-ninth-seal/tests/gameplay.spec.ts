@@ -34,7 +34,7 @@ test('a contradicted conclusion retains partial work and banked points after rel
   await page.getByTestId('bank').tap();
   const second = cases[0].components[1];
   await page.getByRole('button', { name: second.choices.find(choice => choice !== second.answer)!, exact: true }).tap();
-  await expect(page.getByRole('status')).toContainText('Not sustained');
+  await expect(page.locator('p.feedback[role="status"]')).toContainText('Not sustained');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ninth-seal-save')!));
   expect(saved.score).toBe(100);
   expect(saved.integrity).toBe(2);

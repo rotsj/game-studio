@@ -35,12 +35,13 @@ test('frame one, hold preview, chain reward, win, near miss and instant retry', 
   await expect(page.locator('.ghost-gesture')).toHaveCount(0);
   await expect(page.locator('#preview')).toContainText('Chain ×1');
   expect((await state(page)).turn).toBe(0);
-  await page.waitForTimeout(100);
-  expect(
-    await page
-      .locator('[data-cell="2,3"]')
-      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a),
-  ).toBeGreaterThan(1.05);
+  await expect
+    .poll(() =>
+      page
+        .locator('[data-cell="2,3"]')
+        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a),
+    )
+    .toBeGreaterThan(1.05);
   await shot('preview');
   await page.mouse.up();
   expect((await state(page)).rescued).toBe(1);

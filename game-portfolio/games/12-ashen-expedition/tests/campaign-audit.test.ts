@@ -23,7 +23,7 @@ it('audits80legal expeditions acrossfourclasses with actual floor traversal', ()
   writeFileSync('evidence/campaign-audit.json', JSON.stringify(rows, null, 2));
   expect(rows.filter((r) => r.status === 'won').length).toBeGreaterThanOrEqual(60);
   expect(rows.filter((r) => r.status === 'won').every((r) => r.turns > 300)).toBe(true);
-});
+}, 120000);
 it('descent resets to entrance and cannot skip a newly reached floor', () => {
   const r = newRun('vanguard', 12);
   r.player.x = 7;

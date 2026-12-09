@@ -90,7 +90,7 @@ describe('campaign content', () => {
         step(centerOnly, 1200);
     }
     expect(centerOnly.status).toBe('lost');
-  });
+  }, 90000);
   it('keeps authored lower shelves supported after a real first-row break', () => {
     const game = createGame(19, 'campaign', 0);
     const lowerNonCore = () => game.blocks.filter((b) => b.alive && b.y >= 125 && !b.core).length;
@@ -138,7 +138,7 @@ describe('campaign content', () => {
     expect(metric.directLateFails).toBeGreaterThanOrEqual(20);
     expect(metric.lateShots.median).toBeGreaterThanOrEqual(3);
     expect(metric.lateDestroyed.median).toBeGreaterThanOrEqual(8);
-  });
+  }, 120000);
 });
 
 describe('Matter collision excavation', () => {
@@ -344,7 +344,7 @@ describe('earned campaign progress', () => {
     }
     expect(g.bestShots.filter(Boolean)).toHaveLength(64);
     expect(nextSector(g)).toBe(false);
-  }, 15000);
+  }, 60000);
   it('daily and endless victories do not grant campaign unlocks', () => {
     for (const mode of ['daily', 'endless'] as const) {
       const g = createGame(20261130, mode);

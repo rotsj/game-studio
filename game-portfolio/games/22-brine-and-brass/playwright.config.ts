@@ -9,7 +9,6 @@ export default defineConfig({
   expect: { timeout: 8000 },
   reporter: [['list'], ['json', { outputFile: 'evidence/browser-results.json' }]],
   use: {
-    launchOptions: { args: ['--mute-audio'] },
     baseURL: 'http://127.0.0.1:4331',
     viewport: { width: 440, height: 956 },
     hasTouch: true,
@@ -21,7 +20,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { browserName: 'chromium', ...(process.env.CI ? {} : { channel: 'chrome' }) },
+      use: {
+        browserName: 'chromium',
+        launchOptions: { args: ['--mute-audio'] },
+        ...(process.env.CI ? {} : { channel: 'chrome' }),
+      },
     },
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],

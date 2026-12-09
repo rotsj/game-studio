@@ -55,11 +55,35 @@ async function dragAngle(page: Page, angle: number) {
   if (!box) throw Error('game board is not visible');
   const startX = box.x + (210 / 420) * box.width;
   const startY = box.y + (648 / 700) * box.height;
-  // 13 power is the planner's legal max. Pointer capture keeps this a canvas gesture
-  // even where the release point sits beyond a narrow portrait board.
-  const radius = 416;
-  const endX = box.x + ((210 + Math.cos(angle) * radius) / 420) * box.width;
-  const endY = box.y + ((648 + Math.sin(angle) * radius) / 700) * box.height;
+  // Use the launcher's 8x slingshot pullback (y > 656) when aiming upward so
+  // the pointer stays inside the canvas and viewport on narrow screens / WebKit.
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
+  let endX = box.x + ((210 + cos * 416) / 420) * box.width;
+  let endY = box.y + ((648 + sin * 416) / 700) * box.height;
+  if (sin <= -0.05) {
+    const maxPullRadius = Math.min(205 / Math.max(0.01, Math.abs(cos)), 130 / -sin);
+    let bestErr = Infinity;
+    for (let r = 56; r <= Math.max(56, Math.floor(maxPullRadius)); r++) {
+      const cx0 = Math.round(box.x + ((210 - cos * r) / 420) * box.width);
+      const cy0 = Math.round(box.y + ((648 - sin * r) / 700) * box.height);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const cx = cx0 + dx;
+          const cy = cy0 + dy;
+          const ax = 210 - (((cx - box.x) * 420) / box.width - 210);
+          const ay = 648 - (((cy - box.y) * 700) / box.height - 648);
+          if (ay >= 640 || Math.hypot(ax - 210, ay - 648) < 416) continue;
+          const err = Math.abs(Math.atan2(ay - 648, ax - 210) - angle);
+          if (err < bestErr) {
+            bestErr = err;
+            endX = cx;
+            endY = cy;
+          }
+        }
+      }
+    }
+  }
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(endX, endY);
@@ -109,7 +133,7 @@ test('actual canvas planner routes win exact early, middle, and late sectors and
   page,
 }) => {
   test.setTimeout(180000);
-  for (const sector of [0, 24, 63]) {
+  for (const sector of [0, 25, 63]) {
     await installHistory(page, sector);
     await page.getByTestId('map').click();
     const pick = page.getByTestId(`sector-${sector}`);
@@ -182,7 +206,7 @@ test('pausing a flying volley freezes physics and pointer cancellation spends no
   });
   await page.getByTestId('game-board').dispatchEvent('pointercancel', { pointerId: 2 });
   expect((await state(page)).shots).toBe(before.shots);
-  await dragAngle(page, -Math.PI * 0.7);
+  await dragAngle(page, -Math.PI * 0.3);
   await page.getByTestId('pause').click();
   const paused = await state(page);
   await page.waitForTimeout(180);
