@@ -12,6 +12,8 @@ The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `f
 
 That same job validates release configuration, performs a Worker dry run and conditionally publishes its tested output. After combined-site browser verification, no build or test suite runs again before publishing. The earlier standalone builds stay on the matrix runners; the combined job creates the fresh aggregate build it tests and publishes. Matrix failures, cancellations or skips prevent the combined job from starting; a failed combined check prevents its publishing steps. **Verify whole arcade** reports the final matrix and combined-job results, including deployment failures. `repository-policy.yml` is manual-only because all its checks already run in the arcade workflow.
 
+Browser jobs use the official HTTPS Ubuntu archive instead of the hosted image’s Azure mirror for system libraries. A slow Azure mirror consumed over 30 minutes in one verification job and caused the job to expire during otherwise passing browser tests.
+
 ## Verify
 
 From the repository root, dispatch an individual game verification:

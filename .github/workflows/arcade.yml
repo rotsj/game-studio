@@ -134,6 +134,9 @@ jobs:
       - name: Check arcade code and unit tests
         working-directory: game-portfolio/arcade
         run: npm run check:app
+      - name: Use the Ubuntu archive for browser system libraries
+        # Hosted runners outside Azure can encounter very slow Azure mirror downloads.
+        run: sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
       - name: Install browser engines
         working-directory: game-portfolio/arcade
         run: npx --no-install playwright install --with-deps chromium webkit
