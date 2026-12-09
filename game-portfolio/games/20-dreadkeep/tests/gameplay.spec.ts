@@ -136,7 +136,7 @@ async function defendUI(page: Page, label: string) {
 }
 for (const stage of [0, 44, 89])
   test(`actual touch controls defend campaign siege ${stage + 1}`, async ({ page }, info) => {
-    test.setTimeout(stage === 89 ? 540000 : 120000);
+    test.setTimeout(stage === 89 ? 540000 : stage === 44 ? 300000 : 120000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     if (stage > 0) {

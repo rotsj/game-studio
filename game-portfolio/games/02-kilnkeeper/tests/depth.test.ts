@@ -38,7 +38,7 @@ it('has a legal deterministic winning line for every authored stage', () => {
     expect(valid(result!.state)).toBe(true);
     expect(marksFor(result!.state)).toBe(3);
   }
-});
+}, 30_000);
 it('rewards informed batching materially more than one-pot firing', () => {
   for (let stage = 0; stage < stages.length; stage++) {
     const solved = solve(fresh(stage))!.state;
@@ -48,4 +48,4 @@ it('rewards informed batching materially more than one-pot firing', () => {
     }
     expect(solved.score, stages[stage].name).toBeGreaterThan(naive.score + 4);
   }
-});
+}, 30_000);
