@@ -2,7 +2,7 @@
 
 The combined arcade uses `.github/workflows/arcade.yml`: relevant pushes to `main` automatically deploy the one `small-worlds-arcade` Worker after full verification passes, while pull requests only verify. Changes anywhere under `.github/workflows/` are relevant. A current-main check prevents obsolete runs from publishing. See [the arcade release guide](ARCADE.md) for setup. The shared single-game workflow is also a manual verification entry point; it cannot deploy the retired standalone Pages projects.
 
-The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix with `browser_only: true`. Each game gets a locked install, standalone build and its full Chromium/WebKit touch-browser suite. After every matrix job succeeds, **Verify and publish combined site** checks out the same SHA and runs the remaining suites once:
+The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix with `browser_only: true`. The combined job installs independent game lockfiles with at most four concurrent npm processes. Each game gets a locked install, standalone build and its full Chromium/WebKit touch-browser suite. After every matrix job succeeds, **Verify and publish combined site** checks out the same SHA and runs the remaining suites once:
 
 - `arcade-build.mjs --check`: every game's lint, typecheck and unit/content tests, then fresh builds and combined-site assembly.
 - `test:built`: built service-worker navigation and integrity regression tests.

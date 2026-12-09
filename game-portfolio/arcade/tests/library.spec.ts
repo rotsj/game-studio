@@ -84,6 +84,10 @@ for (const game of games) {
     ).toBeVisible();
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
     expect(new URL(scope).pathname).toBe(url);
+    // Activation alone does not mean the page is controlled or its initial
+    // background update check has finished. Disconnect only after both settle.
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await expect(page.locator('.small-worlds-menu-tools [role="status"]')).toContainText('You’re up to date');
     await context.setOffline(true);
     await page.reload();
     await expect(heading).toBeVisible();
