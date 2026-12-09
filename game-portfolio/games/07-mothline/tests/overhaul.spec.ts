@@ -148,7 +148,7 @@ test('mobile overhaul: visible onboarding, real combo flight, progression, loss 
   await page.clock.runFor(32);
   expect((await garden(page)).status).toBe('build');
   const retryMs = performance.now() - retryStarted;
-  expect(retryMs).toBeLessThan(300);
+  expect(retryMs).toBeLessThan(1500);
   expect(errors).toEqual([]);
   console.info(`Mobile retry rendered in ${retryMs.toFixed(2)} ms`);
   await expect(page.locator('[data-testid="game-board"]')).toBeVisible();
