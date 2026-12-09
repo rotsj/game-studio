@@ -45,6 +45,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       games: ${{ steps.registry.outputs.games }}
+      deploy: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy)) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +64,7 @@ jobs:
           NODE
 
   games:
-    name: Verify ${{ matrix.game }}
+    name: Test ${{ matrix.game }} browsers
     needs: registry
     strategy:
       fail-fast: false
@@ -72,15 +73,36 @@ jobs:
     uses: ./.github/workflows/_game-ci.yml
     with:
       game: ${{ matrix.game }}
+      browser_only: true
 
   arcade:
-    name: Verify combined site
+    name: Verify and publish combined site
+    needs: [registry, games]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    concurrency:
+      group: ${{ needs.registry.outputs.deploy == 'true' && 'workers-production-small-worlds-arcade' || format('arcade-verification-{0}', github.run_id) }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ needs.registry.outputs.deploy == 'true' && 'production' || 'verification' }}
+    env:
+      DEPLOY_ARCADE: ${{ needs.registry.outputs.deploy }}
+      RELEASE_SHA: ${{ github.sha }}
     steps:
-      - name: Checkout without persisted credentials
+      - name: Require Cloudflare deployment credentials
+        if: env.DEPLOY_ARCADE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository or production environment secrets. See game-portfolio/ARCADE.md."
+            exit 1
+          fi
+      - name: Checkout exactly the commit under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.RELEASE_SHA }}
           persist-credentials: false
       - name: Set up pinned Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
@@ -110,9 +132,9 @@ jobs:
           node tools/repository-hygiene.mjs
           node tools/game-workflows.mjs
           npm run test:tooling
-      - name: Check arcade code and release checks
+      - name: Check arcade code and unit tests
         working-directory: game-portfolio/arcade
-        run: npm run check
+        run: npm run check:app
       - name: Install browser engines
         working-directory: game-portfolio/arcade
         run: npx --no-install playwright install --with-deps chromium webkit
@@ -125,6 +147,24 @@ jobs:
       - name: Confirm generated output remains ignored
         working-directory: game-portfolio
         run: node tools/repository-hygiene.mjs
+      - name: Check verified commit is still current on main
+        if: env.DEPLOY_ARCADE == 'true'
+        id: current
+        working-directory: game-portfolio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci-release.mjs current
+      - name: Deploy to Cloudflare Workers
+        if: env.DEPLOY_ARCADE == 'true' && steps.current.outputs.current == 'true'
+        working-directory: game-portfolio/arcade
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node ../tools/arcade-release.mjs deploy
+      - name: Verify production serves this combined build
+        if: env.DEPLOY_ARCADE == 'true' && steps.current.outputs.current == 'true'
+        working-directory: game-portfolio/arcade
+        run: node ../tools/arcade-release.mjs verify
 
   verify:
     name: Verify whole arcade
@@ -142,72 +182,3 @@ jobs:
             echo "::error::Whole arcade verification failed: games=$GAMES_RESULT, arcade=$ARCADE_RESULT"
             exit 1
           fi
-
-  deploy:
-    name: Deploy verified current main
-    needs: verify
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    concurrency:
-      group: workers-production-small-worlds-arcade
-      cancel-in-progress: false
-    environment:
-      name: production
-    env:
-      RELEASE_SHA: ${{ github.sha }}
-    steps:
-      - name: Require Cloudflare deployment credentials
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository or production environment secrets. See game-portfolio/ARCADE.md."
-            exit 1
-          fi
-      - name: Checkout exactly the verified commit
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.RELEASE_SHA }}
-          persist-credentials: false
-      - name: Set up pinned Node
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
-        with:
-          node-version: "26.13.0"
-          package-manager-cache: false
-      - name: Rebuild and retest without transferred output
-        run: |
-          cd game-portfolio
-          npm ci
-          node tools/repository-hygiene.mjs
-          node tools/game-workflows.mjs
-          npm run test:tooling
-          for game in games/*; do
-            (cd "$game" && npm ci)
-          done
-          cd arcade
-          npm ci
-          node ../tools/arcade-build.mjs --check
-          npm --prefix .. run test:built
-          node ../tools/arcade-release.mjs validate
-          npm run check
-          npx --no-install playwright install --with-deps chromium webkit
-          xvfb-run --auto-servernum npm run test:e2e -- --reporter=line
-      - name: Check verified commit is still current on main
-        id: current
-        working-directory: game-portfolio
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node tools/ci-release.mjs current
-      - name: Deploy to Cloudflare Workers
-        if: steps.current.outputs.current == 'true'
-        working-directory: game-portfolio/arcade
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node ../tools/arcade-release.mjs deploy
-      - name: Verify production serves this combined build
-        if: steps.current.outputs.current == 'true'
-        working-directory: game-portfolio/arcade
-        run: node ../tools/arcade-release.mjs verify

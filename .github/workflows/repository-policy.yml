@@ -1,30 +1,7 @@
 name: Repository policy
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/**'
-      - '.gitignore'
-      - 'game-portfolio/tools/**'
-      - 'game-portfolio/games.json'
-      - 'game-portfolio/package*.json'
-      - 'game-portfolio/arcade/package*.json'
-      - 'game-portfolio/arcade/catalog.json'
-      - 'game-portfolio/arcade/wrangler.jsonc'
-      - 'vendor/**'
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/**'
-      - '.gitignore'
-      - 'game-portfolio/tools/**'
-      - 'game-portfolio/games.json'
-      - 'game-portfolio/package*.json'
-      - 'game-portfolio/arcade/package*.json'
-      - 'game-portfolio/arcade/catalog.json'
-      - 'game-portfolio/arcade/wrangler.jsonc'
-      - 'vendor/**'
+  # Automatic runs already execute these checks in arcade.yml.
   workflow_dispatch:
 
 permissions:

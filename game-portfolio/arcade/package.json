@@ -9,6 +9,7 @@
     "build": "node ../tools/arcade-build.mjs",
     "dev": "wrangler dev --ip 127.0.0.1 --port 4340",
     "check": "tsc --noEmit && npm test",
+    "check:app": "tsc --noEmit && vitest run",
     "test": "node --test ../tools/arcade-build.test.mjs ../tools/arcade-release.test.mjs && vitest run",
     "test:e2e": "playwright test",
     "deploy": "node ../tools/arcade-release.mjs deploy",

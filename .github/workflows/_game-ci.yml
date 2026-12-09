@@ -41,6 +41,10 @@ on:
       game:
         type: string
         required: true
+      browser_only:
+        description: 'Run standalone browser coverage; the caller checks game code in the combined build'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -77,10 +81,13 @@ jobs:
       - name: Prepare runner-local test output
         run: mkdir -p evidence
       - name: Lint
+        if: ${{ !inputs.browser_only }}
         run: npm run lint
       - name: Typecheck
+        if: ${{ !inputs.browser_only }}
         run: npm run typecheck
       - name: Test rules, content, economies and persistence
+        if: ${{ !inputs.browser_only }}
         run: npm test
       - name: Build the standalone PWA
         run: npm run build

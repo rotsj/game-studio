@@ -32,7 +32,7 @@ test('workflows parse as YAML and never use artifact actions', async () => {
   }
 });
 
-test('reusable game job retains every verification gate without deployment access', () => {
+test('reusable game job splits shared checks from browser coverage without deployment access', () => {
   const source = readWorkflow('_game-ci.yml');
   const jobs = source.split('\njobs:\n')[1];
   assert.deepEqual(
@@ -50,6 +50,17 @@ test('reusable game job retains every verification gate without deployment acces
     'npm run build',
   ])
     assert.ok(source.includes(`run: ${command}\n`), `${command} remains required`);
+  for (const command of ['npm run lint', 'npm run typecheck', 'npm test'])
+    assert.match(
+      source,
+      new RegExp(`if: \\$\\{\\{ !inputs\\.browser_only \\}\\}\\n\\s+run: ${command}\\n`),
+      `${command} is reserved for the shared combined build in matrix runs`,
+    );
+  assert.match(
+    source,
+    /- name: Build the standalone PWA\n\s+run: npm run build/,
+    'every matrix job still produces and browser-tests its standalone build',
+  );
   assert.match(source, /playwright install --with-deps chromium webkit/);
   assert.match(source, /xvfb-run --auto-servernum npm run test:e2e -- --reporter=line/);
   assert.match(source, /Confirm generated output remains ignored[\s\S]*?repository-hygiene\.mjs/);
@@ -68,11 +79,20 @@ test('shared entry exposes a verification-only game dropdown', () => {
   assert.match(source, /workflow_dispatch:[\s\S]*?game:[\s\S]*?type: choice/);
   assert.doesNotMatch(source, /deploy/i);
   assert.match(source, /workflow_call:/);
+  assert.match(source, /browser_only:[\s\S]*?type: boolean\n\s+default: false/);
   const choices = [...source.matchAll(/^          - (\d\d-[a-z-]+)$/gm)].map((m) => m[1]);
   assert.deepEqual(
     choices,
     games.map((g) => g.slug),
   );
+});
+
+test('repository policy is manual-only because the combined workflow runs its coverage', () => {
+  const source = readWorkflow('repository-policy.yml');
+  assert.match(source, /^on:\n(?:\s+#.*\n)*\s+workflow_dispatch:/m);
+  assert.doesNotMatch(source, /^  (?:push|pull_request):/m);
+  for (const command of ['repository-hygiene.mjs', 'game-workflows.mjs', 'npm run test:tooling'])
+    assert.ok(source.includes(command), `manual policy entry keeps ${command}`);
 });
 
 test('only the combined arcade workflow can publish to Cloudflare', () => {

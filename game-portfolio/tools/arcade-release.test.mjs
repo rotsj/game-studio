@@ -66,16 +66,18 @@ test('checked-in JSONC config accepts trailing commas without corrupting route g
   assert.equal(arcade.config.assets.html_handling, 'auto-trailing-slash');
 });
 
-test('workflow deploy condition admits successful main pushes and opted-in manual runs only', async () => {
+test('combined workflow publishes tested output only for main pushes and opted-in manual runs', async () => {
   const workflow = await fs.readFile(
     new URL('../../.github/workflows/arcade.yml', import.meta.url),
     'utf8',
   );
-  const deployJob = workflow.split('\n  deploy:\n')[1];
-  assert.ok(deployJob, 'workflow has a deployment job');
-  assert.match(deployJob, /needs: verify/);
-  const expression = deployJob.match(/^    if: (.+)$/m)?.[1];
-  assert.ok(expression, 'deployment has an explicit event and branch guard');
+  const registryJob = workflow.split('\n  registry:\n')[1]?.split('\n  games:\n')[0];
+  const arcadeJob = workflow.split('\n  arcade:\n')[1]?.split('\n  verify:\n')[0];
+  assert.ok(registryJob, 'workflow has a registry job');
+  assert.ok(arcadeJob, 'workflow has a combined-site job');
+  assert.doesNotMatch(workflow, /^  deploy:/m);
+  const expression = registryJob.match(/deploy: \$\{\{ (.+) \}\}/)?.[1];
+  assert.ok(expression, 'registry has an explicit event and branch guard');
   const permitted = new Function('github', 'inputs', `return (${expression});`);
   for (const [event, ref, requested, expected] of [
     ['push', 'refs/heads/main', false, true],
@@ -91,12 +93,12 @@ test('workflow deploy condition admits successful main pushes and opted-in manua
       expected,
       `${event} ${ref} deploy=${requested}`,
     );
-  assert.match(deployJob, /ref: \$\{\{ env\.RELEASE_SHA \}\}/);
+  assert.match(arcadeJob, /ref: \$\{\{ env\.RELEASE_SHA \}\}/);
   assert.match(
-    deployJob,
-    /id: current[\s\S]*?ci-release\.mjs current[\s\S]*?Deploy to Cloudflare Workers\n\s+if: steps\.current\.outputs\.current == 'true'/,
+    arcadeJob,
+    /if: env\.DEPLOY_ARCADE == 'true'\n\s+id: current[\s\S]*?ci-release\.mjs current[\s\S]*?Deploy to Cloudflare Workers\n\s+if: env\.DEPLOY_ARCADE == 'true' && steps\.current\.outputs\.current == 'true'/,
   );
-  assert.match(deployJob, /cancel-in-progress: false/);
+  assert.match(arcadeJob, /cancel-in-progress: false/);
 });
 
 test('deployment rejects PR events, non-main branches, and mismatched SHAs before Wrangler', async () =>
