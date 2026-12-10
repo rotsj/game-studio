@@ -53,7 +53,10 @@ test('a clean checkout prepares game evidence before checks and produces a verif
     run: async (_command, args, workingDirectory) => {
       assert.equal(workingDirectory, cwd);
       assert.equal((await fs.stat(path.join(cwd, 'evidence'))).isDirectory(), true);
-      if (args[1] === 'test') await fs.writeFile(path.join(cwd, 'evidence/audit.json'), '{}');
+      if (args[1] === 'test') {
+        assert.deepEqual(args, ['run', 'test', '--', '--maxWorkers=1']);
+        await fs.writeFile(path.join(cwd, 'evidence/audit.json'), '{}');
+      }
       commands.push(args[1]);
     },
   });

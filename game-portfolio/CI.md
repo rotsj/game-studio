@@ -4,7 +4,7 @@ The combined arcade uses `.github/workflows/arcade.yml`: relevant pushes to `mai
 
 The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix with `browser_only: true`. The combined job installs independent game lockfiles with at most four concurrent npm processes. Each game gets a locked install, standalone build and its full Chromium/WebKit touch-browser suite. After every matrix job succeeds, **Verify and publish combined site** checks out the same SHA and runs the remaining suites once:
 
-- `arcade-build.mjs --check`: every game's lint, typecheck and unit/content tests, then fresh builds and combined-site assembly.
+- `arcade-build.mjs --check`: every game's lint, typecheck and unit/content tests, then fresh builds and combined-site assembly. Two games run at a time, each with a single Vitest worker, so nested test pools do not oversubscribe CI CPUs.
 - `test:built`: built service-worker navigation and integrity regression tests.
 - `test:tooling`: shared tooling, workflow, hygiene, build and release tests.
 - `check:app`: arcade typechecking and Vitest tests. Build/release tooling tests already ran above.
