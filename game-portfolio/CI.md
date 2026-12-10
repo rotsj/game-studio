@@ -2,7 +2,7 @@
 
 The combined arcade uses `.github/workflows/arcade.yml`: relevant pushes to `main` automatically deploy the one `small-worlds-arcade` Worker after full verification passes, while pull requests only verify. Changes anywhere under `.github/workflows/` are relevant. A current-main check prevents obsolete runs from publishing. See [the arcade release guide](ARCADE.md) for setup. The shared single-game workflow is also a manual verification entry point; it cannot deploy the retired standalone Pages projects.
 
-The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix with `browser_only: true`. Each game gets a locked install, standalone build and its full Chromium/WebKit touch-browser suite. After every matrix job succeeds, **Verify and publish combined site** checks out the same SHA and runs the remaining suites once:
+The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `fail-fast: false` matrix with `browser_only: true`. The combined job installs independent game lockfiles with at most four concurrent npm processes. Each game gets a locked install, standalone build and its full Chromium/WebKit touch-browser suite. After every matrix job succeeds, **Verify and publish combined site** checks out the same SHA and runs the remaining suites once:
 
 - `arcade-build.mjs --check`: every game's lint, typecheck and unit/content tests, then fresh builds and combined-site assembly.
 - `test:built`: built service-worker navigation and integrity regression tests.
@@ -11,6 +11,8 @@ The arcade workflow reads `games.json` and runs `_game-ci.yml` as a complete, `f
 - Arcade `test:e2e`: library navigation, all game entry points, offline/update behavior and portfolio smoke coverage in Chromium and WebKit.
 
 That same job validates release configuration, performs a Worker dry run and conditionally publishes its tested output. After combined-site browser verification, no build or test suite runs again before publishing. The earlier standalone builds stay on the matrix runners; the combined job creates the fresh aggregate build it tests and publishes. Matrix failures, cancellations or skips prevent the combined job from starting; a failed combined check prevents its publishing steps. **Verify whole arcade** reports the final matrix and combined-job results, including deployment failures. `repository-policy.yml` is manual-only because all its checks already run in the arcade workflow.
+
+Browser jobs use the official HTTPS Ubuntu archive instead of the hosted image’s Azure mirror for system libraries. A slow Azure mirror consumed over 30 minutes in one verification job and caused the job to expire during otherwise passing browser tests.
 
 ## Verify
 

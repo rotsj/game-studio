@@ -113,9 +113,8 @@ jobs:
         run: |
           cd game-portfolio
           npm ci
-          for game in games/*; do
-            (cd "$game" && npm ci)
-          done
+          # Independent lockfiles; cap concurrency to avoid runner memory pressure.
+          printf '%s\0' games/* | xargs -0 -P 4 -I '{}' sh -c 'cd "$1" && npm ci --no-audit --no-fund' sh '{}'
           cd arcade
           npm ci
       - name: Verify every game, build the combined site, and validate release configuration
@@ -135,6 +134,9 @@ jobs:
       - name: Check arcade code and unit tests
         working-directory: game-portfolio/arcade
         run: npm run check:app
+      - name: Use the Ubuntu archive for browser system libraries
+        # Hosted runners outside Azure can encounter very slow Azure mirror downloads.
+        run: sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
       - name: Install browser engines
         working-directory: game-portfolio/arcade
         run: npx --no-install playwright install --with-deps chromium webkit
