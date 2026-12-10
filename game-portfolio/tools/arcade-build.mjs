@@ -152,7 +152,8 @@ export async function buildSite(options = {}) {
   if (options.check && options.assembleOnly)
     throw new Error('Verification requires fresh game builds');
   if (!options.assembleOnly) {
-    // Two independent games at a time: bounded memory on CI and developer laptops.
+    // Two independent games at a time, with one Vitest worker each. Avoid nested
+    // worker pools competing for the same CI CPUs and inflating test deadlines.
     let cursor = 0;
     await Promise.all(
       Array.from({ length: 2 }, async () => {
@@ -163,7 +164,11 @@ export async function buildSite(options = {}) {
           if (options.check) await fs.mkdir(path.join(cwd, 'evidence'), { recursive: true });
           if (options.check)
             for (const command of ['lint', 'typecheck', 'test'])
-              await run('npm', ['run', command], cwd);
+              await run(
+                'npm',
+                ['run', command, ...(command === 'test' ? ['--', '--maxWorkers=1'] : [])],
+                cwd,
+              );
           await run('npm', ['run', 'build'], cwd);
           console.log(`${options.check ? 'Verified and built' : 'Built'} ${game.slug}`);
         }

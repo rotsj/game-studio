@@ -157,8 +157,10 @@ describe('Wordweft nullbound kernel', () => {
     expect(host.getState().entities.recorded).toBe(true);
   });
 
-  it('has no deadlock or non-finite state across ten seeds and sixty progressing turns each', () => {
-    for (let seed = 1; seed <= 10; seed++) {
+  // Each independent simulation gets the normal test budget and identifies its seed.
+  it.each(Array.from({ length: 10 }, (_, index) => index + 1))(
+    'has no deadlock or non-finite state through sixty progressing turns for seed %i',
+    (seed) => {
       const runtimeSeed = seed * 103, host = createWordweftHost(runtimeSeed);
       const actions: WordweftAction[] = [{ type: 'START', payload: { mode: 'remix', id: seed, seed: runtimeSeed } }];
       host.dispatch(actions[0]);
@@ -184,8 +186,8 @@ describe('Wordweft nullbound kernel', () => {
       expect(progressingTurns).toBe(60);
       expect(wins).toBeGreaterThanOrEqual(2);
       expect(host.replay(runtimeSeed, actions, host.getJournal()).valid).toBe(true);
-    }
-  });
+    },
+  );
 
   it('keeps valid legacy progress when its optional checkpoint is corrupt or stale', () => {
     // Use a real host-created weave, then remove fields introduced by the prior
