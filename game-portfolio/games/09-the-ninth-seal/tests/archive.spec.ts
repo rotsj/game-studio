@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { cases } from '../src/sim/cases';
+
+test('cancel, pin, enlarge, switch, and restore an earned comparison', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByTestId('new-game').click();
+  await expect(page.getByText('Read exhibit C')).toBeVisible();
+  await expect(page.getByTestId('deduct-c1')).toHaveCount(0);
+  const c = page.getByTestId('record-c');
+  await c.dispatchEvent('pointerdown', { pointerType: 'touch' });
+  await c.dispatchEvent('pointercancel');
+  await expect(page.locator('.open-sheet')).toHaveCount(0);
+  await c.click();
+  await expect(page.locator('#transcript-c')).toBeFocused();
+  await expect(page.locator('.open-sheet')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Enlarge Shaw diary' }).click();
+  await expect(page.getByRole('dialog')).toContainText(cases[0].clues[2].text);
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('close-inspection')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Enlarge Shaw diary' })).toBeFocused();
+  await page.getByTestId('record-d').click();
+  await page.getByTestId('tab-compare').click();
+  await page.getByTestId('slot-0').click();
+  await expect(page.locator('.relationship')).toHaveText(cases[0].relationships[1].reading);
+  await expect(page.locator('.open-sheet:visible')).toHaveCount(1);
+  expect(await page.locator('.open-sheet.front').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await page.reload();
+  await page.getByTestId('continue').click();
+  await expect(page.getByTestId('tab-compare')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.open-sheet.front h3')).toHaveText('Shaw diary');
+  await expect(page.getByTestId('deduct-c1')).toHaveCount(3);
+  await expect(page.locator('.relationship')).toHaveText(cases[0].relationships[1].reading);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.locator('.open-sheet:visible')).toHaveCount(2);
+  const sheets = await page.locator('.open-sheet').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+  expect(sheets[0].right).toBeLessThanOrEqual(sheets[1].left);
+});
+
+test('large print persists and keyboard section navigation keeps the current reading position', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('settings').click();
+  await page.getByTestId('largePrint').check();
+  await page.reload();
+  await page.getByTestId('new-game').click();
+  await page.getByTestId('record-c').click();
+  expect(await page.locator('#transcript-c p').evaluate(n => parseFloat(getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(20);
+  await page.getByTestId('tab-records').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('tab-compare')).toBeFocused();
+  await expect(page.getByTestId('tab-compare')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.open-sheet.front h3')).toHaveText('Shaw diary');
+});
