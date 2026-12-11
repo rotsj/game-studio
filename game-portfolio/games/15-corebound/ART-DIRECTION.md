@@ -1,7 +1,9 @@
-# Corebound — Subterranean Magma & Obsidian
+# Corebound
 
-The theme manifest is authoritative. Five material colors: obsidian `#1a1118`, basalt `#2b1d28`, quartz `#fff1e8`, drill-laser cyan `#29adff`, and magma `#ff6b2b`. The only additional authored color is the manifest's `#493344` stone rim; translucent shading derives from these materials, with the specified black inset shadow.
+View the field square-on. The drill, sight and rock faces register with the original 420×700 Matter world. The cutaway on the cover shows the mineral folds, dark basalt and heated centre seen in play. The interactive palette preserves laser cyan for the flight path and orange for the magma heart. Each of the eight strata has its own rock palette, silhouette and arrangement of far ridges.
 
-Heavy `system-ui` display typography pairs with `ui-monospace` counters. Controls and pit use 8px corners, 2px stone borders, and `inset 0 2px 4px rgba(0,0,0,.5)`. The HUD is a single World / Ore / Shots strip above a tall cavern and a bottom trajectory/power control. Cyan identifies aim, progression, and the primary action; magma identifies cores and the overdrive wager.
+The face of each rock explains its role. Exposed nodules identify ore, long translucent points identify glass, nested chevrons identify armor and the hook identifies an anchor. Splitters carry twin wedges, volatile chambers carry a triangular fracture and gravity knots carry nested arcs. The engraved holders between faces follow live support graph edges. Damage changes the cut through the face. The heart opens in three health stages.
 
-Original SVG cutaway planet art, Canvas strata, material-specific ore glyphs, core casing, trajectory rays, ghost hand, and physical-break debris are all local. Frame-one gameplay shows a valid core route, pulsing impact ring, and animated hand without an instruction screen. Pressing lifts the launcher and targeted block; releasing resolves the visible aim. Reduced motion freezes cues and suppresses debris without removing the target indication.
+Barlow carries equipment names and instructions. Space Mono carries quantities, angles, depth and power. The field stays between the resource strip and Overdrive control in portrait. Desktop adds a material guide on the left and the equipped module on the right. The reduced-motion setting removes moving trails, drifting fragments, nozzle flash and core pulse. High contrast adds block outlines, readable integrity numbers and a second hardware-frame variant.
+
+Source recipes, atlas order, sampling parameters and rights are recorded in [the asset inventory](ASSET-LICENSES.md).

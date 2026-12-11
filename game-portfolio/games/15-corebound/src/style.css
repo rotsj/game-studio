@@ -777,3 +777,739 @@ p {
   animation: none !important;
   transition: none !important;
 }
+
+@font-face {
+  font-family: Barlow;
+  src: url('/fonts/barlow-latin-500-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 599;
+  font-display: swap;
+}
+@font-face {
+  font-family: Barlow;
+  src: url('/fonts/barlow-latin-700-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600 950;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/space-mono-latin-700-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --steel: rgb(158, 183, 187);
+  --night: rgb(12, 21, 30);
+  --plate: rgb(25, 40, 52);
+  --edge: rgb(62, 82, 92);
+  --mono: 'Space Mono', monospace;
+  font-family: Barlow, sans-serif;
+}
+html,
+body,
+#app {
+  background: var(--night);
+}
+body {
+  background-image: linear-gradient(125deg, rgba(94, 117, 129, 0.12), transparent 42%);
+}
+button {
+  border: 1px solid var(--edge);
+  background: var(--plate);
+  box-shadow: none;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  background: var(--edge);
+}
+button.primary {
+  border-radius: 3px;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--night);
+  font-family: Barlow, sans-serif;
+  letter-spacing: 0.01em;
+}
+button.primary svg {
+  width: 24px;
+}
+button:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -4px;
+}
+.menu {
+  max-width: 570px;
+  min-height: 0;
+  height: auto;
+  min-height: 100svh;
+  gap: 14px;
+  padding: 20px clamp(16px, 5vw, 36px);
+}
+.menu-mast,
+.kicker,
+.art-coordinate,
+.trajectory-readout,
+.telemetry,
+.overdrive small,
+.planet button,
+.next-label,
+.loss-note,
+.result-stats span,
+.result-stats b,
+.result-emblem span,
+.tool > b > span,
+.combo-readout > span,
+.depth-mark,
+.cavern-caption small {
+  font-family: var(--mono);
+}
+.menu-mast,
+.panel-mast {
+  color: var(--steel);
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 10px;
+}
+.menu-mast .brand-mark {
+  width: 25px;
+  height: 30px;
+}
+.menu-mast .icon-button {
+  border: 1px solid var(--edge);
+}
+.title-copy {
+  margin: 0;
+}
+.title-copy .kicker {
+  color: var(--steel);
+  text-transform: uppercase;
+}
+.title-copy h1 {
+  font-size: clamp(58px, 15vw, 80px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin: 4px 0 8px;
+  font-family: Barlow, sans-serif;
+}
+.title-copy h1 br {
+  display: none;
+}
+.title-copy h1 i {
+  color: var(--alert);
+}
+.tagline {
+  font-size: clamp(15px, 4vw, 18px);
+  max-width: 32ch;
+  line-height: 1.34;
+  color: var(--steel);
+  letter-spacing: 0;
+}
+.title-art {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+.title-art img {
+  width: 100%;
+  height: auto;
+  max-height: 42svh;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--edge);
+}
+.art-coordinate {
+  padding: 9px 0;
+  color: var(--steel);
+  opacity: 1;
+  border-bottom: 1px solid var(--edge);
+}
+.menu-actions {
+  gap: 8px;
+}
+.menu nav {
+  border-top: 0;
+}
+.game {
+  max-width: 450px;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 6px;
+  gap: 7px;
+  --field: min(calc(100vw - 16px), 432px);
+}
+.telemetry,
+.trajectory,
+.cavern {
+  width: var(--field);
+}
+.telemetry {
+  padding: 0 2px;
+  height: 48px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 44px;
+  gap: 5px;
+  border-bottom: 1px solid var(--edge);
+}
+.telemetry .world-stat,
+.ore-stat,
+.shots-stat,
+.core-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  letter-spacing: 0.05em;
+  margin: 0;
+  color: var(--steel);
+  font: 10px/1.1 var(--mono);
+}
+.world-stat b {
+  order: -1;
+}
+.ore-stat svg {
+  display: none;
+}
+.telemetry small {
+  font: 9px/1.35 var(--mono);
+}
+.telemetry b {
+  font: 700 19px/1.12 var(--mono);
+  letter-spacing: -0.04em;
+}
+.telemetry .core-stat b {
+  color: var(--alert);
+}
+.telemetry .icon-button {
+  border: 1px solid var(--edge);
+  background: var(--plate);
+  padding: 10px;
+}
+.cavern {
+  border: 2px solid #493344;
+  border-radius: 8px;
+  flex: none;
+  height: min(calc(var(--field) * 1.6667), calc(100svh - 177px));
+  background: var(--night);
+}
+.cavern-caption {
+  left: 16px;
+  right: 16px;
+  top: 11px;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+.cavern-caption > span {
+  font-size: 18px;
+  letter-spacing: -0.012em;
+}
+.cavern-caption small {
+  font-size: 9px;
+  max-width: 42%;
+  color: var(--steel);
+  letter-spacing: 0;
+}
+.cavern-caption small:before {
+  display: inline-block;
+  margin-right: 4px;
+  color: var(--ink);
+}
+[data-condition='quiet']:before {
+  content: '≋';
+}
+[data-condition='fracture']:before {
+  content: 'ϟ';
+}
+[data-condition='pressure']:before {
+  content: '▲';
+}
+.depth-mark {
+  right: 7px;
+  opacity: 0.7;
+  color: var(--steel);
+}
+.trajectory {
+  padding: 0;
+  position: relative;
+}
+.trajectory-readout {
+  font-size: 10px;
+  color: var(--steel);
+}
+.trajectory-readout b {
+  font-size: 13px;
+  color: var(--ink);
+}
+.trajectory .rig-label {
+  font-size: 10px;
+  opacity: 1;
+  color: var(--steel);
+}
+.power-track {
+  background: var(--edge);
+  height: 2px;
+  margin: 6px 0 8px;
+}
+.overdrive {
+  min-height: 56px;
+  padding: 7px 10px;
+  border-color: var(--edge);
+  gap: 10px;
+}
+.drive-icon {
+  width: 36px;
+  height: 36px;
+}
+.overdrive small {
+  font-size: 10px;
+  color: var(--steel);
+  opacity: 1;
+}
+.overdrive b {
+  font-size: 13px;
+}
+.overdrive .switch {
+  border-color: var(--steel);
+  width: 32px;
+}
+.equipment,
+.equipment-detail {
+  display: none;
+}
+.recall {
+  position: static;
+  width: 100%;
+  margin-top: 5px;
+  min-height: 44px;
+}
+.trajectory:has(.recall) {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 4px;
+}
+.trajectory:has(.recall) .trajectory-readout,
+.trajectory:has(.recall) .power-track {
+  grid-column: 1/-1;
+}
+.combo-readout {
+  bottom: 12px;
+  left: 12px;
+  padding: 5px 8px;
+  background: var(--night);
+  border-left: 2px solid var(--accent);
+}
+.combo-readout > b {
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.combo-readout > span {
+  font-size: 10px;
+  gap: 1px;
+}
+.panel {
+  max-width: 570px;
+}
+.panel h1 {
+  font-family: Barlow, sans-serif;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+.panel h1 br {
+  display: none;
+}
+.panel h1 br:after {
+  content: ' ';
+}
+.panel-mast {
+  padding-bottom: 14px;
+}
+.panel label,
+.tool,
+.planet {
+  border-color: var(--edge);
+}
+.panel .tool > b {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.tool > b > img {
+  width: 44px;
+  height: 44px;
+}
+.tool > b > span {
+  margin-left: auto;
+}
+.planet {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 4px 0;
+}
+.planet-sample {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 65px;
+  object-fit: cover;
+  z-index: 0;
+  opacity: 0.6;
+}
+.planet h2,
+.planet p {
+  position: relative;
+}
+.result {
+  height: auto;
+  min-height: 100svh;
+}
+.result .actions {
+  min-height: 0;
+}
+.result-emblem {
+  background:
+    linear-gradient(90deg, rgba(12, 21, 30, 0.82), rgba(12, 21, 30, 0.3)),
+    url('/geology/cutaway.webp') center 53% / cover;
+  flex: 1;
+  border-color: var(--edge);
+  min-height: 128px;
+}
+.result-emblem svg {
+  width: 40px;
+  height: 40px;
+}
+.result.loss .result-emblem {
+  filter: grayscale(0.85);
+}
+.result-stats b {
+  font-size: 24px;
+}
+[data-contrast='high'] .cavern-caption,
+[data-contrast='high'] .depth-mark {
+  background: black;
+  color: white;
+}
+[data-contrast='high'] .cavern {
+  border-color: white;
+}
+[data-contrast='high'] button {
+  border-color: white;
+}
+[data-contrast='high'] .telemetry small,
+[data-contrast='high'] .kicker {
+  color: white;
+}
+@media (max-width: 350px) {
+  .game {
+    --field: 288px;
+    gap: 3px;
+    padding: 0;
+  }
+  .telemetry {
+    height: 42px;
+  }
+  .trajectory-readout {
+    height: 20px;
+  }
+  .cavern {
+    height: min(480px, calc(100svh - 132px));
+  }
+  .cavern-caption > span {
+    font-size: 15px;
+  }
+  .cavern-caption small {
+    font-size: 8px;
+  }
+  .menu {
+    padding: 10px 16px;
+    gap: 8px;
+  }
+  .title-copy h1 {
+    font-size: 55px;
+  }
+  .menu .title-art img {
+    max-height: 29svh;
+  }
+  .menu-mast {
+    padding-bottom: 5px;
+  }
+  .result h1 {
+    margin-top: 20px;
+  }
+}
+@media (min-width: 850px) {
+  .menu {
+    max-width: 1210px;
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(290px, 0.78fr) minmax(410px, 1.3fr);
+    column-gap: 5%;
+    row-gap: 24px;
+    padding: 36px clamp(30px, 5vw, 80px);
+  }
+  .menu-mast {
+    grid-column: 1/-1;
+    margin-bottom: 12px;
+  }
+  .title-copy {
+    grid-column: 1;
+    align-self: end;
+  }
+  .title-copy h1 {
+    font-size: clamp(66px, 6.1vw, 98px);
+    margin: 14px 0 18px;
+  }
+  .title-copy h1 br {
+    display: block;
+  }
+  .title-art {
+    grid-column: 2;
+    grid-row: 2/4;
+    align-self: center;
+  }
+  .title-art img {
+    max-height: none;
+    aspect-ratio: 1.25;
+    object-fit: cover;
+  }
+  .menu-actions {
+    grid-column: 1;
+    width: min(100%, 360px);
+  }
+  .game {
+    --field: min(424px, calc((100svh - 80px) * 0.6));
+    width: var(--field);
+    max-width: none;
+    padding: 0;
+    gap: 8px;
+    position: relative;
+  }
+  .cavern {
+    height: calc(var(--field) * 1.6667);
+  }
+  .trajectory,
+  .trajectory:has(.recall) {
+    display: block;
+    position: absolute;
+    left: calc(100% + 28px);
+    top: calc(50% - 140px);
+    width: clamp(150px, 18vw, 235px);
+    border-top: 1px solid var(--edge);
+    padding: 18px 0 0;
+  }
+  .equipment {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .equipment img {
+    width: 50px;
+    height: 50px;
+  }
+  .equipment small,
+  .equipment strong {
+    display: block;
+  }
+  .equipment small {
+    font: 10px var(--mono);
+    color: var(--steel);
+  }
+  .equipment strong {
+    font-size: 21px;
+  }
+  .equipment-detail {
+    display: block;
+    margin: 10px 0 26px;
+    color: var(--steel);
+    line-height: 1.4;
+    font-size: 15px;
+  }
+  .trajectory .rig-label {
+    display: none;
+  }
+  .overdrive {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .overdrive small {
+    max-width: 132px;
+  }
+  .overdrive .switch {
+    display: none;
+  }
+  .power-track {
+    margin: 8px 0 18px;
+  }
+  .panel {
+    border-left: 1px solid var(--edge);
+    border-right: 1px solid var(--edge);
+    padding-left: 34px;
+    padding-right: 34px;
+  }
+}
+.field-guide {
+  display: none;
+}
+@media (min-width: 351px) and (max-width: 849px) {
+  .game {
+    --field: min(calc(100vw - 6px), 432px);
+  }
+  .title-art img {
+    height: clamp(190px, 38svh, 365px);
+    max-height: none;
+    object-fit: cover;
+  }
+  .art-coordinate {
+    font-size: 10px;
+    letter-spacing: 0.045em;
+  }
+}
+@media (max-width: 350px) {
+  .game {
+    --field: 292px;
+    gap: 0;
+  }
+  .game .telemetry {
+    height: 44px;
+    background: var(--night);
+    z-index: 1;
+  }
+  .cavern {
+    height: min(484px, calc(100svh - 82px));
+    margin-top: -17px;
+  }
+  .cavern-caption {
+    top: 23px;
+  }
+  .trajectory .trajectory-readout {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 11px;
+    right: 11px;
+    pointer-events: none;
+  }
+  .trajectory .rig-label,
+  .trajectory .power-track {
+    display: none;
+  }
+  .trajectory:has(.recall) {
+    margin-top: 0;
+  }
+  .trajectory:has(.recall) .overdrive small {
+    font-size: 8px;
+  }
+  .trajectory:has(.recall) .recall {
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) {
+  .field-guide {
+    display: block;
+    position: absolute;
+    right: calc(100% + 32px);
+    width: clamp(180px, 18vw, 246px);
+    top: 50%;
+    transform: translateY(-42%);
+    color: var(--steel);
+  }
+  .guide-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--edge);
+  }
+  .guide-head small {
+    font: 10px var(--mono);
+    letter-spacing: 0.08em;
+  }
+  .guide-head h2 {
+    color: var(--ink);
+    font:
+      700 clamp(25px, 2.4vw, 36px) / 1.08 Barlow,
+      sans-serif;
+    margin: 7px 0 0;
+  }
+  .field-guide > p {
+    font-size: 16px;
+    line-height: 1.35;
+    margin: 13px 0 18px;
+  }
+  .field-guide ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .field-guide li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-guide li i {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background-size: 512px 96px;
+  }
+  .field-guide li b,
+  .field-guide li span {
+    display: block;
+  }
+  .field-guide li b {
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .field-guide li span {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+}
+.equipment {
+  border: 6px solid transparent;
+  border-image: url('/geology/instrument-frame.svg') 14 / 6px stretch;
+  padding: 8px;
+}
+[data-contrast='high'] .equipment {
+  border-image-source: url('/geology/instrument-frame-high.svg');
+}
+.planet-sample {
+  object-position: center 72%;
+}
+@media (min-width: 850px) {
+  .equipment img {
+    width: 38px;
+    height: 38px;
+  }
+  .equipment strong {
+    font-size: 19px;
+  }
+}
+.cavern {
+  isolation: isolate;
+}
+.cavern canvas[data-testid='game-board'] {
+  position: relative;
+  z-index: 1;
+}
+.cavern .shaft-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.cavern-caption,
+.depth-mark,
+.combo-readout {
+  z-index: 2;
+}
+.planet-sample {
+  background-image: url('/geology/map-samples.webp');
+  background-size: 100% 800%;
+}

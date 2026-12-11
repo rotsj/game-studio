@@ -1,0 +1,750 @@
+{
+  "game": "15-corebound",
+  "rights": "public/NOTICE.txt",
+  "strata": [
+    "Cinder Shelf",
+    "Violet Mantle",
+    "Moss Moon",
+    "Sable Belt",
+    "Ember Vault",
+    "Pearl Drift",
+    "Iron Halo",
+    "The Core Below"
+  ],
+  "terrain": {
+    "sheet": "mineral-{stratum}.webp",
+    "cell": [
+      128,
+      128
+    ],
+    "columns": [
+      "ore",
+      "armor",
+      "anchor",
+      "glass",
+      "splitter",
+      "volatile",
+      "gravity"
+    ],
+    "variantsPerKind": 2,
+    "rows": [
+      "whole",
+      "first fracture",
+      "deep fracture"
+    ],
+    "pivot": [
+      64,
+      64
+    ],
+    "physicsWidth": 34
+  },
+  "heart": {
+    "sheet": "heart.webp",
+    "frames": 3,
+    "cell": [
+      512,
+      512
+    ],
+    "drivenBy": "remaining health"
+  },
+  "equipment": {
+    "sheet": "gear.webp",
+    "cell": [
+      96,
+      96
+    ],
+    "order": [
+      "drill",
+      "prism",
+      "scatter",
+      "bore",
+      "magnet",
+      "phase",
+      "echo",
+      "fuse",
+      "tether",
+      "rime",
+      "recycler",
+      "comet",
+      "overdrive"
+    ]
+  },
+  "sound": {
+    "sourceSampleRate": 24000,
+    "opusDecodedSampleRate": 48000,
+    "scoreLoopSamples": 2160000,
+    "cavernLoopSamples": 2880000,
+    "variantCount": 3,
+    "families": [
+      "launch",
+      "drive",
+      "wall",
+      "ore",
+      "armor",
+      "glass",
+      "anchor",
+      "volatile",
+      "splitter",
+      "gravity",
+      "collapse",
+      "bank",
+      "fail",
+      "switch"
+    ]
+  },
+  "files": [
+    {
+      "path": "public/NOTICE.txt",
+      "bytes": 1799,
+      "sha256": "82d426af3c1ca2943de677043be03bfe590b0212337bd6be32a26487ba1a69ad"
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "bytes": 14214,
+      "sha256": "933b5c05359b31afdf1f06047692b4c9744f1ef77063c4032000de6bfddc9400",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    {
+      "path": "public/fonts/barlow-OFL.txt",
+      "bytes": 6014,
+      "sha256": "4877e0c1b66f0b16cc3ebc4801c4def24c06252f618b9229428b20c7387aa0c0"
+    },
+    {
+      "path": "public/fonts/barlow-latin-500-normal.woff2",
+      "bytes": 22008,
+      "sha256": "cd759df8ef9efc98fee14307b4eb5ba27f08b1f8f2f3ad2872432e25c89907a8"
+    },
+    {
+      "path": "public/fonts/barlow-latin-700-normal.woff2",
+      "bytes": 22788,
+      "sha256": "2d797dd8b35dcb3413e1af9d7052b3f4f8c341a147cdcb01f4f06af80db53289"
+    },
+    {
+      "path": "public/fonts/space-mono-OFL.txt",
+      "bytes": 4726,
+      "sha256": "761663b7fb7667764f42243f9b1b2bcfccf41b158a7ab508bed4961dcf377eab"
+    },
+    {
+      "path": "public/fonts/space-mono-latin-700-normal.woff2",
+      "bytes": 16724,
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c"
+    },
+    {
+      "path": "public/geology/bore.svg",
+      "bytes": 1106,
+      "sha256": "a1975d1bd159d6aebd525f3851092ced54b6f81fdda1cb257872338ead0e8d5d"
+    },
+    {
+      "path": "public/geology/comet.svg",
+      "bytes": 1110,
+      "sha256": "1e752339cb8953ac19ec623e2672db488d3fef3e2f8feb373c817fe313248047"
+    },
+    {
+      "path": "public/geology/cutaway.webp",
+      "bytes": 60858,
+      "sha256": "2a78244ce6d352c3a15db6464e564593b526f9dd63b5c70e0155fcb4ab4f6df1",
+      "pixels": [
+        1100,
+        680
+      ]
+    },
+    {
+      "path": "public/geology/drill.svg",
+      "bytes": 1194,
+      "sha256": "2a2a76019dc05e1a550e19b86d8e909edf6dbbafea1315930137c139fa9c1578"
+    },
+    {
+      "path": "public/geology/echo.svg",
+      "bytes": 1158,
+      "sha256": "647b4f1327a356f4ae6877db9238baf2fba002ca4efb3fc2d6a00961c491a859"
+    },
+    {
+      "path": "public/geology/fuse.svg",
+      "bytes": 1144,
+      "sha256": "82efb93829e7c328ea606bca829001db7b136216ea3804a3f755b4f01fd90434"
+    },
+    {
+      "path": "public/geology/gear.webp",
+      "bytes": 29572,
+      "sha256": "5d546c58920b0185d563127ad72bfc7dd98124f39198f57601f3cbca71a1f649",
+      "pixels": [
+        1248,
+        96
+      ]
+    },
+    {
+      "path": "public/geology/heart.webp",
+      "bytes": 147266,
+      "sha256": "229d8d798c428effe516762eaacdafa1d9e0df3ffa30a57d5268625ba17ddabc",
+      "pixels": [
+        1536,
+        512
+      ]
+    },
+    {
+      "path": "public/geology/instrument-frame-high.svg",
+      "bytes": 296,
+      "sha256": "5ac045494a02e4558d3c95837f5cff9e33d3447350dc6f07fe2b81f71429d573"
+    },
+    {
+      "path": "public/geology/instrument-frame.svg",
+      "bytes": 296,
+      "sha256": "35be2839bb951d24f35865da0fd5edc6a4542745b955369bbd3a94227d31e7e3"
+    },
+    {
+      "path": "public/geology/launcher.svg",
+      "bytes": 1058,
+      "sha256": "d61b6cf9f06f113696c64a36582ebabcd047616f18378b801619aab3afbd6a33"
+    },
+    {
+      "path": "public/geology/launcher.webp",
+      "bytes": 6038,
+      "sha256": "58482813cd3f2bd0efaf60862be02ecf42e622645203418293b81a3ef2a3fcbc",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "public/geology/magnet.svg",
+      "bytes": 1146,
+      "sha256": "25f481e4bff17cde8ffb96c6b6c5c8a95cf118f1a3cd2376c876e6f031ddf63c"
+    },
+    {
+      "path": "public/geology/map-samples.webp",
+      "bytes": 12188,
+      "sha256": "7b1b796e11c79fd0904e20fd873ff1edcad4e3e24dd0d4d3efe8fb412ac0cf8d",
+      "pixels": [
+        384,
+        512
+      ]
+    },
+    {
+      "path": "public/geology/mineral-0.webp",
+      "bytes": 218772,
+      "sha256": "b0d9172f9f6530bcad29f0a7f12d80de6abfa2e8b8e2cbcbecae89c0b05d1f7b",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-1.webp",
+      "bytes": 220926,
+      "sha256": "7572204857f64ad833d949cb4e45ea5833470e3418723787fbfcdfde535e68f6",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-2.webp",
+      "bytes": 219694,
+      "sha256": "01c283ae2ddb472c30c1fea22a05f8639cc4fa64b4ec1465c706b2aa83075997",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-3.webp",
+      "bytes": 221694,
+      "sha256": "d1b6d2f2a0a8085b6fedadcd40f39ae018bfefcb431f960482cc89cfa04db468",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-4.webp",
+      "bytes": 220096,
+      "sha256": "be5e2766b9432247015ab141f19b0477d0754095f0d846b9d4aaef44e82a9e65",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-5.webp",
+      "bytes": 222014,
+      "sha256": "c0a5a008ff6cdb5cd3bb36a6d8295757696377e1d1257e79bbcf2ecb2b28bd2a",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-6.webp",
+      "bytes": 217228,
+      "sha256": "79da82b27c45419813f9288630b1c6b3fb208f8d58963f77f8bb7dcca00269cb",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/mineral-7.webp",
+      "bytes": 219222,
+      "sha256": "b14c6878e8788c014fedd6b4afd230d2c6d97a5f7c9dbc03804b29a1517f99a5",
+      "pixels": [
+        2048,
+        384
+      ]
+    },
+    {
+      "path": "public/geology/overdrive.svg",
+      "bytes": 1126,
+      "sha256": "0bacd1d098f2ab702f917825d2296d26a61f9697137edd7ce417d29b9764c759"
+    },
+    {
+      "path": "public/geology/phase.svg",
+      "bytes": 1138,
+      "sha256": "66183ac9a2f55099d6c5967e57255f74a79a9b32b92bd9b2b0e508009ef43b0f"
+    },
+    {
+      "path": "public/geology/prism.svg",
+      "bytes": 1118,
+      "sha256": "b7dcf324049e7e6df7d54c53c61146bef7f55547b165b3162e6c77ffefaa6bc7"
+    },
+    {
+      "path": "public/geology/probe.webp",
+      "bytes": 11458,
+      "sha256": "b280a6a58f6b89f7a2dbfb1eb2536af137b8b1e682258bdb0ae2e5aba33a588e",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "public/geology/recycler.svg",
+      "bytes": 1254,
+      "sha256": "d0856b8723f2abf870558acbcd593f45457f612ccafe99b7362c2955c16c4fc9"
+    },
+    {
+      "path": "public/geology/rime.svg",
+      "bytes": 1268,
+      "sha256": "e8eb54823151896f7819604b463eb15c083031cd2bd8c8082485b9edc2eb2c90"
+    },
+    {
+      "path": "public/geology/scatter.svg",
+      "bytes": 1134,
+      "sha256": "11fa70ef90c49bb7f915de4a7064b289209a6e8a1ac6028b9c23708189808e8a"
+    },
+    {
+      "path": "public/geology/shaft-0.webp",
+      "bytes": 12322,
+      "sha256": "85201811c61c493596dda8128e7054faff24c8f9d3ded7cfcd7b0531e1f7fdc2",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-1.webp",
+      "bytes": 12336,
+      "sha256": "f3e8968841d066d40e2d27351c2b331e972f6cb414f3e9048ad12b08ba5657b1",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-2.webp",
+      "bytes": 12562,
+      "sha256": "f4d55a0a65c8f89bf9cdec168e2f8f3ce0be7169dff381e7ee3461a1de363f8b",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-3.webp",
+      "bytes": 12054,
+      "sha256": "49ad545bb3b1b19930c543a7be486520ae876757d165e8792f4c1fcaad9de314",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-4.webp",
+      "bytes": 13656,
+      "sha256": "f1e484a4b6a3e1f9bbed73afd4875ea0564d21ab96f75f0999f03d627063efb6",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-5.webp",
+      "bytes": 14216,
+      "sha256": "7e0a7e118ade7431ec8c622d13a9938df80cd254e9fb3f3c25ba4bb3b4485709",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-6.webp",
+      "bytes": 12152,
+      "sha256": "c9e303c46cde8e7ac711f61c1afc2a164557836713599fe2cb983d5d861bebc3",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shaft-7.webp",
+      "bytes": 11444,
+      "sha256": "c5c386221c010b975da71ac259900cb8695aa6297742d33e39b83f52701a05ba",
+      "pixels": [
+        630,
+        1050
+      ]
+    },
+    {
+      "path": "public/geology/shards.webp",
+      "bytes": 3304,
+      "sha256": "6f047e6208a1cc9e6d236c5b96fa8d3f41eb56c0b883141bec809fcd21c34323",
+      "pixels": [
+        256,
+        64
+      ]
+    },
+    {
+      "path": "public/geology/tether.svg",
+      "bytes": 1176,
+      "sha256": "0d5d2031861c594d57a52d9e13443fad829a7f38037efd0eee30e0c9009377f7"
+    },
+    {
+      "path": "public/geology/trajectory.svg",
+      "bytes": 6222,
+      "sha256": "5a4aa88b9057eccf742feb34e59b1656be1a69b1904413df3d4456552498ee61"
+    },
+    {
+      "path": "public/geology/wakes.webp",
+      "bytes": 5398,
+      "sha256": "9002961368c89f283312d3310ec937d93036c68689dfea537198d3e274b2ba49",
+      "pixels": [
+        384,
+        64
+      ]
+    },
+    {
+      "path": "public/icon-192.png",
+      "bytes": 15645,
+      "sha256": "1e6ffe58f00f158d0edc6bfc4282c1f21b2be553ab3ebf8ed88ba9447b5e90b7",
+      "pixels": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "public/icon-512.png",
+      "bytes": 56594,
+      "sha256": "1ca939bf1a25f24e03978cafee43aba401c79e09840407f3ae19ed1ec91dac76",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 1298,
+      "sha256": "3aaf334f57157a84a8e4d10bec45dddf3747336577087d8b5d068a410f22511c"
+    },
+    {
+      "path": "public/sound/anchor-0.ogg",
+      "bytes": 1962,
+      "sha256": "f54fd90e2829f6a4658cd1fce4e834d28ebc00999ffba9fadc7ccaab873c4b96"
+    },
+    {
+      "path": "public/sound/anchor-1.ogg",
+      "bytes": 1951,
+      "sha256": "612783a019a068912908dc45183b6dbbfdcd9cd3f39101203e676c32ad69276e"
+    },
+    {
+      "path": "public/sound/anchor-2.ogg",
+      "bytes": 1898,
+      "sha256": "cfd8c51ed2854bf9db40d9f88c86c3c464a928ef53be04fd5b773ec599f5a2fd"
+    },
+    {
+      "path": "public/sound/armor-0.ogg",
+      "bytes": 2363,
+      "sha256": "6772b35d5cdb1245d04a86e37081fe2afb57aacec382e486cabd87066e0cc78b"
+    },
+    {
+      "path": "public/sound/armor-1.ogg",
+      "bytes": 2368,
+      "sha256": "7ce220cad786323422097be1170a9c4e0c1c4e33cc987bc1ee0a6e68ba44fa4a"
+    },
+    {
+      "path": "public/sound/armor-2.ogg",
+      "bytes": 2370,
+      "sha256": "6908a61572902c026a0cffb9b2b2c9c21fbdaa149d09640b65e9a51628da468a"
+    },
+    {
+      "path": "public/sound/bank-0.ogg",
+      "bytes": 4057,
+      "sha256": "ef022693b1689cd2fc983878d3e7a66f40033b049598b5a65faea2894c63f88c"
+    },
+    {
+      "path": "public/sound/bank-1.ogg",
+      "bytes": 4094,
+      "sha256": "2ef1176b4a58ef77cfe361d436ad1b717dcbf55f087c66a2584a5c95806e9bf6"
+    },
+    {
+      "path": "public/sound/bank-2.ogg",
+      "bytes": 4095,
+      "sha256": "2af3b3592026c053b5b04cdcaf02b47ef6883065d3a4b78599360b278e5d6cf6"
+    },
+    {
+      "path": "public/sound/cavern-0.ogg",
+      "bytes": 131327,
+      "sha256": "95f6206d63805c8407d6a0ccb12158ed438330f554c07936e07030bf47209ea0"
+    },
+    {
+      "path": "public/sound/cavern-1.ogg",
+      "bytes": 115409,
+      "sha256": "62e582faadac7f958aa698164583c562c4fabdf44db13ec1373f930d54045afd"
+    },
+    {
+      "path": "public/sound/cavern-2.ogg",
+      "bytes": 118762,
+      "sha256": "b8bf07143205364834a6cf93c68d2393642ed59ce93224eee03c5de5218c171d"
+    },
+    {
+      "path": "public/sound/cavern-3.ogg",
+      "bytes": 132203,
+      "sha256": "2563079c7dfe8bc99ea64dbad77fa9c7fa7129f2497197ed3e53923f30457bdf"
+    },
+    {
+      "path": "public/sound/cavern-4.ogg",
+      "bytes": 119689,
+      "sha256": "50da2f7b6db783e26d4c4f10d6724411049f8ce0de07ce787862349d05e1ef46"
+    },
+    {
+      "path": "public/sound/cavern-5.ogg",
+      "bytes": 121685,
+      "sha256": "e95afc9674751a3cfb5552040e85a73915224b09d6a5e00ad74301341fba4d69"
+    },
+    {
+      "path": "public/sound/cavern-6.ogg",
+      "bytes": 133127,
+      "sha256": "e9a8f93e57a44681d942616dc21e731e9c9b29b7ee930cc7e29ceaa6254891ca"
+    },
+    {
+      "path": "public/sound/cavern-7.ogg",
+      "bytes": 118698,
+      "sha256": "070752436a8d1c67e43dbdc305cc74b538394c64056beb4b6b72e5601e368783"
+    },
+    {
+      "path": "public/sound/collapse-0.ogg",
+      "bytes": 2346,
+      "sha256": "96f1f04920d97b9dae8d19a4f733afb2fc6714bbb5b099fbd7f7647095d3c13b"
+    },
+    {
+      "path": "public/sound/collapse-1.ogg",
+      "bytes": 2275,
+      "sha256": "7b3615b2c75c8b2c7b06f0e8073bb2e1cd65bef33526e7b2a2e6da02873a2255"
+    },
+    {
+      "path": "public/sound/collapse-2.ogg",
+      "bytes": 2305,
+      "sha256": "6a8d79cbe6007b7edc7d912590fff8a05385a44c0ebc0ab28695df7e503e8dff"
+    },
+    {
+      "path": "public/sound/drive-0.ogg",
+      "bytes": 2218,
+      "sha256": "1dc7c10f9b1adf31967fe780b6117569a593a7975d131e85f76aba7418902ee9"
+    },
+    {
+      "path": "public/sound/drive-1.ogg",
+      "bytes": 2295,
+      "sha256": "edf1cf31afecebc91444efbd3230f5e01789fc6ae98e334ce920772e959495ef"
+    },
+    {
+      "path": "public/sound/drive-2.ogg",
+      "bytes": 2209,
+      "sha256": "e679b957285a43e0fe9360f3d1fff6b857ebc579c3253beea968fa5e6e32aa64"
+    },
+    {
+      "path": "public/sound/fail-0.ogg",
+      "bytes": 3081,
+      "sha256": "9e88ad6d9d908ae59037ac3eca4868f6871b0e446ef294a5256cb10fe3f99663"
+    },
+    {
+      "path": "public/sound/fail-1.ogg",
+      "bytes": 3085,
+      "sha256": "f064e77614c4eecc9d84c61f80b43fb863cd3af3f6b3f32d22b5995f2c81f9d8"
+    },
+    {
+      "path": "public/sound/fail-2.ogg",
+      "bytes": 3087,
+      "sha256": "b3ff0c0d0ffd2c91c533e294f0e165bfd1817fb85db1f2de7d07e14865f5cccb"
+    },
+    {
+      "path": "public/sound/glass-0.ogg",
+      "bytes": 1756,
+      "sha256": "9b0e376f81d19163c5b1b902d0f4c399d8681e41a9b746c00e256d65c9338840"
+    },
+    {
+      "path": "public/sound/glass-1.ogg",
+      "bytes": 1791,
+      "sha256": "1980a1c072a51a6c0fc0352a08bc55cc151f86e6c5122d90cf4fef68811038b2"
+    },
+    {
+      "path": "public/sound/glass-2.ogg",
+      "bytes": 1888,
+      "sha256": "e50b06bf78b3e19f192308e140ca30740d1a45a7a107f8ae795f0b9444756cf7"
+    },
+    {
+      "path": "public/sound/gravity-0.ogg",
+      "bytes": 2215,
+      "sha256": "a1c966431eb4cbbdd52e77f204ec664329237ae2285ec1eccc377e54a29a0962"
+    },
+    {
+      "path": "public/sound/gravity-1.ogg",
+      "bytes": 1996,
+      "sha256": "4be94030e943076b81be597502af278a2e2cb494911b1af96d5c5286b66470ed"
+    },
+    {
+      "path": "public/sound/gravity-2.ogg",
+      "bytes": 1956,
+      "sha256": "ba1fa6d53149debe1fc8a95abfe5f686f17fb608a7a4e6934baf9b1fb148d692"
+    },
+    {
+      "path": "public/sound/launch-0.ogg",
+      "bytes": 1639,
+      "sha256": "5b61b372f0dc6e5c43fc227940a88259dd72699c05931de71ce745b5c01c349a"
+    },
+    {
+      "path": "public/sound/launch-1.ogg",
+      "bytes": 1693,
+      "sha256": "d9a0546c5557202e56e327a64ca4d3b2381bcd3f72882af5c9d51fb61f0786a6"
+    },
+    {
+      "path": "public/sound/launch-2.ogg",
+      "bytes": 1627,
+      "sha256": "553012bf01a55089a54ef61ca107e26d83f064e11280b6a7a8c291cfeda18f9a"
+    },
+    {
+      "path": "public/sound/ore-0.ogg",
+      "bytes": 1112,
+      "sha256": "6bd96cde59b1bb29c35d17379675997677e7bc2511d58cf74bfeb9f82050421a"
+    },
+    {
+      "path": "public/sound/ore-1.ogg",
+      "bytes": 1117,
+      "sha256": "ff6c7df4e14ef7c0f9d6c22d22adb0aaa0beff975ca238a74e7c744da43006a7"
+    },
+    {
+      "path": "public/sound/ore-2.ogg",
+      "bytes": 1103,
+      "sha256": "fdb437a1ac0d2a4da4653246ccf28f58ec13ebd13e28d60f2cb3e685ad339d3c"
+    },
+    {
+      "path": "public/sound/score-0.ogg",
+      "bytes": 172426,
+      "sha256": "0f34a0843adfab2799fbd8f232e6bbeaf0d175ae924e29b5513e670ba5090ea1"
+    },
+    {
+      "path": "public/sound/score-1.ogg",
+      "bytes": 161884,
+      "sha256": "4c687d3875956d4764efd474144bd458ceb186cf0537450c9101e07d8661c730"
+    },
+    {
+      "path": "public/sound/score-2.ogg",
+      "bytes": 171842,
+      "sha256": "7700403b55f642d0ec466c20a6f23bade2f03ff65ad6a642f06afa41840a184f"
+    },
+    {
+      "path": "public/sound/score-3.ogg",
+      "bytes": 175418,
+      "sha256": "9b3041cb88182d7b5054ac87c0f346416828c56464266416f81effab025c5f1c"
+    },
+    {
+      "path": "public/sound/score-4.ogg",
+      "bytes": 170480,
+      "sha256": "28fd53a28f63fe1e275ee16f571f6fe30c9c15a82405f3f8ca081f22b5b490cf"
+    },
+    {
+      "path": "public/sound/score-5.ogg",
+      "bytes": 166966,
+      "sha256": "a2a3a9a4b507fd03f1145bce9a65af285e824bdeea3bc73a2238f0c721719f95"
+    },
+    {
+      "path": "public/sound/score-6.ogg",
+      "bytes": 172237,
+      "sha256": "f12beb3f18cbd7c280ddec7d3cc2651cb59c3300bfa7f05e7843bcaa3c01d424"
+    },
+    {
+      "path": "public/sound/score-7.ogg",
+      "bytes": 184957,
+      "sha256": "822b27ce9a47a1da068d02c0f9a73857163a6d55d36443942f6c8915c2c8882a"
+    },
+    {
+      "path": "public/sound/splitter-0.ogg",
+      "bytes": 1307,
+      "sha256": "464655ca1124a50ad42be95e03c9ec1b75addc6614cd788932be45f84455f339"
+    },
+    {
+      "path": "public/sound/splitter-1.ogg",
+      "bytes": 1301,
+      "sha256": "46dd751e97585ee0e682329419e147377f38c372ff7d894ff67faa31c7e5b833"
+    },
+    {
+      "path": "public/sound/splitter-2.ogg",
+      "bytes": 1333,
+      "sha256": "821820b9b01e1de166c8789abcb22af25e9838b731074d25d5c5282dc977182a"
+    },
+    {
+      "path": "public/sound/switch-0.ogg",
+      "bytes": 990,
+      "sha256": "1711374351e285f194844c414aefe306b46b0afe895d206a7d46115ef423a95d"
+    },
+    {
+      "path": "public/sound/switch-1.ogg",
+      "bytes": 1014,
+      "sha256": "0048b59e413171ad65f91f89742bcd91fb3ee8b69d0bd8173c22f19ec98e3d58"
+    },
+    {
+      "path": "public/sound/switch-2.ogg",
+      "bytes": 1012,
+      "sha256": "db741350df8b259623066e77245064cd4e976a7281341a74505983840b2a83a9"
+    },
+    {
+      "path": "public/sound/volatile-0.ogg",
+      "bytes": 1678,
+      "sha256": "acbecd14bcb3ab62f3757a5402996dd800f4d0faaac319b092380308f8bf8b98"
+    },
+    {
+      "path": "public/sound/volatile-1.ogg",
+      "bytes": 1844,
+      "sha256": "3f71e431db39f17dd41c29d88f40d6939580da47920d2dcd68a45947cdfe4d56"
+    },
+    {
+      "path": "public/sound/volatile-2.ogg",
+      "bytes": 1688,
+      "sha256": "630de328b27107f16399ad89cb7904ee8a479d3ee4c7045a231b6cc16fb10f4a"
+    },
+    {
+      "path": "public/sound/wall-0.ogg",
+      "bytes": 811,
+      "sha256": "856360dabe6a3d487d7057845d8e66a8b4e12ccfe4a8f889b689a6021c1af723"
+    },
+    {
+      "path": "public/sound/wall-1.ogg",
+      "bytes": 843,
+      "sha256": "06a3fcb561866a61a00e855b646b4a8c69ebb99f5a59dc0e9b54aac5abc9cb8f"
+    },
+    {
+      "path": "public/sound/wall-2.ogg",
+      "bytes": 824,
+      "sha256": "8862e7948c3229a31792ba43602ffc0a94cde5834eff9548d2bfee3b176ab4b7"
+    }
+  ]
+}

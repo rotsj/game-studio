@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="8" fill="#1a1118"/><path d="M96 148 256 64 416 148 416 364 256 448 96 364Z" fill="#2b1d28" stroke="#493344" stroke-width="12"/><path d="M256 126 358 184 358 316 256 384 154 316 154 184Z" fill="#ff6b2b"/><path d="M256 174 318 210 318 288 256 326 194 288 194 210Z" fill="#1a1118"/><path d="m332 88-76 160" stroke="#29adff" stroke-width="18"/><path d="m256 224 23 25-23 27-23-27Z" fill="#fff1e8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="stone" x2="1" y2="1"><stop stop-color="#fff1e8"/><stop offset=".45" stop-color="#493344"/><stop offset="1" stop-color="#1a1118"/></linearGradient>
+    <radialGradient id="ore"><stop stop-color="#fff1e8"/><stop offset=".44" stop-color="#ff6b2b"/><stop offset="1" stop-color="#2b1d28"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#1a1118"/>
+  <circle cx="256" cy="256" r="151" fill="url(#stone)" stroke="#493344" stroke-width="5"/>
+  <path d="m153 161 55-22 54 11 67 22 27 64-12 69-47 60-68-8-64-33-28-67z" fill="#493344" stroke="#fff1e8" stroke-opacity=".48" stroke-width="5"/>
+  <path d="m169 181 48-23 42 17 51 9 25 52-13 57-37 47-49-2-53-31-28-52z" fill="#2b1d28"/>
+  <path d="m184 195 36-16 42 20 34 8 21 38-18 50-26 26-40-7-40-20-19-40z" fill="url(#ore)" stroke="#ff6b2b" stroke-width="6"/>
+  <path d="m197 196 23 25-8 22 15 26-5 24m75-81-32 19 6 22-18 17m3 38-5-26 15-11" fill="none" stroke="#493344" stroke-width="5"/>
+  <ellipse cx="256" cy="265" rx="211" ry="64" fill="none" stroke="#fff1e8" stroke-opacity=".32" stroke-width="3" transform="rotate(-17 256 265)"/>
+  <path d="m348 145 8-14 17 6-7 15zm33 19 12-9 5 10-10 5zm-270 150 8-9 12 7-7 10z" fill="#fff1e8"/>
+</svg>

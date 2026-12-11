@@ -1,4 +1,5 @@
 import Matter from 'matter-js';
+import { contactListener } from './contacts';
 import type { EngineHost } from '@nullbound/core';
 import { type ToolId } from './content';
 import {
@@ -83,7 +84,35 @@ export function serializeKernel(g: GameState): string {
   return hostFor(g).save();
 }
 
-export function restoreWithKernel(g: GameState, serialized?: string): GameState {
+// A legacy ball snapshot describes the start of its last tick. Replaying a
+// bounded volley reconstructs Matter's post-step positions and contact cache.
+export type FlightCheckpoint = {
+  start: GameState;
+  angle: number;
+  power: number;
+  overdrive: boolean;
+  wallBounces: number;
+};
+export function flightCheckpoint(
+  g: GameState,
+  angle: number,
+  power: number,
+  overdrive: boolean,
+): FlightCheckpoint {
+  return {
+    start: structuredClone(g),
+    angle,
+    power,
+    overdrive,
+    wallBounces: runtimes.get(g)?.wallBounces ?? 0,
+  };
+}
+
+export function restoreWithKernel(
+  g: GameState,
+  serialized?: string,
+  flight?: FlightCheckpoint,
+): GameState {
   const host = createCoreboundHost(g.seed);
   let loaded = false;
   if (serialized) {
@@ -98,6 +127,41 @@ export function restoreWithKernel(g: GameState, serialized?: string): GameState 
     host.dispatch({ type: 'HYDRATE', payload: { game: g } });
   }
   const next = structuredClone(host.getState().entities.game);
+  try {
+    if (
+      flight &&
+      next.status === 'flight' &&
+      validGame(flight.start) &&
+      flight.start.status === 'aim' &&
+      flight.start.seed === next.seed &&
+      flight.start.sector === next.sector &&
+      flight.start.shots + 1 === next.shots &&
+      Number.isInteger(flight.wallBounces) &&
+      flight.wallBounces >= 0 &&
+      Number.isFinite(flight.angle) &&
+      flight.power >= 7 &&
+      flight.power <= 13 &&
+      next.ticks >= flight.start.ticks &&
+      next.ticks - flight.start.ticks <= 182
+    ) {
+      const replay = structuredClone(flight.start);
+      build(replay);
+      runtimes.get(replay)!.wallBounces = flight.wallBounces;
+      launchInternal(replay, flight.angle, flight.power, flight.overdrive, false);
+      stepInternal(replay, next.ticks - replay.ticks, false);
+      if (
+        replay.status === next.status &&
+        JSON.stringify(replay.balls) === JSON.stringify(next.balls) &&
+        JSON.stringify(replay.blocks) === JSON.stringify(next.blocks)
+      ) {
+        Object.assign(replay, next);
+        hosts.set(replay, host);
+        return replay;
+      }
+    }
+  } catch {
+    // A damaged optional release record must not invalidate a usable v1 save.
+  }
   hosts.set(next, host);
   return rebuild(next);
 }
@@ -157,7 +221,7 @@ function build(g: GameState) {
   }
   World.add(engine.world, walls);
   Events.on(engine, 'collisionStart', (event) => {
-    for (const pair of event.pairs) collision(g, rt, pair.bodyA, pair.bodyB);
+    for (const pair of event.pairs) collision(g, rt, pair);
   });
   runtimes.set(g, rt);
 }
@@ -166,7 +230,8 @@ function blockAt(g: GameState, id: string) {
   return g.blocks.find((b) => b.id === id);
 }
 
-function collision(g: GameState, rt: Runtime, a: Matter.Body, b: Matter.Body) {
+function collision(g: GameState, rt: Runtime, pair: Matter.Pair) {
+  const { bodyA: a, bodyB: b } = pair;
   const am = a.plugin.meta as BodyMeta | undefined,
     bm = b.plugin.meta as BodyMeta | undefined;
   const ballMeta = am?.type === 'ball' ? am : bm?.type === 'ball' ? bm : undefined,
@@ -179,9 +244,20 @@ function collision(g: GameState, rt: Runtime, a: Matter.Body, b: Matter.Body) {
       last = rt.seen.get(key) ?? -999;
     if (g.ticks - last < 4) return;
     rt.seen.set(key, g.ticks);
+    const hp = block.hp;
+    const point = pair.collision.supports[0] ?? block;
     hitBlock(g, rt, ball, block);
+    contactListener(g)?.({
+      id: block.id,
+      kind: block.kind,
+      x: point.x,
+      y: point.y,
+      damage: hp - block.hp,
+    });
   } else if (ballMeta && (am?.type === 'wall' || bm?.type === 'wall')) {
     rt.wallBounces++;
+    const point = pair.collision.supports[0] ?? a.position;
+    contactListener(g)?.({ kind: 'wall', x: point.x, y: point.y });
     if (tool(g, 'prism') && rt.wallBounces === 1) {
       const ball = g.balls.find((x) => x.id === ballMeta.id);
       if (ball) {
@@ -294,6 +370,7 @@ function collapse(g: GameState, rt: Runtime) {
       awardBreak(g, Math.max(1, b.crystal - 1));
       Composite.remove(rt.engine.world, rt.blocks.get(b.id)!);
       rt.blocks.delete(b.id);
+      contactListener(g)?.({ id: b.id, kind: 'collapse', x: b.x, y: b.y });
       note(g, 'An unsupported shelf shears into the shaft.');
     }
   }
