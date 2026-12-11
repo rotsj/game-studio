@@ -228,6 +228,208 @@
     },
     "shaped-chromium": {
       "shaped": true,
+      "installMs": 9785,
+      "warmMs": 616,
+      "menuBytes": 213926,
+      "menuMs": 1074,
+      "firstBytes": 617902,
+      "firstMs": 2111,
+      "throughInstall": 8627987,
+      "installed": 41,
+      "scope": "/games/ember-choir/",
+      "p95Idle": 30,
+      "decode": {
+        "seal": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "armor": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "rescue": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "ember": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "boss": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "switch": [
+          2,
+          63.999977324263035,
+          44100
+        ],
+        "chapel": [
+          1,
+          7.999977324263039,
+          44100
+        ],
+        "utterances": [
+          1,
+          8.155986394557823,
+          44100
+        ]
+      },
+      "requests": [
+        "/games/ember-choir/",
+        "/games/ember-choir/assets/index-BDjE9Rij.css",
+        "/games/ember-choir/assets/index-zc44oSMr.js",
+        "/games/ember-choir/arcade-nav.js",
+        "/games/ember-choir/glass/stone-nave.webp",
+        "/games/ember-choir/arcade-updates.js",
+        "/games/ember-choir/glass/rose.webp",
+        "/games/ember-choir/glass/nave.webp",
+        "/games/ember-choir/icon.svg",
+        "/games/ember-choir/score/utterances.m4a",
+        "/games/ember-choir/glass/symbols.svg",
+        "/games/ember-choir/glass/panes.webp",
+        "/games/ember-choir/glass/voices.webp",
+        "/games/ember-choir/glass/rescue.svg",
+        "/games/ember-choir/score/chapel.m4a",
+        "/games/ember-choir/score/rescue.m4a",
+        "/games/ember-choir/sw.js",
+        "/games/ember-choir/apple-touch-icon.png",
+        "/games/ember-choir/glass/armor.svg",
+        "/games/ember-choir/glass/boss.svg",
+        "/games/ember-choir/glass/ember.svg",
+        "/games/ember-choir/glass/grain.webp",
+        "/games/ember-choir/glass/seal.svg",
+        "/games/ember-choir/glass/sweep.webp",
+        "/games/ember-choir/glass/switch.svg",
+        "/games/ember-choir/glass/tracery-armor.svg",
+        "/games/ember-choir/glass/tracery-boss.svg",
+        "/games/ember-choir/glass/tracery-ember.svg",
+        "/games/ember-choir/glass/tracery-rescue.svg",
+        "/games/ember-choir/glass/tracery-seal.svg",
+        "/games/ember-choir/glass/tracery-switch.svg",
+        "/games/ember-choir/glass/voices.json",
+        "/games/ember-choir/icon-192.png",
+        "/games/ember-choir/icon-512.png",
+        "/games/ember-choir/index.html",
+        "/games/ember-choir/manifest.webmanifest",
+        "/games/ember-choir/score/armor.m4a",
+        "/games/ember-choir/score/boss.m4a",
+        "/games/ember-choir/score/cues.json",
+        "/games/ember-choir/score/ember.m4a",
+        "/games/ember-choir/score/seal.m4a",
+        "/games/ember-choir/score/switch.m4a",
+        "/games/ember-choir/build-info.json"
+      ]
+    },
+    "shaped-webkit": {
+      "shaped": true,
+      "installMs": 10442,
+      "warmMs": 1230,
+      "menuBytes": 214442,
+      "menuMs": 880,
+      "firstBytes": 1164947,
+      "firstMs": 3484,
+      "throughInstall": 8607449,
+      "installed": 41,
+      "scope": "/games/ember-choir/",
+      "p95Idle": 30,
+      "decode": {
+        "seal": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "armor": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "rescue": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "ember": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "boss": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "switch": [
+          2,
+          63.97866213151927,
+          44100
+        ],
+        "chapel": [
+          2,
+          7.9786621315192745,
+          44100
+        ],
+        "utterances": [
+          2,
+          8.149319727891157,
+          44100
+        ]
+      },
+      "requests": [
+        "/games/ember-choir/",
+        "/games/ember-choir/assets/index-zc44oSMr.js",
+        "/games/ember-choir/assets/index-BDjE9Rij.css",
+        "/games/ember-choir/arcade-nav.js",
+        "/games/ember-choir/manifest.webmanifest",
+        "/games/ember-choir/glass/stone-nave.webp",
+        "/games/ember-choir/arcade-updates.js",
+        "/games/ember-choir/glass/rose.webp",
+        "/games/ember-choir/glass/nave.webp",
+        "/games/ember-choir/score/utterances.m4a",
+        "/games/ember-choir/glass/symbols.svg",
+        "/games/ember-choir/glass/panes.webp",
+        "/games/ember-choir/glass/voices.webp",
+        "/games/ember-choir/glass/rescue.svg",
+        "/games/ember-choir/score/chapel.m4a",
+        "/games/ember-choir/score/rescue.m4a",
+        "/games/ember-choir/sw.js",
+        "/games/ember-choir/apple-touch-icon.png",
+        "/games/ember-choir/glass/armor.svg",
+        "/games/ember-choir/glass/boss.svg",
+        "/games/ember-choir/glass/ember.svg",
+        "/games/ember-choir/glass/grain.webp",
+        "/games/ember-choir/glass/seal.svg",
+        "/games/ember-choir/glass/sweep.webp",
+        "/games/ember-choir/glass/switch.svg",
+        "/games/ember-choir/glass/tracery-armor.svg",
+        "/games/ember-choir/glass/tracery-boss.svg",
+        "/games/ember-choir/glass/tracery-ember.svg",
+        "/games/ember-choir/glass/tracery-rescue.svg",
+        "/games/ember-choir/glass/tracery-seal.svg",
+        "/games/ember-choir/glass/tracery-switch.svg",
+        "/games/ember-choir/glass/voices.json",
+        "/games/ember-choir/icon-192.png",
+        "/games/ember-choir/icon-512.png",
+        "/games/ember-choir/icon.svg",
+        "/games/ember-choir/index.html",
+        "/games/ember-choir/score/armor.m4a",
+        "/games/ember-choir/score/boss.m4a",
+        "/games/ember-choir/score/cues.json",
+        "/games/ember-choir/score/ember.m4a",
+        "/games/ember-choir/score/seal.m4a",
+        "/games/ember-choir/score/switch.m4a",
+        "/games/ember-choir/build-info.json"
+      ]
+    }
+  },
+  "additionalConcurrentSamples": {
+    "shapedChromium": {
+      "shaped": true,
       "installMs": 14295,
       "warmMs": 3319,
       "menuBytes": 224453,
@@ -325,10 +527,8 @@
         "/games/ember-choir/score/switch.m4a",
         "/games/ember-choir/build-info.json"
       ]
-    }
-  },
-  "rapidTraceAndRefill": {
-    "chromium": {
+    },
+    "rapidChromium": {
       "frames": {
         "n": 449,
         "median": 16.700000000000728,
@@ -344,7 +544,7 @@
         "max": 38.900000002235174
       }
     },
-    "webkit": {
+    "rapidWebkit": {
       "frames": {
         "n": 107,
         "median": 36,
@@ -358,6 +558,56 @@
         "p95": 1597,
         "p99": 1677,
         "max": 1677
+      }
+    }
+  },
+  "completedSaveReplayWebKit": {
+    "viewport": [
+      390,
+      844
+    ],
+    "dpr": 2,
+    "fixture": "completed career using native tour turn records",
+    "registeredWins": 73,
+    "equipped": [
+      "chorister",
+      "spark",
+      "candle"
+    ],
+    "earnedVerses": 72,
+    "result": "career-result"
+  },
+  "rapidTraceAndRefill": {
+    "chromium": {
+      "frames": {
+        "n": 301,
+        "median": 16.69999999999891,
+        "p95": 33.400000000001455,
+        "p99": 83.29999999999927,
+        "max": 150
+      },
+      "deliveredPointerToRAF": {
+        "n": 33,
+        "median": 3.199999999254942,
+        "p95": 28.600000001490116,
+        "p99": 35.5,
+        "max": 35.5
+      }
+    },
+    "webkit": {
+      "frames": {
+        "n": 76,
+        "median": 99,
+        "p95": 823,
+        "p99": 2224,
+        "max": 2224
+      },
+      "deliveredPointerToRAF": {
+        "n": 33,
+        "median": 245,
+        "p95": 518,
+        "p99": 560,
+        "max": 560
       }
     }
   },

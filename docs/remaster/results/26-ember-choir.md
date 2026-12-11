@@ -14,30 +14,31 @@ The standalone build contains **41 files and 7,054,924 bytes**. Twenty-one glass
 
 The assembled test uses the arcade's actual scoped finalizer, navigation, worker, PWA identity and CSP on `/games/ember-choir/`. Both engines opened the five-layer boss and restored two selected Daily voices offline after UTC midnight. They decoded every audio bank, loaded the same-origin assets, preserved a session through a waiting update and repaired missing and corrupt cache entries. Standalone installation validates each file before activation. The opening artwork and first action have priority over cold precaching.
 
-<!-- measured-start -->
 | Local browser sample | First usable menu | First chosen voice | Offline-ready | Warm Daily resume |
 | --- | ---: | ---: | ---: | ---: |
 | Chromium | 224,453 B / 1.79 s | 1,564,805 B / 5.08 s | 8,627,987 B / 7.33 s | 3.44 s |
 | WebKit | 214,442 B / 1.77 s | 1,544,267 B / 11.15 s | 8,615,114 B / 12.75 s | 2.74 s |
-| Chromium, simulated 10 Mb/s and 100 ms latency | 224,453 B / 2.56 s | 956,109 B / 5.24 s | 8,627,987 B / 14.29 s | 3.32 s |
+| Chromium, simulated 10 Mb/s and 100 ms latency | 213,926 B / 1.07 s | 617,902 B / 2.11 s | 8,627,987 B / 9.79 s | 0.62 s |
+| WebKit, simulated 10 Mb/s and 100 ms latency | 214,442 B / 0.88 s | 1,164,947 B / 3.48 s | 8,607,449 B / 10.44 s | 1.23 s |
 
-The local server counted response bodies including repeated requests, range transfers and installation traffic. All three first inputs stayed within the 3 MiB first-play budget. The shared machine missed the cold and warm launch timings in the shaped run.
+The local server counted response bodies including repeated requests, range transfers and installation traffic. All first inputs stayed within the 3 MiB first-play budget. Both shaped samples reached the 5 s cold and 2 s warm targets. An earlier concurrent Chromium sample took 5.24 s cold and 3.32 s warm.
 
-At 390 × 844 and DPR 2, six traced refills produced the following headless timing samples. Both engines exceeded the 18 ms p95 frame target. Frame cadence includes idle frames between actions. Pointer latency measures delivery to the next animation-frame callback.
+At 390 × 844 and DPR 2, six traced refills produced the following headless timing samples. Both engines exceeded the 18 ms p95 frame target. During a heavier concurrent run the p95 frame intervals rose to 66.7 ms in Chromium and 1,983 ms in WebKit. A minimal WebKit document that toggled one button also exceeded the target on this host. Frame cadence includes idle frames between actions. Pointer latency measures delivery to the next animation-frame callback.
 
 | Headless engine | Frame median | Frame p95 | Frame p99 | Longest frame | Pointer-to-frame p95 |
 | --- | ---: | ---: | ---: | ---: |
-| Chromium | 16.7 ms | 66.7 ms | 183.3 ms | 383.3 ms | 30.3 ms |
-| WebKit | 36.0 ms | 1,983.0 ms | 3,159.0 ms | 6,100.0 ms | 1,597.0 ms |
+| Chromium | 16.7 ms | 33.4 ms | 83.3 ms | 150.0 ms | 28.6 ms |
+| WebKit | 99.0 ms | 823.0 ms | 2,224.0 ms | 2,224.0 ms | 518.0 ms |
 
 [Timings, request paths, decoded audio and native-touch career records](../../../game-portfolio/games/26-ember-choir/screenshots/remaster/measurements.json)
-<!-- measured-end -->
 
 ## Verification
 
-The unchanged Chromium play cases completed all 72 verses, replayed the ending with earned relics, finished all four Daily verses, and reset and retried a failed Vigil. A second native-touch traversal on WebKit at 390 × 844 and DPR 2 reached all 72 victories in 314 committed turns. It compared every selected path before commit and all career turn records, unlocks and relics at the end. The full tour took 614 seconds.
+Lint, strict type checking, the Vite production build and manifest integrity verification passed. A clean regeneration reproduced all 34 production assets byte-for-byte. The final single-worker unit run passed all 20 rule, policy, replay and presentation checks in 68.4 seconds. Two earlier repeats on the heavily loaded host exceeded the wall-clock limits for deterministic cases.
 
-Both engines exercised cancellation, pause and background persistence, incompatible and denied storage, muted grayscale layouts, OS and saved motion controls, and play without the optional raster backing. A fixture compares the complete legacy save and next claim. A separate case confirms each bank decodes under the assembled CSP and the worker can load a partially selected Daily and five-layer boss offline. Local validation uses muted output.
+The unchanged Chromium play cases completed all 72 verses, replayed the ending with earned relics, finished all four Daily verses, and reset and retried a failed Vigil. A second native-touch traversal on WebKit at 390 × 844 and DPR 2 reached all 72 victories in 314 committed turns. It used native coordinate taps for each glass pane and compared every selected path before commit and all career turn records, unlocks and relics at the end. The full tour took 614 seconds. A separate WebKit run loaded a finished-career fixture, equipped the three-slot loadout, reloaded and replayed the final verse through its 73rd win.
+
+All 18 Chromium browser cases passed across split runs. The original WebKit career case reached verse 18 at its 15-minute deadline. Its Daily, Endless, background and settings cases passed at DPR 1. Both engines exercised cancellation, pause and background persistence, incompatible and denied storage, muted grayscale layouts, OS and saved motion controls, and play without the optional raster backing. A fixture compares the complete legacy save and next claim. A separate case confirms each bank decodes under the assembled CSP and the worker can load a partially selected Daily and five-layer boss offline. Local validation uses muted output.
 
 ## Visual review
 
