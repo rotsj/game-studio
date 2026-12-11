@@ -1,0 +1,268 @@
+{
+  "draw-trail": {
+    "event": "draw trail",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5371,
+    "sha256": "be38093ed12612f9c685f5b928a1e527d1c9127b01c80d8b4da9b48ffaf828fa"
+  },
+  "draw-thorn": {
+    "event": "draw thorn",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5370,
+    "sha256": "a5e5d23a080ee33353cddca46259b4b790d3fed2163774c5d0c5e3a0c022e56e"
+  },
+  "draw-seed": {
+    "event": "draw seed",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5342,
+    "sha256": "87c3f0cfcdde5c8f2bdfc5645aa6d70772c708fac708f6742e16b96471132668"
+  },
+  "play-trail": {
+    "event": "play trail",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5311,
+    "sha256": "a2cfab7a7a436fdc1f637e6d766ac88747644a6ed9d24d99e609cc7d3f2600a2"
+  },
+  "play-thorn": {
+    "event": "play thorn",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 4772,
+    "sha256": "0b7994a397360d81a786f6719f902f051f7da344c0c24ac6000b5efac61266f9"
+  },
+  "play-seed": {
+    "event": "play seed",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5285,
+    "sha256": "4a02e0a97c448a4d3cf24da0714d7a75cbe89969b1a3e7513533a99616290553"
+  },
+  "bloom": {
+    "event": "bloom",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 7840,
+    "sha256": "1eb9d2aa73f4823781585c43fa64a587faf55e5ea23272f82b29d81cfc480e86"
+  },
+  "guard": {
+    "event": "guard",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5195,
+    "sha256": "2438664e013cdb440d658df611365c7d50e94df9916bf21ca85d3aaf5309b1a5"
+  },
+  "hit": {
+    "event": "hit",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 4933,
+    "sha256": "c93787084e49e24fa7fe78dc1bf11eb9904281b5fdda74b34a902b99146073b5"
+  },
+  "intent": {
+    "event": "intent",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 4603,
+    "sha256": "a75c4e765256643d6e1e9bfffd90838a73ffd92c23eae1b4bf036983c3ba939a"
+  },
+  "dusk": {
+    "event": "dusk",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 6524,
+    "sha256": "801835567ed21a47d8159df73dfa73ad3c597cbf0b48199ec08423635d789b82"
+  },
+  "shelter": {
+    "event": "shelter",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5314,
+    "sha256": "c1fa4c403be0fbc28dfad3e074dc5e7b78b86062ea18d0fcd417d8b526c99a37"
+  },
+  "ridge": {
+    "event": "ridge",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5266,
+    "sha256": "9830cd4113019e2d5e2a1c3ea569f0393b48addb8381e9fc059ff2f6ab2a886c"
+  },
+  "reward": {
+    "event": "reward",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 7803,
+    "sha256": "c2787f854131bb595dbf5020594f749802d9f1f5d767b83ba36be94989cabc61"
+  },
+  "skip": {
+    "event": "skip",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5358,
+    "sha256": "9c9aa3a9bfe2b1b1aadb875887d78679dd6b77e8d5d0e8f5de8a72210a69061c"
+  },
+  "loss": {
+    "event": "loss",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 6360,
+    "sha256": "a1370f599f0c1f2ddab8552f5cf1e8ae2e9f6e55531307f859435ea1df56bfd5"
+  },
+  "clear": {
+    "event": "clear",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 7795,
+    "sha256": "092daca26de730b2f5091fc33aae06fc07d10d86c7c9544b47cebd925a4a0039"
+  },
+  "defeat": {
+    "event": "defeat",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 6586,
+    "sha256": "d7efb9307dca1216f05d4a65dc9fc892bc0eaf5928f9bba509c4f90f9b090fbf"
+  },
+  "retry": {
+    "event": "retry",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 7034,
+    "sha256": "42cc8faccb93c0b2d3a28ac05130bab2ab1ba6827367f01d2cf26c8343a70cfa"
+  },
+  "open": {
+    "event": "open",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 6974,
+    "sha256": "71f72356867d64a9346838af8388da1bd3655b2b70ecee076d14435785b640f4"
+  },
+  "resume": {
+    "event": "resume",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5302,
+    "sha256": "2745d1a46a176a346988bcb43939afbd71f6fb9e7719302cbd3ae949d1639185"
+  },
+  "travel": {
+    "event": "travel",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5262,
+    "sha256": "5603e72512f06bfd85cbbd6a0832549a8d6d70cb11ce93c6a741a0884d4a2d02"
+  },
+  "restore": {
+    "event": "restore",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5570,
+    "sha256": "0f6567c8c75443c247778242dd969cf5a49d55eb65ed7f0b306b3be1750988a2"
+  },
+  "venom": {
+    "event": "venom",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 4788,
+    "sha256": "3ca5d4e5530fa9998291ceb030e357a5da81bfafcaf05895700c1e057eb739f9"
+  },
+  "weaken": {
+    "event": "weaken",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5179,
+    "sha256": "b1f01aa353ee221b3ea9db7fc443abc58a1a0e72cee3427399b1104ff486b9f1"
+  },
+  "thorns": {
+    "event": "thorns",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 4762,
+    "sha256": "18d9ef790f1215504faa9fd6774b588c2cb2e82f5ac6d72acfbf96e1b5ba245c"
+  },
+  "reflection": {
+    "event": "reflection",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5138,
+    "sha256": "d073f456b854ed117d53b27ac4415c3bfcdce1c0a1526628d5de3f2da7b4b14b"
+  },
+  "guarded": {
+    "event": "guarded",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5043,
+    "sha256": "46ed7adb5463293f284a334cc3adebbc980ebd0c032845e23dfa44a8985958a7"
+  },
+  "dawn": {
+    "event": "dawn",
+    "seconds": 0.85,
+    "rate": 48000,
+    "bytes": 7093,
+    "sha256": "e58123ee12d624626c483313f9b25b508ff4aa292e614b446937c32b8b27f4a8"
+  },
+  "denied": {
+    "event": "denied",
+    "seconds": 0.42,
+    "rate": 48000,
+    "bytes": 5340,
+    "sha256": "f91c81c9aa3003d0ed5eaaeabf5277124df7be58a4bffcc847d6c343fad1f569"
+  },
+  "forest-0": {
+    "event": "biome exploration and procedural wind",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 286605,
+    "sha256": "0f765ae92b9e28e6dd46a8656d3f96e992ee051fec41d890228ff6c5ba73732f"
+  },
+  "combat-0": {
+    "event": "synchronized encounter stem",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 98059,
+    "sha256": "6341d40f421fc835485862cdcbd0c1c701fb0ff467be5df8511749ddf390ac83"
+  },
+  "forest-1": {
+    "event": "biome exploration and procedural wind",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 295080,
+    "sha256": "a6801d2407b4d8fd1de61eb8816eb15525b254ffeb9977edcb748ade77cd2a11"
+  },
+  "combat-1": {
+    "event": "synchronized encounter stem",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 97044,
+    "sha256": "e599abed8bd6499c01238f198d4dc6cc9b2312bea04209b25f586870475fc7fe"
+  },
+  "forest-2": {
+    "event": "biome exploration and procedural wind",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 301551,
+    "sha256": "0e5ff6db87a22a7a5df4748112a37bfb1bfa4a629327932713d3f195c50a4144"
+  },
+  "combat-2": {
+    "event": "synchronized encounter stem",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 99796,
+    "sha256": "a73662aa324e6e1438fef245489772f47bcc74ccbb607378c2b7aa84f1f29539"
+  },
+  "forest-3": {
+    "event": "biome exploration and procedural wind",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 325541,
+    "sha256": "7c900d503e76b210f61cf3253abf856c46201d22b179c437c0637209dd543aaa"
+  },
+  "combat-3": {
+    "event": "synchronized encounter stem",
+    "seconds": 90.0,
+    "rate": 24000,
+    "bytes": 95023,
+    "sha256": "6ede32678622b67f9bc0db976738202c6a32723d6ee55d5be8cfa2f3706c4a91"
+  }
+}

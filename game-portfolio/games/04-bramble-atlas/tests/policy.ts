@@ -8,7 +8,7 @@ import {
   bossIndex,
   intent,
   type Run,
-} from '../src/rules';
+} from '../src/rules.ts';
 export function chooseAction(
   r: Run,
   aware = true,

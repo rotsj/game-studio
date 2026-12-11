@@ -1,16 +1,9 @@
-# Bramble Atlas — asset provenance
+# Bramble Atlas asset provenance
 
-All game-specific text, woodland illustrations, card plants, guardian scenes, interface glyphs, SVG geometry, CSS textures and procedural Web Audio code were created for this project. The application icons are rasterizations of the original local SVG artwork. No stock art, downloaded fonts, external recording, remote media or runtime CDN is required.
+The **woodland paintings, creature portraits, specimen mounts, family frames, foil seal, interface glyphs, icons, sound effects and score** are original Small Worlds project material. No separate redistribution license has been assigned to that original material. Sources and SHA-256 inventories accompany the game in the [production recipe directory](../../../asset-production/bramble-atlas/remaster/).
 
-System fonts remain supplied by the player’s operating system. There is no third-party media attribution requirement for the game assets. No separate redistribution license has been assigned to the original project material.
+The Mosswood environment, Root Tyrant, fern, briar, moss and four-cell effect masters originate in the [representative Bramble Atlas pack](../../../asset-production/bramble-atlas/). The remaster extends those masters with the remaining cards, guardian silhouettes, Root Howler, biome planes, anchored pose sequences, screen derivatives and a new four-part score. Engraved borders, the seal, paper marks and interface glyphs are authored SVGs. No third-party image, recording or runtime media service is used.
 
-## Runtime dependencies
+Neuton 400/700 Latin comes from Fontsource 5.3.1. Source Sans 3 400/600 Latin comes from Fontsource 5.3.2. Both ship locally under SIL Open Font License 1.1 with the copyright and license texts. [Neuton license](public/type/neuton-OFL.txt) · [Source Sans 3 license](public/type/source-sans-3-OFL.txt)
 
-Versions and license identifiers below are read from the packages pinned by this game's lockfile.
-
-| Package | Version | License |
-| --- | --- | --- |
-| react | 19.3.1 | MIT |
-| react-dom | 19.3.1 | MIT |
-
-Vite, TypeScript, Vitest, Playwright, Wrangler and related development tooling are declared in `package.json` and pinned in `package-lock.json`; their own package license files are authoritative.
+React and React DOM 19.3.1 are MIT licensed. The lockfile pins runtime and development packages. The vendored nullbound package retains its included license and authorship information.

@@ -18,9 +18,19 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { browserName: 'chromium', ...(process.env.CI ? {} : { channel: 'chrome' }) },
+      use: {
+        browserName: 'chromium',
+        ...(!process.env.CI && !process.env.CHROMIUM_PATH ? { channel: 'chrome' } : {}),
+        launchOptions: { args: ['--mute-audio'], executablePath: process.env.CHROMIUM_PATH },
+      },
     },
-    { name: 'webkit', use: { browserName: 'webkit' } },
+    {
+      name: 'webkit',
+      use: {
+        browserName: 'webkit',
+        launchOptions: { env: { ...process.env, GST_AUDIO_SINK: 'fakesink' } },
+      },
+    },
   ],
   webServer: {
     command: 'npm run preview -- --port 4313 --strictPort',
