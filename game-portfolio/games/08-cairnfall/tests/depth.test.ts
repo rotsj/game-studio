@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fresh, CairnPhysics, trials, adaptedPlan } from '../src/rules';
 
 it('records physical objectives, baseline failures and small placement perturbations', () => {
@@ -35,6 +35,7 @@ it('records physical objectives, baseline failures and small placement perturbat
       ).result,
     })),
   }));
+  mkdirSync('evidence', { recursive: true });
   writeFileSync('evidence/depth-physics.json', JSON.stringify(results, null, 2));
   expect(results.filter((r) => r.result !== 'won').map((r) => r.trial)).toEqual([]);
   expect(results.filter((r) => r.centered !== 'won').length).toBeGreaterThan(8);

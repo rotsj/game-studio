@@ -1,0 +1,20 @@
+{
+  "engine": "chromium",
+  "scope": "/games/cairnfall/",
+  "firstMenuMs": 1180.6382889999995,
+  "firstActionMs": 3146.2861619999994,
+  "installMs": 3177.497575999999,
+  "responseBodyBytesThroughMenu": 646121,
+  "responseBodyBytesThroughAction": 4784661,
+  "responseBodyBytesThroughInstall": 4784661,
+  "duplicateBodyRequests": 26,
+  "liveBodies": 5,
+  "frameSamples": 150,
+  "p50FrameMs": 16.700000000000728,
+  "p95FrameMs": 66.69999999999982,
+  "clickToNextRafP95Ms": 65.40000000037253,
+  "csp": [],
+  "errors": [],
+  "outside": [],
+  "offlineCache": 137
+}
