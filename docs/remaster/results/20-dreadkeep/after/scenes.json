@@ -1,0 +1,72 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "renderer": "canvas",
+    "stage": 0,
+    "party": 0,
+    "arrived": 4,
+    "defeated": 1,
+    "fixtures": [
+      "teeth",
+      "scythe",
+      "acid"
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "renderer": "canvas",
+    "stage": 0,
+    "party": 0,
+    "arrived": 5,
+    "defeated": 2,
+    "fixtures": [
+      "teeth",
+      "scythe",
+      "acid"
+    ]
+  },
+  {
+    "width": 440,
+    "height": 956,
+    "renderer": "canvas",
+    "stage": 0,
+    "party": 0,
+    "arrived": 4,
+    "defeated": 1,
+    "fixtures": [
+      "teeth",
+      "scythe",
+      "acid"
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "renderer": "canvas",
+    "stage": 0,
+    "party": 0,
+    "arrived": 4,
+    "defeated": 1,
+    "fixtures": [
+      "teeth",
+      "scythe",
+      "acid"
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "renderer": "canvas",
+    "stage": 0,
+    "party": 0,
+    "arrived": 4,
+    "defeated": 1,
+    "fixtures": [
+      "teeth",
+      "scythe",
+      "acid"
+    ]
+  }
+]

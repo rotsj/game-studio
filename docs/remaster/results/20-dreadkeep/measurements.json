@@ -1,0 +1,113 @@
+{
+  "chromium": {
+    "serviceWorkerInstall": {
+      "firstAction": {
+        "bytes": 6300679,
+        "responses": 112,
+        "ms": 1754
+      },
+      "ready": {
+        "bytes": 8411727,
+        "responses": 147,
+        "ms": 2158
+      }
+    },
+    "lateWave": {
+      "default": {
+        "heroes": 20,
+        "median": 16.699999999999818,
+        "p95": 83.30000000000018,
+        "samples": 120
+      },
+      "canvas": {
+        "heroes": 20,
+        "median": 16.699999999999818,
+        "p95": 33.30000000000018,
+        "samples": 120
+      }
+    },
+    "daily": {
+      "wallSeconds": 96.023,
+      "simulationSeconds": 81.59999999999964,
+      "actions": 24,
+      "stage": 36,
+      "kills": 58,
+      "manualHits": 17,
+      "spent": 995,
+      "crown": true,
+      "note": "Actual UI clicks; normal speed for the final siege and user-selectable 3\u00d7 elsewhere. Later stages resume legally earned model campaign careers; final-siege relics are purchased with earned coins. No free stats or currency."
+    },
+    "finalSiege": {
+      "wallSeconds": 341.903,
+      "simulationSeconds": 214.3999999999921,
+      "actions": 77,
+      "stage": 89,
+      "kills": 153,
+      "manualHits": 116,
+      "spent": 3075,
+      "crown": false,
+      "note": "Actual UI clicks; normal speed for the final siege and user-selectable 3\u00d7 elsewhere. Later stages resume legally earned model campaign careers; final-siege relics are purchased with earned coins. No free stats or currency."
+    }
+  },
+  "webkit": {
+    "serviceWorkerInstall": {
+      "firstAction": {
+        "bytes": 6946821,
+        "responses": 133,
+        "ms": 11966
+      },
+      "ready": {
+        "bytes": 6946821,
+        "responses": 133,
+        "ms": 18009
+      }
+    },
+    "lateWave": {
+      "default": {
+        "heroes": 20,
+        "median": 83,
+        "p95": 385,
+        "samples": 120
+      },
+      "canvas": {
+        "heroes": 20,
+        "median": 67,
+        "p95": 440,
+        "samples": 120
+      }
+    },
+    "daily": {
+      "wallSeconds": 84.07,
+      "simulationSeconds": 73.70000000000009,
+      "actions": 30,
+      "stage": 36,
+      "kills": 58,
+      "manualHits": 18,
+      "spent": 1105,
+      "crown": true,
+      "note": "Actual UI clicks; normal speed for the final siege and user-selectable 3\u00d7 elsewhere. Later stages resume legally earned model campaign careers; final-siege relics are purchased with earned coins. No free stats or currency."
+    },
+    "finalSiege": {
+      "wallSeconds": 437.479,
+      "simulationSeconds": 171.09999999999457,
+      "actions": 78,
+      "stage": 89,
+      "kills": 153,
+      "manualHits": 104,
+      "spent": 3150,
+      "crown": true,
+      "note": "Actual UI clicks; normal speed for the final siege and user-selectable 3\u00d7 elsewhere. Later stages resume legally earned model campaign careers; final-siege relics are purchased with earned coins. No free stats or currency."
+    },
+    "dailyReducedMotion": {
+      "wallSeconds": 54.378,
+      "simulationSeconds": 74.10000000000007,
+      "actions": 30,
+      "stage": 36,
+      "kills": 58,
+      "manualHits": 20,
+      "spent": 1105,
+      "crown": true,
+      "note": "Actual UI clicks; normal speed for the final siege and user-selectable 3\u00d7 elsewhere. Later stages resume legally earned model campaign careers; final-siege relics are purchased with earned coins. No free stats or currency."
+    }
+  }
+}
