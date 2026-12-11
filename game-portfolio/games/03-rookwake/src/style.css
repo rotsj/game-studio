@@ -229,6 +229,21 @@ header {
   opacity: 0.6;
   padding: 0 2px;
 }
+.watch-title > div:has(.small-worlds-menu-tools) {
+  display: grid;
+  width: 100%;
+  gap: 0;
+}
+.watch-title .small-worlds-menu-tools {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+}
+.watch-title .small-worlds-menu-tools > * {
+  margin: 0;
+}
 .status-bar {
   grid-area: stats;
   display: grid;

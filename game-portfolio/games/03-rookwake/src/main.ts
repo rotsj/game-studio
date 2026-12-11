@@ -123,7 +123,7 @@ function playMarkup() {
     m = missionFor(s.mission);
   return `<main class="shell play ${s.health === 1 ? 'last-hull' : ''}">
   ${heading(`WATCH ${pad(s.mission + 1)} / 18`)}
-  <section class="watch-title play-heading"><img class="seascape" src="${coast(s.mission)}" alt=""><div><p class="eyebrow">${weatherName(s)} <span> / </span> ${forecast(s)}</p><h1>${m.name}</h1></div></section>
+  <section class="watch-title"><img class="seascape" src="${coast(s.mission)}" alt=""><div><p class="eyebrow">${weatherName(s)} <span> / </span> ${forecast(s)}</p><h1>${m.name}</h1></div></section>
   <div class="status-bar"><div class="objective"><span class="stat-label">Lights aboard</span><b>${s.rescued}<small> / ${m.lanterns.length}</small></b></div>
   <div class="hull" aria-label="${s.health} hull remaining"><span class="stat-label">${s.health === 1 ? 'Last hull' : 'Hull'}</span><div class="pips">${pip(s.health, 3, 'heart')}</div></div>
   <div class="tide"><span class="stat-label">Tide</span><b>${pad(s.turn + 1)}</b></div><div class="moves ${remaining(s) <= 2 ? 'urgent' : ''}"><span class="stat-label">Moves</span><b data-testid="moves">${remaining(s)}</b></div></div>
