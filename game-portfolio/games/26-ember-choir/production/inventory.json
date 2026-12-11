@@ -1,0 +1,297 @@
+{
+  "game": "26-ember-choir",
+  "provenance": "Original project-authored art and synthesis. See ../LICENSES.md.",
+  "coordinates": {
+    "voices": "144 px square cells, center pivot, rows and frames in public/glass/voices.json",
+    "panes": "128 px square cells; hue rows correspond to voice rows, four varied cuts per row",
+    "mounts": "48-unit squares aligned to each full pane; HP and path remain live",
+    "tracery": "180 by 20 units, centered on the window frame",
+    "cues": "Offsets and durations in seconds in public/score/cues.json"
+  },
+  "files": [
+    {
+      "path": "public/apple-touch-icon.png",
+      "bytes": 31957,
+      "sha256": "7b179e952d5b6cb314777e82d0a839eedcc0228cf0577d870ac82389a94d7ade",
+      "recipe": "glass.py",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    {
+      "path": "public/glass/armor.svg",
+      "bytes": 738,
+      "sha256": "626e753de26d5c36de3f72a130c2ce7ab7994d15f38bef725f85c6364828d561",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/boss.svg",
+      "bytes": 723,
+      "sha256": "04337e1f2662f9d40c46cb6b8e2d02186535338849c0b0284746b88f484a2c50",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/ember.svg",
+      "bytes": 749,
+      "sha256": "c7e6a5868490149abfeed5b1bfd466468968af3c309fe6548cf8540d5dbeaff6",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/grain.webp",
+      "bytes": 53370,
+      "sha256": "d5b82c40f1142d5e968a5459f4ef5947e5a1666939572fd65dc1f7e4a7569263",
+      "recipe": "glass.py",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/glass/nave.webp",
+      "bytes": 96722,
+      "sha256": "9c1f81d6eb4fda890013f75aa46a9677b2395c0c5cbd68f0fc65960ed674313d",
+      "recipe": "glass.py",
+      "pixels": [
+        768,
+        1024
+      ]
+    },
+    {
+      "path": "public/glass/panes.webp",
+      "bytes": 24520,
+      "sha256": "3eeeecd8b2e22581e902065bbedb0614701947dc4a55efa3a9e469b8f202ca1a",
+      "recipe": "panes.py",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/glass/rescue.svg",
+      "bytes": 743,
+      "sha256": "276120abdd3c269d99a881d70e71e331ef902ea64036ddaaaba457c21e0029b2",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/rose.webp",
+      "bytes": 32066,
+      "sha256": "fa63813a9a97d9ec3357f8ee1e185f3907a2e9cc1f7a2a0a45447f3f3a4aef26",
+      "recipe": "glass.py",
+      "pixels": [
+        384,
+        384
+      ]
+    },
+    {
+      "path": "public/glass/seal.svg",
+      "bytes": 742,
+      "sha256": "a31e5f92c88ab5171aa5036b374c5c281d698ece7a438ce4a93030638ef79d3e",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/stone-nave.webp",
+      "bytes": 11654,
+      "sha256": "5ca02a469a7d1ea6aab13fc737c78af90552f45ba1766a648e2b683c15262aae",
+      "recipe": "wall.py",
+      "pixels": [
+        768,
+        1024
+      ]
+    },
+    {
+      "path": "public/glass/sweep.webp",
+      "bytes": 798,
+      "sha256": "063afc852da4861d883016c4c2867b902eb6195a1cfacf79b45b30a1ccf52202",
+      "recipe": "glass.py",
+      "pixels": [
+        320,
+        64
+      ]
+    },
+    {
+      "path": "public/glass/switch.svg",
+      "bytes": 739,
+      "sha256": "9fd0a567d44dd7fd0eff37a54e716fcf91c532cc95fdd55525af28e2973f37bc",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/symbols.svg",
+      "bytes": 2888,
+      "sha256": "743d91578140fc713f7c1bafb466bd150fc98cfa086e893f094b7e01a4a4b111",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-armor.svg",
+      "bytes": 457,
+      "sha256": "529ddea624bd280696c9f647ed8e8c2222e7a892760a5684306a90a41b0b517c",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-boss.svg",
+      "bytes": 442,
+      "sha256": "304abf3745650dc10b81a82335769d6d035323de563d28a4149fa703e9409655",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-ember.svg",
+      "bytes": 468,
+      "sha256": "e5bc8bbaf8abd12ea6a148c8fb1236128b5c569f35d8f8e86fe35e8625b906d5",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-rescue.svg",
+      "bytes": 462,
+      "sha256": "5500c9670a4fbb538ffc8e8a158e1129982c5e1c52ac3b327c1222764b2b54a7",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-seal.svg",
+      "bytes": 461,
+      "sha256": "38946571274c5e3ad11afd06a840ebb4533085329a1a04cd297c62725aac64b6",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/tracery-switch.svg",
+      "bytes": 458,
+      "sha256": "334be2bae1722e65b59659aac0175c42c09a6c3875ece5e2044101ddffa5c2d7",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/voices.json",
+      "bytes": 154,
+      "sha256": "d8a87889df2d27b4dab047f236b422467223edded719e093d17e4d87a1e23bbb",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/glass/voices.webp",
+      "bytes": 76628,
+      "sha256": "3d06421b9624d8b08673c6cfe1fe7bf26263fafdaa3d3b4655b537eb63ab43cc",
+      "recipe": "glass.py",
+      "pixels": [
+        864,
+        576
+      ]
+    },
+    {
+      "path": "public/icon-192.png",
+      "bytes": 35249,
+      "sha256": "a6cd0e3734a4997561ebda7a61a01b2e550b8c2b125e47cdbb73c748e97d887b",
+      "recipe": "glass.py",
+      "pixels": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "public/icon-512.png",
+      "bytes": 115631,
+      "sha256": "e86b92c72579662686fbb00973708f166153bd7a22976ab9f6a7b134c4e90ee5",
+      "recipe": "glass.py",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 10527,
+      "sha256": "7d65b34759750b809d4acd630f4d86d1f71e95e991d021c1135ebf4c7f0f39fc",
+      "recipe": "glass.py"
+    },
+    {
+      "path": "public/score/armor.m4a",
+      "bytes": 1056108,
+      "sha256": "1e3dba4b2a3012ada1a3e6618c19c8b379712787b8177e98a2861774e54ca9a8",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "130369"
+    },
+    {
+      "path": "public/score/boss.m4a",
+      "bytes": 1050305,
+      "sha256": "f62c99197d70189da9e80e8a2f9cb2ce35cf6d7a5cc1b677f409d5a2f89fa624",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "129644"
+    },
+    {
+      "path": "public/score/chapel.m4a",
+      "bytes": 70217,
+      "sha256": "0fe528cd37135ee5ad7b11d086d2f4307b515263e59ffab51d8ae01ab05ba186",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 1,
+      "sample_rate": "48000",
+      "duration": "8.000000",
+      "bit_rate": "67734"
+    },
+    {
+      "path": "public/score/cues.json",
+      "bytes": 639,
+      "sha256": "d3b97fb8bb01961a01ea33a57825b5b12c05449f9ca3c3495e39dc3639780e46",
+      "recipe": "score.py"
+    },
+    {
+      "path": "public/score/ember.m4a",
+      "bytes": 1047507,
+      "sha256": "8ea234ff8eacbbaf3f9bf6a4c92ec8e4a0e6a2fe6dd1a912305d684ee30e843e",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "129295"
+    },
+    {
+      "path": "public/score/rescue.m4a",
+      "bytes": 1051064,
+      "sha256": "a665a6c2bd61c7cd9bf5f797d3474bc263dc7e96dc0b71e09bac8e3f8a40ccd5",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "129739"
+    },
+    {
+      "path": "public/score/seal.m4a",
+      "bytes": 1050904,
+      "sha256": "2412000983281d0a94b34fa7e59975e4f34a8dca54bf9a6eb0e18902de022308",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "129719"
+    },
+    {
+      "path": "public/score/switch.m4a",
+      "bytes": 1051575,
+      "sha256": "f057f70233132b972324cdf39fc2c4343e8aaf3968116e98f326db2e83f18b8f",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 2,
+      "sample_rate": "48000",
+      "duration": "64.000000",
+      "bit_rate": "129803"
+    },
+    {
+      "path": "public/score/utterances.m4a",
+      "bytes": 103765,
+      "sha256": "5ddf04f80f8df638f94d882d9a9d58d0814c3f16f8d4851ada77b8e849bb5779",
+      "recipe": "score.py",
+      "codec_name": "aac",
+      "channels": 1,
+      "sample_rate": "48000",
+      "duration": "8.156000",
+      "bit_rate": "99215"
+    }
+  ]
+}

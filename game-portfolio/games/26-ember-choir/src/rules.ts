@@ -115,6 +115,11 @@ export function validChain(c: (Cell | null)[], p: number[]) {
       (!n || neighbors(p[n - 1]).includes(i)),
   );
 }
+export function chainDamage(kind: Kind, length: number, relics: string[]) {
+  if ((kind === 'armor' || kind === 'rescue' || kind === 'boss') && length < 3) return 0;
+  return (kind === 'seal' || kind === 'armor') && relics.includes('chorister') && length >= 4 ? 2 : 1;
+}
+
 export function resolve(
   s: Stage,
   c: (Cell | null)[],
@@ -128,11 +133,8 @@ export function resolve(
   for (const i of p) {
     const q = cells[i]!,
       kind = q.kind;
-    if ((kind === 'armor' || kind === 'rescue' || kind === 'boss') && p.length < 3) continue;
-    const damage =
-      (kind === 'seal' || kind === 'armor') && relics.includes('chorister') && p.length >= 4
-        ? 2
-        : 1;
+    const damage = chainDamage(kind, p.length, relics);
+    if (!damage) continue;
     if (kind === 'boss') gain.boss += Math.min(q.hp ?? 1, damage);
     if (q.hp && q.hp > damage) {
       q.hp -= damage;

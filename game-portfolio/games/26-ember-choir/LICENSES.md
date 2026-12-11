@@ -1,5 +1,7 @@
 # Asset and dependency provenance
 
-Game code, SVG illustrations, family/creature marks, PNG icons rendered from those vectors, and Web Audio synthesis are original project assets. System fonts require no font download. No reference-game art, level data, music or branding is bundled.
+Ember Choir's artwork and sound are original project material. The game contains no externally acquired media, recordings, model output or downloadable fonts. The production recipes define the stained-glass cuts, cathedral perspective, carved mounts, rose window, icons, synthesized vowels, organ arrangements and chapel ambience. The icons retain their original installation filenames. System fonts use the device's installed copies.
 
-Development tooling retains its upstream licenses: Vite (MIT), TypeScript (Apache-2.0), Vitest (MIT), Playwright (Apache-2.0) and Wrangler (MIT/Apache-2.0); inspect the locked dependency packages for their complete notices. There are no runtime npm dependencies.
+The recipes, per-file SHA-256 fingerprints, dimensions and audio encoding records are in [production](production/README.md). The project has assigned no separate redistribution license to this material.
+
+The simulation uses the repository's vendored `@nullbound/core` package. Vite, TypeScript, Vitest, Playwright and Wrangler retain their upstream notices in their respective packages. Build-time Inkscape, Pillow, NumPy and FFmpeg render the original assets locally.
