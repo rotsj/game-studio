@@ -1,0 +1,1049 @@
+{
+  "game": "17-sunward-city",
+  "revision": 1,
+  "author": "Small Worlds Arcade",
+  "rights": "See NOTICE.txt and fonts/*-license.txt",
+  "assets": [
+    {
+      "file": "NOTICE.txt",
+      "bytes": 1359,
+      "sha256": "2672f69a820e32176d831c9951ebdd4bb0a9532da5ccd6cf541dcc7ae4fa9b03",
+      "source": "ASSET-LICENSES.md"
+    },
+    {
+      "file": "audio/ambience-0.ogg",
+      "bytes": 273943,
+      "sha256": "c5dbf1023a81270caa976fb2963155a6f187ad8665c3102bbc59436ff50a8814",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/ambience-1.ogg",
+      "bytes": 279015,
+      "sha256": "9bf941f6e230485f32899cf69d863088519b3da58dd8d2373d48e8bdc08409bd",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/ambience-2.ogg",
+      "bytes": 280394,
+      "sha256": "6536170b92e363f459a4d43fa1cd6ad5e52e77e1366d2947ab6dfcfd9ecc0b43",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/ambience-3.ogg",
+      "bytes": 272359,
+      "sha256": "1b9d16d94c13edf97ec0e47f82e9f7037b51b9a7bbcc91439ca800df84a03241",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/budget.ogg",
+      "bytes": 2046,
+      "sha256": "1030bd20cc472d73344590ece79d594b5535586a6940e93081cfae09b78d5e18",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/clear.ogg",
+      "bytes": 1816,
+      "sha256": "051381b7116ed0f377987739f7af323685b36a20d9c87e93a8c688143e4ffaac",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/clinic.ogg",
+      "bytes": 1611,
+      "sha256": "d7fea47b96dc41a0118922b2b32ff5dd03ceda74e26659afcfbfdcd495d2e40d",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/crowd.ogg",
+      "bytes": 1951,
+      "sha256": "222705f1106e2aa83f5db8f6738b7ff537b04a31a8fb838c2d71cea02adf0a49",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/dam.ogg",
+      "bytes": 1912,
+      "sha256": "f50ba9a63d9d3ee44c2cf71143427a2423d3173bab49be593599aac2ed5d7f68",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/demolish.ogg",
+      "bytes": 1386,
+      "sha256": "a87f4a758dc71ed1b012765df24d6e2c1699ffdd31883715c1d3ef94905422ce",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/factory.ogg",
+      "bytes": 1428,
+      "sha256": "d20cda36673e5366e00a9ff9c493d8452c0a911d69c3916895e501ce0d299a75",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/farm.ogg",
+      "bytes": 1924,
+      "sha256": "029a7a3f6f5dbf2ff78b139a54b41e5e2643367057829391d4a5b8552437a695",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/fire.ogg",
+      "bytes": 1927,
+      "sha256": "ed13698bfb6d5ab8436ae0361db3470c80d033f8a12a543fa53a050d2dac97d9",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/flood.ogg",
+      "bytes": 3541,
+      "sha256": "ef5c5f79e9cbcdfc522be9459381f137ff41730fbd0168f6cc0414a57cb709d6",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/home.ogg",
+      "bytes": 1811,
+      "sha256": "0b65bee6e68337c6011d48dceb13de428cd16ed00c8ac4ac4802a5a630ce7568",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/hotel.ogg",
+      "bytes": 1952,
+      "sha256": "7e7b6216a29086b051b8f1d32508c5e08d0d3209ecc9ec888883953274e17d11",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/lab.ogg",
+      "bytes": 2015,
+      "sha256": "8fbcf0a843f4198f3040d9e0df856ecb18115f15e567ef073f2afde11eb71c38",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/library.ogg",
+      "bytes": 1913,
+      "sha256": "7e6a05838c818036649e810db8f5b6ed8ad01b7c9170237129c121753e163978",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/lost.ogg",
+      "bytes": 4074,
+      "sha256": "68e0721e1cefe530107d436fbdbada546c88852318996fb240206c7452240613",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/market.ogg",
+      "bytes": 1826,
+      "sha256": "387f7cad2ae5a7802c43fb678e20b03ccaca1f6b7bf887ff213405c86371a7ce",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/mine.ogg",
+      "bytes": 1483,
+      "sha256": "b6812fa3a9808336c3184d73e1b9e56a92e8c497d52fcb718d5d60e1c7a024db",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/month.ogg",
+      "bytes": 1606,
+      "sha256": "5e99ef745f3afec750bb4c6e0fac4cf134b6a36b642b20d733fb20bb7c03fbb3",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/park.ogg",
+      "bytes": 1994,
+      "sha256": "80f75edf41ee8b43f314218d86795543141380c7700d6d28a5a39cacec554ee8",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/pause.ogg",
+      "bytes": 1547,
+      "sha256": "a24ac59346d2e45bc79ab25a39c56a378520a337010f2775923d9a7868c9bb76",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/police.ogg",
+      "bytes": 1621,
+      "sha256": "841d275d49a9f56c898d9653b8225e8ee25ca43f9ccf02678b86d8c8efb9292d",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/policy.ogg",
+      "bytes": 1506,
+      "sha256": "fd5e108366d8fec6287db63726221a5ba27068732ddcf99d48d2ad1a61437f64",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/port.ogg",
+      "bytes": 1788,
+      "sha256": "5887590fdfa02b8198998880801135d98f95c8042f461bd95aab2a5ab41547f7",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/recycle.ogg",
+      "bytes": 1590,
+      "sha256": "22186b7701845ef792a6124e3fba7dcb1539724dedf01dcc8bae3c2880dfd048",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/reject.ogg",
+      "bytes": 1637,
+      "sha256": "46ac6d947cd12de6912ecca2efefd35a915250a2be0c1a4a8e93fff8558cf633",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/resume.ogg",
+      "bytes": 1841,
+      "sha256": "d03d7254c741db2e09c9289bc0717561d1b76cbe908fb0480765b0f36879b4b6",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/road.ogg",
+      "bytes": 1343,
+      "sha256": "fe3b12b5c3c43661fafe3bf71e3c31d7e6fd260becd39d9fb0bf1a3c052e129a",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/rotate.ogg",
+      "bytes": 1940,
+      "sha256": "4c75acff33c09d72eef967ac28a1f87e7e718465b09b2c1d1cb580af22ac9119",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/school.ogg",
+      "bytes": 1715,
+      "sha256": "374cec986fb41d8c54b217ebc447c60775554f699b5e5ff5c0d130a34610fdf1",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/season-0.ogg",
+      "bytes": 431287,
+      "sha256": "1db9c1465af23b3e8a8a32de8685b94f43c133f050668f00a9e822a664865511",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/season-1.ogg",
+      "bytes": 432372,
+      "sha256": "05fa07aefc66733ffe3234ef2c3152708216e12c4b078fd87af643dfa824cab3",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/season-2.ogg",
+      "bytes": 420948,
+      "sha256": "342fb27aaa930e9d81ca3f73a4bef56fd634ecc6dc52e5392f81831011173d7b",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/season-3.ogg",
+      "bytes": 422608,
+      "sha256": "136ed0550e440dc33f426f85a199aa64f6661811ab8d484a83156171e8dd83e9",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/select.ogg",
+      "bytes": 1656,
+      "sha256": "c326cea7e6675f18626567f6f16747b0ad2063d37635d0a8b3b2174eef847603",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/shelter.ogg",
+      "bytes": 2126,
+      "sha256": "117b57de8f7142679b7e2e1e581cf54aa42236b5cedaa7459cfb038f78b97364",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/shop.ogg",
+      "bytes": 2008,
+      "sha256": "1d7cdd6472d1976317a8946a2bb3e13830e40c676c57c9cfef47468848392790",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/solar.ogg",
+      "bytes": 1902,
+      "sha256": "c3e76d2c4c621d752b153ca99da6beb692174a7bc8320c2a1e0524213d95246e",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/stadium.ogg",
+      "bytes": 2130,
+      "sha256": "20486abde739a503d6c8beb5c6fb816ac913755aca221e03e684774b8f3dbaef",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/tax.ogg",
+      "bytes": 1657,
+      "sha256": "84cf26cb8f29a4700ec5d63ba3b16cc6d99ae3ecf94e96f300f2a82c13e498fa",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/tower.ogg",
+      "bytes": 1640,
+      "sha256": "959fd2336f7af882735f3cd7e668e5dda29bfa20a74d4fabe6a24dba13c531e7",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/utility.ogg",
+      "bytes": 2045,
+      "sha256": "a2e7e473b37ec53c9c72306c63b2dfbe38ef466adc31bf36df4f1cc4a94ec345",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/water.ogg",
+      "bytes": 2174,
+      "sha256": "3e5ca3d1d6586d338219e65372b927d5c049393cc801f3950425e03a63d90f71",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/wind.ogg",
+      "bytes": 1925,
+      "sha256": "d8c4d3a8744a17d14b65f834b6870423333023c20ddbd38b7404f14de2bca572",
+      "source": "score.py"
+    },
+    {
+      "file": "audio/won.ogg",
+      "bytes": 3925,
+      "sha256": "59e9f47902c40110508020cde78ce85bc61774bd83675507085d4cf201b5ba15",
+      "source": "score.py"
+    },
+    {
+      "file": "budget.svg",
+      "bytes": 221,
+      "sha256": "07be4910fd9f89e2b147d4562895decfdd3f9675edc45a1e039bd9b767d313a4",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-0.webp",
+      "bytes": 8714,
+      "sha256": "31b8e5225225b9d28b39498497675b10f0ad221311726045869a95391a0cc074",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-1.webp",
+      "bytes": 8496,
+      "sha256": "928ce14e5d528632d8a479a2732d63389358069c29b715523a6ba2679bbd3631",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-2.webp",
+      "bytes": 7890,
+      "sha256": "348c5590486abd370637da55ac5b1dfae3ca46595d005d46306e79b939301cc8",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-3.webp",
+      "bytes": 8534,
+      "sha256": "5ce3e3d684e8d83a379a9fef121b4fdc5f727685cf2b6d907a087d6e9c62a065",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-4.webp",
+      "bytes": 8012,
+      "sha256": "a0ab8bd84b9f4c14ac2658c71c193667f8372ca2c38b994608e6ab933cdaeb6a",
+      "source": "coast.py"
+    },
+    {
+      "file": "charter-5.webp",
+      "bytes": 8606,
+      "sha256": "7c7cf8b5718c0757e55d8994ac7f5d1421e7545b1a053b3697352b5cc3dfa001",
+      "source": "coast.py"
+    },
+    {
+      "file": "civic-life.svg",
+      "bytes": 841,
+      "sha256": "2dfd7aba20ab0808141b7930dbd53425344f50c00f5f6c1bf843be1f123bee58",
+      "source": "editable SVG"
+    },
+    {
+      "file": "clinic.svg",
+      "bytes": 206,
+      "sha256": "78d4e577bb0be20d7457fe827dff362a97cd514752da4b5a2eb97e37e6f434e3",
+      "source": "coast.py"
+    },
+    {
+      "file": "fire.svg",
+      "bytes": 217,
+      "sha256": "dfe6120a1ec3476d7595a932a8988cb80a118df762d269eedc687e6b412b8217",
+      "source": "coast.py"
+    },
+    {
+      "file": "fonts/plex-mono-license.txt",
+      "bytes": 5299,
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+      "source": "https://registry.npmjs.org/@fontsource/ibm-plex-mono/-/ibm-plex-mono-5.3.2.tgz"
+    },
+    {
+      "file": "fonts/plex-mono.woff2",
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "source": "https://registry.npmjs.org/@fontsource/ibm-plex-mono/-/ibm-plex-mono-5.3.2.tgz"
+    },
+    {
+      "file": "fonts/work-sans-bold.woff2",
+      "bytes": 20840,
+      "sha256": "c1e51267967030c3d8893931aa3b2e087b9caf44332cf7c384f4f4c22da0dadc",
+      "source": "https://registry.npmjs.org/@fontsource/work-sans/-/work-sans-5.3.1.tgz"
+    },
+    {
+      "file": "fonts/work-sans-license.txt",
+      "bytes": 4515,
+      "sha256": "e7c426573d51f3d2e5e92254878c862344ffa0b9272f79a880f9f99010f002c7",
+      "source": "https://registry.npmjs.org/@fontsource/work-sans/-/work-sans-5.3.1.tgz"
+    },
+    {
+      "file": "fonts/work-sans.woff2",
+      "bytes": 19900,
+      "sha256": "418b06936717d2e9b6c7a1fb61acb7e2f40030be4b230452f96505230e7b6b41",
+      "source": "https://registry.npmjs.org/@fontsource/work-sans/-/work-sans-5.3.1.tgz"
+    },
+    {
+      "file": "food.svg",
+      "bytes": 229,
+      "sha256": "e21d39b759c9d310b6bdc91278d1c777698f11e000a9aca602334d95e7b7310e",
+      "source": "coast.py"
+    },
+    {
+      "file": "harbor-print.webp",
+      "bytes": 123408,
+      "sha256": "f325d9285decbdf5f369f3af0039d0dc7caac922b30dab5f85295c0673d42247",
+      "source": "coast.py"
+    },
+    {
+      "file": "home.svg",
+      "bytes": 218,
+      "sha256": "1513e58b696d40e1a05e2973bd3d03d255063c5b49ddecac957915e16c2088a1",
+      "source": "coast.py"
+    },
+    {
+      "file": "invalid.svg",
+      "bytes": 194,
+      "sha256": "f96c8005d22a43ce88edabed33a956ee6b9f19c7412fa2e9d231d9154d4fd450",
+      "source": "coast.py"
+    },
+    {
+      "file": "maquette.webp",
+      "bytes": 164908,
+      "sha256": "a7a963334e2e064805f5fabfa65348ce5ca8ef7e411c6de8b30554095c5e97a6",
+      "source": "models.py"
+    },
+    {
+      "file": "models/boulder.glb",
+      "bytes": 7128,
+      "sha256": "22fac0885ce3e9a77e9fbe0487de7cbbc52d402403f4c015f351107a3998eaa0",
+      "source": "models.py"
+    },
+    {
+      "file": "models/buoy.glb",
+      "bytes": 6892,
+      "sha256": "99cd9a2facaaef492ce242d293e0f96932f55cacf5fe970ae713ae02ef4f5f68",
+      "source": "models.py"
+    },
+    {
+      "file": "models/clinic.glb",
+      "bytes": 18068,
+      "sha256": "165a915ff4f25f5d0bc595acefb3742b8ba17d670c50441bdf512cee8dc524d9",
+      "source": "models.py"
+    },
+    {
+      "file": "models/cypress.glb",
+      "bytes": 7372,
+      "sha256": "3b0ea4321e20f5104958e44e5033915c2670f0381a0e91612ba3e10febe61373",
+      "source": "models.py"
+    },
+    {
+      "file": "models/dam.glb",
+      "bytes": 13728,
+      "sha256": "4dadf401ce2e09f12bb0c2fa6980c7769353ac10a83e40cc112feef09f8c152d",
+      "source": "models.py"
+    },
+    {
+      "file": "models/driftwood.glb",
+      "bytes": 3476,
+      "sha256": "f18a26e7f9810f74314d496535ac88d71c43a7502b8c5d49dff3544386f80439",
+      "source": "models.py"
+    },
+    {
+      "file": "models/factory.glb",
+      "bytes": 27192,
+      "sha256": "c3eb6ef585365c06411bffc0b54a848e4dda0757487ef2436174250d116534cd",
+      "source": "models.py"
+    },
+    {
+      "file": "models/farm.glb",
+      "bytes": 36992,
+      "sha256": "d64e340f01ab34fdf56dc04b7f318f470f1eefa7c3f5dad10815a05a5c9705c4",
+      "source": "models.py"
+    },
+    {
+      "file": "models/fire.glb",
+      "bytes": 21256,
+      "sha256": "5af218a477e3ad8066ff30b8004937aa5beccee49c2eee41936dcb75a3027b76",
+      "source": "models.py"
+    },
+    {
+      "file": "models/home.glb",
+      "bytes": 24220,
+      "sha256": "510ac992373181cc15762236dd18c93ca5f648098ee856641a6d7a08c4e95e0a",
+      "source": "models.py"
+    },
+    {
+      "file": "models/hotel-lod.glb",
+      "bytes": 5752,
+      "sha256": "0b84b3f52da998f6fdb77dc993fbce7152ab34785d540cf7101d47bf70c131ed",
+      "source": "models.py"
+    },
+    {
+      "file": "models/hotel.glb",
+      "bytes": 41788,
+      "sha256": "44a82cadeb292bc9c95d45d8716aec34a9a18969b93c610be36a888a369ce29c",
+      "source": "models.py"
+    },
+    {
+      "file": "models/lab.glb",
+      "bytes": 28208,
+      "sha256": "ec32e11385e94eee497bde2428630f4ca1197c337419e4fc4bb5fcf60eeea84d",
+      "source": "models.py"
+    },
+    {
+      "file": "models/lavender.glb",
+      "bytes": 22180,
+      "sha256": "e9b46ea2db3413dd9bc50858d8f87760044bba5d0dd1c9554896bbfc4c6a3296",
+      "source": "models.py"
+    },
+    {
+      "file": "models/library.glb",
+      "bytes": 24344,
+      "sha256": "ff8d0a63b9549be436e4792635264ccd142dad986d1b535d0ba2d53a212176c4",
+      "source": "models.py"
+    },
+    {
+      "file": "models/market.glb",
+      "bytes": 29468,
+      "sha256": "4f5bb78bdab51c07f91a84f6e30d97142cc44036329e0eead912e5a884bb57c6",
+      "source": "models.py"
+    },
+    {
+      "file": "models/mine.glb",
+      "bytes": 16128,
+      "sha256": "e5ffbea2c5ae2b1cf8d388946ca7bfeea115dc03b3bf4cfa1f404728580b31a8",
+      "source": "models.py"
+    },
+    {
+      "file": "models/olive.glb",
+      "bytes": 20140,
+      "sha256": "0c7f40e643af7ba86a5864b88e34e3087793b909715cd91c9676eecadcf4992d",
+      "source": "models.py"
+    },
+    {
+      "file": "models/palm.glb",
+      "bytes": 4856,
+      "sha256": "160447ec3d90fd1280459b439049e80a31fcabb445c9f3f8b243875d00208a2f",
+      "source": "models.py"
+    },
+    {
+      "file": "models/park.glb",
+      "bytes": 52044,
+      "sha256": "d107db50118c319b50f874fb5609013ea909682e7f6c17a8feeb0396eb24aedb",
+      "source": "models.py"
+    },
+    {
+      "file": "models/pine.glb",
+      "bytes": 20136,
+      "sha256": "ebb2cac4a79864bd9e0867580081a05ef6f7f7eb88ce5f521aca020e82e7b2f9",
+      "source": "models.py"
+    },
+    {
+      "file": "models/police.glb",
+      "bytes": 20120,
+      "sha256": "cc69ce449b75ea97cfa8c0f0fe80ef7f7b96bed1b6dd6230cd7011b6540c7168",
+      "source": "models.py"
+    },
+    {
+      "file": "models/port-lod.glb",
+      "bytes": 12820,
+      "sha256": "d93e18475eab7dad11f833b753ed8d191f25b008c72de17846627f1c09407d99",
+      "source": "models.py"
+    },
+    {
+      "file": "models/port.glb",
+      "bytes": 28324,
+      "sha256": "b796855199d47569f61c124ceefc0c25e03e544bc172881e11588a6120bc62df",
+      "source": "models.py"
+    },
+    {
+      "file": "models/recycle.glb",
+      "bytes": 32896,
+      "sha256": "e1e7de4da13f7549e489b6a07a45b95ba433afea212557ba6cbfa3a096004da8",
+      "source": "models.py"
+    },
+    {
+      "file": "models/reeds.glb",
+      "bytes": 10316,
+      "sha256": "fead00edb25f5e0ab423c2ec6ab88f0b427a7aadaa2adc49d32bb2e0441ad61b",
+      "source": "models.py"
+    },
+    {
+      "file": "models/road.glb",
+      "bytes": 13732,
+      "sha256": "2159aa1c828dfff308c6e33afb32d1791fc158e41af263ca42abe340816e0337",
+      "source": "models.py"
+    },
+    {
+      "file": "models/school.glb",
+      "bytes": 20120,
+      "sha256": "0a35c1364e12404d0905c7be384cd42c7dc813c97f8a822918b066f7f3bf284a",
+      "source": "models.py"
+    },
+    {
+      "file": "models/shelter.glb",
+      "bytes": 13168,
+      "sha256": "fce6f3a4b9a1e9a8e4474c241e41afb9732836823450bfb52a8c9f293e5ba23d",
+      "source": "models.py"
+    },
+    {
+      "file": "models/shingle.glb",
+      "bytes": 7124,
+      "sha256": "adb99b9164d308b9faf649814d63dea18b66d34eb7c5ebc9e4355060f75fdf3b",
+      "source": "models.py"
+    },
+    {
+      "file": "models/shop.glb",
+      "bytes": 17380,
+      "sha256": "2c462628689005f56fc1dd16c5e8d51bb80dfa45d7c4bb08a5a001925df52c57",
+      "source": "models.py"
+    },
+    {
+      "file": "models/shrub.glb",
+      "bytes": 22176,
+      "sha256": "6ee1df0acaeb241d404a7fdea5977218789d8d3b1a22b6abe623ed439f45ca90",
+      "source": "models.py"
+    },
+    {
+      "file": "models/skiff.glb",
+      "bytes": 3584,
+      "sha256": "7efaec6cfc455a5a6e82cdf6399987b007c1e21ff877185adbda25492fc302c8",
+      "source": "models.py"
+    },
+    {
+      "file": "models/solar.glb",
+      "bytes": 11680,
+      "sha256": "90f8a6dbfc67440fdc6d89e31380c532522e55bc85ba48b73c8806a4ead9d9b3",
+      "source": "models.py"
+    },
+    {
+      "file": "models/stadium.glb",
+      "bytes": 19436,
+      "sha256": "2143ee389b15b6365c51df6a9c924e0bf269779a85f4a5041b330c2ec4b0923d",
+      "source": "models.py"
+    },
+    {
+      "file": "models/tower-lod.glb",
+      "bytes": 6892,
+      "sha256": "ec4350f956cc1d4341898ae16e5d9353507817ffa6e337565dffcc750329bda3",
+      "source": "models.py"
+    },
+    {
+      "file": "models/tower.glb",
+      "bytes": 41328,
+      "sha256": "8025c006406d38cd77c99bb0e4f1e20e0de7a4cf6c4d399a63b1d48c81708333",
+      "source": "models.py"
+    },
+    {
+      "file": "models/water-lod.glb",
+      "bytes": 11452,
+      "sha256": "c69ebd4e609f832a5746a16ab4bcb132810fa5ddac0bf0a3c36738371747e335",
+      "source": "models.py"
+    },
+    {
+      "file": "models/water.glb",
+      "bytes": 18292,
+      "sha256": "bf87ab5d6839e5d0f46cb24057b7c30438c73f3b81fc130a3b9aef530ae9dfe3",
+      "source": "models.py"
+    },
+    {
+      "file": "models/wind-lod.glb",
+      "bytes": 6204,
+      "sha256": "363f741e0cc39908955f9e8a1163174dabd72ada1a1ec9b6590e93a198966686",
+      "source": "models.py"
+    },
+    {
+      "file": "models/wind.glb",
+      "bytes": 10080,
+      "sha256": "e05254f4ebc38861b0be95f524fd48db7bd72eceeb039d2d51ff7cae1c8af7e6",
+      "source": "models.py"
+    },
+    {
+      "file": "particles.webp",
+      "bytes": 804,
+      "sha256": "9c53144d978fae326e182afc2d9d9b9d8d21321a7d1c4ac8ba39a70aaaaa2bb7",
+      "source": "coast.py"
+    },
+    {
+      "file": "pollution.svg",
+      "bytes": 221,
+      "sha256": "0bda05b966ba34465cabd417d1a8bc7efe88df90271fb3d96c2266648ae4d908",
+      "source": "coast.py"
+    },
+    {
+      "file": "power.svg",
+      "bytes": 202,
+      "sha256": "bfb0641ce8d6f6e348438ec6df6d60bf06101f47ee14676d93779be3f4a26770",
+      "source": "coast.py"
+    },
+    {
+      "file": "riviera.webp",
+      "bytes": 60524,
+      "sha256": "05c8d1d7a527d322ad3b7c9abfca283e39397a76d567208ec10a9a28ab785388",
+      "source": "coast.py"
+    },
+    {
+      "file": "road.svg",
+      "bytes": 210,
+      "sha256": "da99a08c2296371d15ee9536a9a3354d4606bf34c76b5a3729ca2648ff92fbb5",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-0.svg",
+      "bytes": 479,
+      "sha256": "30580e297eb0f5e94998b6ec71b46949159da14a6d2121771edaeabf664ab60c",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-1.svg",
+      "bytes": 427,
+      "sha256": "19a2d69b8d1bc851887c02d9acaaff3c62712af1e406e1ea75465990967e0f6b",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-10.svg",
+      "bytes": 418,
+      "sha256": "a11ee32d2c2ad71ffad499f4e7732b5f97ab4320f2aceca5b6bc9f65aa264eed",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-11.svg",
+      "bytes": 427,
+      "sha256": "86775a65c5f3bc2d6f836e81a83cd95e8e002653041f3dc6da969ea1d1650cd9",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-2.svg",
+      "bytes": 424,
+      "sha256": "64596eaf3770fe16cbc26b208ab4ad8d3251cbf4341d49e376bc4487314d4fa4",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-3.svg",
+      "bytes": 412,
+      "sha256": "1cedfdf28132074c6af1db8980270836c29796e1408f9d007c6184297ced1633",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-4.svg",
+      "bytes": 439,
+      "sha256": "27bf2094a2e93348817fcf77a540c92e36b89f097f376a67b34712510475480a",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-5.svg",
+      "bytes": 418,
+      "sha256": "02f32cdc350be4804b7c3b1471c6d2db3672495311ef6a3db95f476a2065d329",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-6.svg",
+      "bytes": 423,
+      "sha256": "b74438a88d28d1d09855697387d40c09ad200a12ae084e505a67633fd7f92e1b",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-7.svg",
+      "bytes": 419,
+      "sha256": "be6159ed9997b8069c82dcb834b99ee024ee53f19c03645a96a1ffc69e54e3bb",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-8.svg",
+      "bytes": 416,
+      "sha256": "8e133d4df29dad5185e831728cad3c7710b9d0d32722ee7a2283d8b93f2e33ec",
+      "source": "coast.py"
+    },
+    {
+      "file": "seal-9.svg",
+      "bytes": 435,
+      "sha256": "b3d8f0f28ac4fcc29a830449e435a2b2875ca6afaf3070333671c98a66455c74",
+      "source": "coast.py"
+    },
+    {
+      "file": "select.svg",
+      "bytes": 210,
+      "sha256": "55eef8a243bdb7ce5e4e1fa727e250ea24599fa4826325e893bdd5cd6dbc209a",
+      "source": "coast.py"
+    },
+    {
+      "file": "shield.svg",
+      "bytes": 212,
+      "sha256": "83a28f3dcd68467e3643793207ea7db456676a0982594a6811a8049b8dd39de1",
+      "source": "coast.py"
+    },
+    {
+      "file": "sun.svg",
+      "bytes": 273,
+      "sha256": "b24b762d34fe9e5812264e3cf586353f6e5a9853089becca629191423fbc476c",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-0.webp",
+      "bytes": 4622,
+      "sha256": "c2dbd8e78f7a3370ce77078540931177e6afcdf747793388158ace3a76ffbe79",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-1.webp",
+      "bytes": 5104,
+      "sha256": "2837f37df84dab10cffdd35a09fce14f86b569a953d4647d15302ae6ac4e8aa2",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-2.webp",
+      "bytes": 5134,
+      "sha256": "787cae5266a3099e9267da0e4712943d5afc7e5d123a48760b8b5fa01b90a020",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-3.webp",
+      "bytes": 5580,
+      "sha256": "9cdefa9524702d2c0f8a67631b446c2e073a1cbcab3596b320fa4df123235215",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-4.webp",
+      "bytes": 5178,
+      "sha256": "74a839a70036df9ff3aca11d68a83d9f53421584f87b00405f7e0e0cb4d2d776",
+      "source": "coast.py"
+    },
+    {
+      "file": "terrain-5.webp",
+      "bytes": 4492,
+      "sha256": "84cdcf2d03a32176bbb49bd00f6dacd753b961dde0dec6489e3d3e50ed221096",
+      "source": "coast.py"
+    },
+    {
+      "file": "tourism.svg",
+      "bytes": 212,
+      "sha256": "095cfeb9aef40edee64ee6fa8fc30766c6bc03f7a993821ba4d4fa82b635f0ee",
+      "source": "coast.py"
+    },
+    {
+      "file": "water.svg",
+      "bytes": 213,
+      "sha256": "0c4bb0268907740558f3c3796dd99968cf44a0e213b150bfa579a0c87ffab15b",
+      "source": "coast.py"
+    },
+    {
+      "file": "wind.svg",
+      "bytes": 233,
+      "sha256": "95ab3bfb6ab96acc62ce4ca667911fa21312467572e036b23cddf836baeaebcd",
+      "source": "coast.py"
+    }
+  ],
+  "mesh": {
+    "units": "one parcel",
+    "origin": "lot center, Y up, ground at zero",
+    "buildingIds": [
+      "road",
+      "home",
+      "shop",
+      "farm",
+      "factory",
+      "solar",
+      "wind",
+      "park",
+      "clinic",
+      "school",
+      "fire",
+      "water",
+      "recycle",
+      "port",
+      "hotel",
+      "lab",
+      "police",
+      "market",
+      "library",
+      "stadium",
+      "tower",
+      "mine",
+      "dam",
+      "shelter"
+    ],
+    "shoreProps": [
+      "cypress",
+      "olive",
+      "pine",
+      "palm",
+      "shrub",
+      "lavender",
+      "reeds",
+      "boulder",
+      "shingle",
+      "driftwood",
+      "skiff",
+      "buoy"
+    ],
+    "lod": [
+      "wind",
+      "hotel",
+      "tower",
+      "port",
+      "water"
+    ],
+    "scale": "300 ms construction from ground; occupied uses authoritative lot model"
+  },
+  "plates": {
+    "file": "maquette.webp",
+    "order": [
+      "road",
+      "home",
+      "shop",
+      "farm",
+      "factory",
+      "solar",
+      "wind",
+      "park",
+      "clinic",
+      "school",
+      "fire",
+      "water",
+      "recycle",
+      "port",
+      "hotel",
+      "lab",
+      "police",
+      "market",
+      "library",
+      "stadium",
+      "tower",
+      "mine",
+      "dam",
+      "shelter",
+      "cypress",
+      "olive",
+      "pine",
+      "palm",
+      "shrub",
+      "lavender",
+      "reeds",
+      "boulder",
+      "shingle",
+      "driftwood",
+      "skiff",
+      "buoy"
+    ],
+    "columns": 8,
+    "frame": [
+      128,
+      144
+    ],
+    "groundPivot": [
+      64,
+      105.84
+    ],
+    "space": "sRGB, straight alpha"
+  },
+  "terrain": {
+    "order": [
+      "land",
+      "water",
+      "ridge",
+      "marsh",
+      "clay",
+      "coast"
+    ],
+    "size": 512
+  },
+  "charter": {
+    "districts": [
+      "Harbor",
+      "Orchard",
+      "Foundry",
+      "Windward",
+      "Festival",
+      "Floodplain"
+    ],
+    "label": "SCENARIOS[id].name",
+    "paper": "charter-{family}.webp",
+    "policy": "seal-{research index}.svg"
+  },
+  "audio": {
+    "rateHz": 48000,
+    "loops": {
+      "durationSeconds": 60,
+      "channels": 2,
+      "startSample": 0,
+      "endSample": 2880000,
+      "season": "floor(month / 3) % 4",
+      "ambience": [
+        "shore",
+        "occupied",
+        "market",
+        "high water"
+      ]
+    },
+    "effects": {
+      "channels": 1,
+      "cues": [
+        "road",
+        "home",
+        "shop",
+        "farm",
+        "factory",
+        "solar",
+        "wind",
+        "park",
+        "clinic",
+        "school",
+        "fire",
+        "water",
+        "recycle",
+        "port",
+        "hotel",
+        "lab",
+        "police",
+        "market",
+        "library",
+        "stadium",
+        "tower",
+        "mine",
+        "dam",
+        "shelter",
+        "demolish",
+        "month",
+        "flood",
+        "tax",
+        "policy",
+        "reject",
+        "won",
+        "lost",
+        "select",
+        "clear",
+        "rotate",
+        "budget",
+        "pause",
+        "resume",
+        "crowd",
+        "utility"
+      ],
+      "maxVoices": 5
+    },
+    "codec": "Ogg Opus"
+  },
+  "effects": {
+    "file": "particles.webp",
+    "size": [
+      256,
+      256
+    ],
+    "frame": [
+      64,
+      64
+    ],
+    "rows": [
+      "dust",
+      "rain",
+      "spark"
+    ],
+    "frames": 4
+  }
+}

@@ -2,7 +2,7 @@
 
 Build compact cities where road reachability, services, power, pollution and finances compete for limited land.
 
-Status: deployed and verified in online Chromium and WebKit automation. The city model and UI are implemented; see `TEST-REPORT.md` for the evidence boundary and its desktop-browser, not physical-phone, limitation.
+This local remaster uses Three.js coastal miniatures, a Canvas survey fallback and the existing city simulation. The implementation report includes visual evidence and browser results. [Phase 3 report](../../../docs/remaster/results/17-sunward-city.md)
 
 ## Run independently
 
@@ -21,6 +21,6 @@ Production/PWA: `npm run build` then `npm run preview -- --port 4326`.
 
 ## Deployment
 
-Cloudflare Pages project: `small-worlds-sunward-city`. Static output: `dist`. It is deployed at [small-worlds-sunward-city.pages.dev](https://small-worlds-sunward-city.pages.dev). For normal installation, load it online in Safari, then choose Share → Add to Home Screen.
+Cloudflare Pages project: `small-worlds-sunward-city`. Static output: `dist`. It is deployed at [small-worlds-sunward-city.pages.dev](https://small-worlds-sunward-city.pages.dev). The link refers to the previous hosted release. This remaster was tested locally.
 
 See GAME-DESIGN.md, ART-DIRECTION.md and TEST-REPORT.md for current scope and evidence.
