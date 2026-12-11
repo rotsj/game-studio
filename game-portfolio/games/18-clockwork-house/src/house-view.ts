@@ -2,360 +2,379 @@ import { Engine } from '@babylonjs/core/Engines/engine';
 import { Scene } from '@babylonjs/core/scene';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { Camera } from '@babylonjs/core/Cameras/camera';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight';
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { gateOpen, sightlineTiles, type State } from './rules';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import type { Material } from '@babylonjs/core/Materials/material';
+import { loadCabinet } from './cabinet';
+import { type State } from './rules';
+import { Figures, position } from './figures';
 
-const point = (n: number, offset = 0.12) =>
-  new Vector3((n % 7) - 3, Math.floor(n / 63) * 2.15 + offset, Math.floor((n % 63) / 7) - 4);
+const wingColors = [
+  '#bacdc8',
+  '#e0bc99',
+  '#b8c2de',
+  '#a2c6c1',
+  '#c4b1ce',
+  '#b8b8ce',
+];
 
-/**
- * Brass Horology & Verdigris Velvet 3D dollhouse renderer.
- * Uses only the 5-color hex LUT (#141d1c, #212f2d, #f2e7d0, #d49a3a, #c94438)
- * and tonal material shading for clear figure-ground separation.
- */
 export class HouseView {
   private engine: Engine;
+  private figures: Figures;
+  private plateDirty = true;
+  private frame = 0;
   private scene: Scene;
   private camera: FreeCamera;
-  private mats: Record<string, StandardMaterial> = {};
-  private staticNodes: TransformNode[] = [];
-  private actor: TransformNode;
-  private crate: Mesh;
-  private gate: Mesh;
-  private key: TransformNode;
-  private relic: Mesh;
-  private lever: Mesh;
-  private guards: TransformNode[] = [];
-  private marks: Mesh[] = [];
-  private previewRing: Mesh;
-  private hintRing: Mesh;
-  private cratePreview: Mesh;
-  private room = -1;
-  private state?: State;
-  private motion = true;
-  private pulseTime = 0;
+  private templates = new Map<string, Mesh>();
+  private materials = new Map<string, StandardMaterial>();
+  private floor: StandardMaterial;
+  private architecture: Mesh[] = [];
+  private deckMaterial: StandardMaterial;
+  private lastContextLoss: () => void;
+  private last?: State;
+  private activeRoom = -1;
+  private reduced = false;
 
-  constructor(canvas: HTMLCanvasElement) {
-    this.engine = new Engine(canvas, true, {
-      preserveDrawingBuffer: true,
-      stencil: true,
-      adaptToDeviceRatio: true,
-    });
-    this.engine.setHardwareScalingLevel(1 / Math.min(devicePixelRatio || 1, 2));
+  private disposed = false;
+  private observer: ResizeObserver;
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    failed: () => void,
+    private presented?: () => void,
+  ) {
+    this.engine = new Engine(
+      canvas,
+      true,
+      { stencil: false, alpha: true, preserveDrawingBuffer: true },
+      false,
+    );
+    this.figures = new Figures(canvas);
+    this.engine.setHardwareScalingLevel(1 / Math.min(2, devicePixelRatio || 1));
     this.scene = new Scene(this.engine);
-    // BG: #141d1c (Automaton slate)
-    this.scene.clearColor = new Color4(0.078, 0.114, 0.11, 1);
-    this.scene.ambientColor = new Color3(0.22, 0.26, 0.25);
-
-    this.camera = new FreeCamera('cutaway', new Vector3(10, 17, 20), this.scene);
-    this.camera.setTarget(new Vector3(0, 0.7, 0));
+    this.scene.useRightHandedSystem = true;
+    this.scene.clearColor = new Color4(0, 0, 0, 0);
+    this.scene.ambientColor = new Color3(0.13, 0.14, 0.18);
+    this.scene.skipPointerMovePicking = true;
+    this.camera = new FreeCamera(
+      'cabinet camera',
+      new Vector3(5, 15, 16),
+      this.scene,
+    );
+    this.camera.setTarget(new Vector3(0, 0.58, -0.12));
     this.camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
-    this.camera.minZ = 0.1;
-    this.camera.maxZ = 80;
-
-    const sky = new HemisphericLight('window', new Vector3(0, 1, 0), this.scene);
-    sky.intensity = 0.85;
-    sky.groundColor = new Color3(0.078, 0.114, 0.11);
-
-    const sun = new DirectionalLight('brass-light', new Vector3(-0.4, -1, 0.2), this.scene);
-    sun.intensity = 0.95;
-
-    // Strict 5-Color Hex LUT mapped to 3D surface materials
-    const colors: Record<string, string> = {
-      floor: '#212f2d',
-      shadow: '#141d1c',
-      wall: '#141d1c',
-      cap: '#d49a3a',
-      brass: '#d49a3a',
-      wood: '#d49a3a',
-      red: '#c94438',
-      coat: '#d49a3a',
-      skin: '#f2e7d0',
-      dark: '#141d1c',
-      white: '#f2e7d0',
-      key: '#d49a3a',
-      relic: '#f2e7d0',
-      lamp: '#f2e7d0',
-      bridge: '#212f2d',
+    const sky = new HemisphericLight(
+      'window light',
+      new Vector3(-0.2, 1, -0.15),
+      this.scene,
+    );
+    sky.intensity = 0.9;
+    sky.groundColor = Color3.FromHexString('#706781');
+    const sun = new DirectionalLight(
+      'window reflection',
+      new Vector3(0.45, -1, -0.5),
+      this.scene,
+    );
+    sun.intensity = 0.69;
+    sun.diffuse = Color3.FromHexString('#ffe5bd');
+    this.floor = new StandardMaterial('oiled parquet', this.scene);
+    this.floor.diffuseTexture = new Texture(
+      './atelier/walnut-finish.webp',
+      this.scene,
+    );
+    this.floor.specularColor = new Color3(0.13, 0.1, 0.065);
+    this.floor.specularPower = 44;
+    this.deckMaterial = this.mat('#e8ecf1');
+    this.lastContextLoss = () => {
+      queueMicrotask(() => {
+        if (!this.disposed) failed();
+      });
     };
-    for (const [k, v] of Object.entries(colors)) {
-      const m = new StandardMaterial(k, this.scene);
-      m.diffuseColor = Color3.FromHexString(v);
-      m.specularColor = new Color3(0.06, 0.06, 0.06);
-      if (k === 'floor') m.emissiveColor = Color3.FromHexString('#212f2d').scale(0.42);
-      if (k === 'cap') m.diffuseColor = Color3.FromHexString('#212f2d');
-      if (k === 'cap') m.emissiveColor = Color3.FromHexString('#d49a3a').scale(0.14);
-      if (k === 'wood') m.emissiveColor = Color3.FromHexString('#d49a3a').scale(0.1);
-      if (['key', 'relic', 'lamp', 'brass'].includes(k)) {
-        m.emissiveColor = Color3.FromHexString(v).scale(0.25);
-      }
-      if (k === 'red') m.emissiveColor = Color3.FromHexString('#c94438').scale(0.28);
-      this.mats[k] = m;
-    }
-    this.mats.bridge.alpha = 0.72;
-
-    this.actor = this.person('wanderer', 'coat');
-    this.crate = this.box('crate', 0.76, 0.72, 0.76, 'wood');
-    this.gate = this.box('gate', 0.86, 1.4, 0.18, 'red');
-
-    this.key = new TransformNode('brass-key', this.scene);
-    const ring = MeshBuilder.CreateTorus(
-      'key-ring',
-      { diameter: 0.35, thickness: 0.08, tessellation: 12 },
-      this.scene,
-    );
-    ring.parent = this.key;
-    ring.material = this.mats.key;
-    ring.rotation.x = Math.PI / 2;
-    const shaft = this.box('key-shaft', 0.08, 0.48, 0.08, 'key');
-    shaft.parent = this.key;
-    shaft.position.y = -0.2;
-    const tooth = this.box('key-tooth', 0.2, 0.08, 0.08, 'key');
-    tooth.parent = this.key;
-    tooth.position.set(0.06, -0.38, 0);
-
-    this.relic = MeshBuilder.CreatePolyhedron('memory', { type: 1, size: 0.25 }, this.scene);
-    this.relic.material = this.mats.relic;
-    this.lever = this.box('switch', 0.14, 0.55, 0.14, 'brass');
-
-    for (let i = 0; i < 9; i++) {
-      const mark = this.box('sightline', 0.9, 0.03, 0.9, 'red');
-      mark.visibility = 0.52;
-      mark.setEnabled(false);
-      this.marks.push(mark);
-    }
-
-    // Diegetic onboarding target ring (pulsing brass torus)
-    this.hintRing = MeshBuilder.CreateTorus(
-      'hint-ring',
-      { diameter: 0.76, thickness: 0.07, tessellation: 20 },
-      this.scene,
-    );
-    this.hintRing.material = this.mats.brass;
-    this.hintRing.setEnabled(false);
-
-    // Live pointerdown preview ring (safe brass or danger ruby)
-    this.previewRing = MeshBuilder.CreateTorus(
-      'preview-ring',
-      { diameter: 0.82, thickness: 0.08, tessellation: 20 },
-      this.scene,
-    );
-    this.previewRing.material = this.mats.white;
-    this.previewRing.setEnabled(false);
-
-    this.cratePreview = this.box('crate-preview', 0.72, 0.68, 0.72, 'brass');
-    this.cratePreview.visibility = 0.35;
-    this.cratePreview.setEnabled(false);
-
+    canvas.addEventListener('webglcontextlost', this.lastContextLoss);
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(canvas);
     this.resize();
-    this.engine.runRenderLoop(() => {
-      this.pulseTime += 0.06;
-      if (this.state) {
-        const target = point(this.state.at, 0.43);
-        this.actor.position = Vector3.Lerp(this.actor.position, target, this.motion ? 0.28 : 1);
-        if (this.motion) {
-          this.relic.rotation.y += 0.014;
-          this.key.rotation.y += 0.009;
-          if (this.hintRing.isEnabled()) {
-            const s = 0.92 + Math.sin(this.pulseTime * 1.4) * 0.1;
-            this.hintRing.scaling.set(s, 1, s);
-          }
+    void Promise.all([loadCabinet(), this.figures.ready()])
+      .then(([kit]) => {
+        if (this.disposed) return;
+        for (const [name, data] of kit) {
+          const m = new Mesh(name, this.scene);
+          data.applyToMesh(m);
+          m.material = this.mat('#ffffff');
+          m.setEnabled(false);
+          this.templates.set(name, m);
         }
-      }
-      this.scene.render();
+        if (this.last) this.update(this.last, this.reduced);
+      })
+      .catch(() => {
+        if (!this.disposed) failed();
+      });
+    this.scene.onDataLoadedObservable.add(() => {
+      this.plateDirty = true;
+      this.schedule();
     });
   }
-
-  private box(name: string, w: number, h: number, d: number, mat: string) {
-    const m = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, this.scene);
-    m.material = this.mats[mat];
+  private schedule() {
+    if (this.disposed || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      if (this.disposed || !this.canvas.clientWidth) return;
+      if (this.plateDirty) {
+        this.engine.beginFrame();
+        this.scene.render();
+        this.engine.endFrame();
+        this.plateDirty = false;
+        if (this.presented && this.canvas.dataset.ready === 'true') {
+          const presented = this.presented;
+          this.presented = undefined;
+          presented();
+        }
+      }
+      const width = this.canvas.width,
+        height = this.canvas.height;
+      const viewport = this.camera.viewport.toGlobal(width, height);
+      const transform = this.scene.getTransformMatrix();
+      this.figures.draw(
+        (p) => Vector3.Project(p, Matrix.IdentityReadOnly, transform, viewport),
+        width / (2 * this.camera.orthoRight!),
+      );
+      if (this.figures.animating) this.schedule();
+    });
+  }
+  private mat(hex: string) {
+    const key = hex;
+    let mat = this.materials.get(key);
+    if (!mat) {
+      mat = new StandardMaterial(key, this.scene);
+      mat.diffuseColor = Color3.FromHexString(hex);
+      mat.specularColor = new Color3(0.1, 0.09, 0.08);
+      mat.ambientColor = new Color3(0.35, 0.34, 0.35);
+      mat.backFaceCulling = false;
+      this.materials.set(key, mat);
+    }
+    return mat;
+  }
+  private model(kind: string, p: Vector3) {
+    const m = this.templates.get(kind)!.clone(kind, null, true)!;
+    m.position.copyFrom(p);
+    m.setEnabled(true);
     return m;
   }
-
-  private person(name: string, mat: string) {
-    const g = new TransformNode(name, this.scene);
-    const body = MeshBuilder.CreateCylinder(
-      name + '-cloak',
-      { height: 0.67, diameterTop: 0.3, diameterBottom: 0.65, tessellation: 5 },
+  private box(
+    name: string,
+    w: number,
+    h: number,
+    d: number,
+    p: Vector3,
+    mat: Material,
+  ) {
+    const m = MeshBuilder.CreateBox(
+      name,
+      { width: w, height: h, depth: d },
       this.scene,
     );
-    body.parent = g;
-    body.material = this.mats[mat];
-    const head = MeshBuilder.CreateSphere(
-      name + '-head',
-      { diameter: 0.32, segments: 4 },
-      this.scene,
-    );
-    head.parent = g;
-    head.position.y = 0.47;
-    head.material = this.mats.skin;
-    const hood = this.box(name + '-hood', 0.4, 0.14, 0.38, mat);
-    hood.parent = g;
-    hood.position.y = 0.6;
-    const lamp = this.box(
-      name + '-lantern',
-      0.17,
-      0.23,
-      0.17,
-      name === 'wanderer' ? 'lamp' : 'brass',
-    );
-    lamp.parent = g;
-    lamp.position.set(0.35, -0.02, 0);
-    return g;
+    m.material = mat;
+    m.position.copyFrom(p);
+    return m;
   }
-
-  setOnboardingHint(tile: number) {
-    if (tile < 0) {
-      this.hintRing.setEnabled(false);
-      return;
-    }
-    this.hintRing.position = point(tile, 0.16);
-    this.hintRing.setEnabled(true);
-  }
-
-  setPreview(tile: number, dangerous = false, crateTile = -1) {
-    if (tile < 0) {
-      this.previewRing.setEnabled(false);
-      this.cratePreview.setEnabled(false);
-      return;
-    }
-    this.previewRing.material = dangerous ? this.mats.red : this.mats.white;
-    this.previewRing.position = point(tile, 0.18);
-    this.previewRing.setEnabled(true);
-    if (crateTile >= 0) {
-      this.cratePreview.position = point(crateTile, 0.43);
-      this.cratePreview.setEnabled(true);
-    } else {
-      this.cratePreview.setEnabled(false);
-    }
-  }
-
   resize() {
+    if (!this.canvas.clientWidth) return;
     this.engine.resize();
-    const aspect = this.engine.getRenderWidth() / Math.max(1, this.engine.getRenderHeight());
-    this.camera.orthoLeft = -5.45;
-    this.camera.orthoRight = 5.45;
-    this.camera.orthoTop = 5.45 / aspect;
-    this.camera.orthoBottom = -5.45 / aspect;
+    this.plateDirty = true;
+    const ratio =
+      this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
+    const width = Math.max(5.52, 4.78 * ratio);
+    this.camera.orthoLeft = -width;
+    this.camera.orthoRight = width;
+    this.camera.orthoTop = width / ratio;
+    this.camera.orthoBottom = -width / ratio;
+    this.figures.resize(this.canvas.width, this.canvas.height);
+    this.schedule();
   }
-
-  update(s: State, reduced = false) {
-    this.state = s;
-    this.motion = !reduced;
-    if (s.room.id !== this.room) {
-      this.room = s.room.id;
-      for (const n of this.staticNodes) n.dispose(false, false);
-      this.staticNodes = [];
-      for (const g of this.guards) g.dispose(false, false);
-      this.guards = [];
-      for (let n = 0; n < 63; n++) {
-        const open = s.room.open.includes(n);
-        const tile = this.box(
-          'stone',
-          0.98,
-          open ? 0.12 : 0.78,
-          0.98,
-          open ? (s.room.shadows.includes(n) ? 'shadow' : 'floor') : 'wall',
+  private build(s: State) {
+    this.architecture.forEach((m) => m.dispose());
+    this.architecture = [];
+    const staticByMaterial = new Map<Material, Mesh[]>();
+    const place = (m: Mesh) => {
+      const group = staticByMaterial.get(m.material!) ?? [];
+      group.push(m);
+      staticByMaterial.set(m.material!, group);
+      return m;
+    };
+    const board = (w: number, h: number, d: number, y: number, color: string) =>
+      place(
+        this.box(
+          'turned walnut case',
+          w,
+          h,
+          d,
+          new Vector3(0, y, 0),
+          this.mat(color),
+        ),
+      );
+    board(7.7, 0.23, 9.73, -0.49, '#31242a');
+    board(7.89, 0.1, 9.9, -0.34, '#c49358');
+    board(7.74, 0.22, 9.75, -0.19, '#754a37');
+    board(7.65, 0.055, 9.65, -0.06, '#d7aa69');
+    board(7.5, 0.065, 9.5, -0.01, '#493747');
+    this.floor.diffuseColor = Color3.FromHexString(wingColors[s.room.wing]);
+    for (let n = 0; n < 63; n++) {
+      if (!s.room.open.includes(n)) {
+        const block = place(this.model('dado', position(n, 0.02)));
+        // A low front rail and an open side leave figures visible from the fixed camera.
+        if (n < 7 || n % 7 === 0 || n % 7 === 6 || n >= 56)
+          block.scaling.y = 0.67;
+      } else {
+        const shade = s.room.shadows.includes(n);
+        place(
+          this.box(
+            'floor',
+            0.975,
+            0.11,
+            0.975,
+            position(n, 0.035),
+            shade ? this.mat('#465965') : this.floor,
+          ),
         );
-        tile.position = point(n, open ? 0 : 0.3);
-        this.staticNodes.push(tile);
-        if (!open) {
-          const trim = this.box('stone-edge', 0.96, 0.07, 0.96, 'cap');
-          trim.position = point(n, 0.73);
-          this.staticNodes.push(trim);
-        }
+        if (shade)
+          place(
+            this.box(
+              'shadow inlay',
+              0.82,
+              0.012,
+              0.82,
+              position(n, 0.097),
+              this.mat('#667881'),
+            ),
+          );
       }
-      for (const n of s.room.open.filter((n) => n >= 63)) {
-        const plank = this.box('upper-walkway', 0.94, 0.12, 0.94, 'bridge');
-        plank.position = point(n, 0);
-        this.staticNodes.push(plank);
-        if (n % 3 === 0) {
-          const post = this.box('support', 0.1, 2.12, 0.1, 'brass');
-          post.position = point(n, -1.1);
-          this.staticNodes.push(post);
-        }
-      }
-      const props: [number, string][] = [
-        [s.room.plate, 'brass'],
-        [s.room.lever, 'brass'],
-        [s.room.bell, 'red'],
-        [s.room.lift, 'brass'],
-      ];
-      for (const [n, mat] of props)
-        if (n >= 0) {
-          const p = this.box('mechanism', 0.72, n === s.room.bell ? 0.65 : 0.09, 0.72, mat);
-          p.position = point(n, n === s.room.bell ? 0.35 : 0.12);
-          this.staticNodes.push(p);
-        }
-      const door = this.box('exit-door', 0.9, 1.6, 0.12, 'dark');
-      door.position = point(s.room.exit, 0.82);
-      this.staticNodes.push(door);
-      for (const x of [-0.5, 0.5]) {
-        const frame = this.box('doorframe', 0.1, 1.75, 0.2, 'brass');
-        frame.position = point(s.room.exit, 0.87);
-        frame.position.x += x;
-        this.staticNodes.push(frame);
-      }
-      const lintel = this.box('doorframe-top', 1.1, 0.13, 0.2, 'brass');
-      lintel.position = point(s.room.exit, 1.7);
-      this.staticNodes.push(lintel);
-      for (const n of s.room.gears) {
-        const gear = MeshBuilder.CreateTorus(
-          'gear',
-          { diameter: 0.7, thickness: 0.12, tessellation: 8 },
-          this.scene,
-        );
-        gear.material = this.mats.red;
-        gear.position = point(n, 0.15);
-        this.staticNodes.push(gear);
-      }
-      for (const spec of s.room.guards) {
-        const guard = this.person(
-          spec.kind,
-          spec.kind === 'lantern' ? 'brass' : spec.kind === 'hunter' ? 'red' : 'dark',
-        );
-        this.guards.push(guard);
-      }
-      this.actor.position = point(s.at, 0.43);
     }
-    this.crate.setEnabled(s.crate >= 0);
-    this.crate.position = point(Math.max(0, s.crate), 0.43);
-    this.gate.setEnabled(s.room.gate >= 0 && !gateOpen(s));
-    this.gate.position = point(s.room.gate, 0.76);
-    this.key.setEnabled(!s.key);
-    this.key.position = point(s.room.key, 0.65);
-    this.relic.setEnabled(!s.relic && s.room.relic >= 0);
-    this.relic.position = point(Math.max(0, s.room.relic), 0.53);
-    this.lever.setEnabled(s.room.lever >= 0);
-    this.lever.position = point(Math.max(0, s.room.lever), 0.43);
-    this.lever.rotation.z = s.lever ? 0.65 : -0.65;
-    this.mats.lamp.emissiveColor = Color3.FromHexString(s.lamp ? '#f2e7d0' : '#212f2d').scale(
-      s.lamp ? 0.75 : 0.12,
-    );
-    for (const m of this.marks) m.setEnabled(false);
-    let at = 0;
-    const sight = sightlineTiles(s);
-    for (const tile of sight) {
-      if (at >= this.marks.length) break;
-      this.marks[at].position = point(tile, 0.14);
-      this.marks[at++].setEnabled(true);
+    for (let col = 0; col < 7; col++) {
+      place(this.model('rail', new Vector3(col - 3, 0.12, 4.36)));
     }
-    s.guards.forEach((g, i) => {
-      this.guards[i].position = point(g.at, 0.43);
-      this.guards[i].rotation.y = [Math.PI, Math.PI / 2, 0, -Math.PI / 2][g.facing];
+    for (const x of [-3.34, 3.34])
+      place(this.model('sconce', new Vector3(x, 0.2, 4.27)));
+    for (let k = 0; k < 4; k++) {
+      const n = 7 * (2 + k);
+      const casing = place(this.model('rail', position(n, 0.23)));
+      casing.rotation.y = Math.PI / 2;
+    }
+    for (let col = 0; col < 7; col++) {
+      const group = ['sapphire', 'amber', 'opal'];
+      const glass = group[(col + s.room.wing + Math.floor(s.room.id / 2)) % 3];
+      const module =
+        (col === 1 || col === 5) && s.room.id > 0
+          ? ['pipes', 'organ', 'library'][
+              (s.room.wing + col + Math.floor(s.room.id / 3)) % 3
+            ]
+          : 'window-' + glass;
+      place(this.model(module, new Vector3(col - 3, 0.14, -4.43)));
+    }
+    const clockCol = [0, -1, 1][s.room.id % 3];
+    place(this.model('pendulum', new Vector3(clockCol, 0.8, -4.2)));
+    // Two short returns form the cutaway instead of masking the front corridor.
+    for (let i = 0; i < 2; i++) {
+      const win = place(
+        this.model(
+          'window-' + (i ? 'sapphire' : 'amber'),
+          new Vector3(-3.43, 0.15, -3.85 + i),
+        ),
+      );
+      win.rotation.y = Math.PI / 2;
+      win.scaling.y = 0.86;
+    }
+    for (const n of new Set(s.room.open.filter((n) => n >= 63))) {
+      const deck = this.model('catwalk', position(n, 0));
+      deck.material = this.deckMaterial;
+      place(deck);
+      if (n % 3 === 0)
+        place(
+          this.box(
+            'bridge pier',
+            0.075,
+            1.58,
+            0.075,
+            position(n, -0.77),
+            this.mat('#a68257'),
+          ),
+        );
+    }
+    if (s.room.lift >= 0) {
+      place(this.model('lift', position(s.room.lift)));
+      place(this.model('stair', position(s.room.lift + 63)));
+    }
+    for (const [kind, tile] of [
+      ['plate', s.room.plate],
+      ['bell', s.room.bell],
+    ] as const)
+      if (tile >= 0) place(this.model(kind, position(tile)));
+    for (const n of s.room.gears) place(this.model('gear', position(n)));
+    for (const meshes of staticByMaterial.values()) {
+      const batch = Mesh.MergeMeshes(meshes, true, true);
+      if (batch) {
+        batch.freezeWorldMatrix();
+        this.architecture.push(batch);
+      }
+    }
+    this.activeRoom = s.room.id;
+    const roomId = s.room.id;
+    this.scene.executeWhenReady(() => {
+      if (!this.disposed && this.activeRoom === roomId) {
+        this.plateDirty = true;
+        this.canvas.dataset.ready = 'true';
+        this.schedule();
+      }
     });
   }
-
+  setOnboardingHint(tile: number) {
+    this.figures.setHint(tile);
+    this.schedule();
+  }
+  setPreview(
+    tile: number,
+    danger = false,
+    crate = -1,
+    sight: Iterable<number> = [],
+  ) {
+    this.figures.setPreview(tile, danger, crate, sight);
+    this.schedule();
+  }
+  update(s: State, reduced = false) {
+    this.last = s;
+    this.reduced = reduced;
+    if (!this.templates.size) return;
+    if (s.room.id !== this.activeRoom) {
+      this.canvas.dataset.ready = 'false';
+      this.build(s);
+      this.plateDirty = true;
+    }
+    const deckAlpha = s.at < 63 ? 0.39 : 1;
+    if (this.deckMaterial.alpha !== deckAlpha) {
+      this.deckMaterial.alpha = deckAlpha;
+      this.plateDirty = true;
+    }
+    this.figures.update(s, reduced);
+    this.canvas.dataset.beat = String(s.turn);
+    this.canvas.dataset.courier = String(s.at);
+    this.canvas.dataset.guards = s.guards
+      .map((g) => g.at + '/' + g.facing)
+      .join(',');
+    this.canvas.dataset.status = s.status;
+    this.schedule();
+  }
   dispose() {
-    this.engine.stopRenderLoop();
+    this.disposed = true;
+    this.canvas.removeEventListener('webglcontextlost', this.lastContextLoss);
+    this.observer.disconnect();
+    cancelAnimationFrame(this.frame);
     this.scene.dispose();
     this.engine.dispose();
+    this.figures.surface.remove();
   }
 }

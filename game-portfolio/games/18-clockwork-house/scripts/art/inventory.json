@@ -1,0 +1,1344 @@
+{
+  "format": "clockwork-house-art/v1",
+  "sourceDirectory": "scripts/art",
+  "rights": "ASSET-LICENSES.md",
+  "coordinates": {
+    "grid": "7 x 9, 63 cells per floor",
+    "cellOrigin": "centre, +X east, +Z south",
+    "floorSpacing": 1.62,
+    "camera": [
+      5,
+      15,
+      16
+    ],
+    "target": [
+      0,
+      0.58,
+      -0.12
+    ]
+  },
+  "models": [
+    "dado",
+    "pipes",
+    "library",
+    "organ",
+    "rail",
+    "sconce",
+    "window-sapphire",
+    "window-amber",
+    "window-opal",
+    "pendulum",
+    "stair",
+    "catwalk",
+    "lift",
+    "door",
+    "door-open",
+    "crate",
+    "gate",
+    "plate",
+    "lever",
+    "bell",
+    "gear",
+    "key",
+    "memory",
+    "courier",
+    "patrol",
+    "sentry",
+    "listener",
+    "lantern",
+    "hunter"
+  ],
+  "figureAtlas": {
+    "cellPixels": 128,
+    "pivot": [
+      64,
+      94
+    ],
+    "pixelsPerWorldUnit": 77,
+    "sourcePixels": 256,
+    "directions": 8,
+    "poses": [
+      "rest",
+      "step",
+      "alarm",
+      "capture"
+    ],
+    "actorOrder": [
+      "courier",
+      "patrol",
+      "sentry",
+      "listener",
+      "lantern",
+      "hunter"
+    ],
+    "propOrder": [
+      "crate",
+      "gate",
+      "key",
+      "memory",
+      "lever",
+      "door",
+      "door-open"
+    ]
+  },
+  "roomBindings": [
+    {
+      "id": 0,
+      "wing": 0,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 1,
+      "wing": 0,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 2,
+      "wing": 0,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 3,
+      "wing": 0,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 4,
+      "wing": 0,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 5,
+      "wing": 0,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 6,
+      "wing": 0,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 7,
+      "wing": 0,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 8,
+      "wing": 0,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 9,
+      "wing": 0,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 10,
+      "wing": 1,
+      "clockColumn": -1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 11,
+      "wing": 1,
+      "clockColumn": 1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 12,
+      "wing": 1,
+      "clockColumn": 0,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 13,
+      "wing": 1,
+      "clockColumn": -1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 14,
+      "wing": 1,
+      "clockColumn": 1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 15,
+      "wing": 1,
+      "clockColumn": 0,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 16,
+      "wing": 1,
+      "clockColumn": -1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 17,
+      "wing": 1,
+      "clockColumn": 1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 18,
+      "wing": 1,
+      "clockColumn": 0,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 19,
+      "wing": 1,
+      "clockColumn": -1,
+      "musicFamily": 1,
+      "upperFloor": false,
+      "keepers": []
+    },
+    {
+      "id": 20,
+      "wing": 2,
+      "clockColumn": 1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 21,
+      "wing": 2,
+      "clockColumn": 0,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "sentry"
+      ]
+    },
+    {
+      "id": 22,
+      "wing": 2,
+      "clockColumn": -1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "lantern"
+      ]
+    },
+    {
+      "id": 23,
+      "wing": 2,
+      "clockColumn": 1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 24,
+      "wing": 2,
+      "clockColumn": 0,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "sentry"
+      ]
+    },
+    {
+      "id": 25,
+      "wing": 2,
+      "clockColumn": -1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "lantern"
+      ]
+    },
+    {
+      "id": 26,
+      "wing": 2,
+      "clockColumn": 1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 27,
+      "wing": 2,
+      "clockColumn": 0,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "sentry"
+      ]
+    },
+    {
+      "id": 28,
+      "wing": 2,
+      "clockColumn": -1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "lantern"
+      ]
+    },
+    {
+      "id": 29,
+      "wing": 2,
+      "clockColumn": 1,
+      "musicFamily": 2,
+      "upperFloor": false,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 30,
+      "wing": 3,
+      "clockColumn": 0,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 31,
+      "wing": 3,
+      "clockColumn": -1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 32,
+      "wing": 3,
+      "clockColumn": 1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 33,
+      "wing": 3,
+      "clockColumn": 0,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 34,
+      "wing": 3,
+      "clockColumn": -1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 35,
+      "wing": 3,
+      "clockColumn": 1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 36,
+      "wing": 3,
+      "clockColumn": 0,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 37,
+      "wing": 3,
+      "clockColumn": -1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 38,
+      "wing": 3,
+      "clockColumn": 1,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 39,
+      "wing": 3,
+      "clockColumn": 0,
+      "musicFamily": 3,
+      "upperFloor": true,
+      "keepers": []
+    },
+    {
+      "id": 40,
+      "wing": 4,
+      "clockColumn": -1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 41,
+      "wing": 4,
+      "clockColumn": 1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 42,
+      "wing": 4,
+      "clockColumn": 0,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 43,
+      "wing": 4,
+      "clockColumn": -1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 44,
+      "wing": 4,
+      "clockColumn": 1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 45,
+      "wing": 4,
+      "clockColumn": 0,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 46,
+      "wing": 4,
+      "clockColumn": -1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 47,
+      "wing": 4,
+      "clockColumn": 1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 48,
+      "wing": 4,
+      "clockColumn": 0,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 49,
+      "wing": 4,
+      "clockColumn": -1,
+      "musicFamily": 4,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 50,
+      "wing": 5,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 51,
+      "wing": 5,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": [
+        "sentry"
+      ]
+    },
+    {
+      "id": 52,
+      "wing": 5,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 53,
+      "wing": 5,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": [
+        "lantern"
+      ]
+    },
+    {
+      "id": 54,
+      "wing": 5,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": false,
+      "keepers": [
+        "hunter"
+      ]
+    },
+    {
+      "id": 55,
+      "wing": 5,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": true,
+      "keepers": [
+        "patrol"
+      ]
+    },
+    {
+      "id": 56,
+      "wing": 5,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": true,
+      "keepers": [
+        "sentry"
+      ]
+    },
+    {
+      "id": 57,
+      "wing": 5,
+      "clockColumn": 0,
+      "musicFamily": 0,
+      "upperFloor": true,
+      "keepers": [
+        "listener"
+      ]
+    },
+    {
+      "id": 58,
+      "wing": 5,
+      "clockColumn": -1,
+      "musicFamily": 0,
+      "upperFloor": true,
+      "keepers": [
+        "lantern"
+      ]
+    },
+    {
+      "id": 59,
+      "wing": 5,
+      "clockColumn": 1,
+      "musicFamily": 0,
+      "upperFloor": true,
+      "keepers": [
+        "hunter"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "public/apple-touch-icon.png",
+      "bytes": 11698,
+      "sha256": "a5ee0e1e5d4d8b9f7c4b140c665fd2d934a49726e663061adc9fc7c237dfba41",
+      "source": "../icons.mjs",
+      "dimensions": [
+        180,
+        180
+      ]
+    },
+    {
+      "path": "public/atelier/bell.svg",
+      "bytes": 241,
+      "sha256": "a6751dc6c87633052bffdca5aa7b044b9cf7250ccf4ba8cdadda924287d990ea",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/cabinet.glb",
+      "bytes": 1785716,
+      "sha256": "b0767f8dbc0b00e67d0bb264ea1db201f2b1f77bfac12533646f4c80889fc008",
+      "source": "miniatures.py"
+    },
+    {
+      "path": "public/atelier/case-lining.svg",
+      "bytes": 8543,
+      "sha256": "d7b2497dd1e6ffbb06d33318cd7e554eaa5c58299857d1433c98a88319c94c01",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/contact.png",
+      "bytes": 11100,
+      "sha256": "ad8333947d8464d7ed0807f0de4331c5fd95eb57306f986eb6e6f2468105f8f9",
+      "source": "miniatures.py",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "public/atelier/courier.svg",
+      "bytes": 659,
+      "sha256": "51406c17ef05f449c34dd44556566c4743e7f5c6e9e127ce7ab2ffd0f33ed521",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/crate.svg",
+      "bytes": 225,
+      "sha256": "9e5ab000948f4ba10728f99b0994995ab2a82daed148cca9734e663b34453c26",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/door.svg",
+      "bytes": 322,
+      "sha256": "5c1e1886be3d16fcb5335ae065e8b0adc08287f97a4ca90e859091adebb48b68",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/elevation.svg",
+      "bytes": 99901,
+      "sha256": "1d61dd684300d83c7284033620ae4d51fd362e732c3b0d998a54df7bdfd0ba46",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/escapement.svg",
+      "bytes": 3373,
+      "sha256": "e996f0069c71b35985405ed706ca8ade9da39594f3ecb98056da4d5eb1d902f3",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/fonts/atkinson-hyperlegible-next-OFL.txt",
+      "bytes": 4599,
+      "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+      "source": "fonts.py"
+    },
+    {
+      "path": "public/atelier/fonts/atkinson-hyperlegible-next.woff2",
+      "bytes": 12096,
+      "sha256": "5cb240a4d99ab7e6fc3a4d4e6d11d89789fdffe9c86a8384000d662c53283f6f",
+      "source": "fonts.py"
+    },
+    {
+      "path": "public/atelier/fonts/cormorant-garamond-OFL.txt",
+      "bytes": 4504,
+      "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73",
+      "source": "fonts.py"
+    },
+    {
+      "path": "public/atelier/fonts/cormorant-garamond.woff2",
+      "bytes": 23396,
+      "sha256": "ae062b6d5ae308e7edf61b28b07b9984bbb6e961b1f34d9b2c2f4389c33f21ea",
+      "source": "fonts.py"
+    },
+    {
+      "path": "public/atelier/gate.svg",
+      "bytes": 261,
+      "sha256": "6a36dc4d446477738361f1bdefc4fc129322368698ecc572bcaeab1012f3488a",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/gear.svg",
+      "bytes": 821,
+      "sha256": "e4ed9c4d0272ae8fd30152d15fab5890169c29efd853e5dbaa8e07f21de37aac",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/hunter.svg",
+      "bytes": 605,
+      "sha256": "39b859bfda05a480b3a93fd02ca4fed1bc09314a0324e0864299d89e7717d09e",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/key.svg",
+      "bytes": 188,
+      "sha256": "5b9100f57982f9f84803e31f61b3c7bb8c9e45ccdc6030371e7b8499d81c1e14",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/lamp.svg",
+      "bytes": 241,
+      "sha256": "cefed51790e778d19cb7e475e2c409fb978d2fcd5fecac4f151870124ee69543",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/lantern-pool.png",
+      "bytes": 13098,
+      "sha256": "96d0814534ebaf7eec0c9e2450a13d7d4e3c2b41e8e262773581ac44a377427d",
+      "source": "miniatures.py",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "public/atelier/lantern.svg",
+      "bytes": 653,
+      "sha256": "9ae028476eb30a29b136048ffe7f6939b2a38a18bf9291e10b65e0edf674fe18",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/lever.svg",
+      "bytes": 299,
+      "sha256": "f97f2de8020da72ab3cea4d58922beac26ac654cec73a00645ffb3a05ece23dc",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/lift.svg",
+      "bytes": 241,
+      "sha256": "6c70a1603bc7afeeed59f1f1d832062e1d39a4c907cb30dd4c06850105286e19",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/listener.svg",
+      "bytes": 663,
+      "sha256": "41703bd10ff68de4e5d7166d77e64584be3653642911cf0055f1df8d5c253e56",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/memory.svg",
+      "bytes": 318,
+      "sha256": "b6e589da549fae89e27914fb15cd994bcabd8e60b25a4ca50d8ec54797c412f7",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/patrol.svg",
+      "bytes": 576,
+      "sha256": "688cf2c39b1bde6608a7ffc11846d5433999574d73a76f926ffdc6485156a47d",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/plate.svg",
+      "bytes": 229,
+      "sha256": "14dfecfbcac2bd219c82d517c22c874a638462f9d5f872470e3c5736d791f647",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/porcelain.webp",
+      "bytes": 865198,
+      "sha256": "3011b2360ebbbe65be33339a136ffd3862fe1e786513fbace42fae18a7b42072",
+      "source": "porcelain.py",
+      "dimensions": [
+        1024,
+        3968
+      ]
+    },
+    {
+      "path": "public/atelier/sentry.svg",
+      "bytes": 585,
+      "sha256": "3f314a824d85a4e40272ee5891b876138af4f736a88a858ffb5240da769844ca",
+      "source": "engraving.py"
+    },
+    {
+      "path": "public/atelier/sound/alarm-0.ogg",
+      "bytes": 6251,
+      "sha256": "37ff9591169ea2385338be3e53725360547c70a6ff4dfa1ce4c6bb51a2e4d7de",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "alarm"
+    },
+    {
+      "path": "public/atelier/sound/alarm-1.ogg",
+      "bytes": 6180,
+      "sha256": "578c2296086ad58eb0d35b613b46c83f27b70a1beff0093a773763da3c769a35",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "alarm"
+    },
+    {
+      "path": "public/atelier/sound/alarm-2.ogg",
+      "bytes": 5871,
+      "sha256": "adda6b9a56c8393cef01193096b5c95c73cec72a857fc66ff97142175b57ec7f",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "alarm"
+    },
+    {
+      "path": "public/atelier/sound/beat-0.ogg",
+      "bytes": 1702,
+      "sha256": "8ec02647146696c228f43695736347a3df58beba586f6b13365982875e5c3257",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "beat"
+    },
+    {
+      "path": "public/atelier/sound/beat-1.ogg",
+      "bytes": 1690,
+      "sha256": "c7d8b67573990d7a3ba0547aaa82b76e05fb00b0fea5af476ed175930c071288",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "beat"
+    },
+    {
+      "path": "public/atelier/sound/beat-2.ogg",
+      "bytes": 1710,
+      "sha256": "6d9d29ba833198767452ca00c621642703ab616795a196619692bdb044cc05af",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "beat"
+    },
+    {
+      "path": "public/atelier/sound/bell-0.ogg",
+      "bytes": 11322,
+      "sha256": "a30b3e87d41ba38d8cbec8f3f27d469af848c36480d26d59324f13b2b41c274f",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "bell"
+    },
+    {
+      "path": "public/atelier/sound/bell-1.ogg",
+      "bytes": 11137,
+      "sha256": "0b15066bc728654db40b4f41245422216733b2747ee53e180a13dede8dd3098e",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "bell"
+    },
+    {
+      "path": "public/atelier/sound/bell-2.ogg",
+      "bytes": 11410,
+      "sha256": "e9d000c91123c81481a68c4515c29b23680a8eec095b09953da69f3edef577f3",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "bell"
+    },
+    {
+      "path": "public/atelier/sound/crate-0.ogg",
+      "bytes": 2713,
+      "sha256": "87cb01a025eeb94f24a217ae20fb29843c4b01b7dd8e40f619ab7f3d03406a92",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "crate"
+    },
+    {
+      "path": "public/atelier/sound/crate-1.ogg",
+      "bytes": 2898,
+      "sha256": "feaffcdb7e73dee0c642ab2de91bde2c0cc1a23afde859af23c893d691561292",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "crate"
+    },
+    {
+      "path": "public/atelier/sound/crate-2.ogg",
+      "bytes": 3010,
+      "sha256": "3e5c7c7922a26d5e0254ffbbcc63f2e048917fa7b5579f06413acd3792ae13eb",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "crate"
+    },
+    {
+      "path": "public/atelier/sound/escape-0.ogg",
+      "bytes": 9569,
+      "sha256": "6875a95de8fdb788f7553a36035c8772c98d28879f957f705468da4b1c785d86",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "escape"
+    },
+    {
+      "path": "public/atelier/sound/escape-1.ogg",
+      "bytes": 9575,
+      "sha256": "9495245548a1ac1684de8407011bb62e9a115c4e0de439412b37fbabc4202711",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "escape"
+    },
+    {
+      "path": "public/atelier/sound/escape-2.ogg",
+      "bytes": 9180,
+      "sha256": "822fca689c8602762375c0be87fded8d58d25d74deaa44628d1690dcef7d1cd0",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "escape"
+    },
+    {
+      "path": "public/atelier/sound/key-0.ogg",
+      "bytes": 4235,
+      "sha256": "a186103547f8b091af342f567ebd9bdd467347745c253b312eb4db5b836f7d46",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "key"
+    },
+    {
+      "path": "public/atelier/sound/key-1.ogg",
+      "bytes": 4690,
+      "sha256": "7aaa20ae227c62a96e7f0706b0d6df994908bd28e39647d3d4d80d9c12d98239",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "key"
+    },
+    {
+      "path": "public/atelier/sound/key-2.ogg",
+      "bytes": 4354,
+      "sha256": "a3dc86ee1571439b576df49ddc0f59af35fc33473504c27ffd5046ad8810fe48",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "key"
+    },
+    {
+      "path": "public/atelier/sound/lamp-0.ogg",
+      "bytes": 2346,
+      "sha256": "c986b39369d1230ec5aa2336b82535a50d4a57cd07a1373d5103ada3ddc479be",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lamp"
+    },
+    {
+      "path": "public/atelier/sound/lamp-1.ogg",
+      "bytes": 2357,
+      "sha256": "5350906f8fc9da5f2a2eed5daeb3d1778a8745682b3d5f5cdba6d51e5f59ff60",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lamp"
+    },
+    {
+      "path": "public/atelier/sound/lamp-2.ogg",
+      "bytes": 2342,
+      "sha256": "930fba51b47a253da4bb9aa9d87de88982c5d013e46f0753989ac45f2b582504",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lamp"
+    },
+    {
+      "path": "public/atelier/sound/lever-0.ogg",
+      "bytes": 2121,
+      "sha256": "2c035b40ac1dba5a5b43540ef4b69171aa4841d6e45a499d8f05a67fa8d723e7",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lever"
+    },
+    {
+      "path": "public/atelier/sound/lever-1.ogg",
+      "bytes": 2092,
+      "sha256": "996ff48c5eb12ab2975ff6be408e8f15e32da95345479369efcfe735d7d57a7b",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lever"
+    },
+    {
+      "path": "public/atelier/sound/lever-2.ogg",
+      "bytes": 2183,
+      "sha256": "865bd802c3078bd95a20780d403e1d88496e46f1d3ab2bb0194f581b6c9a3897",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lever"
+    },
+    {
+      "path": "public/atelier/sound/lift-0.ogg",
+      "bytes": 3273,
+      "sha256": "c1e5726c89a1807bb99904a4df093e71bb14d5e83487194a7ccea52b271f05a7",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lift"
+    },
+    {
+      "path": "public/atelier/sound/lift-1.ogg",
+      "bytes": 3135,
+      "sha256": "3558686ba31e5f61f713ddf32b8f30919c0c6fc34a2425a1b255b07386a7d787",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lift"
+    },
+    {
+      "path": "public/atelier/sound/lift-2.ogg",
+      "bytes": 3289,
+      "sha256": "1c7f2311534fa5d2b49b444bedd8f3e69b01849d504da582e2648b0fa8b156c8",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "lift"
+    },
+    {
+      "path": "public/atelier/sound/memory-0.ogg",
+      "bytes": 7414,
+      "sha256": "981cf8fb31e77a1e1f7f280184713fca7d1a0c1b804e3fcd76cce9646e910b57",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "memory"
+    },
+    {
+      "path": "public/atelier/sound/memory-1.ogg",
+      "bytes": 7209,
+      "sha256": "772d0f4103a630c7a7a723760879c916bb4142bfd9c21d6e942e5db7770a6947",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "memory"
+    },
+    {
+      "path": "public/atelier/sound/memory-2.ogg",
+      "bytes": 7422,
+      "sha256": "a4bfd4bb700174b15c6d25b581326edb0168418c8cb51ca9ae5a9a5979fc0602",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "memory"
+    },
+    {
+      "path": "public/atelier/sound/rewind-0.ogg",
+      "bytes": 3365,
+      "sha256": "41397d0ecee6b68e791f7b6d4a9dc773d41bf2ba041c30938718ca00b84c2c4f",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "rewind"
+    },
+    {
+      "path": "public/atelier/sound/rewind-1.ogg",
+      "bytes": 3386,
+      "sha256": "2f7e53282c891c49497895f0fe7e07fcc8f3d626f5bb2ed85ca69db7acc94b4c",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "rewind"
+    },
+    {
+      "path": "public/atelier/sound/rewind-2.ogg",
+      "bytes": 3385,
+      "sha256": "3020910da01eb4d0f5de86e7b0ec2be26f70afc830378e5b01d73eabaf251927",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "rewind"
+    },
+    {
+      "path": "public/atelier/sound/room-0.ogg",
+      "bytes": 177101,
+      "sha256": "8a726c0e8742fb93e64eedee132edeaa1d45a5e5b1508e129d73ad7393a76615",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "room"
+    },
+    {
+      "path": "public/atelier/sound/room-1.ogg",
+      "bytes": 180911,
+      "sha256": "f033dc07698fb258af2cabacebb750a3f763856746cf53ae0fd5790a8bb9d2d2",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "room"
+    },
+    {
+      "path": "public/atelier/sound/room-2.ogg",
+      "bytes": 175907,
+      "sha256": "3ec15ae6ea9e680f3587e380104760d026b2921a996cc8ea5568b4f6f088f50a",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "room"
+    },
+    {
+      "path": "public/atelier/sound/room-3.ogg",
+      "bytes": 167560,
+      "sha256": "28b6d8318f20bf70b6fee5f3dd531fed5a9a684eb3eb5284d9fe977ef93994f6",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "room"
+    },
+    {
+      "path": "public/atelier/sound/room-4.ogg",
+      "bytes": 161847,
+      "sha256": "fa8447a4d06ef78613356379161546e6e8b12c481b8967533aa691f2edf56440",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "room"
+    },
+    {
+      "path": "public/atelier/sound/step-0.ogg",
+      "bytes": 1364,
+      "sha256": "dbee94dd88541220cb9c1671d1de7c9472640e065803b0ad0c29a35d72b1669f",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "step"
+    },
+    {
+      "path": "public/atelier/sound/step-1.ogg",
+      "bytes": 1420,
+      "sha256": "beccabf03da7b571342f1f4876081d1612e27727d208f6f699e84a404993215a",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "step"
+    },
+    {
+      "path": "public/atelier/sound/step-2.ogg",
+      "bytes": 1363,
+      "sha256": "0770fd1b987b0da928125f3267e084a70aa0f95450f36e0e6415ae5418d0747a",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "step"
+    },
+    {
+      "path": "public/atelier/sound/waltz-0.ogg",
+      "bytes": 364962,
+      "sha256": "dc6aceb44420c0df69ed39fd2e5999e41ef4d3a205fefb6a32ceb196e06b50a4",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "waltz"
+    },
+    {
+      "path": "public/atelier/sound/waltz-1.ogg",
+      "bytes": 363315,
+      "sha256": "1222304dc354d054cedcc440ca0931188315df9998652e9b25fa190ee863bd79",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "waltz"
+    },
+    {
+      "path": "public/atelier/sound/waltz-2.ogg",
+      "bytes": 365112,
+      "sha256": "895993dc622dd248598617b3436f1e2b316e571791d3cd5aa83edd494bc0ea42",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "waltz"
+    },
+    {
+      "path": "public/atelier/sound/waltz-3.ogg",
+      "bytes": 348120,
+      "sha256": "49dc4771e913e028c66f8ecfbcbec62c0d6cc875c8d488c1d22d7823109dd38e",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "waltz"
+    },
+    {
+      "path": "public/atelier/sound/waltz-4.ogg",
+      "bytes": 348582,
+      "sha256": "d2d2e2368be3dbb8045844de46b94a76785e64872fda09d1814bdd20289e2ab6",
+      "source": "resonators.py",
+      "channels": 1,
+      "sampleRate": 48000,
+      "codec": "Opus",
+      "purpose": "waltz"
+    },
+    {
+      "path": "public/atelier/walnut-albedo.webp",
+      "bytes": 10878,
+      "sha256": "37e278e62a3fb8854c16c286c5706fac12324e0c0989fd32964f91cad543e354",
+      "source": "miniatures.py",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/atelier/walnut-finish.webp",
+      "bytes": 14430,
+      "sha256": "e4cd48fd65eef631d47c716ca2e9649276fd9b338bf8888de43e6e20dfcc9000",
+      "source": "miniatures.py",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/atelier/walnut-normal.png",
+      "bytes": 18650,
+      "sha256": "34be62586e618b67058b7bcbdf88c4ef2fbd6f7a8e31d9709f6f02519b17a1d4",
+      "source": "miniatures.py",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/atelier/walnut-orm.png",
+      "bytes": 1948,
+      "sha256": "76cedf44170d778199e964277bfddabb2df8e4770bb692a54acce49cb00bb1aa",
+      "source": "miniatures.py",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/icon-192.png",
+      "bytes": 12700,
+      "sha256": "70cc5435b0b36fc21911e12583ef41348e38118fd047fc6fe3c62bfb918b22a5",
+      "source": "../icons.mjs",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "public/icon-512.png",
+      "bytes": 43493,
+      "sha256": "f8c2cd36d0c79f52f149ce4a2508b714244bbe4383e37ede48fe871363863c69",
+      "source": "../icons.mjs",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 7949,
+      "sha256": "8d7eea187a2c78954f50eec23b5c332dcbdf6adf4d512deeaf5498f1d6def1f9",
+      "source": "engraving.py"
+    }
+  ]
+}
