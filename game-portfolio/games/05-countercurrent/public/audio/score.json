@@ -1,0 +1,51 @@
+{
+  "effects": [
+    "launch",
+    "pressure",
+    "centre",
+    "edge",
+    "surge-start",
+    "surge-loop",
+    "surge-end",
+    "scrape",
+    "impact",
+    "qualify",
+    "finish",
+    "failure"
+  ],
+  "effectHz": 48000,
+  "scoreHz": 24000,
+  "loopStart": 0,
+  "loopEnd": 80,
+  "stems": [
+    "calm",
+    "charge",
+    "sprint"
+  ],
+  "arrangements": [
+    "Estuary light",
+    "Through the cut",
+    "Greywater",
+    "Renegade run"
+  ],
+  "courseArrangement": [
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2
+  ]
+}

@@ -1,15 +1,7 @@
-# Countercurrent — asset provenance
+# Countercurrent asset provenance
 
-All game-specific text, Canvas illustrations, SVG cover and icon art, interface graphics, generated geometry and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original `public/icon.svg`.
+The shore meshes, light stations, foliage, racing craft, cover, instrument symbols and sound compositions are original Small Worlds Arcade project material. The production scripts build on the project's Harbor Wake relief, Dart loft and pigment bake. The rights holder has assigned no separate redistribution license to this original material. [Recipes and inventory](../../../asset-production/countercurrent/README.md)
 
-No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
+The local Latin subsets ship with the original SIL Open Font License notices. Barlow Semi Condensed 700 comes from `@fontsource/barlow-semi-condensed@5.3.1`. IBM Plex Mono 500 comes from `@fontsource/ibm-plex-mono@5.3.2`. [Barlow notice](public/type/Barlow-OFL.txt) · [Plex notice](public/type/Plex-OFL.txt)
 
-## Runtime dependencies
-
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
-
-| Package | Version | License |
-| --- | --- | --- |
-| three | 0.187.0 | MIT |
-
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+Three.js 0.187.0 ships under MIT. The deterministic kernel uses the portfolio's vendored `@nullbound/core@0.1.1`. Its copyright notice belongs to Rogier van der Wel. [Three.js notice](public/river/Three-LICENSE.txt) · [Kernel package](../../../vendor/README.md)

@@ -47,64 +47,187 @@ export function writeStored(key: string, value: unknown): boolean {
     return false;
   }
 }
+const effects = [
+  'launch',
+  'pressure',
+  'centre',
+  'edge',
+  'surge-start',
+  'surge-loop',
+  'surge-end',
+  'scrape',
+  'impact',
+  'qualify',
+  'finish',
+  'failure',
+] as const;
+type Cue = (typeof effects)[number];
+const layers = ['calm', 'charge', 'sprint'] as const;
 export class Sound {
   private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
+  private samples = new Map<string, AudioBuffer>();
+  private loading = new Map<string, Promise<AudioBuffer>>();
+  private music: AudioBufferSourceNode[] = [];
+  private gains: GainNode[] = [];
+  private voices = new Set<AudioBufferSourceNode>();
+  private jet?: AudioBufferSourceNode;
+  private arrangement = 1;
+  private epoch = 0;
   private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
+  private mix = [0.68, 0, 0];
+  private pressureAt = -Infinity;
+  constructor(public settings: AudioSettings) {}
   unlock() {
     try {
       this.context ??= new AudioContext();
       void this.context.resume().catch(() => {});
     } catch {
-      /* Visual feedback remains available. */
+      /* The HUD also reports each event. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
+  private load(id: string) {
+    const cached = this.samples.get(id);
+    if (cached) return Promise.resolve(cached);
+    let load = this.loading.get(id);
+    if (!load) {
+      load = fetch('./audio/' + id + '.ogg')
+        .then((r) => {
+          if (!r.ok) throw Error('Missing audio');
+          return r.arrayBuffer();
+        })
+        .then((b) => this.context!.decodeAudioData(b))
+        .then((buffer) => {
+          if (!id.startsWith('reach-') || id.startsWith('reach-' + this.arrangement + '-'))
+            this.samples.set(id, buffer);
+          return buffer;
+        })
+        .finally(() => this.loading.delete(id));
+      this.loading.set(id, load);
+    }
+    return load;
+  }
+  prepare(course: number) {
+    this.arrangement = (course % 4) + 1;
+    this.samples.forEach((_, key) => {
+      if (key.startsWith('reach-') && !key.startsWith('reach-' + this.arrangement + '-'))
+        this.samples.delete(key);
+    });
+    if (!this.context) return;
+    if (this.settings.sfx) for (const id of effects) void this.load(id).catch(() => {});
+    if (this.settings.music)
+      for (const id of layers)
+        void this.load('reach-' + this.arrangement + '-' + id).catch(() => {});
+  }
+  tone(frequency: number, duration: number, volume: number) {
     const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
+    if (!c || !this.settings.sfx) return;
+    const oscillator = c.createOscillator(),
+      gain = c.createGain();
+    oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
+    oscillator.connect(gain);
     gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
+    oscillator.start();
+    oscillator.stop(c.currentTime + duration + 0.01);
+    oscillator.onended = () => {
+      oscillator.disconnect();
       gain.disconnect();
     };
   }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
+  cue(id: Cue, pitch = 1) {
+    const c = this.context;
+    if (!c || !this.settings.sfx) return;
+    if (id === 'pressure' && c.currentTime - this.pressureAt < 0.17) return;
+    if (id === 'pressure') this.pressureAt = c.currentTime;
+    const epoch = this.epoch,
+      requested = c.currentTime;
+    void this.load(id)
+      .then((buffer) => {
+        if (this.epoch !== epoch || !this.settings.sfx || c.currentTime - requested > 0.4) return;
+        if (this.voices.size >= 8) this.voices.values().next().value?.stop();
+        const src = c.createBufferSource(),
+          gain = c.createGain();
+        src.buffer = buffer;
+        src.playbackRate.value = pitch;
+        gain.gain.value = id === 'pressure' ? 0.32 : 0.65;
+        src.connect(gain);
+        gain.connect(c.destination);
+        this.voices.add(src);
+        if (id === 'surge-loop') {
+          this.jet?.stop();
+          src.loop = true;
+          this.jet = src;
+        }
+        src.onended = () => {
+          this.voices.delete(src);
+          src.disconnect();
+          gain.disconnect();
+        };
+        src.start();
+        if (id !== 'pressure' && id !== 'surge-loop') {
+          this.gains.forEach((g, i) => {
+            g.gain.cancelScheduledValues(c.currentTime);
+            g.gain.setValueAtTime(this.mix[i] * 0.54, c.currentTime);
+            g.gain.setTargetAtTime(this.mix[i], c.currentTime + 0.08, 0.09);
+          });
+        }
+      })
+      .catch(() => {});
   }
-  stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
-    void this.context?.suspend().catch(() => {});
+  endSurge() {
+    this.jet?.stop();
+    this.jet = undefined;
+    this.cue('surge-end');
+  }
+  level(charge: number, sprint: boolean) {
+    const mix = [0.68, Math.min(0.7, charge / 65), sprint ? 0.62 : 0];
+    if (mix.every((value, i) => Math.abs(value - this.mix[i]) < 0.025)) return;
+    this.mix = mix;
+    this.gains.forEach((g, i) => g.gain.setTargetAtTime(mix[i], this.context!.currentTime, 0.16));
   }
   resume() {
     this.unlock();
-    this.start();
+    this.active = true;
+    const c = this.context;
+    if (!c || !this.settings.music) return;
+    const epoch = ++this.epoch;
+    void Promise.all(layers.map((id) => this.load('reach-' + this.arrangement + '-' + id)))
+      .then((buffers) => {
+        if (epoch !== this.epoch || !this.active || !this.settings.music) return;
+        const start = c.currentTime + 0.02;
+        buffers.forEach((buffer, i) => {
+          const src = c.createBufferSource(),
+            gain = c.createGain();
+          src.buffer = buffer;
+          src.loop = true;
+          src.loopStart = 0;
+          src.loopEnd = 80;
+          gain.gain.value = this.mix[i];
+          src.connect(gain);
+          gain.connect(c.destination);
+          src.start(start);
+          this.music.push(src);
+          this.gains.push(gain);
+        });
+      })
+      .catch(() => {});
+  }
+  stop(suspend = true) {
+    this.epoch++;
+    this.active = false;
+    this.music.forEach((s) => {
+      s.stop();
+      s.disconnect();
+    });
+    this.gains.forEach((g) => g.disconnect());
+    this.music = [];
+    this.gains = [];
+    this.mix = [0.68, 0, 0];
+    this.voices.forEach((s) => s.stop());
+    this.jet = undefined;
+    if (suspend) void this.context?.suspend().catch(() => {});
   }
   dispose() {
     this.stop();
@@ -113,7 +236,14 @@ export class Sound {
 }
 export function registerPWA() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+  const scope = new URL('./', document.baseURI).href;
+  void navigator.serviceWorker
+    .getRegistration(scope)
+    .then((existing) => {
+      if (existing?.scope === scope && (existing.active || existing.installing || existing.waiting))
+        return existing;
+      return navigator.serviceWorker.register('./sw.js', { scope });
+    })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
