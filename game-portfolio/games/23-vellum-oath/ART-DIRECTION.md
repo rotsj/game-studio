@@ -1,9 +1,9 @@
-# Ink, jade and vermilion
+# The illuminated court
 
-Reference research: [Dawncaster on the App Store](https://apps.apple.com/gb/app/dawncaster-deckbuilding-rpg/id1555459868), official portrait gameplay screenshots inspected on 2026-11-30. Borrowed principles are illustrated rival framing, a vivid combat hierarchy and compact card decisions. No reference artwork, characters or UI assets ship.
+The battle takes place on a Prussian-blue cyanotype desk. The rival keeps its original heraldic colors inside an engraved oval. Its edict, life, conditions and three upcoming intentions share one ivory sheet. A cyan rule marks the current reading and vermilion wax records the cost of a broken promise. The immediate and ongoing readings of the selected clause stay in native text.
 
-Original palette: deep jade `#102d30`, vermilion `#ee5138`, ivory `#f8edcb`, wax gold `#e7b34a`; green, brass and blue identify the other schools. The menu is a book cover. The combat screen is a writing desk, with seals above a horizontally fanned hand. Serif titles and angular paper cards contrast with small sans-serif telemetry.
+The four schools share eighteen engraved compositions. Each school prints its own hatch direction, ink and tool mark. The stylized split nib, pressed leaf, square and double stroke also appear on the school seals. Paper fibers and torn edges sit away from the text. Local Noto Serif supplies the titles and card names, with system sans for rules and tabular figures for costs.
 
-Eight original folklore rival portraits form a compressed WebP atlas. Their screenprint silhouettes remain readable at phone size. SVG sigils, an original book/quill icon, textures and CSS effects are local source assets. Portraits use a consistent crop; no text is baked into the game controls.
+On short phones the hand scrolls horizontally below a bust portrait. Wider screens add an enlarged leaf and deck counts in a side codex. A 90 ms paper return, 100 ms wax fracture, 120 ms ink stroke and 160 ms hand change follow player actions. Reduced motion keeps selection and debt legible in place. Two room loops, sampled pen and wax sounds, a common chamber ground, school colors and eight house endings accompany the reading.
 
-Inspected menu, tutorial, live hand/intent, settings and chapter victory screenshots from the actual application at 320 and 440 CSS pixels. Essential controls are at least 44 pixels high. Narrow cards intentionally scroll in the hand; the page itself does not overflow horizontally. Reduced motion disables transitions.
+[Production specification](../../../docs/remaster/production/23-vellum-oath.md) · [Source artwork and sound](ASSETS.md) · [Browser review and evidence](../../../docs/remaster/results/23-vellum-oath.md)

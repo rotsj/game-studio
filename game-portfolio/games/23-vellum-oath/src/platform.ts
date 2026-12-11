@@ -47,86 +47,166 @@ export function writeStored(key: string, value: unknown): boolean {
     return false;
   }
 }
+type Cut = { start: number; duration: number };
 export class Sound {
+  settings = defaultAudio();
   private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
-  private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
+  private bank?: Promise<{ buffer: AudioBuffer; cuts: Record<string, Cut> }>;
+  private voices = new Set<AudioBufferSourceNode>();
+  private beds: HTMLAudioElement[] = [];
+  private clock?: ReturnType<typeof setInterval>;
+  private generation = 0;
+  private actionNumber = 0;
+  private unduck?: ReturnType<typeof setTimeout>;
+
   unlock() {
     try {
       this.context ??= new AudioContext();
       void this.context.resume().catch(() => {});
     } catch {
-      /* Visual feedback remains available. */
+      /* The desk remains usable without an audio device. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
+
+  private samples() {
+    const context = this.context!;
+    this.bank ??= Promise.all([
+      fetch('./folio/desk-cues.m4a')
+        .then((r) => r.arrayBuffer())
+        .then((b) => context.decodeAudioData(b)),
+      fetch('./folio/cue-map.json').then((r) => r.json() as Promise<Record<string, Cut>>),
+    ])
+      .then(([buffer, cuts]) => ({ buffer, cuts }))
+      .catch((error) => {
+        this.bank = undefined;
+        throw error;
+      });
+    return this.bank;
   }
-  comboTone(step: number, baseHz = 293.66, duration = 0.13, volume = 0.08) {
-    const semitones = Math.max(0, Math.min(16, step));
-    const freq = baseHz * Math.pow(2, semitones / 12);
-    this.tone(freq, duration, volume, false);
-  }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
-  }
-  stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
-    void this.context?.suspend().catch(() => {});
-  }
-  resume() {
+
+  cue(name: string, rate = 1, music = false) {
+    if (!(music ? this.settings.music : this.settings.sfx)) return;
     this.unlock();
-    this.start();
+    const context = this.context;
+    if (!context) return;
+    const generation = this.generation;
+    if (name === 'nib') name += this.actionNumber++ % 4;
+    if (name === 'stamp') name += this.actionNumber++ % 2;
+
+    void this.samples()
+      .then(({ buffer, cuts }) => {
+        const cut = cuts[name];
+        if (!cut || generation !== this.generation || document.hidden) return;
+        if (this.voices.size >= 5) this.voices.values().next().value?.stop();
+        const source = context.createBufferSource(),
+          gain = context.createGain();
+        source.buffer = buffer;
+        source.playbackRate.value = rate;
+        gain.gain.value = music ? 0.12 : 0.52;
+        if (!music) {
+          this.beds.forEach((b) => (b.volume = 0.2));
+          clearTimeout(this.unduck);
+          this.unduck = setTimeout(() => this.beds.forEach((b) => (b.volume = 0.38)), 300);
+        }
+        source.connect(gain).connect(context.destination);
+        this.voices.add(source);
+        source.onended = () => {
+          source.disconnect();
+          gain.disconnect();
+          this.voices.delete(source);
+        };
+        source.start(0, cut.start, cut.duration);
+      })
+      .catch(() => {});
   }
-  dispose() {
+
+  stop() {
+    this.generation++;
+    clearInterval(this.clock);
+    clearTimeout(this.unduck);
+    this.beds.forEach((b) => {
+      b.pause();
+      b.removeAttribute('src');
+      b.load();
+    });
+    this.beds = [];
+    this.voices.forEach((v) => v.stop());
+    this.voices.clear();
+  }
+
+  resume(school: number, house: number) {
     this.stop();
-    void this.context?.close().catch(() => {});
+    this.unlock();
+    const loop = (file: string) => {
+      const bed = new Audio('./folio/' + file + '.m4a');
+      bed.loop = true;
+      bed.volume = 0.38;
+      this.beds.push(bed);
+      void bed.play().catch(() => {});
+    };
+    if (this.settings.sfx) loop('room' + (house % 2));
+    if (!this.settings.music) return;
+    loop('ground');
+    let bar = 0;
+    const notes = [0, 7, 5, 3, 0, 3, 7, 2];
+    this.clock = setInterval(() => {
+      this.cue('colour' + school, 2 ** (notes[bar++ % notes.length] / 12), true);
+    }, 4000);
   }
 }
+async function discardFailedEdition(
+  registration: ServiceWorkerRegistration,
+  worker: ServiceWorker,
+) {
+  // Preserve the active cache when a newer install fails. Discard only the version
+  // advertised by the rejected script, including a partially populated first edition.
+  const source = await (await fetch(worker.scriptURL, { cache: 'no-store' })).text();
+  const candidate =
+    /^const PREFIX="(small-worlds-23-vellum-oath-|vellum-oath-)", CACHE=PREFIX\+"([a-f0-9]+)"/.exec(
+      source,
+    );
+  if (!candidate || registration.installing || registration.waiting) return;
+  const [, prefix, version] = candidate;
+  if (registration.active) {
+    if (!navigator.serviceWorker.controller) return;
+    const current = await (await fetch('./build-info.json')).json();
+    if (!current.version || current.version === version) return;
+  }
+  await caches.delete(prefix + version);
+}
+
+let registering = false;
 export function registerPWA() {
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+  if (registering || !('serviceWorker' in navigator) || !import.meta.env.PROD) return;
+  registering = true;
+  void navigator.serviceWorker
+    .register('./sw.js', { scope: './' })
     .then((reg) => {
-      reg.addEventListener('updatefound', () => {
+      const watch = () => {
         const worker = reg.installing;
-        worker?.addEventListener('statechange', () => {
+        if (!worker) return;
+        const changed = () => {
           if (worker.state === 'installed' && navigator.serviceWorker.controller)
             notice('An update is ready. Close all game windows to apply it safely.');
-        });
-      });
+          if (worker.state === 'redundant') {
+            void discardFailedEdition(reg, worker)
+              .catch(() => {})
+              .finally(() => {
+                if (!reg.active) {
+                  registering = false;
+                  notice('Offline installation is incomplete. Reconnect to finish installing.');
+                }
+              });
+          }
+        };
+        worker.addEventListener('statechange', changed);
+        changed();
+      };
+      reg.addEventListener('updatefound', watch);
+      watch();
     })
-    .catch(() => notice('Offline installation is unavailable. Online play still works.'));
+    .catch(() => {
+      registering = false;
+      notice('Offline installation is unavailable. Online play still works.');
+    });
 }

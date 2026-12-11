@@ -1,0 +1,9 @@
+Vellum Oath · Court engraving and chamber score
+
+The eight rival portraits were generated specifically for Vellum Oath using OpenAI image generation. This edition separates the portraits into house plates and adds engraved, removable heraldic frames. The original atlas and its provenance are retained in the project.
+
+All other illustrations, lettering companions, paper grain, desk plates, wax impressions and music and sound recordings were created for Small Worlds Arcade. No third-party recordings, samples or illustration assets were used. Recipe sources are in asset-production/vellum-oath. Original project material. No separate redistribution license has been assigned.
+
+Court Book uses the Latin and punctuation subset of Noto Serif Regular. Original font copyright 2010, 2012–2020 Google Inc. and 2015–2020 Google LLC. Noto Serif is licensed under SIL Open Font License 1.1. Local source package fonts-noto-core, NotoSerif-Regular.ttf. Complete terms are included in FONT-LICENSE.txt.
+
+React and React DOM are distributed under the MIT license. Rendering and score sequencing use local game assets.
