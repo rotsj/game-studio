@@ -93,12 +93,14 @@ class Sea {
       const context = gpu.getContext('webgl2', {
         alpha: false,
         antialias: false,
+        stencil: true,
         failIfMajorPerformanceCaveat: mode !== 'webgl',
       });
       if (!context) return;
       const debug = context.getExtension('WEBGL_debug_renderer_info');
       const renderer = debug ? String(context.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : '';
-      if (mode !== 'webgl' && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer)) {
+      const software = /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(renderer);
+      if (!context.getContextAttributes()?.stencil || (mode !== 'webgl' && software)) {
         context.getExtension('WEBGL_lose_context')?.loseContext();
         return;
       }
