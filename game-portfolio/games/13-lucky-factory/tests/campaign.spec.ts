@@ -2,7 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { choose } from './policy';
 import type { Factory } from '../src/factory';
 const state = (page: Page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('lucky-factory')!).run as Factory);
+  page.evaluate(
+    () => JSON.parse(localStorage.getItem('lucky-factory')!).run as Factory,
+  );
 async function start(page: Page) {
   await page.goto('/');
   // Keep the full-campaign fixture on a verified nullbound winning seed.
@@ -24,7 +26,9 @@ async function choices(page: Page) {
   }
   before = await state(page);
   if (before.machineCredits) {
-    const addition = target.machines.find((id) => !before.machines.includes(id));
+    const addition = target.machines.find(
+      (id) => !before.machines.includes(id),
+    );
     if (addition) {
       const index = target.machines.indexOf(addition);
       if (before.machines.length === 4)
@@ -33,22 +37,41 @@ async function choices(page: Page) {
     } else await page.locator('[data-skip=machine]').click();
   }
   before = await state(page);
-  const removed = before.bag.filter((p) => !target.bag.some((q) => q.uid === p.uid));
+  const removed = before.bag.filter(
+    (p) => !target.bag.some((q) => q.uid === p.uid),
+  );
   if (removed.length) {
     await page.getByRole('button', { name: /Bag ·/ }).click();
-    for (const p of removed) await page.locator(`[data-remove="${p.uid}"]`).click();
+    for (const p of removed)
+      await page.locator(`[data-remove="${p.uid}"]`).click();
     await page.getByTestId('back').click();
   }
 }
 test('one legal factory pays all20contracts through real draft, machine, removal and spin decisions', async ({
   page,
 }, info) => {
-  test.setTimeout(240000);
+  test.setTimeout(Number(process.env.LUCKY_CAMPAIGN_TIMEOUT_MS) || 240000);
   await start(page);
   for (let i = 0; i < 80; i++) {
     await choices(page);
     await page.getByTestId('spin').click();
     const r = await state(page);
+    const records = await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('lucky-factory')!).receipt
+          .records as import('../src/factory').ProductionRecord[],
+    );
+    expect(records[0].kind).toBe('draw');
+    expect(
+      records
+        .filter((row) => row.kind !== 'rent')
+        .reduce((n, row) => n + row.coins, 0),
+    ).toBe(r.lastPayout);
+    if ((i + 1) % 4 === 0)
+      expect(records.at(-1)).toMatchObject({
+        kind: 'rent',
+        coins: -r.paid.at(-1)!,
+      });
     expect(r.status, `shift${i + 1}`).not.toBe('lost');
     if ([15, 47, 79].includes(i))
       await page.screenshot({
@@ -82,5 +105,8 @@ test('skipping all improvements causes actual insolvency, with no full-bag prote
   }
   expect((await state(page)).status).toBe('lost');
   expect((await state(page)).cash).toBeLessThan(0);
-  await page.screenshot({ path: `evidence/${info.project.name}-insolvency.png`, fullPage: true });
+  await page.screenshot({
+    path: `evidence/${info.project.name}-insolvency.png`,
+    fullPage: true,
+  });
 });
