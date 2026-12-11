@@ -1,0 +1,38 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "menuBytes": 332199,
+  "menuMs": 1764,
+  "actionMs": 4734,
+  "actionBytes": 7060477,
+  "readyBytes": 7060477,
+  "cachedFiles": 83,
+  "cachedBytes": 6818556,
+  "outside": [],
+  "timing": {
+    "dispatchMs": {
+      "median": 39,
+      "p95": 74,
+      "max": 74,
+      "n": 18
+    },
+    "nextFrameMs": {
+      "median": 183,
+      "p95": 375,
+      "max": 375,
+      "n": 18
+    },
+    "turnFrameIntervalsMs": {
+      "median": 129,
+      "p95": 269,
+      "max": 294,
+      "n": 36
+    },
+    "settledFrameIntervalsMs": {
+      "median": 18,
+      "p95": 47,
+      "max": 80,
+      "n": 70
+    }
+  }
+}

@@ -1,5 +1,7 @@
-# Ashen Expedition — visual direction
+# Ashen Expedition
 
-Reference: Shattered Pixel Dungeon, https://apps.apple.com/us/app/shattered-pixel-dungeon/id1563121109. Moss-green stone, black recesses, ember-cloak red, parchment and brass light. Original Canvas pixel geometry renders rooms, terrain, equipment pickups, explorer, monsters, health and telegraphed target tiles. An original vector stone arch and lantern bearer provide the title image.
+Each floor is a leaf of a lantern atlas. The engraved compass belongs to the paper behind the map and communicates no terrain. The brighter flagstones depict current lantern sight, while darker masonry records the explorer’s route. Charcoal risers and heavy mortar separate walls from the open floor. Tall ivory stairs, a twin-rimmed rust trap and an eye on a ranged enemy give urgent objects a distinct silhouette.
 
-The board is the main surface. A compact persistent header holds floor/biome/pause; vitality, food and light sit above the map. Directional controls are48px or larger, with a separate wait action. Satchel/gear/talents have explicit labels and causal descriptions. Fog respects the lantern while preserving explored terrain. Menus use stone slabs and field-journal typography rather than generic dashboard components. No reference-game sprites, names, maps or audio are shipped.
+The ruined arch on the cover recurs in the installation icon. The hooded wayfarer carries a gold lantern, the guardian stands in a ruled brass square, and each biome introduces a different stone and inlay. The 25 floors and five region names retain their original identities. Local Castoro names the place and illustrated subjects, while Source Sans 3 keeps numerical resources and action text compact.
+
+The mobile control row sits below the complete 9 × 11 chart. The satchel opens beneath the chart with a sticky threat strip. Wide screens leave supplies beside the map. Item engravings appear after identification. Effects take their position and timing from already-resolved turns.
