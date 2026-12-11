@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './browser';
 
 test('keeps the terrace controls playable when WebGL cannot initialize', async ({ page }) => {
   await page.addInitScript(() => {

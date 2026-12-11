@@ -1,15 +1,7 @@
-# Foldgarden — asset provenance
+# Foldgarden asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+The ceramic models, hand-built launcher stamp, title model, chapter landscapes, plan symbols, effects, material maps, sound effects and six scores are original project material. No separate redistribution licence has been assigned to that material. The art and score recipes use NumPy, Pillow, the portfolio GLB writer and FFmpeg. They sample no external models, photographs or recordings. The cover and launcher depict geometry from the playable model kit. [Runtime inventory and SHA-256 digests](../../../asset-production/foldgarden/delivery.json)
 
-No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
+Montagu Slab SemiBold and Nunito SemiBold/ExtraBold ship as Latin WOFF2 subsets from Fontsource 5.3.1. Both families use SIL Open Font License 1.1. The studio folder contains the full upstream licences. [Montagu Slab notice](public/studio/montagu-slab-OFL.txt) · [Nunito notice](public/studio/nunito-OFL.txt)
 
-## Runtime dependencies
-
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
-
-| Package | Version | License |
-| --- | --- | --- |
-| @babylonjs/core | 9.38.0 | Apache-2.0 |
-
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+Babylon.js Core 9.38.0 retains its Apache 2.0 licence. The vendored Nullbound kernel and development tools retain their package notices and lockfile versions.

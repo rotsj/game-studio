@@ -24,7 +24,7 @@ npm run build
 npm run preview -- --port 4319
 ```
 
-`lint` uses TypeScript's strict unused-symbol checks; it is not ESLint. Svelte additionally uses `svelte-check` for template/type validation. Service workers register only in production builds.
+`lint` runs TypeScript’s strict unused-symbol checks. `typecheck` validates the game’s TypeScript sources. Service workers register in production builds.
 
 ## Browser checks
 
@@ -45,11 +45,9 @@ v3 profile; v1/v2 preferences and seals retained while incompatible active garde
 
 ## Implementation
 
-Babylon.js orthographic depth makes terrace heights meaningful. A separate seeded graph model validates routes and known-solution construction. Specific module imports avoid the full engine barrel.
+Babylon.js instances the locally authored ceramic model kit in an orthographic scene. A low-resolution profile uses matte vertex pigments. The north-up plan exposes the same terrace IDs, heights and bearings, and is also available on request. The seed sprite projects the solver’s path onto the still field. Music streams the selected chapter’s local Ogg loop, with individually decoded effects and a separate release phrase.
 
-Render on action after shaders are ready, then stop the engine loop. Capped hardware scaling and optional lower resolution; explicit scene and engine disposal. Quiet triangle stone tones with a longer restored-garden chord. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
-
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
+The game finalizer verifies its scoped offline installation. Existing v3 profiles retain their gardens, settings and seals. The original seed and topology kernel continue to govern every action. [Remaster results](../../../docs/remaster/results/10-foldgarden.md) · [Art and audio sources](../../../asset-production/foldgarden/README.md)
 
 ## Cloudflare Pages
 

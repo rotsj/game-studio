@@ -49,72 +49,92 @@ export function writeStored(key: string, value: unknown): boolean {
 }
 export class Sound {
   private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
-  private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
+  private effects?: GainNode;
+  private bed?: GainNode;
+  private track?: HTMLAudioElement;
+  private buffers = new Map<string, Promise<AudioBuffer>>();
+  private voices = new Set<AudioBufferSourceNode>();
+  private epoch = 0;
+  private variation = 0;
+  constructor(public settings: AudioSettings) {}
   unlock() {
     try {
-      this.context ??= new AudioContext();
+      if (!this.context) {
+        this.context = new AudioContext();
+        this.effects = this.context.createGain();
+        this.effects.gain.value = 0.7;
+        this.effects.connect(this.context.destination);
+        this.bed = this.context.createGain();
+        this.bed.gain.value = 0.45;
+        this.bed.connect(this.context.destination);
+      }
       void this.context.resume().catch(() => {});
     } catch {
-      /* Visual feedback remains available. */
+      /* The board also shows every audible event. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
+  play(name: string, bus: 'music' | 'sfx' = 'sfx') {
+    if (!this.settings[bus] || !this.context) return;
+    const c = this.context,
+      epoch = this.epoch;
+    if (name === 'turn' || name === 'lift') name += '-' + (++this.variation % 2 ? 'a' : 'b');
+    if (!this.buffers.has(name)) {
+      this.buffers.set(
+        name,
+        fetch('./studio/audio/' + name + '.ogg')
+          .then((r) => r.arrayBuffer())
+          .then((b) => c.decodeAudioData(b))
+          .catch((error) => {
+            this.buffers.delete(name);
+            throw error;
+          }),
+      );
+    }
+    void this.buffers
+      .get(name)!
+      .then((buffer) => {
+        if (this.epoch !== epoch || !this.settings[bus] || c.state !== 'running') return;
+        while (this.voices.size >= 6) {
+          const voice = this.voices.values().next().value!;
+          this.voices.delete(voice);
+          voice.stop();
+        }
+        const source = c.createBufferSource();
+        source.buffer = buffer;
+        source.connect((bus === 'music' ? this.bed : this.effects)!);
+        this.voices.add(source);
+        source.onended = () => {
+          this.voices.delete(source);
+          source.disconnect();
+        };
+        if (bus === 'sfx' && this.bed) {
+          const gain = this.bed.gain;
+          gain.cancelScheduledValues(c.currentTime);
+          gain.setTargetAtTime(0.26, c.currentTime, 0.015);
+          gain.setTargetAtTime(0.45, c.currentTime + 0.17, 0.13);
+        }
+        source.start();
+      })
+      .catch(() => {});
   }
-  chime(comboStep: number, volume = 0.08) {
-    const semitones = Math.max(0, Math.min(comboStep, 16));
-    const freq = 392 * Math.pow(2, semitones / 12);
-    this.tone(freq, 0.16, volume, false);
-  }
-  sealChord() {
-    this.tone(392, 0.28, 0.07, false);
-    setTimeout(() => this.tone(493.88, 0.34, 0.07, false), 90);
-    setTimeout(() => this.tone(587.33, 0.5, 0.08, false), 180);
-  }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
+  resume(chapter: number) {
+    this.unlock();
+    if (!this.settings.music || !this.context) return;
+    const url = new URL('./studio/audio/chapter-' + chapter + '.ogg', document.baseURI).href;
+    if (this.track?.src !== url) {
+      this.track?.pause();
+      this.track = new Audio(url);
+      this.track.loop = true;
+      this.context.createMediaElementSource(this.track).connect(this.bed!);
+    }
+    void this.track.play().catch(() => {});
   }
   stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
+    this.epoch++;
+    this.track?.pause();
+    for (const source of this.voices) source.stop();
+    this.voices.clear();
     void this.context?.suspend().catch(() => {});
-  }
-  resume() {
-    this.unlock();
-    this.start();
   }
   dispose() {
     this.stop();
@@ -123,7 +143,8 @@ export class Sound {
 }
 export function registerPWA() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+  void navigator.serviceWorker
+    .register('./sw.js', { scope: './' })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
