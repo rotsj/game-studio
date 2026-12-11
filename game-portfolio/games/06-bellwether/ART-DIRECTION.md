@@ -1,11 +1,9 @@
-# Bellwether — art direction
+# Bellwether art direction
 
-Palette relationships adapt inspected official [Cytus II App Store screenshots](https://apps.apple.com/us/app/cytus-ii/id1290687550). No reference artwork or screenshots ship with the game.
+Three etched handbells hang in a dark moonlit observatory. A broad rose-bronze bell carries an eye, the square gold bell carries a diamond, and the fluted silver bell carries a star. The window, instrument housings and score rails pick up the brass edges of the instruments. The player reads the same engraving on the note, the strike line and the pad.
 
-Black stage, white scan lines, electric cyan holds, fuchsia chord diamonds and yellow bell identity. Angular track selection and large illuminated pads replace the quiet brass-score presentation.
+Barlow Condensed sets movement titles and scores. Atkinson Hyperlegible Next carries instructions, timing judgments and controls. The movement rail exposes all thirty named phrases, with locks and earned seals. A normal performance shows six integrity pips, while practice carries its own label.
 
-Press and release the three large touch pads. Hold to the tail of a ribbon; press both chord pads together. Visual scan cues accompany synthesized audio. Pointer cancellation, pause and visibility release held inputs safely; timing calibration is available.
+Circular attacks, ribbons with release caps and linked chord diamonds indicate three actions. Independent contacts illuminate their pad immediately. A timed bridge confirms a chord. A fractured reticle and a written grade report a missed window. Reduced motion switches notes to stationary beat positions with a numerical countdown. The timing host drives every judgment and owns calibrated input.
 
-Canvas 2D uses capped DPR and clamped deltas; gameplay and sound suspend while paused or hidden. Sound starts from a user gesture. Sound is synthesized locally; music and effects remain separately switchable. Shape, label and timing cues accompany color. Original icons match the game's palette.
-
-Reviewed menu, stage, settings, pause and result screens in desktop Chrome and WebKit. Physical-device touch/audio feel remains a separate hardware check.
+Each bell has its own additive partials and attack, plus a cleanly looped sustain. All six families have a separate entrance and room performance. Each terminal state has its own musical cadence and written result. [Runtime art and audio inventory](ASSET-LICENSES.md)

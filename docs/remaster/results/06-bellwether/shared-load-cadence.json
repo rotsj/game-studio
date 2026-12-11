@@ -1,0 +1,59 @@
+{
+  "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "viewport": [
+    440,
+    956
+  ],
+  "dpr": 2,
+  "canvas": [
+    812,
+    908
+  ],
+  "frames": 240,
+  "frameMedianMs": 16.699999999999818,
+  "frameP95Ms": 50,
+  "inputs": [
+    {
+      "ms": 26.799999999813735,
+      "acknowledged": true
+    },
+    {
+      "ms": 47,
+      "acknowledged": true
+    },
+    {
+      "ms": 17.899999999441206,
+      "acknowledged": true
+    },
+    {
+      "ms": 28.799999999813735,
+      "acknowledged": true
+    },
+    {
+      "ms": 40.39999999944121,
+      "acknowledged": true
+    },
+    {
+      "ms": 39.799999999813735,
+      "acknowledged": true
+    },
+    {
+      "ms": 103.59999999962747,
+      "acknowledged": true
+    },
+    {
+      "ms": 32.200000000186265,
+      "acknowledged": true
+    },
+    {
+      "ms": 25.90000000037253,
+      "acknowledged": true
+    },
+    {
+      "ms": 31,
+      "acknowledged": true
+    }
+  ],
+  "inputP95Ms": 103.59999999962747,
+  "scenario": "Original 10-contact capture concurrent with browser suites, nearest-rank p95."
+}

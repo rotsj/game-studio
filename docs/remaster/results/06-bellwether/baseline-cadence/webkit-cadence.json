@@ -1,0 +1,124 @@
+{
+  "idleP95Ms": 33,
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "viewport": [
+    440,
+    956
+  ],
+  "dpr": 2,
+  "canvas": [
+    802,
+    1367
+  ],
+  "frames": 240,
+  "frameMedianMs": 72,
+  "frameP95Ms": 260,
+  "inputs": [
+    {
+      "ms": 704,
+      "handlerMs": 3,
+      "acknowledged": true
+    },
+    {
+      "ms": 528,
+      "handlerMs": 3,
+      "acknowledged": true
+    },
+    {
+      "ms": 113,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 183,
+      "handlerMs": 12,
+      "acknowledged": true
+    },
+    {
+      "ms": 168,
+      "handlerMs": 5,
+      "acknowledged": true
+    },
+    {
+      "ms": 222,
+      "handlerMs": 0,
+      "acknowledged": true
+    },
+    {
+      "ms": 95,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 255,
+      "handlerMs": 2,
+      "acknowledged": true
+    },
+    {
+      "ms": 147,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 170,
+      "handlerMs": 5,
+      "acknowledged": true
+    },
+    {
+      "ms": 99,
+      "handlerMs": 4,
+      "acknowledged": true
+    },
+    {
+      "ms": 144,
+      "handlerMs": 2,
+      "acknowledged": true
+    },
+    {
+      "ms": 57,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 119,
+      "handlerMs": 7,
+      "acknowledged": true
+    },
+    {
+      "ms": 111,
+      "handlerMs": 0,
+      "acknowledged": true
+    },
+    {
+      "ms": 150,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 115,
+      "handlerMs": 4,
+      "acknowledged": true
+    },
+    {
+      "ms": 57,
+      "handlerMs": 0,
+      "acknowledged": true
+    },
+    {
+      "ms": 101,
+      "handlerMs": 1,
+      "acknowledged": true
+    },
+    {
+      "ms": 259,
+      "handlerMs": 8,
+      "acknowledged": true
+    },
+    {
+      "ms": 88,
+      "handlerMs": 1,
+      "acknowledged": true
+    }
+  ],
+  "inputP95Ms": 528
+}

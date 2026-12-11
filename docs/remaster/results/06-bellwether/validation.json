@@ -1,0 +1,333 @@
+{
+  "standalone": {
+    "files": 29,
+    "bytes": 1869654
+  },
+  "assembled": {
+    "files": 30,
+    "bytes": 1877043
+  },
+  "checks": {
+    "main": {
+      "startTime": "2026-12-11T15:01:41.410Z",
+      "duration": 433635.688,
+      "expected": 32,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "name": "three precisely returned phrases earn a chime; missed notes end a retry",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "early, chord/hold middle, and mutation late phrases are selectable and played from the UI",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "holds need a release at their tail and chord pads need the same judgement window",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "daily checkpoint survives reload and resumes the same performance",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "an existing version-4 daily keeps its phrase and progress when checkpointed",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "scoped instrument decodes, plays two independent pads, and restores offline",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "practice tolerates six mistakes and settles without unlocking a movement",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "the restored calibration offset moves the same attack into its original judgment window",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "new game, onboarding, pause, resume, restart, and saved continuation",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "independent audio settings survive reload and credits are reachable",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "portrait viewports retain visible touch controls",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "production service worker precaches a complete offline launch",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "corrupt saves recover without uncaught exceptions",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "storage denial is recoverable and resumed screens survive suspension",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "measures browser startup and presentation cadence",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "name": "waiting updates preserve play and saves; missing cache entries repair online",
+        "results": [
+          [
+            "chromium",
+            "passed"
+          ],
+          [
+            "webkit",
+            "passed"
+          ]
+        ]
+      }
+    ],
+    "unit": {
+      "files": 4,
+      "passed": 24,
+      "failed": 0
+    },
+    "additionalCases": [
+      {
+        "name": "calibration fills the card at compact width and keeps both signed endpoints",
+        "chromium": "passed",
+        "webkit": "passed"
+      },
+      {
+        "name": "a recorded daily finale settles as a daily and preserves campaign records",
+        "chromium": "passed",
+        "webkit": "passed"
+      }
+    ]
+  },
+  "scope": {
+    "chromium": {
+      "firstInputTransfer": 2312901,
+      "offlineReadyTransfer": 2312901,
+      "assetCount": 30,
+      "decoded": {
+        "bells": {
+          "frames": 807480,
+          "channels": 1,
+          "seam": 0.0056643901202733105
+        },
+        "room-pulse": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.00012210959539515898
+        },
+        "room-offbeat": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.0002135810900654178
+        },
+        "room-chord": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.00012203802180010825
+        },
+        "room-hold": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 6.1019989516353235e-05
+        },
+        "room-call-response": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 6.10405404586345e-05
+        },
+        "room-mutation": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.000122014636801282
+        }
+      }
+    },
+    "webkit": {
+      "firstInputTransfer": 2313473,
+      "offlineReadyTransfer": 2313473,
+      "assetCount": 30,
+      "decoded": {
+        "bells": {
+          "frames": 807480,
+          "channels": 1,
+          "seam": 0.00567626953125
+        },
+        "room-pulse": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.0001220703125
+        },
+        "room-offbeat": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.000213623046875
+        },
+        "room-chord": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.0001220703125
+        },
+        "room-hold": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 6.103515625e-05
+        },
+        "room-call-response": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 6.103515625e-05
+        },
+        "room-mutation": {
+          "frames": 2880000,
+          "channels": 1,
+          "seam": 0.0001220703125
+        }
+      }
+    }
+  }
+}

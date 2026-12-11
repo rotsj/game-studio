@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3ede2",
-  "theme_color": "#f3ede2",
+  "background_color": "#171621",
+  "theme_color": "#171621",
   "icons": [
     {
       "src": "icon-192.png",
