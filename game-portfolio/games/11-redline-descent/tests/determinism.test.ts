@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeStateChecksum } from '@nullbound/core';
-import {
-  createRedlineHost,
-  pilotAction,
-  valid,
-  type RedlineAction,
-} from '../src/game';
+import { createRedlineHost, pilotAction, valid, type RedlineAction } from '../src/game';
 
 function buildActionLog(seed: number, steps: number): RedlineAction[] {
   const host = createRedlineHost(seed);
@@ -138,4 +133,24 @@ describe('redline-descent @nullbound/core determinism', () => {
       expect(host.getState().tick).toBeGreaterThan(0);
     }
   });
+});
+
+it('preserves the first landing after restoring a legacy run without an engine journal', () => {
+  for (const mode of ['campaign', 'daily', 'endless'] as const) {
+    const host = createRedlineHost(83491);
+    host.dispatch({ type: 'START', payload: { seed: 83491, suit: 'brake', mode } });
+    const shot = host.dispatch({ type: 'STEP', payload: { intent: 0, fire: true } }).snapshot
+      .entities.run;
+    expect(shot.kills).toBe(1);
+    const restored = createRedlineHost(83491);
+    restored.dispatch({ type: 'RESTORE', payload: { run: JSON.parse(JSON.stringify(shot)) } });
+    let landings = 0;
+    for (let i = 0; i < 30 && !landings; i++) {
+      const action: RedlineAction = { type: 'STEP', payload: { intent: 0, fire: false } };
+      const next = restored.dispatch(action).snapshot.entities.run;
+      expect(next).toEqual(host.dispatch(action).snapshot.entities.run);
+      landings = next.landings;
+    }
+    expect(landings).toBe(1);
+  }
 });

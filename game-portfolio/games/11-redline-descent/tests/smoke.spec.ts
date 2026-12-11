@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { fresh, step } from '../src/game';
 async function begin(page: Page) {
   await page.getByTestId('new-game').click();
   const tutorial = page.getByTestId('tutorial-start');
@@ -184,4 +185,90 @@ test('measures browser startup and presentation cadence', async ({ page }, info)
     ),
   );
   expect(Number.isFinite(measurements.rafMedianMs)).toBe(true);
+});
+
+test('all mine music and Foley decode offline and the saved first kill survives reload', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120000);
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.getByTestId('new-game').tap();
+  await page.keyboard.press('Space');
+  await page.getByTestId('pause').tap();
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByTestId('continue').tap();
+  await page.getByTestId('pause').tap();
+  const result = await page.evaluate(async () => {
+    const audio = new OfflineAudioContext(1, 1, 48000);
+    const urls = (
+      await (
+        await caches.open((await caches.keys()).find((k) => k.startsWith('redline-descent-'))!)
+      ).keys()
+    )
+      .map((req) => req.url)
+      .filter((u) => u.endsWith('.ogg'));
+    const durations = [];
+    for (const url of urls) {
+      const buf = await audio.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      durations.push(buf.duration);
+      if (buf.numberOfChannels !== (url.includes('/score-') ? 2 : 1)) throw Error(url);
+    }
+    return {
+      count: urls.length,
+      loops: durations.filter((t) => t >= 35).length,
+      kills: JSON.parse(localStorage.getItem('redline-descent-save')!).run.kills,
+    };
+  });
+  expect(result).toEqual({ count: 44, loops: 12, kills: 1 });
+});
+
+test('backgrounding a safe chamber suspends its mix and preserves the pending draft', async ({
+  page,
+}) => {
+  let run = fresh(1);
+  while (run.status === 'play') run = step(run, 0, false);
+  expect(run.status).toBe('draft');
+  await page.addInitScript(() => {
+    const suspend = AudioContext.prototype.suspend;
+    AudioContext.prototype.suspend = function () {
+      document.documentElement.dataset.mixSuspended = 'true';
+      return suspend.call(this);
+    };
+  });
+  await page.goto('/');
+  await page.evaluate(
+    (run) =>
+      localStorage.setItem(
+        'redline-descent-save',
+        JSON.stringify({
+          version: 1,
+          run,
+          best: run.room,
+          settings: { music: true, sfx: true, reducedMotion: true },
+          suit: run.suit,
+        }),
+      ),
+    run,
+  );
+  await page.reload();
+  await page.getByTestId('continue').tap();
+  await expect(page.locator('.draft')).toBeVisible();
+  await page.evaluate(() => {
+    document.documentElement.removeAttribute('data-mix-suspended');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-mix-suspended', 'true');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('[data-draft]')).toHaveCount(run.pending.length);
 });

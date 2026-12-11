@@ -1,0 +1,813 @@
+{
+  "format": "redline-production-pack/v1",
+  "scope": "/games/redline-descent/",
+  "cells": {
+    "rig-rows": [
+      "brake",
+      "scout",
+      "drill"
+    ],
+    "drone-rows": [
+      "drone",
+      "mite",
+      "wisp",
+      "turret",
+      "leech",
+      "guard"
+    ],
+    "actor-columns": [
+      "idle",
+      "thrust",
+      "damage"
+    ],
+    "guardian-and-level-rows": [
+      "foundry",
+      "turbine",
+      "fracture",
+      "hive",
+      "deep-vault",
+      "red-core"
+    ],
+    "hardware-columns": [
+      "shelf",
+      "ore",
+      "spikes",
+      "muzzle",
+      "smoke",
+      "spark",
+      "fragment",
+      "cable"
+    ],
+    "workshop-row-major": [
+      "burst",
+      "arc",
+      "pierce",
+      "scatter",
+      "siphon",
+      "coil",
+      "flare",
+      "rail",
+      "shred",
+      "nova",
+      "hook",
+      "pulse",
+      "reserve",
+      "magnet",
+      "stabilizer",
+      "interest",
+      "overclock",
+      "plating",
+      "saver",
+      "fracture",
+      "anchor",
+      "vault",
+      "shock",
+      "scavenge",
+      "echo",
+      "tension",
+      "cascade",
+      "focus",
+      "afterburn",
+      "repair",
+      "lucky",
+      "coolant",
+      "lure",
+      "ledger",
+      "recycler",
+      "spike"
+    ],
+    "workshop-cell": 96,
+    "hardware-cell": 128,
+    "pivot": "center; landing lip 40/128 of hardware cell from top",
+    "level-layout": "2048x1024 with 1024-square background and alpha foreground"
+  },
+  "cueVariants": {
+    "fire": 5,
+    "hit": 4,
+    "latch": 3,
+    "bank": 3,
+    "hurt": 3,
+    "warning": 2,
+    "guardian": 2,
+    "pin": 3,
+    "empty": 2,
+    "chain": 2,
+    "exit": 1,
+    "lost": 1,
+    "won": 1
+  },
+  "assets": [
+    {
+      "path": "drones-2x.webp",
+      "bytes": 34904,
+      "sha256": "c2575a3d09b4f9edaef680ed2aaee5084ef908f3a6c4e90abb355847991e9d6c",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        288,
+        576
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "drones-4x.webp",
+      "bytes": 63892,
+      "sha256": "18857743fdabd00504d7b9ae5174deaba6a793c819cfa69194f8e7ace4432918",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        576,
+        1152
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "equipment.json",
+      "bytes": 627,
+      "sha256": "2279f7c64ef055f6c340eb2223fca2ae591d9e8499aa38201d4309694bb41e55",
+      "rights": "Original portfolio material",
+      "source": "kit.py + build.py"
+    },
+    {
+      "path": "guardians.webp",
+      "bytes": 124872,
+      "sha256": "2df650d1b8e99eb5d752cfd0d4842f6598194265ae41dbfb7afda764503c2d8e",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        576,
+        1152
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "hardware.webp",
+      "bytes": 86246,
+      "sha256": "732556239d018fba81314c9f6f39129b4d37c08ba3c8f2dcebd7cf160451fcec",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        1024,
+        768
+      ],
+      "source": "kit.py"
+    },
+    {
+      "path": "hoist.webp",
+      "bytes": 85318,
+      "sha256": "23687d6a753d3a82a6722334b6c1cbce235eea4e319e14644f9a621c37ce1df9",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        900,
+        900
+      ],
+      "source": "figures.py + scenery.py"
+    },
+    {
+      "path": "level-0.webp",
+      "bytes": 59736,
+      "sha256": "ca9a839391fe890ccd6f61b3b0906ffa1a7416121429bc7cdbbaebbcb3ed7b76",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "level-1.webp",
+      "bytes": 50506,
+      "sha256": "9a0574d8b2fd2d20369f4e9636013aa379cf399e7689e521594545c3071d877e",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "level-2.webp",
+      "bytes": 49860,
+      "sha256": "34c25182c16453c575787adb5ead29d40291feca1a0c880de48ce9151d63a493",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "level-3.webp",
+      "bytes": 56290,
+      "sha256": "5f49ad41f1802382fc24a43ce53260e7989a96903cfc28163d2fa06a03707c19",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "level-4.webp",
+      "bytes": 49988,
+      "sha256": "95158287a5793f50b2072b4fdeea0fc807a16d2d4fa9394679f4d3023c7caa55",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "level-5.webp",
+      "bytes": 50814,
+      "sha256": "b0947a19783a560f7bba553987393f639c44e6bc36d2a61ed7d63551be711ec5",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source": "scenery.py"
+    },
+    {
+      "path": "panel.svg",
+      "bytes": 590,
+      "sha256": "1b2ef6cb9bb8f55664277c453639f4361d5ff834f07488ede1223286752509c0",
+      "rights": "Original portfolio material",
+      "source": "Authored runtime vector"
+    },
+    {
+      "path": "rigs-2x.webp",
+      "bytes": 85584,
+      "sha256": "0fbb895261bd1212e9cb1260cd6befea160636c22694c99937df1f073f30eb3c",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        576,
+        576
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "rigs-4x.webp",
+      "bytes": 170530,
+      "sha256": "fa687c7f954ee7d11ae367f1b1bbed8a294ed2cf566d763d67d119161ec32bc4",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        1152,
+        1152
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "signs.svg",
+      "bytes": 39842,
+      "sha256": "c07a233bb9f98c8a3238a7f62182e3074aa8655e1de1e00110f0d27c42a01244",
+      "rights": "Original portfolio material",
+      "source": "kit.py + build.py"
+    },
+    {
+      "path": "sound/air-0.ogg",
+      "bytes": 101193,
+      "sha256": "d5698b97d684fe8d2f0e5e33a13b5d6bef6022f44ae92acf033e19cbce4f84de",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/air-1.ogg",
+      "bytes": 97619,
+      "sha256": "27bce794e6d2624a061a21e443bb4a3f89880951332135752258d7acd450ed91",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/air-2.ogg",
+      "bytes": 94063,
+      "sha256": "53ecf160738463b7cffee6ff7597f035144b0f5df9152d53632715bb05cfed8b",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/air-3.ogg",
+      "bytes": 96190,
+      "sha256": "42297f7207578d0418a03e55ef48898154f7c0f74a61ffd5a4f505057a95afd9",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/air-4.ogg",
+      "bytes": 98111,
+      "sha256": "38b8208df8b892e69e650d8fe959b9e9c5a01f2e685dc7be894bf77672e46a4e",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/air-5.ogg",
+      "bytes": 98022,
+      "sha256": "de34a380ba82372ef835091ce7823a60044f43696918b0b9097b524e6c80eedc",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 45.007,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/bank-0.ogg",
+      "bytes": 2137,
+      "sha256": "b18015955198019c74edb65cfa47f2e1282b1619cccf429282242ff6416ce5d9",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.406,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/bank-1.ogg",
+      "bytes": 2143,
+      "sha256": "542c6196c8d2da36755e2ec76af3a934b0a547e11e8b747fe9d00e3f2f96d86b",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.406,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/bank-2.ogg",
+      "bytes": 2120,
+      "sha256": "ad324350ceae1f2bca3e60d81dc33d62e088c391d3665dc680c89853579d467d",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.406,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/chain-0.ogg",
+      "bytes": 1751,
+      "sha256": "f994d2b69fe776efdba6e28583aa0e38075f10404f16932c16bdc883b65bd53b",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.356,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/chain-1.ogg",
+      "bytes": 1812,
+      "sha256": "5868c5ff4bf698b1b03777ffb22eebc50db27f051e957016a54705c83d13f34a",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.356,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/empty-0.ogg",
+      "bytes": 794,
+      "sha256": "c7b701a6c8a33508f59f9b76bde00f4b88874ba64993dd81c9a1f99d60b176d3",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.146,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/empty-1.ogg",
+      "bytes": 813,
+      "sha256": "e98cd381e1d380c7fce4f9d277ba6bd40986c1ce04779a0e74564dda0aef98ab",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.146,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/exit-0.ogg",
+      "bytes": 3440,
+      "sha256": "1000284199fee2dcb8613b3bd62d0dcf8e4fe9f1680c28a810d623b95f7927a9",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.626,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/fire-0.ogg",
+      "bytes": 1073,
+      "sha256": "352dff7c3ca72f7d164b819d20a38dae2fc31698105ea7b7e7cae0dd40cd5dc5",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.257,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/fire-1.ogg",
+      "bytes": 1080,
+      "sha256": "482e97fd2549e7255930e011298dbd60a0c4a0b3ff79de343463fd1963b8d493",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.257,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/fire-2.ogg",
+      "bytes": 1080,
+      "sha256": "b998c9e71c6097afeb9366ebc747a816734c9c8f50e8c39d72b72ab299a92d47",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.257,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/fire-3.ogg",
+      "bytes": 1094,
+      "sha256": "53a07fd987e34480fcfd24ae7b2564ac32e31f9f3004384152892d5a5952a3c2",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.257,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/fire-4.ogg",
+      "bytes": 1101,
+      "sha256": "b3d140b06e9aa37e62298fc03e608d9935efead07b37390cb0b80a496ada88a8",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.257,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/guardian-0.ogg",
+      "bytes": 1390,
+      "sha256": "90c92439acb0ac2eda2c9e72d33fd421f77f02f0da65276f69039557031a314b",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.317,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/guardian-1.ogg",
+      "bytes": 1414,
+      "sha256": "056597039b809eb056d1a91e33175df166aa80cf6b67419f126836da8f00f025",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.317,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hit-0.ogg",
+      "bytes": 1169,
+      "sha256": "b3fe73794e145f5f9ab4109fe713bdb44dacaae0b97791266c6ecbd12f325c2e",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.246,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hit-1.ogg",
+      "bytes": 1207,
+      "sha256": "8d55c6b179dc639b9ce3af6133609c65af68d7ee452452d5939c983600b534e7",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.246,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hit-2.ogg",
+      "bytes": 1227,
+      "sha256": "fe792fe5d9af53491e1f477766979e37a60446a4231ff9dee76d0a44c532cd72",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.246,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hit-3.ogg",
+      "bytes": 1244,
+      "sha256": "5151087972d618988905d1cdf966466c2c0ae2ec03c42bf04c29fdecc161c833",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.246,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hurt-0.ogg",
+      "bytes": 1880,
+      "sha256": "710d9f64580a9ed54a5eb44ad9314065f1e06ebde27a7ebdf62f6e4f07e201a7",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.467,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hurt-1.ogg",
+      "bytes": 1919,
+      "sha256": "d29c4601d2e54b4e3aca5dbcaa8187fc2f8bee77ab6c2454dff15eb179790042",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.467,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/hurt-2.ogg",
+      "bytes": 1988,
+      "sha256": "e446c5d5870d642929f66bdc11a6adfe268a9b9058be29cf2bdc2d9ffcdeb003",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.467,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/latch-0.ogg",
+      "bytes": 941,
+      "sha256": "4c9b81c61d2ac49071ae65f4642d9b2752a3a00c8e2c90df0a0849f061b510e6",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/latch-1.ogg",
+      "bytes": 957,
+      "sha256": "f7f5bf1b9b363612aba4429f0fef0889361adf6a367d726728369ebb40d05812",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/latch-2.ogg",
+      "bytes": 940,
+      "sha256": "f42fa6eb49abd3a2a5d32129ee7e21f52af5bb4919a832cc0430c3dd11e63536",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/lost-0.ogg",
+      "bytes": 2745,
+      "sha256": "304d2b2688611ae2b4ce23fe12b796aec1fd54acba3bb38a4de8d25ce4d0e0f4",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.656,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/pin-0.ogg",
+      "bytes": 1063,
+      "sha256": "5b5c04c14b7a8e16c966b9da1d9a1b3cbd55a17dbab48699907d4c372c2e51d8",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/pin-1.ogg",
+      "bytes": 1033,
+      "sha256": "23b70ad31e68671e050ea8a2b7e07b609b27bd82b338fd11a9287d6740ec8113",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/pin-2.ogg",
+      "bytes": 1087,
+      "sha256": "cf8ca0170db134c1e8468180f03f333ae04884e51a2c8db77f3b92847356254d",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.197,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-0.ogg",
+      "bytes": 440449,
+      "sha256": "b4bc0f78e845cea1cdc61b180d242fda587f6127f0eb4738cbb612f949895b57",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 40.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-1.ogg",
+      "bytes": 471917,
+      "sha256": "7a86c8b5a83a6ce0046239ac6df5a61ae4588be817a8efdf0250b8d13a8998e3",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 42.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-2.ogg",
+      "bytes": 466555,
+      "sha256": "151e50ee44cf224c2f8fa511a641b1f2193db6454689d5aee5913be1075d9e3e",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 44.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-3.ogg",
+      "bytes": 509478,
+      "sha256": "eb22c5f2a1ea50079c3d2f16571fbb2fc4ff7c635eef5d4bdec659087485daaf",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 46.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-4.ogg",
+      "bytes": 528006,
+      "sha256": "5c261676b4ec81bbb2b6558905aa5b2d8acd586e3b39f295f7d68747d7fb566d",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 48.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/score-5.ogg",
+      "bytes": 546077,
+      "sha256": "e7f14c6c92e60b9bf6e0abc43fe388511cc5db1ff0638a5b04c1bf953be2e458",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 50.007,
+      "encodedRate": 48000,
+      "channels": 2,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/warning-0.ogg",
+      "bytes": 1749,
+      "sha256": "090d3bd65894c5c0ac817694f9a323e82955e080d7ed206fdcecc8ab88e88415",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.467,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/warning-1.ogg",
+      "bytes": 1782,
+      "sha256": "2672316c7bd94e1341a772e5a206c7eed92377e3ac20685fd09b7ad421252a71",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.467,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "sound/won-0.ogg",
+      "bytes": 4671,
+      "sha256": "fb624610ff30151edea5d2a085ccb4d5489b7c73db53601e89730817592c6361",
+      "rights": "Original portfolio material",
+      "source": "sound.py",
+      "duration": 0.806,
+      "encodedRate": 48000,
+      "channels": 1,
+      "codec": "opus"
+    },
+    {
+      "path": "suits.webp",
+      "bytes": 44480,
+      "sha256": "b4528c86ba83c8772061e190330118035e50f1f00d512993c6ec7e1e0f749fb4",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        768,
+        256
+      ],
+      "source": "figures.py"
+    },
+    {
+      "path": "type/atkinson-hyperlegible-next-OFL.txt",
+      "bytes": 4599,
+      "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "type/barlow-condensed-OFL.txt",
+      "bytes": 6167,
+      "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "type/display.woff2",
+      "bytes": 22444,
+      "sha256": "3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "type/humanist.woff2",
+      "bytes": 12096,
+      "sha256": "5cb240a4d99ab7e6fc3a4d4e6d11d89789fdffe9c86a8384000d662c53283f6f",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "type/ibm-plex-mono-OFL.txt",
+      "bytes": 5299,
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "type/mono.woff2",
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "source": "Fontsource Latin subset; matching family OFL in type/",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "workshop.webp",
+      "bytes": 55376,
+      "sha256": "cfc975c68cb9d8194dddec68576054e49d2b05eaa8a704e1e535bbc5efdf8b62",
+      "rights": "Original portfolio material",
+      "dimensions": [
+        576,
+        576
+      ],
+      "source": "kit.py"
+    }
+  ]
+}
