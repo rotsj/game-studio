@@ -691,5 +691,24 @@
     "dpr": 2,
     "elapsedMs": 614071,
     "totalTurns": 314
+  },
+  "verification": {
+    "unit": {
+      "passed": 20,
+      "durationSeconds": 68.4
+    },
+    "chromiumCasesPassedAcrossRuns": 18,
+    "webkitCasesPassedAcrossRuns": 18,
+    "webkitCareerLocatorRun": {
+      "cssPixels": [
+        320,
+        568
+      ],
+      "dpr": 1,
+      "motion": "reduce",
+      "elapsedMinutesRounded": 12.7,
+      "winsIncludingReplay": 73
+    },
+    "independentRegenerationIdenticalAssets": 34
   }
 }
