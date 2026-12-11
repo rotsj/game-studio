@@ -1,18 +1,6 @@
 import './style.css';
-import {
-  RECIPES,
-  SHIFTS,
-  legalActions,
-  isOpen,
-  type State,
-  type Action,
-  type Station,
-} from './rules';
-import {
-  KERNEL_STORAGE_KEY,
-  createSaffronHost,
-  tryLoadSaffronHost,
-} from './sim/kernel';
+import { RECIPES, SHIFTS, legalActions, isOpen, type Action, type Station } from './rules';
+import { KERNEL_STORAGE_KEY, createSaffronHost, tryLoadSaffronHost } from './sim/kernel';
 import {
   load,
   persist,
@@ -24,12 +12,17 @@ import {
   type Active,
   type Gear,
 } from './session';
-import { Sound, registerPWA } from './platform';
-import { dish, equipmentArt, shopArt, ghostHand } from './art';
+import { registerPWA } from './platform';
+import { Sound } from './audio';
+import { service, actionCall, score, type Call } from './service';
+import { patch } from './reconcile';
+import { dish, shopArt, mark } from './art';
 
 const save = load(),
   root = document.querySelector<HTMLDivElement>('#app')!;
-const sound = new Sound(save.settings, [196, 246.94, 293.66, 349.23, 293.66, 246.94], 'triangle');
+const sound = new Sound(save.settings);
+let call: Call | undefined;
+let renderedView = '';
 
 function readKernelCheckpoint(): string | null {
   try {
@@ -78,17 +71,6 @@ const gearTips: Record<Gear, string> = {
   sharp: '-1 beat cook time (min 1 beat).',
   backup: '1 free cook through a station blackout.',
 };
-const familyBadges: Record<string, string> = {
-  normal: 'STEADY',
-  rush: 'RUSH',
-  delicate: 'DELICATE',
-  allergy: 'ALLERGY',
-  blackout: 'BLACKOUT',
-  vip: 'VIP',
-};
-
-const recipe = (id: number) => RECIPES.find((r) => r.id === id)!;
-
 function make(id: number, mode: Active['mode'], carry?: Active): Active {
   const day = carry?.day ?? today();
   const seed =
@@ -118,6 +100,9 @@ function make(id: number, mode: Active['mode'], carry?: Active): Active {
 }
 
 function begin(mode: Active['mode'], id = 0) {
+  sound.unlock();
+  void sound.cue('open');
+  call = undefined;
   save.active = make(mode === 'daily' ? dailyShifts(today())[0] : id, mode);
   view = 'play';
   paused = false;
@@ -125,33 +110,6 @@ function begin(mode: Active['mode'], id = 0) {
   guideDismissed = false;
   persistAll();
   render();
-}
-
-function score(g: State) {
-  const base = g.score > 0 ? g.score : g.served * 100;
-  return base + g.lives * 25 + Math.max(0, g.limit - g.turn) * 15;
-}
-
-function playSfx(action: Action, before: State, next: State) {
-  sound.unlock();
-  if (next.failed > before.failed) {
-    sound.tone(146.83, 0.2, 0.09);
-    return;
-  }
-  if (action.type === 'serve') {
-    const semitones = Math.min(12, Math.max(0, next.combo - 1));
-    const freq = 523.25 * Math.pow(2, semitones / 12);
-    sound.tone(freq, 0.14, 0.08);
-    if (next.lastBonus > 100 * next.combo) {
-      setTimeout(() => sound.tone(freq * 1.25, 0.12, 0.05), 55);
-    }
-  } else if (action.type === 'start') {
-    sound.tone(329.63, 0.09, 0.06);
-  } else if (action.type === 'clean') {
-    sound.tone(440, 0.09, 0.05);
-  } else {
-    sound.tone(220, 0.06, 0.04);
-  }
 }
 
 function runAction(action: Action) {
@@ -169,11 +127,33 @@ function runAction(action: Action) {
     persistAll();
   }
   if (action.type === 'serve' || next.turn > 1) guideDismissed = true;
-  playSfx(action, before, next);
+  call = actionCall(action, before, next);
+  installOffline();
   render();
+  if (next.status !== 'playing') {
+    if (next.failed > before.failed) void sound.cue('loss');
+    void sound.cue(next.status === 'won' ? 'win' : 'close');
+  } else {
+    const appliance =
+      action.type === 'start' ? RECIPES[next.orders[action.order].recipe].station : undefined;
+    void sound.cue(
+      appliance ?? (action.type === 'clean' ? 'scrub' : action.type === 'serve' ? 'serve' : 'wait'),
+      before.combo + 1,
+    );
+    if (next.failed > before.failed)
+      void sound.cue(Object.keys(call.scorched ?? {}).length ? 'burn' : 'loss');
+    else if (next.orders.some((o) => o.state === 'ready' && before.orders[o.id].state !== 'ready'))
+      void sound.cue('ready');
+    if (
+      next.backupUsed !== before.backupUsed ||
+      (next.family === 'blackout' && stations.some((st) => isOpen(before, st) && !isOpen(next, st)))
+    )
+      void sound.cue('blackout');
+  }
 }
 
 function claim() {
+  call = undefined;
   const a = save.active!;
   if (a.game.status !== 'won' || a.credited) return;
   a.credited = true;
@@ -208,13 +188,30 @@ const home = '<button class="back" data-nav="home">← CAFÉ PASS</button>';
 function render() {
   const playing = view === 'play' || view === 'lesson';
   document.documentElement.dataset.motion = save.settings.reducedMotion ? 'reduced' : 'full';
-  if (playing && !paused && current().status === 'playing') sound.resume();
-  else sound.stop();
-  root.innerHTML = `<main class="shell ${playing ? 'service' : 'lobby'}">${
+  if (playing && !paused && current().status === 'playing') sound.service(current());
+  else sound.stop(!playing || paused);
+  const wasDialog = !!root.querySelector('.overlay');
+  const focusOrder = (document.activeElement as HTMLElement | null)?.dataset.order;
+  if (playing) {
+    const waiting = current().orders.filter((o) => o.state === 'waiting');
+    if (!waiting.some((o) => o.id === selected)) selected = waiting[0]?.id ?? -1;
+  }
+  const markup = `<main class="shell ${playing ? 'service' : 'lobby'}">${
     view === 'home'
       ? homeScreen()
       : view === 'play' || view === 'lesson'
-        ? kitchen(current(), view === 'lesson')
+        ? service(
+            current(),
+            view === 'lesson',
+            paused,
+            selected,
+            save.active,
+            !guideDismissed &&
+              current().served === 0 &&
+              (view === 'lesson' || current().shift === 1),
+            call,
+            view === 'play' && save.active?.mode === 'career' ? save.best[current().shift - 1] : 0,
+          )
         : view === 'map'
           ? mapScreen()
           : view === 'gear'
@@ -229,14 +226,30 @@ function render() {
                     ? `<section class="result-card">${home}<p class="eyebrow">${result.day} · 3 SERVICES</p><h1>SERVICE<br>COMPLETE</h1>${shopArt()}<p class="mono-stat">${result.score} PTS · BEST ${save.daily[result.day]}</p><button class="primary" data-a="daily">REPLAY TODAY</button></section>`
                     : `<section class="result-card">${home}<p class="eyebrow">48 SHIFTS · CITY SERVED</p><h1>HOUSE<br>FAVOURITE</h1>${shopArt()}<p>Every district served. Refit your kit or keep the pass open for Endless Service.</p><button class="primary" data-a="endless">ENDLESS SERVICE</button></section>`
   }</main>`;
+  if (renderedView === view && root.firstElementChild) {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    patch(root.firstElementChild, template.content.firstElementChild!);
+  } else root.innerHTML = markup;
+  renderedView = view;
   bind();
+  const dialog = root.querySelector<HTMLElement>('.overlay');
+  if (dialog && !wasDialog)
+    dialog.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+  else if (!dialog && wasDialog)
+    root.querySelector<HTMLButtonElement>('[data-a=pause]')?.focus({ preventScroll: true });
+  else if (focusOrder && document.activeElement === document.body)
+    root
+      .querySelector<HTMLButtonElement>(`[data-order="${selected}"]`)
+      ?.focus({ preventScroll: true });
 }
 
 function homeScreen() {
   return `<section class="cover">
-    <div class="brand-bar"><span class="eyebrow">BISTRO PASS · 48 SHIFTS</span><span class="badge-pill">${save.cleared.length}/48</span></div>
-    <h1>SAFFRON<br><span>SHIFT</span></h1>
-    ${shopArt()}
+    <div class="cover-scene">${shopArt()}</div><div class="cover-menu">
+    <p class="eyebrow">The evening bistro</p>
+    <h1>Saffron<br> <i>Shift</i></h1>
+    <p class="cover-intro">Three stations, one dinner service. Keep the tickets moving before the kitchen closes.</p>
     <div class="cover-actions">
       <button class="primary" data-a="new">${save.cleared.length ? 'PRACTICE SERVICE' : 'START FIRST SHIFT'}</button>
       ${save.active ? `<button class="accent-btn" data-a="continue">CONTINUE · ${save.active.mode === 'daily' ? save.active.day : save.active.mode === 'endless' ? 'ENDLESS #' + (save.active.chain + 1) : 'SHIFT ' + save.active.game.shift}</button>` : ''}
@@ -250,182 +263,8 @@ function homeScreen() {
       <button data-nav="settings">SETTINGS</button>
       <button data-nav="credits">CREDITS</button>
     </div>
-    <small class="mono-foot">CLEARED ${save.cleared.length}/48 · STREAK ${save.endless}</small>
+    <small class="mono-foot">CLEARED ${save.cleared.length}/48 · STREAK ${save.endless}</small></div>
   </section>`;
-}
-
-function getOnboardingTarget(g: State, legal: Action[]): { type: 'cook' | 'serve' | 'wait'; station?: Station } | null {
-  if (guideDismissed || g.served > 0 || (g.shift > 1 && view !== 'lesson') || g.turn > 4) return null;
-  const serveAction = legal.find((a) => a.type === 'serve');
-  if (serveAction && serveAction.type === 'serve') return { type: 'serve', station: serveAction.station };
-  const startAction = legal.find((a) => a.type === 'start' && a.order === selected) ?? legal.find((a) => a.type === 'start');
-  if (startAction && startAction.type === 'start') {
-    const st = recipe(g.orders[startAction.order].recipe).station;
-    return { type: 'cook', station: st };
-  }
-  if (Object.values(g.jobs).some((j) => j !== null)) return { type: 'wait' };
-  return null;
-}
-
-function kitchen(g: State, lesson: boolean) {
-  const choices = g.orders.filter((o) => o.state === 'waiting');
-  if (!choices.some((o) => o.id === selected)) selected = choices[0]?.id ?? -1;
-  const legal = legalActions(g),
-    can = (a: Action) => legal.some((x) => JSON.stringify(x) === JSON.stringify(a));
-  const active = save.active;
-  const guide = getOnboardingTarget(g, legal);
-
-  // Determine Pass Bar targets
-  const readyStations = stations.filter((st) => can({ type: 'serve', station: st }));
-  readyStations.sort((a, b) => g.jobs[a]!.burnAt - g.jobs[b]!.burnAt);
-  const nextServe = readyStations[0];
-
-  const dirtyStations = stations.filter((st) => can({ type: 'clean', station: st }));
-  const nextClean = dirtyStations[0];
-
-  const selectedOrder = selected >= 0 ? g.orders.find((o) => o.id === selected) : undefined;
-  const selectedRecipe = selectedOrder ? recipe(selectedOrder.recipe) : undefined;
-
-  const livesPips = Array.from({ length: 3 }, (_, i) =>
-    `<span class="pip ${i < g.lives ? 'on' : 'off'}" aria-hidden="true"></span>`
-  ).join('');
-
-  const nearMissMsg =
-    g.status === 'lost'
-      ? g.required - g.served === 1
-        ? '1 dish short of target!'
-        : g.lives === 0
-          ? '3 missed tickets ended service.'
-          : `${g.required - g.served} dishes short at closing beat.`
-      : '';
-
-  return `<header class="top-bar">
-    <button class="icon-btn" data-a="pause" aria-label="Pause">Ⅱ</button>
-    <div class="shift-meta">
-      <b>${lesson ? 'FIRST SERVICE' : (SHIFTS[g.shift - 1]?.title ?? 'ENDLESS')}</b>
-      <small>${lesson ? 'TRAINING' : active?.mode === 'daily' ? `DAILY ${active.index + 1}/3` : active?.mode === 'endless' ? `STREAK ${active.chain}` : `SHIFT ${g.shift}/48`} · <span class="mod-tag ${g.family}">${familyBadges[g.family] ?? g.family.toUpperCase()}</span></small>
-    </div>
-    <button class="icon-btn" data-nav="home" aria-label="Café home">⌂</button>
-  </header>
-
-  <div class="hud">
-    <div class="hud-cell"><span class="lbl">BEAT</span><b class="mono">${g.turn}/${g.limit}</b></div>
-    <div class="hud-cell"><span class="lbl">SERVED</span><b class="mono">${g.served}/${g.required}</b></div>
-    <div class="hud-cell"><span class="lbl">SCORE</span><b class="mono">${g.score}${g.combo > 1 ? ` <em class="combo-pill">${g.combo}x</em>` : ''}</b></div>
-    <div class="hud-cell"><span class="lbl">PASS</span><div class="pips" aria-label="${g.lives} chances">${livesPips}</div></div>
-  </div>
-
-  <div class="tickets" role="region" aria-label="Active tickets" tabindex="0">
-    ${choices
-      .map((o) => {
-        const rec = recipe(o.recipe);
-        const left = Math.max(0, o.deadline - g.turn);
-        const urgent = left <= 6;
-        const isSel = selected === o.id;
-        return `<button data-order="${o.id}" class="ticket ${isSel ? 'selected' : ''} ${urgent ? 'urgent' : ''} ${o.vip ? 'vip' : ''}" ${paused ? 'disabled' : ''}>
-          <span class="ticket-top"><span>${rec.station.toUpperCase()}</span><span class="mono">${left}B</span></span>
-          ${dish(o.recipe, 44)}
-          <b>${rec.name}</b>
-          ${o.vip || o.allergy ? `<span class="ticket-flags">${o.vip ? 'VIP' : ''}${o.vip && o.allergy ? ' · ' : ''}${o.allergy ? 'CLEAN' : ''}</span>` : ''}
-        </button>`;
-      })
-      .join('')}
-    ${
-      !choices.length
-        ? `<div class="no-ticket">${
-            g.orders.some((o) => o.state === 'upcoming')
-              ? `NEXT TICKET IN <span class="mono">${Math.max(0, Math.min(...g.orders.filter((o) => o.state === 'upcoming').map((o) => o.release)) - g.turn)}B</span>`
-              : 'ALL TICKETS ON LINE'
-          }</div>`
-        : ''
-    }
-  </div>
-
-  <div class="stations">
-    ${stations
-      .map((station, i) => {
-        const job = g.jobs[station],
-          o = job ? g.orders.find((x) => x.id === job.order) : undefined;
-        const ready = Boolean(job && g.turn >= job.readyAt);
-        const burnUrgent = Boolean(ready && job && job.burnAt - g.turn <= 1);
-        const action: Action = job ? { type: 'serve', station } : { type: 'start', order: selected };
-        const startAllowed = Boolean(!job && selectedRecipe && selectedRecipe.station === station);
-        const canAct = !paused && g.status === 'playing' && (job ? true : startAllowed) && can(action);
-        const canClean = !paused && g.status === 'playing' && can({ type: 'clean', station });
-        const open = isOpen(g, station);
-        const isGuideCook = guide?.type === 'cook' && guide.station === station;
-        const isGuideServe = guide?.type === 'serve' && guide.station === station;
-
-        const cookLeft = job ? Math.max(0, job.readyAt - g.turn) : 0;
-        const burnLeft = job ? Math.max(0, job.burnAt - g.turn) : 0;
-        const showPreview = !job && startAllowed && canAct && selectedOrder;
-
-        return `<article class="station ${ready ? 'ready' : ''} ${job && !ready ? 'cooking' : ''} ${burnUrgent ? 'burn-urgent' : ''} ${!open && !job ? 'blackout' : ''} ${showPreview ? 'preview-target' : ''} ${isGuideCook || isGuideServe ? 'guide-target' : ''}">
-          <div class="st-head">
-            <b>${station.toUpperCase()}</b>
-            <span class="st-dot ${g.dirty[station] ? 'dirty' : 'clean'}" title="${g.dirty[station] ? 'Needs clean' : 'Clean'}">${g.dirty[station] ? 'USED' : 'OK'}</span>
-          </div>
-          <div class="st-body">
-            ${
-              job && o
-                ? `${dish(o.recipe, 44)}
-                   <span class="st-dish">${recipe(o.recipe).name}</span>
-                   <span class="st-timer mono ${ready ? 'ready-txt' : ''}">${ready ? `READY · ${burnLeft}B` : `COOK · ${cookLeft}B`}</span>`
-                : showPreview && selectedRecipe
-                  ? `<div class="preview-dish">${dish(selectedOrder.recipe, 40)}</div>
-                     <span class="st-dish">${selectedRecipe.name}</span>
-                     <span class="st-timer mono accent-txt">${Math.max(1, selectedRecipe.duration - (g.loadout.includes('sharp') ? 1 : 0))}B COOK</span>`
-                  : `<div class="machine">${equipmentArt(i, Boolean(job), ready)}</div>
-                     <span class="st-dish muted">${!open ? 'POWER OFF' : g.dirty[station] ? 'CLEAN PAN' : 'IDLE'}</span>`
-            }
-          </div>
-          <div class="station-buttons">
-            <button class="st-btn ${ready ? 'serve-btn' : startAllowed && canAct ? 'cook-btn' : ''}" data-kitchen="${station}" ${!canAct ? 'disabled' : ''}>
-              ${job ? 'SERVE' : 'COOK'}
-              ${isGuideCook || isGuideServe ? ghostHand() : ''}
-            </button>
-            ${canClean ? `<button class="clean clean-ready" data-clean="${station}" aria-label="Clean ${station}">CLEAN</button>` : ''}
-          </div>
-        </article>`;
-      })
-      .join('')}
-  </div>
-
-  <div class="pass-status" role="status">
-    <span class="log-line">${g.log.at(-1) ?? 'PASS OPEN'}</span>
-    ${g.lastBonus > 0 ? `<span class="bonus-pop mono">+${g.lastBonus}</span>` : ''}
-  </div>
-
-  <div class="pass-bar">
-    <button class="pass-serve ${nextServe ? 'active' : ''}" data-pass="serve" ${paused || !nextServe ? 'disabled' : ''}>SERVE</button>
-    <button class="pass-clean ${nextClean ? 'active' : ''}" data-pass="clean" ${paused || !nextClean ? 'disabled' : ''}>CLEAN</button>
-    <button class="wait ${guide?.type === 'wait' ? 'guide-target' : ''}" data-a="wait" ${paused || g.status !== 'playing' ? 'disabled' : ''}>
-      WAIT <span class="mono">+1B</span>
-      ${guide?.type === 'wait' ? ghostHand() : ''}
-    </button>
-  </div>
-
-  ${lesson && g.served >= 1 ? '<button class="primary graduate" data-a="graduate">START SHIFT 1 →</button>' : ''}
-
-  ${
-    paused || g.status !== 'playing'
-      ? `<section class="overlay" role="dialog" aria-modal="true">
-          <div class="modal-card">
-            <p class="eyebrow">${paused ? 'SERVICE PAUSED' : g.status === 'won' ? 'FULL HOUSE' : 'SERVICE ENDED'}</p>
-            <h2>${paused ? 'TAKE A BREATH' : g.status === 'won' ? 'COMPLIMENTS<br>TO THE CHEF' : 'SHIFT MISSED'}</h2>
-            ${nearMissMsg ? `<p class="near-miss">${nearMissMsg}</p>` : ''}
-            <div class="score-breakdown">
-              <div><span>SERVED</span><b class="mono">${g.served}/${g.required}</b></div>
-              <div><span>MAX COMBO</span><b class="mono">${g.maxCombo}x</b></div>
-              <div><span>BEAT BONUS</span><b class="mono">+${Math.max(0, g.limit - g.turn) * 15}</b></div>
-              <div><span>TOTAL</span><b class="mono accent-txt">${score(g)}</b></div>
-            </div>
-            <button class="primary" data-a="${paused ? 'resume' : lesson ? 'graduate' : g.status === 'won' ? 'claim' : 'retry'}">${paused ? 'RESUME' : lesson ? 'START CAREER' : g.status === 'won' ? 'NEXT SHIFT →' : 'INSTANT RETRY'}</button>
-            <button data-nav="home">CAFÉ PASS</button>
-          </div>
-        </section>`
-      : ''
-  }`;
 }
 
 function mapScreen() {
@@ -433,11 +272,17 @@ function mapScreen() {
 }
 
 function gearScreen() {
-  return `${home}<p class="eyebrow">2 COUNTER SLOTS · ${save.equipped.length}/2</p><h2>KITCHEN KIT</h2><p>Earn kit after 8, 16, 24 and 32 unique shifts. Daily uses standard kit.</p>${GEAR.map((g, i) => `<article class="kit"><h3>${gearNames[g]}</h3><p>${gearTips[g]}</p><button data-gear="${g}" ${!save.owned.includes(g) ? 'disabled' : ''}>${save.equipped.includes(g) ? 'UNEQUIP' : save.owned.includes(g) ? 'EQUIP TO PASS' : `CLEAR ${(i + 1) * 8} SHIFTS`}</button></article>`).join('')}`;
+  const slots = [0, 1]
+    .map((index) => {
+      const gear = save.equipped[index];
+      return `<li>${gear ? mark(gear) : ''}<small>Slot ${index + 1}</small><b>${gear ? gearNames[gear] : 'Empty'}</b></li>`;
+    })
+    .join('');
+  return `${home}<p class="eyebrow">2 COUNTER SLOTS · ${save.equipped.length}/2</p><h2>KITCHEN KIT</h2><p>Earn kit after 8, 16, 24 and 32 unique shifts. Daily uses standard kit.</p><ol class="kit-slots" aria-label="Equipped kitchen kit">${slots}</ol>${GEAR.map((g, i) => `<article class="kit">${mark(g)}<h3>${gearNames[g]}</h3><p>${gearTips[g]}</p><button data-gear="${g}" ${!save.owned.includes(g) ? 'disabled' : ''}>${save.equipped.includes(g) ? 'UNEQUIP' : save.owned.includes(g) ? 'EQUIP TO PASS' : `CLEAR ${(i + 1) * 8} SHIFTS`}</button></article>`).join('')}`;
 }
 
 function bookScreen() {
-  return `${home}<p class="eyebrow">12 HOUSE PLATES</p><h2>RECIPE BOOK</h2><p class="mono-stat">${save.recipes.reduce((a, b) => a + b, 0)} SERVED · ${save.cleared.length}/48 SHIFTS</p><div class="recipe-book">${RECIPES.map((r) => `<article>${dish(r.id, 52)}<h3>${r.name}</h3><p class="mono">${r.station.toUpperCase()} · ${r.duration}B</p><small class="mono">${save.recipes[r.id]} served</small></article>`).join('')}</div>`;
+  return `${home}<p class="eyebrow">12 HOUSE PLATES</p><h2>RECIPE BOOK</h2><p class="mono-stat">${save.recipes.reduce((a, b) => a + b, 0)} SERVED · ${save.cleared.length}/48 SHIFTS</p><div class="recipe-book">${RECIPES.map((r) => `<article>${dish(r.id, 'book')}<h3>${r.name}</h3><p class="mono">${r.station.toUpperCase()} · ${r.duration}B</p><small class="mono">${save.recipes[r.id]} served</small></article>`).join('')}</div>`;
 }
 
 function settingsScreen() {
@@ -454,31 +299,62 @@ function settingsScreen() {
 }
 
 function creditsScreen() {
-  return `${home}${shopArt()}<h2>SAFFRON SHIFT</h2><p>Bistro Stainless & Saffron Copper edition. Original SVG dishes, kitchen appliances, and pitch-escalating WebAudio.</p><p>Small Worlds · Game 28 · Offline PWA.</p>`;
+  return `${home}${shopArt()}<h2>SAFFRON SHIFT</h2><p>The Evening Bistro edition. Original illustrated plates, copper cookware and a three-part instrumental score.</p><p>Small Worlds · Game 28 · Offline PWA.</p>`;
+}
+
+function selectTicket(button: HTMLButtonElement) {
+  const g = current();
+  const id = Number(button.dataset.order);
+  const order = g.orders[id];
+  if (paused || g.status !== 'playing' || order?.state !== 'waiting') return;
+  const old = g.orders[selected];
+  const rec = RECIPES[order.recipe];
+  const busy = !!g.jobs[rec.station];
+  sound.unlock();
+  void sound.cue('ticket');
+  selected = id;
+  call = {
+    text: `Nº ${String(id + 1).padStart(2, '0')} · ${rec.name}. ${busy ? 'The ' + rec.station + ' is busy.' : 'Selected for the ' + rec.station + '.'}`,
+  };
+  // A busy appliance continues showing the guest already on it. Switching between
+  // those tickets only changes the two paper clips and the call at the pass.
+  if (!busy || !old || !g.jobs[RECIPES[old.recipe].station]) {
+    render();
+    return;
+  }
+  const previous = root.querySelector<HTMLButtonElement>('.ticket.selected');
+  previous?.classList.remove('selected');
+  previous?.setAttribute('aria-pressed', 'false');
+  button.classList.add('selected');
+  button.setAttribute('aria-pressed', 'true');
+  root.querySelector<HTMLElement>('.log-line')!.textContent = call.text;
+  root.querySelector('.pass-status small')?.remove();
 }
 
 function bind() {
   root.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach(
     (b) =>
       (b.onclick = () => {
+        call = undefined;
         view = b.dataset.nav!;
         paused = false;
         persist(save);
         render();
       }),
   );
-  root.querySelectorAll<HTMLButtonElement>('[data-order]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        selected = Number(b.dataset.order);
-        sound.unlock();
-        sound.tone(392, 0.04, 0.03);
-        render();
-      }),
-  );
+  root.querySelectorAll<HTMLButtonElement>('[data-order]').forEach((button) => {
+    button.onclick = () => selectTicket(button);
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-kitchen]').forEach(
     (b) =>
       (b.onclick = () => {
+        if (paused || current().status !== 'playing') return;
+        if (b.getAttribute('aria-disabled') === 'true') {
+          call = { text: b.dataset.reason! };
+          void sound.cue('denied');
+          render();
+          return;
+        }
         const station = b.dataset.kitchen as Station;
         runAction(
           current().jobs[station] ? { type: 'serve', station } : { type: 'start', order: selected },
@@ -501,7 +377,9 @@ function bind() {
             .sort((a, b2) => g.jobs[a]!.burnAt - g.jobs[b2]!.burnAt);
           if (ready[0]) runAction({ type: 'serve', station: ready[0] });
         } else if (b.dataset.pass === 'clean') {
-          const dirty = stations.filter((st) => legal.some((a) => a.type === 'clean' && a.station === st));
+          const dirty = stations.filter((st) =>
+            legal.some((a) => a.type === 'clean' && a.station === st),
+          );
           if (dirty[0]) runAction({ type: 'clean', station: dirty[0] });
         }
       }),
@@ -537,6 +415,8 @@ function bind() {
         sound.unlock();
         switch (b.dataset.a) {
           case 'new':
+            call = undefined;
+            void sound.cue('open');
             practiceHost = createSaffronHost(1);
             practiceHost.dispatch({
               type: 'START_SHIFT',
@@ -551,6 +431,7 @@ function bind() {
             begin('career');
             return;
           case 'continue':
+            call = undefined;
             if (save.active) {
               view = 'play';
               paused = false;
@@ -575,6 +456,7 @@ function bind() {
             claim();
             return;
           case 'retry': {
+            call = undefined;
             const a = save.active!;
             if (a.mode === 'endless') begin('endless');
             else {
@@ -606,8 +488,14 @@ addEventListener('pagehide', () => {
 Object.assign(window as unknown as Record<string, unknown>, {
   __saffron: {
     state: () =>
-      structuredClone({ view, paused, selected, practice: practiceHost?.getState().entities, save }),
+      structuredClone({
+        view,
+        paused,
+        selected,
+        practice: practiceHost?.getState().entities,
+        save,
+      }),
   },
 });
-registerPWA();
+const installOffline = registerPWA();
 render();
