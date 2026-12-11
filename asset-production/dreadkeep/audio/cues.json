@@ -1,0 +1,80 @@
+{
+  "masonry-impact.ogg": {
+    "referent": "Run.flashes kind hit",
+    "role": "impact",
+    "source": "tools/audio.py#stone",
+    "seed": 201,
+    "rate": 48000,
+    "channels": 1,
+    "samples": 17280,
+    "durationSeconds": 0.36,
+    "masterPCM24Sha256": "fa498ce31faafdb5e0e9e4f3bc073fe4b38ace3328935178dc98b4c8093438f4",
+    "masterPeakDbfs": -7,
+    "loopSamples": null,
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 3,
+    "gainDb": 0,
+    "duckDb": 0
+  },
+  "grinning-floor-bite.ogg": {
+    "referent": "fixture teeth activates against grounded hero",
+    "role": "mechanism",
+    "source": "tools/audio.py#jaw",
+    "seed": 202,
+    "rate": 48000,
+    "channels": 1,
+    "samples": 15840,
+    "durationSeconds": 0.33,
+    "masterPCM24Sha256": "8666935b99a415d498bea8c05ac150c9af192c7a6ced8ab39ab5a114fc3d1dfc",
+    "masterPeakDbfs": -6,
+    "loopSamples": null,
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 2,
+    "gainDb": 0,
+    "duckDb": 0
+  },
+  "crooked-keep-air.ogg": {
+    "referent": "BIOMES[0] wave ambience",
+    "role": "ambient",
+    "source": "tools/audio.py#crypt",
+    "seed": 203,
+    "rate": 48000,
+    "channels": 2,
+    "samples": 384000,
+    "durationSeconds": 8,
+    "masterPCM24Sha256": "00f47c4c7c4580a77ed79af829408d75a7cc6a4ceff96f459e9766147b104581",
+    "masterPeakDbfs": -18,
+    "loopSamples": [
+      0,
+      384000
+    ],
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 1,
+    "gainDb": 0,
+    "duckDb": -5
+  },
+  "crooked-keep-waltz.ogg": {
+    "referent": "BIOMES[0] wave music, four bars at 75 BPM in 3/4",
+    "role": "music",
+    "source": "tools/audio.py#score",
+    "seed": 204,
+    "rate": 48000,
+    "channels": 2,
+    "samples": 460800,
+    "durationSeconds": 9.6,
+    "masterPCM24Sha256": "11c9266c3813fc7cc1b6032f51f9759e82db6ea83f1a3e524f9101a6da386284",
+    "masterPeakDbfs": -12,
+    "loopSamples": [
+      0,
+      460800
+    ],
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 1,
+    "gainDb": 0,
+    "duckDb": -5
+  }
+}

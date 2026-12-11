@@ -1,0 +1,911 @@
+{
+  "game": "01-tideglass",
+  "notice": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+  "assets": [
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/blocked.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Wet port without an accepting neighbour",
+      "bytes": 260,
+      "sha256": "cccfc6bd708070a297aa7975efac667fa11d8fe574f22f94b21b994659040c22",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/board.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Square chart surround",
+      "bytes": 50308,
+      "sha256": "5376bba085e18fe5fdf7ab8a81390ce5a406a29da39cd275e7e8cfee82e126ce",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/cap-dry.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "cap mask, dry from trace(chart).wet",
+      "bytes": 3868,
+      "sha256": "aa52dcd6252e39f0971e8a6fc66f743347165b01885f8783a9bf684e6ea914ea",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/cap-wet.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "cap mask, wet from trace(chart).wet",
+      "bytes": 3977,
+      "sha256": "38bcb77263e86511a1cef4bab18d6491e49ff9beaabcd32c755bdf66026b3f4d",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/ceramic-socket.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Every occupied cell",
+      "bytes": 10680,
+      "sha256": "3a62fda5ae9ff9e05d915f004bf6911b4d29088396bf1e44f3a5e16921b5c65d",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/cross-dry.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "cross mask, dry from trace(chart).wet",
+      "bytes": 6334,
+      "sha256": "430336fda17b8d077c164c5d86e755edd6337f05dfca3560f0fe540c1fae0d05",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/cross-wet.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "cross mask, wet from trace(chart).wet",
+      "bytes": 6471,
+      "sha256": "822ea382cbfcacb782b15b79125b7fc4208fdf4855e501cca0e9824d0a2b23a8",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/delivery.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.required",
+      "bytes": 1569,
+      "sha256": "d0e62335401890ce308992ec4927f3f86e8aa60a46c67b55367b21424b626173",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/elbow-dry.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "elbow mask, dry from trace(chart).wet",
+      "bytes": 4659,
+      "sha256": "3abdbeefa2bb1258f5f0b17e3f6f06c675a3661da814a4cd9656024ad52083b1",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/elbow-wet.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "elbow mask, wet from trace(chart).wet",
+      "bytes": 4773,
+      "sha256": "51d6d6dcaa738ce68ec9058bc35df2a6d20a27e97c96ace64526f3ca0576741b",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/fixed.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.locked",
+      "bytes": 264,
+      "sha256": "8da7dd7b6e03cf15d018a778f9dc614b8aacbeff2c3e47a6c5382573c66e8b0d",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-1.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 1",
+      "bytes": 1372,
+      "sha256": "1d905f247d024d6ceb9659b62d45dd60a3c50478d052bc2d30f8f5b5d9dde062",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-2.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 2",
+      "bytes": 1420,
+      "sha256": "b747a6c37748add03a69c216fb5eeaa03919e2adca9f5be8c966b24ce2cd78fe",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-3.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 3",
+      "bytes": 1468,
+      "sha256": "55c3ec668905095942a67281e39d98cc6d64678c294fecc65717062399dc6585",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-4.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 4",
+      "bytes": 1516,
+      "sha256": "62c70da8ba0329d56e5e513a21ad9632a32a1987deb4f0b41967f4cf64cfaf63",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-5.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 5",
+      "bytes": 1564,
+      "sha256": "d0737e764dc816a85b98f08fe1b44db880cb6274a5fb400eecd6969b21d4a6ff",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/frame-6.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "District 6",
+      "bytes": 1612,
+      "sha256": "59efa6146ec9408d51d9841a2e61c5ebef8b1d57d0ac84d012ad343cfe5d7cfd",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/harbour.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.ends",
+      "bytes": 2662,
+      "sha256": "dab3bfc71f40af87e4448b242c7962d619563763dec0879654413bfe74d72b1c",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/hint.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "suggestedTurn(chart)",
+      "bytes": 364,
+      "sha256": "7426db79de74c08b0bf37b1159cc0c9756c1a4a7f0a8f1eb7ec60cd7fd34e49e",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/island-lit.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Island delivery, lit",
+      "bytes": 210,
+      "sha256": "ef5480115a8c28121001fb7096843f7a3cf35f7b9da8b0ead9af0542a564b917",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/island-waiting.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Island delivery, waiting",
+      "bytes": 256,
+      "sha256": "dcb0cfc87ea4ec8581f836f7250ffd07ed19abedf0ed9b60f30654bda082cc95",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/linked.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.pairs",
+      "bytes": 284,
+      "sha256": "3756aa9393b94d7785f3db8ee8398fb954574cddf9171f4e257455f794fed5c3",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/manifold-dry.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "manifold mask, dry from trace(chart).wet",
+      "bytes": 5507,
+      "sha256": "5548995c4900c4905fad81230728b500e1181fc9fb28df62ebb078c2dc747a8f",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/manifold-wet.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "manifold mask, wet from trace(chart).wet",
+      "bytes": 5634,
+      "sha256": "283d2cfc5612be9521ab01a3a7de3bbeb057fdf113125c57427860257c328d43",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/pump.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.source",
+      "bytes": 3270,
+      "sha256": "7d777d12c5edc818806443dc38ed5fc5de08b38a84adf11b08f90246028cbe4c",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/ripple.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "New water arrival",
+      "bytes": 223,
+      "sha256": "182c1105590c768b8f27189a5bf76d8bd6c3db7e9f39b820916e4b8b723d8637",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/spark.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Impact variant and Surge foam",
+      "bytes": 254,
+      "sha256": "9b317f4c9343aec591142f1362eb4b58371d6034ff87e64cc46f89f82968801d",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/straight-dry.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "straight mask, dry from trace(chart).wet",
+      "bytes": 4651,
+      "sha256": "476693d67cb6b64f395d0b5288fe5cde41ee7eaf5877df4d658e0627f972f187",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/straight-wet.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "straight mask, wet from trace(chart).wet",
+      "bytes": 4765,
+      "sha256": "994545dd5f3c055f4e46bee459e16445f0b507e6c9c3afb4ed26eec83c55449e",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/target-lit.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Harbour light, lit",
+      "bytes": 271,
+      "sha256": "23c106098a43b6f3296bf60ce300e2d5d0269bdb6afca9a5d67e93ffbbd80292",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/target-waiting.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Harbour light, waiting",
+      "bytes": 237,
+      "sha256": "2fe35d6d8c8e2acd5717c0cee438eccd668d6e169995406feeed673713066ff4",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/src/chart-assets/valve.svg",
+      "source": "asset-production/tideglass/chart-kit.py",
+      "role": "Chart.valves",
+      "bytes": 3088,
+      "sha256": "579cfd205239dcbeac9aba863455cac9f16d446aa19613f9c827de3ae52333f5",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "runtime": "inline SVG symbol"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/fog.svg",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "Transparent fog overlay",
+      "bytes": 5317,
+      "sha256": "23949c0c88bd95acb4943a60633fe1156f4cd084aac4ace4050a10e63e53c5f9",
+      "dimensions": [
+        540,
+        270
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-1.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 1 engraved harbour",
+      "bytes": 90564,
+      "sha256": "ff47df1707d0c2575c3d677e7be515820751beb0b6d623baf11a7113e8e3e750",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-2.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 2 engraved harbour",
+      "bytes": 93585,
+      "sha256": "822c19e639529ce04b66fc83c5a961f8f3636361f2a9d4ca6810bd88783fb7c4",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-3.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 3 engraved harbour",
+      "bytes": 91597,
+      "sha256": "c6e3660573067804e71c8b2020de30f6c821d4e694396682fa48bc3d09fe8ecc",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-4.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 4 engraved harbour",
+      "bytes": 97145,
+      "sha256": "536e6c3abb3333ff12e26b3f165eff38ac2ad25696be3d1104ff4558a404707b",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-5.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 5 engraved harbour",
+      "bytes": 89129,
+      "sha256": "4c70a4222d7f8ed4f6ffc639edcb5534c4dacdb700cd64131ff8eded88734de0",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/harbour-6.avif",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "District 6 engraved harbour",
+      "bytes": 94364,
+      "sha256": "fbbecccb06198b2e1bd00226823474e2606b54349f39a1a9a6567aa6a84de01a",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/rain.svg",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "Transparent rain overlay",
+      "bytes": 14272,
+      "sha256": "eddd1b3431e52aeab496413821f930f523e4064d5cedfecc83f01365f848851f",
+      "dimensions": [
+        540,
+        270
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/harbours/spindrift.svg",
+      "source": "asset-production/tideglass/harbours.py",
+      "role": "Transparent spindrift overlay",
+      "bytes": 5377,
+      "sha256": "556d94cfabb01cc887e60176c0977288168df359bbf052d9d85597d4d9fed0a5",
+      "dimensions": [
+        540,
+        270
+      ]
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-1.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4456,
+      "sha256": "4a3cd0397c336ddab8866559ce531cf32d6d54ccfbddc3dc69f2d9e05ea07285",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-2.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4442,
+      "sha256": "8cccf966c09fdd442b6e933ad7fd535501dc6d397327f34cea200a803d11a866",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4486,
+      "sha256": "650f121801ab1fefe03ba456fea695008ba876251d5264d619618c22fc01327a",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-4.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4451,
+      "sha256": "ffc84c5d6dd36d88aefe39920fdd7749f17eb8ea35e5f675d8690778d5ad2be0",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-5.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4489,
+      "sha256": "063fcf0263dae350b91dc499e1a9fb81da5f423b2dcef8867460d8b01bd2c17b",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/water-6.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "water flow",
+      "bytes": 4506,
+      "sha256": "8997546ec528c968c20b1ddcefa7b6f4631ace22970109b7e5ca32073a2a3134",
+      "samples": 33600,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/blocked-1.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "blocked port",
+      "bytes": 2398,
+      "sha256": "d8b2897527b68cdc0d6d7a9ecd8a6d6e7bf804ea6631222e8dd653f38e429a39",
+      "samples": 11520,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/gear-1.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "linked gear",
+      "bytes": 2172,
+      "sha256": "8988fbc5eb77b909a8f9da3d23dbdbb96abbcbccb015f57b41872ac5fb47442a",
+      "samples": 15360,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/blocked-2.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "blocked port",
+      "bytes": 2456,
+      "sha256": "a3154d0162d552352d5f874e9b147f67a6bd79d210c29ffa49da1dcfc72f2b05",
+      "samples": 11520,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/gear-2.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "linked gear",
+      "bytes": 2177,
+      "sha256": "da11460653d36f71f094f9b670e64d808e98c1fec4a38a506b3a9b388090bc77",
+      "samples": 15360,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/blocked-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "blocked port",
+      "bytes": 2459,
+      "sha256": "b56eefca08ddc6052ce0b3998b0261efc7d1588b09e04612e9b4666f5d0f6a72",
+      "samples": 11520,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/gear-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "linked gear",
+      "bytes": 2134,
+      "sha256": "1731e5d46cabb851fe38d20427075063750c094082529938a59426a710436400",
+      "samples": 15360,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/blocked-4.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "blocked port",
+      "bytes": 2233,
+      "sha256": "1ca0f8c6ac8c02032c87582efc441f12073e1c7c188a5cdddd081d34286b46b8",
+      "samples": 11520,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/gear-4.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "linked gear",
+      "bytes": 2182,
+      "sha256": "c4ea25e8d588fcedbdc07581639aaa160e75559eb365cf34c624ce5d13931881",
+      "samples": 15360,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/completion-1.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "completion",
+      "bytes": 7734,
+      "sha256": "39cd8b3d11c09e05533b9c47f3bcb00841ea6264f5a60770f9abafddc9de2cc0",
+      "samples": 43200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/medal-1.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "medal fanfare",
+      "bytes": 10147,
+      "sha256": "23ab7c6902a2c90fcf2c0a7281c790d508196ee5d46967ab5a4b21e183852958",
+      "samples": 60000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/completion-2.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "completion",
+      "bytes": 8464,
+      "sha256": "f05834b8df368b89121fb9e2c0358338e4ca4220bf86a53437558da1039451ed",
+      "samples": 43200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/medal-2.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "medal fanfare",
+      "bytes": 11426,
+      "sha256": "58e9a5162028821df80e762a7cdebba88a7bd53e6890a16c035fe4ecba755e55",
+      "samples": 60000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/completion-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "completion",
+      "bytes": 8150,
+      "sha256": "fdf8df214ad5580323e7e71508c9a4cb6bdff61ae9955cf953472ee20d9e9fda",
+      "samples": 43200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/medal-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "medal fanfare",
+      "bytes": 11582,
+      "sha256": "f7cbada01a6ea67cc4d1d05b1cb46ec13941377d537c8d4e39f998161029cabd",
+      "samples": 60000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/turn.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "turn",
+      "bytes": 4688,
+      "sha256": "587983b564149279a36b2b30545d6d5c39c278bfe4341c2d180ff400151ee5f1",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/valve.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "valve",
+      "bytes": 4557,
+      "sha256": "ea2c7a131f5e25a174c7e8bd686c2652aad32ff1d40cd8c7a5b7a853f0852bc7",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/preview.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "preview",
+      "bytes": 4762,
+      "sha256": "300474e28668fb9de0f47b9e03532a859672f324d50c840b83053c0b2e6ebac0",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/surge-3.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "surge-3",
+      "bytes": 5613,
+      "sha256": "d81f5354919d55acc6aa1909244fa078765cf18c217cf4ff5264567baf56c9ae",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/surge-4.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "surge-4",
+      "bytes": 5416,
+      "sha256": "d2646b2c8000a1c9e4e0246d13a1b35b6bff445c015e65dc0af55541f839a3de",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/surge-5.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "surge-5",
+      "bytes": 6024,
+      "sha256": "60eafa739e18386e40776e2d3a1a541b6eb874d2d69f101b6b84d2db2ea0f75b",
+      "samples": 31200,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/bell.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "bell",
+      "bytes": 9050,
+      "sha256": "0367d9b5f749dd18e37f88b90bc0582d957cab4f64a3a40bb9e93d2f92b281c2",
+      "samples": 52800,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/failure.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "failure, descending draining suction",
+      "bytes": 6386,
+      "sha256": "2a4c80e798a48248504e823d3d136c6b3a5406b61a8bd9845947a63f6237cbc4",
+      "samples": 52800,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/unlock.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "unlock",
+      "bytes": 10162,
+      "sha256": "52c5e836ac3f9e8c694fbe11253b8ef3c729a20014f43c9532f8c5e0e9981a61",
+      "samples": 52800,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/daily.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "daily",
+      "bytes": 9755,
+      "sha256": "75f62fbba3ed7d37a7316920879695b82a789dd0b5986b1c25d1cf187bf944af",
+      "samples": 52800,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/sea-bed.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "surf ambience",
+      "bytes": 286687,
+      "sha256": "1bd6f53f055a1db87cb899f8a2f2807f9e7eb598b260b899b657cfdbd3a417ea",
+      "samples": 3840000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/harbour-bed.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "buoy and rope ambience",
+      "bytes": 504964,
+      "sha256": "8aa68d77721c13e97304aad0bdaba392c6887f9b1e442d957e4095346cf80167",
+      "samples": 3840000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/audio/harbour-music.ogg",
+      "source": "asset-production/tideglass/audio_recipe.py",
+      "role": "16 bars celesta and harmonium at 72 BPM",
+      "bytes": 332385,
+      "sha256": "62ef8f94ec7f5abe42b134eb3aecd6ffce2bcec3ba8c1fcf19ab54e213f5d0d4",
+      "samples": 2560000,
+      "channels": 1,
+      "hz": 48000
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/type/barlow-condensed-latin-600-normal.woff2",
+      "source": "@fontsource/barlow-condensed@5.3.1",
+      "role": "Local Latin webfont",
+      "bytes": 22308,
+      "sha256": "215a93c696f442034a46fbb382958f753fda60e30490683aeea6b235fcbb2b66",
+      "license": "barlow-condensed-OFL.txt"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/type/barlow-condensed-latin-700-normal.woff2",
+      "source": "@fontsource/barlow-condensed@5.3.1",
+      "role": "Local Latin webfont",
+      "bytes": 22444,
+      "sha256": "3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8",
+      "license": "barlow-condensed-OFL.txt"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/type/barlow-latin-400-normal.woff2",
+      "source": "@fontsource/barlow@5.3.1",
+      "role": "Local Latin webfont",
+      "bytes": 22196,
+      "sha256": "b0a8ad37ac45f5fb22ced461576db72e44e295107aad7a9c8a7a4bad728fd03b",
+      "license": "barlow-OFL.txt"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/type/barlow-latin-600-normal.woff2",
+      "source": "@fontsource/barlow@5.3.1",
+      "role": "Local Latin webfont",
+      "bytes": 22772,
+      "sha256": "4b52ddd4836b592df0e4832b8286956883cdc651b015126bdd18f184b7f90cc3",
+      "license": "barlow-OFL.txt"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/type/spectral-latin-500-normal.woff2",
+      "source": "@fontsource/spectral@5.3.1",
+      "role": "Local Latin webfont",
+      "bytes": 22836,
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "license": "spectral-OFL.txt"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/apple-touch-icon.png",
+      "source": "asset-production/tideglass/insignia.mjs",
+      "role": "Install and launcher icon",
+      "bytes": 14093,
+      "sha256": "55aec3587b3cb169a16b547536c5b37ec9703526ee0c31d2f22bae06dfa6a4a6"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/icon-192.png",
+      "source": "asset-production/tideglass/insignia.mjs",
+      "role": "Install and launcher icon",
+      "bytes": 15273,
+      "sha256": "e8bf1f89d64babccfc6d55bfa6d313ee135e19324e4b236a55b1eee951717cf4"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/icon-512.png",
+      "source": "asset-production/tideglass/insignia.mjs",
+      "role": "Install and launcher icon",
+      "bytes": 46346,
+      "sha256": "c72a66aaea0183d8ced8c1bd8f839aa450db3be40bc25ac475460707ec990c1b"
+    },
+    {
+      "path": "game-portfolio/games/01-tideglass/public/icon.svg",
+      "source": "asset-production/tideglass/insignia.mjs",
+      "role": "Install and launcher icon",
+      "bytes": 6995,
+      "sha256": "fdf4cafcc350302bca11b66bc1d2ad0439a0439024bf6cf0d30de4f89600f436"
+    },
+    {
+      "path": "asset-production/tideglass/interface/icons-24.svg",
+      "source": "game-portfolio/games/01-tideglass/src/art.ts",
+      "role": "Interface symbol sheet",
+      "bytes": 3359,
+      "sha256": "4dfad39cae7e2dd91b1b6d6bcc70c831799bce11bdcea7b470d1d25032a4d473",
+      "runtime": "inline SVG paths"
+    },
+    {
+      "path": "asset-production/tideglass/interface/icons-32.svg",
+      "source": "game-portfolio/games/01-tideglass/src/art.ts",
+      "role": "Interface symbol sheet",
+      "bytes": 3360,
+      "sha256": "d2b67bff794bd263a82bf4864f736b674ba4484fa1abe106e9315de8d3a39857",
+      "runtime": "inline SVG paths"
+    },
+    {
+      "path": "asset-production/tideglass/interface/icons-48.svg",
+      "source": "game-portfolio/games/01-tideglass/src/art.ts",
+      "role": "Interface symbol sheet",
+      "bytes": 3361,
+      "sha256": "598cb027fbdfd9e83820e4ea0e91dd112c29c32d1515c7b45c96d5b131392a49",
+      "runtime": "inline SVG paths"
+    }
+  ]
+}

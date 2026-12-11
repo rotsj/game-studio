@@ -1,0 +1,38 @@
+{
+  "gear-click.ogg": {
+    "referent": "turn(c, index) changes a linked rotary",
+    "role": "mechanism",
+    "source": "tools/audio.py#click",
+    "seed": 25,
+    "rate": 48000,
+    "channels": 1,
+    "samples": 15360,
+    "durationSeconds": 0.32,
+    "masterPCM24Sha256": "7e629951ef2c0d1a7e6fc17181dc5d21235c794ff56216041af054b4ce536707",
+    "masterPeakDbfs": -5,
+    "loopSamples": null,
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 2,
+    "gainDb": 0,
+    "duckDb": 0
+  },
+  "water-flow.ogg": {
+    "referent": "trace(next).wet gains a cell after a committed turn",
+    "role": "water",
+    "source": "tools/audio.py#water",
+    "seed": 110,
+    "rate": 48000,
+    "channels": 1,
+    "samples": 33600,
+    "durationSeconds": 0.7,
+    "masterPCM24Sha256": "21e43cc8b4636de98cec3b5ffb6b115718f6677e6d62ee61593cc1b2f199a834",
+    "masterPeakDbfs": -8,
+    "loopSamples": null,
+    "loopEndExclusive": true,
+    "startSample": 0,
+    "voiceLimit": 2,
+    "gainDb": 0,
+    "duckDb": 0
+  }
+}

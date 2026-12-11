@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './muted-browser';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, resolve, extname } from 'node:path';
@@ -8,6 +8,7 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
 }) => {
   const dist = resolve('dist');
   let revision = false;
+  let corruptAsset = false;
   const mime: Record<string, string> = {
     '.html': 'text/html',
     '.js': 'application/javascript',
@@ -26,6 +27,7 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
         return;
       }
       let data = await readFile(file);
+      if (corruptAsset && path === '/icon-192.png') data = Buffer.from('corrupt deployment');
       if (path === '/sw.js' && revision)
         data = Buffer.from(
           data.toString().replace(/CACHE=PREFIX\+"[^"]+"/, 'CACHE=PREFIX+"qa-next"'),
@@ -68,7 +70,29 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
       localStorage.setItem('qa-update-sentinel', 'still here');
       (window as unknown as Record<string, unknown>).qaMarker = 'active session';
     });
+    const originalCaches = await page.evaluate(async () => {
+      await caches.open('another-game-qa');
+      return (await caches.keys()).sort();
+    });
     revision = true;
+    corruptAsset = true;
+    const failedState = await page.evaluate(async () => {
+      const registration = (await navigator.serviceWorker.getRegistration())!;
+      await registration.update();
+      const worker = registration.installing;
+      if (!worker) return 'missing';
+      if (worker.state !== 'redundant') {
+        await new Promise<void>((resolve) => worker.addEventListener('statechange', () => {
+          if (worker.state === 'redundant') resolve();
+        }));
+      }
+      return worker.state;
+    });
+    expect(failedState).toBe('redundant');
+    expect((await page.evaluate(() => caches.keys())).sort()).toEqual(originalCaches);
+    expect(await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(false);
+    await page.evaluate(() => caches.delete('another-game-qa'));
+    corruptAsset = false;
     await page.evaluate(async () => {
       const r = await navigator.serviceWorker.getRegistration();
       await r!.update();

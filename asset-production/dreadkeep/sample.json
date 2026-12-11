@@ -1,0 +1,35 @@
+{
+  "assets": {
+    "crooked-keep-floor.webp": {
+      "referent": "BIOMES[0] The Crooked Keep",
+      "role": "Modular 320-unit floor masonry with baseline 76/87; ladders and fixtures render separately."
+    },
+    "keep-sprites.webp": {
+      "referent": "HERO.runner, HERO.squire, TOOL.teeth, TOOL.scythe, TOOL.acid",
+      "role": "Straight-alpha cut-paper sprite atlas"
+    },
+    "keep-frames.json": {
+      "referent": "HERO.runner, HERO.squire, TOOL.teeth, TOOL.scythe, TOOL.acid",
+      "role": "Top-left source rectangles, pivot in source pixels and per-frame milliseconds"
+    }
+  },
+  "geometry": {
+    "source": "game-portfolio/games/20-dreadkeep/src/keep-view.ts cellPosition",
+    "snapshot": "source/snapshot.cjs builds the opening stage, places three legal fixtures and steps 89 × 0.1s.",
+    "stage": [
+      360,
+      430
+    ],
+    "floor": "396 − floor × 348 / floorCount",
+    "slot": "36 + 56 × x",
+    "inspector": "Shows selected tool at inspection scale; cutaway uses real hero and surface positions."
+  },
+  "animation": {
+    "idle": "two frames loop",
+    "walk": "four frames loop",
+    "hit": "one-shot recoil on damage, return to idle or walk",
+    "action": "fixture action holds 120ms on activation, then idle",
+    "reducedMotion": "first idle frame, resolved health or activation badge"
+  },
+  "inspection": "At compact size the Courier’s pennant and Squire’s round cap separate against the recessed arches. Fine stitching is an inspector-scale detail. Multiple heroes can legitimately share a cell."
+}

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './muted-browser';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { makeChart, suggestedTurn, turn } from '../src/game';
 

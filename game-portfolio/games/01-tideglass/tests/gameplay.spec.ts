@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './muted-browser';
 import { makeChart, turn } from '../src/game';
 import { solveVisible } from './solver';
 for (const level of [0, 12, 25, 36, 45, 57])

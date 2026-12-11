@@ -1,0 +1,219 @@
+{
+  "assets": {
+    "board.svg": {
+      "referent": "chartSvg 384×384 chart surround",
+      "role": "Etched lacquer board with graduated brass index",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        0,
+        0,
+        384,
+        384
+      ]
+    },
+    "ceramic-socket.svg": {
+      "referent": "Chart.tiles nonzero cell",
+      "role": "Glazed ceramic mounting plate",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "cap-dry.svg": {
+      "referent": "Chart.tiles mask 1 and its quarter turns, trace.wet dry",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "cap-wet.svg": {
+      "referent": "Chart.tiles mask 1 and its quarter turns, trace.wet wet",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "elbow-dry.svg": {
+      "referent": "Chart.tiles mask 3 and its quarter turns, trace.wet dry",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "elbow-wet.svg": {
+      "referent": "Chart.tiles mask 3 and its quarter turns, trace.wet wet",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "straight-dry.svg": {
+      "referent": "Chart.tiles mask 5 and its quarter turns, trace.wet dry",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "straight-wet.svg": {
+      "referent": "Chart.tiles mask 5 and its quarter turns, trace.wet wet",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "manifold-dry.svg": {
+      "referent": "Chart.tiles mask 7 and its quarter turns, trace.wet dry",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "manifold-wet.svg": {
+      "referent": "Chart.tiles mask 7 and its quarter turns, trace.wet wet",
+      "role": "Split ferrules and glazed inspection channel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "valve.svg": {
+      "referent": "Chart.valves",
+      "role": "Directional handwheel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "pump.svg": {
+      "referent": "Chart.source",
+      "role": "Chart marker",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "harbour.svg": {
+      "referent": "Chart.ends",
+      "role": "Chart marker",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    },
+    "delivery.svg": {
+      "referent": "Chart.required",
+      "role": "Chart marker",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "viewBox": [
+        -52,
+        -52,
+        104,
+        104
+      ]
+    }
+  },
+  "geometry": {
+    "source": "game-portfolio/games/01-tideglass/src/main.ts#chartSvg",
+    "snapshotSource": "source/chart.mjs imports game.ts makeChart, turn, suggestedTurn and trace",
+    "level": 50,
+    "seed": 88321,
+    "turns": [
+      16,
+      22
+    ],
+    "wet": [
+      17,
+      16,
+      22,
+      23,
+      29
+    ],
+    "registration": "384-unit board. Cell step 360 / size. Center 12 + (index + 0.5) * step per axis. Use 104% layer scale for 2 units of bleed on each side of the nominal 100-unit cell. N,E,S,W are 1,2,4,8. Rotate canonical port and valve layers independently in 90-degree increments."
+  },
+  "inspection": "At 320px the continuous bright water and dashed dry bores survive reduction. Paired letters, one-way arrows and lighthouse silhouettes carry state. Hairline glaze cracks mainly read as texture at this size. Preview labels are system fonts."
+}

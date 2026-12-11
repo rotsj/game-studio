@@ -53,9 +53,9 @@ The Playwright configuration uses a 440×956 touch portrait viewport. Local Chro
 
 ## Implementation
 
-`src/game.ts` owns deterministic chart construction, rotation, connectivity, scoring, save reconstruction, and the visible-board hint. `src/main.ts` renders SVG and routes input without embedding game rules. `src/platform.ts` owns local persistence, WebAudio, and PWA registration.
+`src/game.ts` owns deterministic chart generation, kernel actions, scoring, restoration and the visible-board hint. `src/main.ts` handles input, saves and screen transitions. `src/interface.ts` lays out each screen and `src/chart-art.ts` registers the SVG fittings against the model. `src/platform.ts` handles storage, the local audio bank and PWA registration.
 
-The waterworks visual system uses original local SVG art and no external assets. [GAME-DESIGN.md](GAME-DESIGN.md) describes the rules and progression; [ART-DIRECTION.md](ART-DIRECTION.md) documents the art system; [ASSET-LICENSES.md](ASSET-LICENSES.md) records provenance.
+See the [Phase 3 report](../../../docs/remaster/results/01-tideglass.md), [game design](GAME-DESIGN.md), [art direction](ART-DIRECTION.md) and [asset notices](ASSET-LICENSES.md).
 
 ## Cloudflare Pages
 

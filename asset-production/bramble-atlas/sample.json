@@ -1,0 +1,108 @@
+{
+  "assets": {
+    "card-fern.webp": {
+      "referent": "cards.fern",
+      "role": "trail specimen plate",
+      "source": "source/card-fern.svg",
+      "safeCrop": "full 2:3 portrait; overlay cost/title/family as live type"
+    },
+    "card-briar.webp": {
+      "referent": "cards.briar",
+      "role": "thorn specimen plate",
+      "source": "source/card-briar.svg",
+      "safeCrop": "full 2:3 portrait; overlay cost/title/family as live type"
+    },
+    "card-moss.webp": {
+      "referent": "cards.moss",
+      "role": "seed specimen plate",
+      "source": "source/card-moss.svg",
+      "safeCrop": "full 2:3 portrait; overlay cost/title/family as live type"
+    },
+    "guardian-root-tyrant.webp": {
+      "referent": "bossPattern index 0 ROOT TYRANT",
+      "role": "Transparent bark-mask portrait",
+      "source": "source/guardian-root-tyrant.svg",
+      "pivot": [
+        0.5,
+        0.87
+      ]
+    },
+    "woodland-backdrop.avif": {
+      "referent": "biomes[0] Mosswood",
+      "role": "backdrop plane",
+      "source": "source/woodland-backdrop.svg",
+      "order": 0
+    },
+    "woodland-midground.webp": {
+      "referent": "biomes[0] Mosswood",
+      "role": "midground plane",
+      "source": "source/woodland-midground.svg",
+      "order": 1
+    },
+    "woodland-foreground.webp": {
+      "referent": "biomes[0] Mosswood",
+      "role": "foreground plane",
+      "source": "source/woodland-foreground.svg",
+      "order": 3
+    },
+    "vfx-card-play.webp": {
+      "referent": "play succeeds",
+      "role": "Four-frame card-play brush marks",
+      "source": "source/vfx-card-play.svg",
+      "frames": 4,
+      "cell": [
+        128,
+        128
+      ],
+      "durationMs": 180,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "playback": "one-shot, hide at end or interrupt"
+    },
+    "vfx-impact.webp": {
+      "referent": "resolved damage",
+      "role": "Four-frame impact brush marks",
+      "source": "source/vfx-impact.svg",
+      "frames": 4,
+      "cell": [
+        128,
+        128
+      ],
+      "durationMs": 120,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "playback": "one-shot, hide at end or interrupt"
+    },
+    "vfx-bloom.webp": {
+      "referent": "Run.lastBloom",
+      "role": "Four-frame bloom brush marks",
+      "source": "source/vfx-bloom.svg",
+      "frames": 4,
+      "cell": [
+        128,
+        128
+      ],
+      "durationMs": 220,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "playback": "one-shot, hide at end or interrupt"
+    }
+  },
+  "geometry": {
+    "snapshot": "source/encounter.mjs replays seed 392 through two sheltered encounters. First three cards reflect the actual order of its five-card hand.",
+    "source": "game-portfolio/games/04-bramble-atlas/src/rules.ts; docs/remaster/production/04-bramble-atlas.md sections 3 and 5",
+    "stageHeight": [
+      120,
+      190,
+      190
+    ],
+    "guardianLayer": 2
+  },
+  "inspection": "All three sizes use decoded export images. Moss capsules, the red briar flowers and the forked fern rachis distinguish the cards at 320px. The face sits above the intent text; bark scoring and moss tips become clearer at larger widths."
+}

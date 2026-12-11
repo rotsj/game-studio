@@ -1,0 +1,1271 @@
+{
+  "format": "small-worlds-asset-manifest/v1",
+  "packs": [
+    {
+      "audio": [
+        {
+          "bytes": 3585,
+          "channels": 1,
+          "durationSeconds": 0.32,
+          "format": "ogg-opus",
+          "id": "tideglass/gear-click",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/gear-click.ogg",
+          "peak": 0.55276561,
+          "provenance": {
+            "authoredSource": "tools/audio.py#click",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "turn(c, index) changes a linked rotary",
+          "rms": 0.08785147,
+          "role": "mechanism",
+          "sampleRate": 48000,
+          "samples": 15360,
+          "sha256": "a810698244dd3ecc034a900f8d4bc317f6034ce898fa7fdb0f1b7c459088fdb1"
+        },
+        {
+          "bytes": 6787,
+          "channels": 1,
+          "durationSeconds": 0.7,
+          "format": "ogg-opus",
+          "id": "tideglass/water-flow",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/water-flow.ogg",
+          "peak": 0.38777119,
+          "provenance": {
+            "authoredSource": "tools/audio.py#water",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "trace(next).wet gains a cell after a committed turn",
+          "rms": 0.07253643,
+          "role": "water",
+          "sampleRate": 48000,
+          "samples": 33600,
+          "sha256": "55bd69f2d00f71a16ea04e3c38bf673b879e7d84bcee5fe44d75a0f45b04c5f0"
+        }
+      ],
+      "budgets": {
+        "files": 110,
+        "firstMiB": 3,
+        "installedMiB": 7,
+        "residentMiB": 24
+      },
+      "exports": [
+        {
+          "bytes": 50308,
+          "decodedBytes": 2359296,
+          "dimensions": [
+            768,
+            768
+          ],
+          "format": "svg",
+          "id": "tideglass/board",
+          "path": "exports/board.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "chartSvg 384\u00d7384 chart surround",
+          "role": "Etched lacquer board with graduated brass index",
+          "sha256": "5376bba085e18fe5fdf7ab8a81390ce5a406a29da39cd275e7e8cfee82e126ce"
+        },
+        {
+          "bytes": 3868,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/cap-dry",
+          "path": "exports/cap-dry.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 1 and its quarter turns, trace.wet dry",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "aa52dcd6252e39f0971e8a6fc66f743347165b01885f8783a9bf684e6ea914ea"
+        },
+        {
+          "bytes": 3977,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/cap-wet",
+          "path": "exports/cap-wet.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 1 and its quarter turns, trace.wet wet",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "38bcb77263e86511a1cef4bab18d6491e49ff9beaabcd32c755bdf66026b3f4d"
+        },
+        {
+          "bytes": 10680,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/ceramic-socket",
+          "path": "exports/ceramic-socket.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles nonzero cell",
+          "role": "Glazed ceramic mounting plate",
+          "sha256": "3a62fda5ae9ff9e05d915f004bf6911b4d29088396bf1e44f3a5e16921b5c65d"
+        },
+        {
+          "bytes": 1569,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/delivery",
+          "path": "exports/delivery.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.required",
+          "role": "Chart marker",
+          "sha256": "d0e62335401890ce308992ec4927f3f86e8aa60a46c67b55367b21424b626173"
+        },
+        {
+          "bytes": 4659,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/elbow-dry",
+          "path": "exports/elbow-dry.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 3 and its quarter turns, trace.wet dry",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "3abdbeefa2bb1258f5f0b17e3f6f06c675a3661da814a4cd9656024ad52083b1"
+        },
+        {
+          "bytes": 4773,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/elbow-wet",
+          "path": "exports/elbow-wet.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 3 and its quarter turns, trace.wet wet",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "51d6d6dcaa738ce68ec9058bc35df2a6d20a27e97c96ace64526f3ca0576741b"
+        },
+        {
+          "bytes": 2662,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/harbour",
+          "path": "exports/harbour.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.ends",
+          "role": "Chart marker",
+          "sha256": "dab3bfc71f40af87e4448b242c7962d619563763dec0879654413bfe74d72b1c"
+        },
+        {
+          "bytes": 5507,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/manifold-dry",
+          "path": "exports/manifold-dry.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 7 and its quarter turns, trace.wet dry",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "5548995c4900c4905fad81230728b500e1181fc9fb28df62ebb078c2dc747a8f"
+        },
+        {
+          "bytes": 5634,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/manifold-wet",
+          "path": "exports/manifold-wet.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 7 and its quarter turns, trace.wet wet",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "283d2cfc5612be9521ab01a3a7de3bbeb057fdf113125c57427860257c328d43"
+        },
+        {
+          "bytes": 3270,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/pump",
+          "path": "exports/pump.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.source",
+          "role": "Chart marker",
+          "sha256": "7d777d12c5edc818806443dc38ed5fc5de08b38a84adf11b08f90246028cbe4c"
+        },
+        {
+          "bytes": 4651,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/straight-dry",
+          "path": "exports/straight-dry.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 5 and its quarter turns, trace.wet dry",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "476693d67cb6b64f395d0b5288fe5cde41ee7eaf5877df4d658e0627f972f187"
+        },
+        {
+          "bytes": 4765,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/straight-wet",
+          "path": "exports/straight-wet.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.tiles mask 5 and its quarter turns, trace.wet wet",
+          "role": "Split ferrules and glazed inspection channel",
+          "sha256": "994545dd5f3c055f4e46bee459e16445f0b507e6c9c3afb4ed26eec83c55449e"
+        },
+        {
+          "bytes": 3088,
+          "decodedBytes": 1048576,
+          "dimensions": [
+            512,
+            512
+          ],
+          "format": "svg",
+          "id": "tideglass/valve",
+          "path": "exports/valve.svg",
+          "provenance": {
+            "authoredSource": "asset-production/tideglass/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/01-tideglass/ASSET-LICENSES.md",
+            "productionSource": "asset-production/tideglass/build.py"
+          },
+          "referent": "Chart.valves",
+          "role": "Directional handwheel",
+          "sha256": "579cfd205239dcbeac9aba863455cac9f16d446aa19613f9c827de3ae52333f5"
+        }
+      ],
+      "id": "tideglass",
+      "limits": {
+        "fileCount": 110,
+        "firstBytes": 3145728,
+        "installedBytes": 7340032,
+        "residentBytes": 25165824
+      },
+      "measured": {
+        "fileCount": 18,
+        "firstBytes": 125514,
+        "installedBytes": 125514,
+        "residentBytes": 16186624
+      },
+      "metadata": [
+        {
+          "bytes": 4713,
+          "path": "sample.json",
+          "sha256": "780df036d338f0e45e135eb5ef4c17b04ea70b37214f837ea796dca292d11dce"
+        },
+        {
+          "bytes": 1018,
+          "path": "audio/cues.json",
+          "sha256": "2133514febd6491acc54f58d512d6c26c4044cdccd39bb8342ef247697319723"
+        }
+      ],
+      "previews": [
+        {
+          "dimensions": [
+            320,
+            568
+          ],
+          "path": "previews/320x568.png",
+          "sha256": "268051a3d4ead466f225eb960fe82aac1f9516343817ec36f8e97cad5c888399"
+        },
+        {
+          "dimensions": [
+            390,
+            844
+          ],
+          "path": "previews/390x844.png",
+          "sha256": "3c6e98d15c4fc64742072ab44b56a7328d48a2206a58d9eadff3d5b9b17ccc92"
+        },
+        {
+          "dimensions": [
+            440,
+            956
+          ],
+          "path": "previews/440x956.png",
+          "sha256": "0d07985baa30f3ff4c331f3ec224e53994c04a020371d06972144d58a6be66c2"
+        }
+      ]
+    },
+    {
+      "audio": [
+        {
+          "bytes": 11166,
+          "channels": 1,
+          "durationSeconds": 0.88,
+          "format": "ogg-opus",
+          "id": "bramble-atlas/bloom",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/bloom.ogg",
+          "peak": 0.50224316,
+          "provenance": {
+            "authoredSource": "tools/audio.py#bloom",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "Run.lastBloom becomes true on accepted play",
+          "rms": 0.08160518,
+          "role": "reward",
+          "sampleRate": 48000,
+          "samples": 42240,
+          "sha256": "8517772553491f6558fc65eb28ce4eaac3ad53d82ad68bfd9ea28e28a314e46f"
+        },
+        {
+          "bytes": 3268,
+          "channels": 1,
+          "durationSeconds": 0.32,
+          "format": "ogg-opus",
+          "id": "bramble-atlas/briar-impact",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/briar-impact.ogg",
+          "peak": 0.49862155,
+          "provenance": {
+            "authoredSource": "tools/audio.py#impact",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "resolved play reduces foe health",
+          "rms": 0.07750292,
+          "role": "impact",
+          "sampleRate": 48000,
+          "samples": 15360,
+          "sha256": "5be9f904ef9e8c747c6bcc9db6c43f3e68074359e829a7c5d9fe7107a9e2e4f1"
+        },
+        {
+          "bytes": 2731,
+          "channels": 1,
+          "durationSeconds": 0.26,
+          "format": "ogg-opus",
+          "id": "bramble-atlas/card-play",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/card-play.ogg",
+          "peak": 0.35693011,
+          "provenance": {
+            "authoredSource": "tools/audio.py#page",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "play accepts a card instance",
+          "rms": 0.05735362,
+          "role": "card",
+          "sampleRate": 48000,
+          "samples": 12480,
+          "sha256": "905c484a302439bf2c1f3f950f5e28901eb31cd6d62d9503e123053555111ed9"
+        }
+      ],
+      "budgets": {
+        "files": 180,
+        "firstMiB": 9,
+        "installedMiB": 25,
+        "residentMiB": 80
+      },
+      "exports": [
+        {
+          "bytes": 37760,
+          "decodedBytes": 3538944,
+          "dimensions": [
+            768,
+            1152
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/card-briar",
+          "path": "exports/card-briar.webp",
+          "provenance": {
+            "authoredSource": "source/card-briar.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "cards.briar",
+          "role": "thorn specimen plate",
+          "sha256": "3afb827cad2c0a6f5a8c0401cc4cebf3c7145e5073092834f89d03ecd173e4d7"
+        },
+        {
+          "bytes": 62804,
+          "decodedBytes": 3538944,
+          "dimensions": [
+            768,
+            1152
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/card-fern",
+          "path": "exports/card-fern.webp",
+          "provenance": {
+            "authoredSource": "source/card-fern.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "cards.fern",
+          "role": "trail specimen plate",
+          "sha256": "3c0a0b6d9d958ccbb405ce60aca554462d503dcb4fbb4b5015f87783f7c5cd7a"
+        },
+        {
+          "bytes": 43532,
+          "decodedBytes": 3538944,
+          "dimensions": [
+            768,
+            1152
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/card-moss",
+          "path": "exports/card-moss.webp",
+          "provenance": {
+            "authoredSource": "source/card-moss.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "cards.moss",
+          "role": "seed specimen plate",
+          "sha256": "360a7539a938aad3fc0e00cff4746f0c61db6b0bca28eba534059640a91b6081"
+        },
+        {
+          "bytes": 83440,
+          "decodedBytes": 7680000,
+          "dimensions": [
+            1600,
+            1200
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/guardian-root-tyrant",
+          "path": "exports/guardian-root-tyrant.webp",
+          "provenance": {
+            "authoredSource": "source/guardian-root-tyrant.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "bossPattern index 0 ROOT TYRANT",
+          "role": "Transparent bark-mask portrait",
+          "sha256": "267fbe3481203fbcf331019d65dc3b530deb33aa2866ec7db45902bef7edc6b7"
+        },
+        {
+          "atlas": {
+            "cell": [
+              128,
+              128
+            ],
+            "frameMs": 55.0,
+            "frames": 4,
+            "gutter": 0
+          },
+          "bytes": 16902,
+          "decodedBytes": 262144,
+          "dimensions": [
+            512,
+            128
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/vfx-bloom",
+          "path": "exports/vfx-bloom.webp",
+          "provenance": {
+            "authoredSource": "source/vfx-bloom.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "Run.lastBloom",
+          "role": "Four-frame bloom brush marks",
+          "sha256": "0efa4c802663bd15c0001fd3f46cbaba44adfb3aad616881154ec81fd2fa354c"
+        },
+        {
+          "atlas": {
+            "cell": [
+              128,
+              128
+            ],
+            "frameMs": 45.0,
+            "frames": 4,
+            "gutter": 0
+          },
+          "bytes": 5616,
+          "decodedBytes": 262144,
+          "dimensions": [
+            512,
+            128
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/vfx-card-play",
+          "path": "exports/vfx-card-play.webp",
+          "provenance": {
+            "authoredSource": "source/vfx-card-play.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "play succeeds",
+          "role": "Four-frame card-play brush marks",
+          "sha256": "65ed90295439cffdaf98905fd419b74088107442d9d21a8dd209d2dbaedff8fa"
+        },
+        {
+          "atlas": {
+            "cell": [
+              128,
+              128
+            ],
+            "frameMs": 30.0,
+            "frames": 4,
+            "gutter": 0
+          },
+          "bytes": 13186,
+          "decodedBytes": 262144,
+          "dimensions": [
+            512,
+            128
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/vfx-impact",
+          "path": "exports/vfx-impact.webp",
+          "provenance": {
+            "authoredSource": "source/vfx-impact.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "resolved damage",
+          "role": "Four-frame impact brush marks",
+          "sha256": "d0b1c00d88246bbb83aadbbe6698fa456270f5671dad19d6f46ff6e7e0e1f011"
+        },
+        {
+          "bytes": 47025,
+          "decodedBytes": 8388608,
+          "dimensions": [
+            2048,
+            1024
+          ],
+          "format": "avif",
+          "id": "bramble-atlas/woodland-backdrop",
+          "path": "exports/woodland-backdrop.avif",
+          "provenance": {
+            "authoredSource": "source/woodland-backdrop.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "biomes[0] Mosswood",
+          "role": "backdrop plane",
+          "sha256": "03d08cf529accb950e63cc163bd9acd2e2581adbe27be2b83ef197430c368b79"
+        },
+        {
+          "bytes": 51728,
+          "decodedBytes": 8388608,
+          "dimensions": [
+            2048,
+            1024
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/woodland-foreground",
+          "path": "exports/woodland-foreground.webp",
+          "provenance": {
+            "authoredSource": "source/woodland-foreground.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "biomes[0] Mosswood",
+          "role": "foreground plane",
+          "sha256": "884d160c47835d7f118569a5306871beeb1ec74d688be91723c077e1b3f52f72"
+        },
+        {
+          "bytes": 84080,
+          "decodedBytes": 8388608,
+          "dimensions": [
+            2048,
+            1024
+          ],
+          "format": "webp",
+          "id": "bramble-atlas/woodland-midground",
+          "path": "exports/woodland-midground.webp",
+          "provenance": {
+            "authoredSource": "source/woodland-midground.svg",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/04-bramble-atlas/ASSET-LICENSES.md",
+            "productionSource": "asset-production/bramble-atlas/build.py"
+          },
+          "referent": "biomes[0] Mosswood",
+          "role": "midground plane",
+          "sha256": "574c090463acf0ec923cd3f2e5cfb187f47ab00135ab4d0ca3829ec8e312e9b8"
+        }
+      ],
+      "id": "bramble-atlas",
+      "limits": {
+        "fileCount": 180,
+        "firstBytes": 9437184,
+        "installedBytes": 26214400,
+        "residentBytes": 83886080
+      },
+      "measured": {
+        "fileCount": 15,
+        "firstBytes": 467909,
+        "installedBytes": 467909,
+        "residentBytes": 44529408
+      },
+      "metadata": [
+        {
+          "bytes": 3182,
+          "path": "sample.json",
+          "sha256": "ebe2a966550e7ea9c089b64ad888cabeede77384ffd87271f5f5fc5d94b80b08"
+        },
+        {
+          "bytes": 1489,
+          "path": "audio/cues.json",
+          "sha256": "2a8a1c95d162b12db66196963a447f5702df50ebd8931158653b5006f778ec6f"
+        }
+      ],
+      "previews": [
+        {
+          "dimensions": [
+            320,
+            568
+          ],
+          "path": "previews/bramble-atlas-320x568.png",
+          "sha256": "b62745878ccd99554d6709e2b41732adc5c63d0bf215abf0d0f90f1b5b132db6"
+        },
+        {
+          "dimensions": [
+            390,
+            844
+          ],
+          "path": "previews/bramble-atlas-390x844.png",
+          "sha256": "98053ec27b9a87e2c2cd06e11d6d003de9bcc139061b9af6942b80870cb08b22"
+        },
+        {
+          "dimensions": [
+            440,
+            956
+          ],
+          "path": "previews/bramble-atlas-440x956.png",
+          "sha256": "a00484a1c6a9b7b3448fb6440e09245eee69ec8ed1ce805e72fc1e41266b2980"
+        },
+        {
+          "dimensions": [
+            370,
+            210
+          ],
+          "path": "previews/effect-states.png",
+          "sha256": "f4476ea0dab230e404c5e407fbd5bf7d177f8941d40c89cec0fbcc658a356ca4",
+          "supplementary": true
+        }
+      ]
+    },
+    {
+      "audio": [],
+      "budgets": {
+        "files": 170,
+        "firstMiB": 12,
+        "installedMiB": 32,
+        "residentMiB": 96
+      },
+      "exports": [
+        {
+          "bytes": 6068,
+          "decodedBytes": 262144,
+          "dimensions": [
+            256,
+            256
+          ],
+          "format": "webp",
+          "id": "countercurrent/dart-foil-plate",
+          "path": "exports/dart-foil-plate.webp",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "hulls.dart",
+          "role": "Transparent foil GLB bake, 256 px cutout, hero anchor at center.",
+          "sha256": "d232aa387fbcb150ed2b8d6935ac0b2ce8348babe29589b9f0bf735f2293b16b"
+        },
+        {
+          "bytes": 39568,
+          "decodedBytes": 39568,
+          "externalUris": false,
+          "format": "glb",
+          "id": "countercurrent/dart-foil",
+          "meshes": 5,
+          "nodes": 5,
+          "path": "exports/dart-foil.glb",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "hulls.dart",
+          "role": "Local model. Keel, chines, gunwales, canopy, fins, winglets, deck rails, rivets and louvers.",
+          "sha256": "07b412b233c88ba0ea3f09a4ff377d48b0cd5b4930cd0a081f3553155a7a0935",
+          "triangles": 308
+        },
+        {
+          "atlas": {
+            "cell": [
+              128,
+              128
+            ],
+            "frameMs": 70,
+            "frames": 6,
+            "gutter": 0
+          },
+          "bytes": 24160,
+          "decodedBytes": 393216,
+          "dimensions": [
+            768,
+            128
+          ],
+          "format": "webp",
+          "id": "countercurrent/dart-wake-frames",
+          "path": "exports/dart-wake-frames.webp",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "Race.speed and Race.boosting, Dart stern",
+          "role": "Six-frame local wake sheet",
+          "sha256": "1310550f60fe2a37e756af1515b630a9a63e25d38966e0e1c5a2e035aa5d4cb8"
+        },
+        {
+          "bytes": 192978,
+          "decodedBytes": 33554432,
+          "dimensions": [
+            2048,
+            4096
+          ],
+          "format": "avif",
+          "id": "countercurrent/harbor-wake-fallback",
+          "path": "exports/harbor-wake-fallback.avif",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "courses[0] Harbor Wake",
+          "role": "Background bake of river GLB at the sampled race position, no boat or HUD.",
+          "sha256": "d69ae0a81316f0ceb2278f32b0cf76dd617356af1a26fb342b570f5bcad3ceb8"
+        },
+        {
+          "bytes": 4257144,
+          "decodedBytes": 4257144,
+          "externalUris": false,
+          "format": "glb",
+          "id": "countercurrent/harbor-wake-river-kit",
+          "meshes": 41,
+          "nodes": 41,
+          "path": "exports/harbor-wake-river-kit.glb",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "courses[0] visual banks, rocks, gates and seam",
+          "role": "Named modular shore and reed meshes, marker buoys, embedded linear vertex colors and water. Fixed first reach only.",
+          "sha256": "ef9b776bebe0e274ea7c9800f9f3ffd71a2c98d932f11a2976b02ec39846b9e4",
+          "triangles": 37042
+        },
+        {
+          "bytes": 2090,
+          "decodedBytes": 262144,
+          "dimensions": [
+            256,
+            256
+          ],
+          "format": "webp",
+          "id": "countercurrent/river-water-material",
+          "path": "exports/river-water-material.webp",
+          "provenance": {
+            "authoredSource": "asset-production/countercurrent/build.py",
+            "kind": "original-project-material",
+            "notice": "Original project material. No separate redistribution license has been assigned.",
+            "noticePath": "game-portfolio/games/05-countercurrent/ASSET-LICENSES.md",
+            "productionSource": "asset-production/countercurrent/build.py"
+          },
+          "referent": "courses[0] river surface",
+          "role": "Optional periodic base-color swatch for a future animated water pass. The baked water uses vertex color.",
+          "sha256": "d10d92673d0215fc2d730e152b35e0a266b6a317cb527365154c72263d9887b3"
+        }
+      ],
+      "id": "countercurrent",
+      "limits": {
+        "fileCount": 170,
+        "firstBytes": 12582912,
+        "installedBytes": 33554432,
+        "residentBytes": 100663296
+      },
+      "measured": {
+        "fileCount": 7,
+        "firstBytes": 4524699,
+        "installedBytes": 4524699,
+        "residentBytes": 38768648
+      },
+      "metadata": [
+        {
+          "bytes": 2691,
+          "path": "sample.json",
+          "sha256": "5d624767f9208acfd39987c2128a31a35002e37f737402f1b53b78d401b31c37"
+        }
+      ],
+      "previews": [
+        {
+          "dimensions": [
+            320,
+            568
+          ],
+          "path": "previews/harbor-wake-320x568.png",
+          "sha256": "d678c6f33b20bf35ff7a3ddf81db3ecbc8919923eba1d76f785af0fb1d8bc3f0"
+        },
+        {
+          "dimensions": [
+            390,
+            844
+          ],
+          "path": "previews/harbor-wake-390x844.png",
+          "sha256": "419bf3f56ac26c95efb3e3cea6d996a2c923ee7f1caa95e786ccc95529cc4ace"
+        },
+        {
+          "dimensions": [
+            440,
+            956
+          ],
+          "path": "previews/harbor-wake-440x956.png",
+          "sha256": "d550923b7333a518693e288953c993ddea358db8044255889cd9c858870965b7"
+        }
+      ]
+    },
+    {
+      "audio": [
+        {
+          "bytes": 120614,
+          "channels": 2,
+          "durationSeconds": 8.0,
+          "format": "ogg-opus",
+          "id": "dreadkeep/crooked-keep-air",
+          "loopEndpointJump": 0.00141958,
+          "loopWindowComparisonRms": 0.03399272,
+          "path": "audio/crooked-keep-air.ogg",
+          "peak": 0.1253245,
+          "provenance": {
+            "authoredSource": "tools/audio.py#crypt",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "BIOMES[0] wave ambience",
+          "rms": 0.03036819,
+          "role": "ambient",
+          "sampleRate": 48000,
+          "samples": 384000,
+          "sha256": "b11121ad24faeb4f8f26375d83adbedb6f35dd71ab8c379be9a319258b7dc8ee"
+        },
+        {
+          "bytes": 186389,
+          "channels": 2,
+          "durationSeconds": 9.6,
+          "format": "ogg-opus",
+          "id": "dreadkeep/crooked-keep-waltz",
+          "loopEndpointJump": 0.00076769,
+          "loopWindowComparisonRms": 0.12482384,
+          "path": "audio/crooked-keep-waltz.ogg",
+          "peak": 0.25682262,
+          "provenance": {
+            "authoredSource": "tools/audio.py#score",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "BIOMES[0] wave music, four bars at 75 BPM in 3/4",
+          "rms": 0.03150593,
+          "role": "music",
+          "sampleRate": 48000,
+          "samples": 460800,
+          "sha256": "0a3990da991d94907c49795a95c9be89aabf8aa1a5cfba1f39f6d617aabccb28"
+        },
+        {
+          "bytes": 3535,
+          "channels": 1,
+          "durationSeconds": 0.33,
+          "format": "ogg-opus",
+          "id": "dreadkeep/grinning-floor-bite",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/grinning-floor-bite.ogg",
+          "peak": 0.50361663,
+          "provenance": {
+            "authoredSource": "tools/audio.py#jaw",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "fixture teeth activates against grounded hero",
+          "rms": 0.07520088,
+          "role": "mechanism",
+          "sampleRate": 48000,
+          "samples": 15840,
+          "sha256": "9f4c5ecacce327fcd212bd23c178c34560e09c234e385fe94942b9efe7a393a3"
+        },
+        {
+          "bytes": 3424,
+          "channels": 1,
+          "durationSeconds": 0.36,
+          "format": "ogg-opus",
+          "id": "dreadkeep/masonry-impact",
+          "loopEndpointJump": null,
+          "loopWindowComparisonRms": null,
+          "path": "audio/masonry-impact.ogg",
+          "peak": 0.43743494,
+          "provenance": {
+            "authoredSource": "tools/audio.py#stone",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "Run.flashes kind hit",
+          "rms": 0.06639406,
+          "role": "impact",
+          "sampleRate": 48000,
+          "samples": 17280,
+          "sha256": "3aa7795320fca153623c698c07c4f52626faef66166e2116c15700877c2a8b49"
+        }
+      ],
+      "budgets": {
+        "files": 240,
+        "firstMiB": 20,
+        "installedMiB": 34,
+        "residentMiB": 72
+      },
+      "exports": [
+        {
+          "bytes": 28230,
+          "decodedBytes": 1138688,
+          "dimensions": [
+            1024,
+            278
+          ],
+          "format": "webp",
+          "id": "dreadkeep/crooked-keep-floor",
+          "path": "exports/crooked-keep-floor.webp",
+          "provenance": {
+            "authoredSource": "asset-production/dreadkeep/build.py",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "BIOMES[0] The Crooked Keep",
+          "role": "Modular 320-unit floor masonry with baseline 76/87; ladders and fixtures render separately.",
+          "sha256": "135f6355e12ceb16da6b88d931ed489269dd83e0d92abb4b08c640ad469d2a76"
+        },
+        {
+          "atlas": {
+            "frameIds": [
+              "acid-action",
+              "acid-idle",
+              "runner-hit-0",
+              "runner-hit-1",
+              "runner-hit-2",
+              "runner-idle-0",
+              "runner-idle-1",
+              "runner-walk-0",
+              "runner-walk-1",
+              "runner-walk-2",
+              "runner-walk-3",
+              "scythe-action",
+              "scythe-idle",
+              "squire-hit-0",
+              "squire-hit-1",
+              "squire-hit-2",
+              "squire-idle-0",
+              "squire-idle-1",
+              "squire-walk-0",
+              "squire-walk-1",
+              "squire-walk-2",
+              "squire-walk-3",
+              "teeth-action",
+              "teeth-idle"
+            ],
+            "frames": 24,
+            "image": "keep-sprites.webp",
+            "imageDimensions": [
+              792,
+              528
+            ],
+            "padding": 2
+          },
+          "atlasFrameIds": [
+            "dreadkeep/keep-frames#acid-action",
+            "dreadkeep/keep-frames#acid-idle",
+            "dreadkeep/keep-frames#runner-hit-0",
+            "dreadkeep/keep-frames#runner-hit-1",
+            "dreadkeep/keep-frames#runner-hit-2",
+            "dreadkeep/keep-frames#runner-idle-0",
+            "dreadkeep/keep-frames#runner-idle-1",
+            "dreadkeep/keep-frames#runner-walk-0",
+            "dreadkeep/keep-frames#runner-walk-1",
+            "dreadkeep/keep-frames#runner-walk-2",
+            "dreadkeep/keep-frames#runner-walk-3",
+            "dreadkeep/keep-frames#scythe-action",
+            "dreadkeep/keep-frames#scythe-idle",
+            "dreadkeep/keep-frames#squire-hit-0",
+            "dreadkeep/keep-frames#squire-hit-1",
+            "dreadkeep/keep-frames#squire-hit-2",
+            "dreadkeep/keep-frames#squire-idle-0",
+            "dreadkeep/keep-frames#squire-idle-1",
+            "dreadkeep/keep-frames#squire-walk-0",
+            "dreadkeep/keep-frames#squire-walk-1",
+            "dreadkeep/keep-frames#squire-walk-2",
+            "dreadkeep/keep-frames#squire-walk-3",
+            "dreadkeep/keep-frames#teeth-action",
+            "dreadkeep/keep-frames#teeth-idle"
+          ],
+          "bytes": 4139,
+          "decodedBytes": 4139,
+          "format": "json",
+          "id": "dreadkeep/keep-frames",
+          "path": "exports/keep-frames.json",
+          "provenance": {
+            "authoredSource": "asset-production/dreadkeep/build.py",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "HERO.runner, HERO.squire, TOOL.teeth, TOOL.scythe, TOOL.acid",
+          "role": "Top-left source rectangles, pivot in source pixels and per-frame milliseconds",
+          "sha256": "88d81d6858d348ea6ecf1c4078227cf7085d9db1e30750cd74313a7015acf7fc"
+        },
+        {
+          "bytes": 78880,
+          "decodedBytes": 1672704,
+          "dimensions": [
+            792,
+            528
+          ],
+          "format": "webp",
+          "id": "dreadkeep/keep-sprites",
+          "path": "exports/keep-sprites.webp",
+          "provenance": {
+            "authoredSource": "asset-production/dreadkeep/build.py",
+            "kind": "original-project-material",
+            "notice": "Original Dreadkeep stages, writing, vector-style art and synthesized sound.",
+            "noticePath": "game-portfolio/games/20-dreadkeep/ASSET-LICENSES.md",
+            "productionSource": "asset-production/dreadkeep/build.py"
+          },
+          "referent": "HERO.runner, HERO.squire, TOOL.teeth, TOOL.scythe, TOOL.acid",
+          "role": "Straight-alpha cut-paper sprite atlas",
+          "sha256": "714e0531a09ba957da5f6790c9ead1b522c7858aa193fce1c049bb77726386a6"
+        }
+      ],
+      "id": "dreadkeep",
+      "limits": {
+        "fileCount": 240,
+        "firstBytes": 20971520,
+        "installedBytes": 35651584,
+        "residentBytes": 75497472
+      },
+      "measured": {
+        "fileCount": 9,
+        "firstBytes": 428831,
+        "installedBytes": 428831,
+        "residentBytes": 9706411
+      },
+      "metadata": [
+        {
+          "bytes": 1549,
+          "path": "sample.json",
+          "sha256": "74a2bd8fa25f245c7ac2b2895ab056c11a9b6036ef8469c017dc26964de541bb"
+        },
+        {
+          "bytes": 2071,
+          "path": "audio/cues.json",
+          "sha256": "77fa94a74a8df9961c1ac4b558a31b37f579d9014b1b97a37847b01f94d610c7"
+        }
+      ],
+      "previews": [
+        {
+          "dimensions": [
+            320,
+            568
+          ],
+          "path": "previews/320x568.png",
+          "sha256": "2c8d264f69ec9e17eb9a8848c39939f0e82bd5fa73526a214d6fe086ef92f33e"
+        },
+        {
+          "dimensions": [
+            390,
+            844
+          ],
+          "path": "previews/390x844.png",
+          "sha256": "c350c30e879617f27d4945c6709fc2996661c0aee4d39aa2f75e84f7ee77f893"
+        },
+        {
+          "dimensions": [
+            440,
+            956
+          ],
+          "path": "previews/440x956.png",
+          "sha256": "44f0bdbfc01667c4bcd04636c4e3019bfbcb56f444ce6a321fa05aaf22ac0a62"
+        },
+        {
+          "dimensions": [
+            560,
+            305
+          ],
+          "path": "previews/actor-states.png",
+          "sha256": "6aee331fdf6ce935a10c0e18c4acbf26d12c56ae71db4b2e3ef9e4396ab702ae",
+          "supplementary": true
+        }
+      ]
+    }
+  ]
+}

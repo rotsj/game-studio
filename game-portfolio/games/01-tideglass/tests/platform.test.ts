@@ -51,6 +51,139 @@ describe('local persistence boundary', () => {
 });
 
 describe('tactile waterworks audio', () => {
+  it('lets the initial offline install cache the stems before playback requests them', async () => {
+    vi.useFakeTimers();
+    let finishInstall!: () => void;
+    const requested: string[] = [];
+    class Context {
+      state: AudioContextState = 'running';
+      destination = {} as AudioDestinationNode;
+      resume = async () => undefined;
+      suspend = async () => undefined;
+      close = async () => undefined;
+      decodeAudioData = async () => ({} as AudioBuffer);
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} } as unknown as GainNode;
+      }
+      createBufferSource() {
+        return { buffer: null, loop: false, onended: null, connect() {}, disconnect() {}, start() {}, stop() {} } as unknown as AudioBufferSourceNode;
+      }
+    }
+    vi.stubGlobal('AudioContext', Context);
+    vi.stubGlobal('document', { baseURI: 'https://example.test/games/tideglass/' });
+    vi.stubGlobal('navigator', { serviceWorker: { controller: null, addEventListener: (_: string, callback: () => void) => { finishInstall = callback; }, removeEventListener() {} } });
+    vi.stubGlobal('fetch', async (url: URL) => {
+      requested.push(url.pathname);
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
+    });
+    try {
+      const sound = new Sound({ music: true, sfx: false, reducedMotion: false });
+      sound.resume();
+      sound.startMusic();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(requested).toEqual([]);
+      finishInstall();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(requested).toEqual(expect.arrayContaining([
+        '/games/tideglass/audio/sea-bed.ogg',
+        '/games/tideglass/audio/harbour-bed.ogg',
+        '/games/tideglass/audio/harbour-music.ogg',
+      ]));
+      sound.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('limits overlapping effects and discards a pending effect on pause', async () => {
+    let started = 0;
+    let stopped = 0;
+    let finishFetch: ((response: unknown) => void) | undefined;
+    class Context {
+      state: AudioContextState = 'running';
+      destination = {} as AudioDestinationNode;
+      resume = async () => undefined;
+      suspend = async () => undefined;
+      close = async () => undefined;
+      decodeAudioData = async () => ({} as AudioBuffer);
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} } as unknown as GainNode;
+      }
+      createBufferSource() {
+        return {
+          buffer: null, loop: false, onended: null, connect() {}, disconnect() {},
+          start() { started++; }, stop() { stopped++; },
+        } as unknown as AudioBufferSourceNode;
+      }
+    }
+    vi.stubGlobal('AudioContext', Context);
+    vi.stubGlobal('document', { baseURI: 'https://example.test/games/tideglass/' });
+    vi.stubGlobal('fetch', (url: URL) => {
+      if (url.pathname.endsWith('blocked-1.ogg')) return new Promise((resolve) => { finishFetch = resolve; });
+      return Promise.resolve({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) });
+    });
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const sound = new Sound({ music: false, sfx: true, reducedMotion: false });
+    sound.resume();
+    for (let i = 0; i < 5; i++) sound.event('linked', 1);
+    await flush();
+    expect(started).toBe(5);
+    expect(stopped).toBe(1);
+    sound.event('blocked', 1);
+    sound.stop();
+    expect(stopped).toBe(5);
+    finishFetch!({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) });
+    await flush();
+    expect(started).toBe(5);
+    sound.dispose();
+  });
+  it('starts the score only after a legal-release signal and honours pause and mute', async () => {
+    const requested: string[] = [];
+    const playing: string[] = [];
+    class Context {
+      state: AudioContextState = 'running';
+      destination = {} as AudioDestinationNode;
+      resume = async () => { this.state = 'running'; };
+      suspend = async () => { this.state = 'suspended'; };
+      close = async () => undefined;
+      decodeAudioData = async (data: ArrayBuffer) => data as unknown as AudioBuffer;
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} } as unknown as GainNode;
+      }
+      createBufferSource() {
+        const source = {
+          buffer: null as unknown as AudioBuffer, loop: false, onended: null,
+          connect() {}, disconnect() {},
+          start() { playing.push(source.buffer as unknown as string); },
+          stop() {},
+        };
+        return source as unknown as AudioBufferSourceNode;
+      }
+    }
+    vi.stubGlobal('AudioContext', Context);
+    vi.stubGlobal('document', { baseURI: 'https://example.test/games/tideglass/' });
+    vi.stubGlobal('fetch', async (url: URL) => {
+      requested.push(url.pathname);
+      return { ok: true, arrayBuffer: async () => url.pathname as unknown as ArrayBuffer };
+    });
+    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const sound = new Sound({ music: true, sfx: true, reducedMotion: false });
+    sound.resume();
+    await flush();
+    expect(playing).toEqual(expect.arrayContaining([
+      '/games/tideglass/audio/sea-bed.ogg', '/games/tideglass/audio/harbour-bed.ogg',
+    ]));
+    expect(requested.some((url) => url.endsWith('harbour-music.ogg'))).toBe(false);
+    sound.startMusic();
+    await flush();
+    expect(playing).toContain('/games/tideglass/audio/harbour-music.ogg');
+    sound.stop();
+    sound.settings = { music: false, sfx: false, reducedMotion: false };
+    sound.resume();
+    sound.event('success');
+    await flush();
+    expect(requested.some((url) => url.endsWith('completion-1.ogg'))).toBe(false);
+    sound.dispose();
+  });
   it('raises the glass cue by one semitone for every combo step', () => {
     const oscillators: {
       frequency: { value: number };

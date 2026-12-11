@@ -1,0 +1,77 @@
+{
+  "assets": {
+    "harbor-wake-river-kit.glb": {
+      "referent": "courses[0] visual banks, rocks, gates and seam",
+      "role": "Named modular shore and reed meshes, marker buoys, embedded linear vertex colors and water. Fixed first reach only."
+    },
+    "dart-foil.glb": {
+      "referent": "hulls.dart",
+      "role": "Local model. Keel, chines, gunwales, canopy, fins, winglets, deck rails, rivets and louvers.",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "harbor-wake-fallback.avif": {
+      "referent": "courses[0] Harbor Wake",
+      "role": "Background bake of river GLB at the sampled race position, no boat or HUD."
+    },
+    "dart-foil-plate.webp": {
+      "referent": "hulls.dart",
+      "role": "Transparent foil GLB bake, 256 px cutout, hero anchor at center.",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "river-water-material.webp": {
+      "referent": "courses[0] river surface",
+      "role": "Optional periodic base-color swatch for a future animated water pass. The baked water uses vertex color."
+    },
+    "dart-wake-frames.webp": {
+      "referent": "Race.speed and Race.boosting, Dart stern",
+      "role": "Six-frame local wake sheet",
+      "frames": 6,
+      "cell": [
+        128,
+        128
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "frameMs": 70
+    }
+  },
+  "geometry": {
+    "source": "game-portfolio/games/05-countercurrent/src/canvas-river.ts CanvasRiver.draw and src/rules.ts",
+    "snapshot": "source/race.mjs: course 0, seed 0, Dart, 80 unboosted neutral steps",
+    "world": "Y up, +Z forward. Model Z = (simulation Z − snapshot Z) / 11. Model X = simulation X. Bank lip is beyond ±1.91.",
+    "camera": "gy/h = .79 − 11*z*(.79−.055)/112; scale = w*(.12+.07*gy/h); px = w/2+x*scale; py = gy−.72*y*scale. Bake and preview decode the GLB positions; a Three orthographic view needs this depth-dependent X correction.",
+    "raceZ": 18.5515,
+    "gates": [
+      {
+        "z": 48,
+        "x": -0.16,
+        "width": 0.6
+      },
+      {
+        "z": 87.71428571428572,
+        "x": 1.04919321614246,
+        "width": 0.6
+      },
+      {
+        "z": 127.42857142857143,
+        "x": -0.08224338514440857,
+        "width": 0.6
+      }
+    ],
+    "rock": {
+      "z": 104,
+      "x": -1.55
+    },
+    "strokeReference": "each screen uses a single uniform X/Z ground mapping for buoy centers, course rock and boat"
+  },
+  "inspection": "At 320px the orange posts keep the aperture open. White wake separates the Dart from the quieter teal current. Bank reeds are scenic; the course rock sits in the water. Only the first reach and neutral steering pose are sampled."
+}
