@@ -18,7 +18,7 @@ mkdir -p evidence screenshots
 npm run test:e2e
 ```
 
-Self-contained TypeScript, DOM/SVG, Web Audio and localStorage with no npm runtime dependencies or shared portfolio runtime. Graph simulation is independent of rendering; the same legal input commands drive play and the test solver. Original Swiss transit SVG artwork and matching PNG install icons use the exact five-color theme. The first valid move is shown directly on the map, with hold previews and cancelable touch input.
+TypeScript, keyed SVG, local audio and localStorage support the game. The vendored @nullbound/core simulation accepts the same commands from the player and the test solver. Six railway prints, printed station seals, a mechanical cue bank and two local scores accompany the service families. The first valid destination is marked on the map. A held control previews its consequence, and release inside commits. See [production sources](production/README.md) and the [remaster verification report](../../../docs/remaster/results/27-junction-bloom.md).
 
 The PWA includes the top split-flap timetable, full-width rail graph, bottom switch/Wait/Step dock, safe-area portrait layout, exact train/points/cargo/timer saves, independent music/effects/reduced motion, background pause, content-addressed offline caches, missing/corrupt cache repair and waiting updates. Safari installation: load online, then Share → Add to Home Screen. Physical iPhone installation has not been tested.
 

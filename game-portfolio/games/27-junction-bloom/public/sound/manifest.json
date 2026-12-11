@@ -1,0 +1,79 @@
+{
+  "rate": 48000,
+  "mechanisms": {
+    "latch": [
+      0.0,
+      1.36
+    ],
+    "spindle": [
+      1.5,
+      1.36
+    ],
+    "wait": [
+      3.0,
+      1.36
+    ],
+    "warning": [
+      4.5,
+      1.36
+    ],
+    "freight": [
+      6.0,
+      1.36
+    ],
+    "loading": [
+      7.5,
+      1.36
+    ],
+    "bell": [
+      9.0,
+      1.36
+    ],
+    "punch": [
+      10.5,
+      1.36
+    ],
+    "dispatch": [
+      12.0,
+      1.36
+    ],
+    "failure": [
+      13.5,
+      1.36
+    ],
+    "roll": [
+      15.0,
+      1.36
+    ],
+    "detour": [
+      16.5,
+      1.36
+    ],
+    "cadence": [
+      18.0,
+      1.36
+    ]
+  },
+  "platformSeconds": 24,
+  "lineSeconds": 64,
+  "masters": {
+    "bell.wav": "46a7fe4f402d61126c9664256d910394ebb5fd76c2d68dee50bea50b0491d10c",
+    "cadence.wav": "890222c52886274a0a6326eb87da45fa153dced3b963ac015a41a8297a4fce8f",
+    "detour.wav": "f055707bf772b0ad2bb854852e2612dcfb9ee87906f5c36c0b60d75a46840dfe",
+    "dispatch.wav": "f6490e08dc24c7537d575345db4a12419258030c602a0d21fea442698d2f342f",
+    "failure.wav": "095588e4e2801e0c4d81a0ead8a8e8e7e5dd7ee8ea870ba9fc95d57a044bb3d5",
+    "freight.wav": "0209015bf07fcce569cabab64e1c91d5568ea5c8f99edd76e185d0ac0fc9c51e",
+    "latch.wav": "e086107eb3f8fcf18a230954d07d8f6abcd59ba2b1f59506d4eb5140be3258bd",
+    "line-0.wav": "4989e471559644ce2ed4deeabaf62914e44ada51ba5c6d01e9a64a76ad788579",
+    "line-1.wav": "46f1a7c8a78a51fc2df729c957751342d419efc080abb6b3f2b9297a3b209803",
+    "loading.wav": "d605d0ed4538d6f68d7c5152afbc89aa45b6579e6d9935abf02d72fbf2a091af",
+    "mechanisms.wav": "b5f8e88d83e400c0de45166c9c8d7c22dbcbe3e235342c0aa30105625ca73151",
+    "platform-0.wav": "7bd07b83c8d4b1339682eb8edde3ab8db8a89f9192426217f1091f19a621f08e",
+    "platform-1.wav": "85bc91dba7b78cfe521194fce5acb57ef38172370476ef63cba7f4afd5d38496",
+    "punch.wav": "a4888d5adff5e99aed47a8155614978d4cf2e76196929d5b20ea86575ed8347f",
+    "roll.wav": "aa5e23e5057d848cb2f26bd2e084cdc0bfc2afad8379fd4177a6de0da0d4b085",
+    "spindle.wav": "9f99d62ac71e75f9f49c515fc7df6e6f80afe25dd53e2b434556fe3cc369195a",
+    "wait.wav": "0650f99bed7e4f125c221d647a918e873adcf7d691bf139b1844e5b121fb36a1",
+    "warning.wav": "097e68042e01ff59ba30767c9de2b600e7c489be1d1faf095f3fa874c4ede596"
+  }
+}
