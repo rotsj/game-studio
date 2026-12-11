@@ -6,7 +6,7 @@ Rhythm and memory. Watch and hear a phrase, then return it on three bells. Timin
 
 ## Run independently
 
-Requires Node 22.18+ and npm. No parent package or other game is required.
+Requires Node 22.18+ and npm. Build from a repository checkout so the vendored timing kernel and scoped service-worker template are available.
 
 ```sh
 cd game-portfolio/games/06-bellwether
@@ -33,11 +33,11 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See the [remaster report](../../../docs/remaster/results/06-bellwether.md) for measured results and device-specific limits.
 
 ## Play and progress
 
-Three large bottom pads; visual timing cues duplicate musical information. Practice all three bells during onboarding. A latency-offset slider supports personal calibration.
+Play the three bottom pads by touch or mouse, or use A/S/D, 1/2/3 and focused Enter/Space. Contact during the count-in previews each bell. Read the strike line, note shapes and written grades with the sound off. A latency-offset slider supports personal calibration.
 
 Three accuracy medals per phrase and best scores unlock the next movement. Practice slows tempo and removes failure. Daily wind generates a seeded phrase.
 
@@ -45,11 +45,11 @@ Current v4 profile migrates v3 records/preferences while resetting its incompati
 
 ## Implementation
 
-Canvas 2D is sufficient for the small kinetic score. Timestamp-based independent judgment and procedural Web Audio avoid external audio files.
+Canvas 2D renders the kinetic score from the calibrated simulation clock. Web Audio plays a locally rendered instrument bank and streams the active family’s room performance.
 
 DPR capped at two. Delta clamping and paused RAF prevent suspended-tab time jumps. Audio requires a user gesture. Sine-bell triad with three distinct pitches; phrase playback is separate from the low-volume music layer. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
 
-`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
+`src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence and PWA helper, not a shared runtime import. `public/` contains the instrument, fonts, license notices, manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
 
 ## Cloudflare Pages
 

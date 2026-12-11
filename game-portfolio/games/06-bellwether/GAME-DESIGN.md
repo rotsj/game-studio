@@ -16,13 +16,13 @@ Three large bottom pads; visual timing cues duplicate musical information. Pract
 
 ## Systems and decisions
 
-Canvas 2D is sufficient for the small kinetic score. Timestamp-based independent judgment and procedural Web Audio avoid external audio files.
+Canvas 2D is sufficient for the small kinetic score. Timestamp-based independent judgment drives the score, with locally rendered bell samples and family room performances played through Web Audio.
 
 Current v4 profile migrates v3 records/preferences and resets the incompatible active run. Timing and pending input state are validated.
 
 ## Acceptance evidence
 
-Perfect timing simulation completes every phrase and representative daily remixes, whose whole-phrase transposition preserves chord pads and hold/tap overlap. Tests cover early and overlong holds, staggered and released chords, and actual concurrent browser pointer paths. The scan-line and family card provide visual learning with sound off. This does not establish accessibility, subjective musical satisfaction or replay-session length on a physical phone. Shared requirements are verified separately in [TEST-REPORT.md](TEST-REPORT.md).
+Perfect timing simulation completes every phrase and representative daily remixes, whose whole-phrase transposition preserves chord pads and hold/tap overlap. Tests cover early and overlong holds, staggered and released chords, and actual concurrent browser pointer paths. The strike line and movement card provide visual learning with sound off. This does not establish accessibility, subjective musical satisfaction or replay-session length on a physical phone. Shared requirements are verified separately in [TEST-REPORT.md](TEST-REPORT.md).
 
 ## Deliberate boundaries
 

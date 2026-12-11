@@ -1,0 +1,158 @@
+{
+  "0-soft": {
+    "first": 0,
+    "length": 28320
+  },
+  "0-normal": {
+    "first": 28800,
+    "length": 28320
+  },
+  "0-accent": {
+    "first": 57600,
+    "length": 28320
+  },
+  "0-sustain": {
+    "first": 86400,
+    "length": 41280,
+    "loop": [
+      19200,
+      28800
+    ]
+  },
+  "1-soft": {
+    "first": 128160,
+    "length": 28320
+  },
+  "1-normal": {
+    "first": 156960,
+    "length": 28320
+  },
+  "1-accent": {
+    "first": 185760,
+    "length": 28320
+  },
+  "1-sustain": {
+    "first": 214560,
+    "length": 41280,
+    "loop": [
+      19200,
+      28800
+    ]
+  },
+  "2-soft": {
+    "first": 256320,
+    "length": 28320
+  },
+  "2-normal": {
+    "first": 285120,
+    "length": 28320
+  },
+  "2-accent": {
+    "first": 313920,
+    "length": 28320
+  },
+  "2-sustain": {
+    "first": 342720,
+    "length": 41280,
+    "loop": [
+      19200,
+      28800
+    ]
+  },
+  "ready": {
+    "first": 384480,
+    "length": 7201
+  },
+  "listen": {
+    "first": 392161,
+    "length": 9313
+  },
+  "answer": {
+    "first": 401954,
+    "length": 9313
+  },
+  "hold": {
+    "first": 411747,
+    "length": 9313
+  },
+  "release": {
+    "first": 421540,
+    "length": 9313
+  },
+  "chord-lock": {
+    "first": 431333,
+    "length": 11425
+  },
+  "resonant": {
+    "first": 443238,
+    "length": 9313
+  },
+  "in-time": {
+    "first": 453031,
+    "length": 7201
+  },
+  "early": {
+    "first": 460712,
+    "length": 9313
+  },
+  "late": {
+    "first": 470505,
+    "length": 9313
+  },
+  "miss": {
+    "first": 480298,
+    "length": 9313
+  },
+  "broken": {
+    "first": 490091,
+    "length": 11425
+  },
+  "six-miss": {
+    "first": 501996,
+    "length": 27601
+  },
+  "phrase-clear": {
+    "first": 530077,
+    "length": 22081
+  },
+  "medal": {
+    "first": 552638,
+    "length": 27601
+  },
+  "practice": {
+    "first": 580719,
+    "length": 22081
+  },
+  "daily": {
+    "first": 603280,
+    "length": 27601
+  },
+  "unlock": {
+    "first": 631361,
+    "length": 27601
+  },
+  "pulse-entry": {
+    "first": 659442,
+    "length": 24193
+  },
+  "offbeat-entry": {
+    "first": 684115,
+    "length": 24193
+  },
+  "chord-entry": {
+    "first": 708788,
+    "length": 24193
+  },
+  "hold-entry": {
+    "first": 733461,
+    "length": 24193
+  },
+  "call-response-entry": {
+    "first": 758134,
+    "length": 24193
+  },
+  "mutation-entry": {
+    "first": 782807,
+    "length": 24193
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "idleP95Ms": 33.29999999999973,
+  "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+  "viewport": [
+    440,
+    956
+  ],
+  "dpr": 2,
+  "canvas": [
+    804,
+    1372
+  ],
+  "frames": 240,
+  "frameMedianMs": 16.699999999999818,
+  "frameP95Ms": 50,
+  "inputs": [
+    {
+      "ms": 17.700000000186265,
+      "handlerMs": 5,
+      "acknowledged": true
+    },
+    {
+      "ms": 50.59999999962747,
+      "handlerMs": 3.900000000372529,
+      "acknowledged": true
+    },
+    {
+      "ms": 16.799999999813735,
+      "handlerMs": 0.6999999992549419,
+      "acknowledged": true
+    },
+    {
+      "ms": 11.599999999627471,
+      "handlerMs": 0.599999999627471,
+      "acknowledged": true
+    },
+    {
+      "ms": 26.09999999962747,
+      "handlerMs": 3.5,
+      "acknowledged": true
+    },
+    {
+      "ms": 46.200000000186265,
+      "handlerMs": 3.5,
+      "acknowledged": true
+    },
+    {
+      "ms": 23.5,
+      "handlerMs": 0.8000000007450581,
+      "acknowledged": true
+    },
+    {
+      "ms": 15.200000000186265,
+      "handlerMs": 0.7999999998137355,
+      "acknowledged": true
+    },
+    {
+      "ms": 56.5,
+      "handlerMs": 4,
+      "acknowledged": true
+    },
+    {
+      "ms": 14.200000000186265,
+      "handlerMs": 0.6000000005587935,
+      "acknowledged": true
+    },
+    {
+      "ms": 10.400000000372529,
+      "handlerMs": 0.7000000001862645,
+      "acknowledged": true
+    },
+    {
+      "ms": 15.5,
+      "handlerMs": 0.6000000005587935,
+      "acknowledged": true
+    },
+    {
+      "ms": 16.899999999441206,
+      "handlerMs": 1.8999999994412065,
+      "acknowledged": true
+    },
+    {
+      "ms": 16.399999999441206,
+      "handlerMs": 1.3999999994412065,
+      "acknowledged": true
+    },
+    {
+      "ms": 16,
+      "handlerMs": 0.5,
+      "acknowledged": true
+    },
+    {
+      "ms": 12.899999999441206,
+      "handlerMs": 0.2999999998137355,
+      "acknowledged": true
+    },
+    {
+      "ms": 14.900000000372529,
+      "handlerMs": 0.40000000037252903,
+      "acknowledged": true
+    },
+    {
+      "ms": 23,
+      "handlerMs": 0.6000000005587935,
+      "acknowledged": true
+    },
+    {
+      "ms": 18.90000000037253,
+      "handlerMs": 0.40000000037252903,
+      "acknowledged": true
+    },
+    {
+      "ms": 24,
+      "handlerMs": 0.5,
+      "acknowledged": true
+    },
+    {
+      "ms": 18.299999999813735,
+      "handlerMs": 0.40000000037252903,
+      "acknowledged": true
+    }
+  ],
+  "inputP95Ms": 50.59999999962747
+}
