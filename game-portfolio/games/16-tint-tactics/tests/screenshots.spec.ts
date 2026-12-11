@@ -40,3 +40,20 @@ test('captures 440x956 mobile overhaul screenshots across title, onboarding, com
   await page.waitForTimeout(280);
   await page.screenshot({ path: 'screenshots/04-gameover.png' });
 });
+
+test('opening and dense pigment plates fit the five production viewports', async ({page},info)=>{
+  // Five independent navigations and raster captures share one test envelope.
+  test.setTimeout(90000);
+  for (const [width,height] of [[320,568],[390,844],[440,956],[1280,720],[1440,900]]){
+    await page.setViewportSize({width,height});
+    await page.goto('/');
+    await page.locator('[data-action=book]').click();
+    await page.locator('[data-action="contract:47"]').click();
+    const dir=await page.locator('[data-dir=right]').boundingBox();
+    const undo=await page.locator('[data-action=undo]').boundingBox();
+    expect(dir!.height).toBeGreaterThanOrEqual(52);
+    expect(undo!.y+undo!.height).toBeLessThanOrEqual(height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await page.screenshot({path:`evidence/remaster/${info.project.name}-dense-${width}.png`});
+  }
+});
