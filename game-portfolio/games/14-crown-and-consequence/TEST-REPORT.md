@@ -1,4 +1,8 @@
-# Local verification — 2026-11-30
+# Crown & Consequence verification
+
+The Phase 3 implementation, final browser results, artwork comparisons and device limitations are recorded in the [remaster report](../../../docs/remaster/results/14-crown-and-consequence.md).
+
+## Pre-remaster baseline
 
 ## Hosted release check
 
