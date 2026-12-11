@@ -2,7 +2,7 @@
 
 Fuse chromatic tiles while managing anchors, catalysts and a board whose lanes can rotate.
 
-Status: in production.
+The pigment-studio remaster includes six illustrated books, the original 48 contracts and a fully local score. [Implementation and verification](../../../docs/remaster/results/16-tint-tactics.md)
 
 ## Run independently
 

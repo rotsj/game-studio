@@ -1,0 +1,426 @@
+{
+  "provenance": "ASSET-LICENSES.md",
+  "families": [
+    "First friends",
+    "Stay a while",
+    "Glass gardens",
+    "Wild company",
+    "Rush hour",
+    "Turntables"
+  ],
+  "inlineMaster": "src/plates.ts binds live values and stamped level marks to src/symbols.svg.",
+  "files": [
+    {
+      "file": "public/apple-touch-icon.png",
+      "use": "Installation mark",
+      "bytes": 4831,
+      "sha256": "e8c9630df5e90708e78782f3f24fa4fd7219f0063f798de415b16181c061f6f9"
+    },
+    {
+      "file": "public/audio/blocked-a.ogg",
+      "use": "Refused slide",
+      "bytes": 1439,
+      "sha256": "e0a1f3da8b5d2d15cc013e7a134af9b1e139e3c944fefff6a43e1afa545872c0",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/blocked-b.ogg",
+      "use": "Refused slide",
+      "bytes": 1440,
+      "sha256": "c57ab84aa2905de4daed8cdb00bcf53adc87a0fd5a59a896eb02b62255a0cbbf",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/brush-a.ogg",
+      "use": "Legal slide",
+      "bytes": 1651,
+      "sha256": "a9d979e196752360934a0e5fa75223a307df5964577e139d09e88a64c37568c6",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/brush-b.ogg",
+      "use": "Legal slide",
+      "bytes": 1671,
+      "sha256": "72998c118724b306a062719c10dcfdd18554a242efed933bb10850e53b21abdc",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/brush-c.ogg",
+      "use": "Legal slide",
+      "bytes": 1672,
+      "sha256": "568bc4fb7dfe1ec09b8e38efcee0f4ce32f0d79048b7dbdb9eca839a670b711f",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/double-a.ogg",
+      "use": "Equal or wild doubling",
+      "bytes": 2376,
+      "sha256": "b6c8f01ac9ae603706923ae87b465913accbe73ca13cc21c330acd9b5211ec90",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/double-b.ogg",
+      "use": "Equal or wild doubling",
+      "bytes": 2486,
+      "sha256": "c86488a860273ff3a15c4477f98f222a12dc7aa1e19480ff249e3fb36dc9dc10",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/dry.ogg",
+      "use": "No further move",
+      "bytes": 2079,
+      "sha256": "fe0f67003e4a20b275d06bd22def46f3485930c3ea68e916f15279a969cbc3e4",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/gate.ogg",
+      "use": "Lane shutter advances",
+      "bytes": 1800,
+      "sha256": "28442f300e95ef1bcc6fbc65eef62c101fb16f111b4c059f85e4382d62a67503",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/glass-a.ogg",
+      "use": "Pane fractured",
+      "bytes": 1811,
+      "sha256": "5037ca25be13e01f22b4434f9137e71a64a28783b4f7d273d5f63b85d06c59e3",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/glass-b.ogg",
+      "use": "Pane fractured",
+      "bytes": 1932,
+      "sha256": "c3e48f466ba184a805cbe0c729b094cce2f83a258a0a0c539d10956724630e32",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/hint.ogg",
+      "use": "Worker hint returned",
+      "bytes": 2567,
+      "sha256": "bed903fc14bcee7ea3f66640f192578da7512a9452899eabb7af9a3d6ab00d34",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/mix-a.ogg",
+      "use": "1 + 2 merge",
+      "bytes": 2394,
+      "sha256": "76c4e613a7d3a87a23bc5de8d9d85b6d70d2ae9b5bfad7586b0352023b3580b8",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/mix-b.ogg",
+      "use": "1 + 2 merge",
+      "bytes": 2133,
+      "sha256": "2d525644df50649d80ea94df205a44c49dccf4fe156fca295b38eb7b9ba13007",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/music-0.ogg",
+      "use": "Plucked strings and glass score / First friends",
+      "bytes": 184024,
+      "sha256": "3f124fa92fd75bba8dc761f321e242401ff6566f2c0bbdbd0e4f9cfedc61a1ec",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/music-1.ogg",
+      "use": "Plucked strings and glass score / Stay a while",
+      "bytes": 189030,
+      "sha256": "30eb493859eb92039c819a1cc1a1dc99f534d35ad38890734ef455a2a4423b0d",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/music-2.ogg",
+      "use": "Plucked strings and glass score / Glass gardens",
+      "bytes": 190721,
+      "sha256": "2681c431afcc74c0094a96309f1676b907c41bf813d1bc4f3a2a57990bfbcf91",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/music-3.ogg",
+      "use": "Plucked strings and glass score / Wild company",
+      "bytes": 187848,
+      "sha256": "7550e2a9f9e7329c9ab52645c6f42f1d27ca8f3c6743db3e9a2130061c672d19",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/music-4.ogg",
+      "use": "Plucked strings and glass score / Rush hour",
+      "bytes": 188720,
+      "sha256": "f0d9fdcbd91ec11b2b98699f0371b5d3bcb555fa942f2213dffbf65f9febda8c",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/music-5.ogg",
+      "use": "Plucked strings and glass score / Turntables",
+      "bytes": 191440,
+      "sha256": "9e6b26acd30ed39802874282efefda4ab813d729d59f39be79d08dd5e8124255",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 35
+    },
+    {
+      "file": "public/audio/paper-0.ogg",
+      "use": "Brush and paper ambience / First friends",
+      "bytes": 167954,
+      "sha256": "5a9b04999876e200f2734e3cce0b814ef1460188532c5a04717f417c1c932892",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/paper-1.ogg",
+      "use": "Brush and paper ambience / Stay a while",
+      "bytes": 167653,
+      "sha256": "60b6905a51abb35047e7ad3ff9feca5fa9e4feeec2ef92414185c3ef0c674300",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/paper-2.ogg",
+      "use": "Brush and paper ambience / Glass gardens",
+      "bytes": 166776,
+      "sha256": "d9ae9cd4d0693afedc33ac00c8f61685fab98371aa1973dacbc090206517827b",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/paper-3.ogg",
+      "use": "Brush and paper ambience / Wild company",
+      "bytes": 174655,
+      "sha256": "acf54367b4f02b775a5250af1114a70999b7b38b4778f3878f1eab92e25d16a2",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/paper-4.ogg",
+      "use": "Brush and paper ambience / Rush hour",
+      "bytes": 180809,
+      "sha256": "43181d09e2a30515f5c03fcfcedda2db666737c3711b5bdf9d464d90c3c35b5c",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/paper-5.ogg",
+      "use": "Brush and paper ambience / Turntables",
+      "bytes": 200010,
+      "sha256": "5b8f68b86095f960908e4a200cbadbfd51c96cf4a9447e578fb8e6baffe68cfb",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 45
+    },
+    {
+      "file": "public/audio/select.ogg",
+      "use": "Sound setting",
+      "bytes": 2071,
+      "sha256": "56678f0bd2911f1046cf25605ed8250434de2991caedc365a81d12eb50035c03",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/star.ogg",
+      "use": "Cleared table",
+      "bytes": 4637,
+      "sha256": "f8ddf5de98571cbeed0cc7ad5d9ba347b9f3f37ce1f4cc2f9047d61d8180088e",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.86
+    },
+    {
+      "file": "public/audio/turn.ogg",
+      "use": "Direction rotates",
+      "bytes": 2522,
+      "sha256": "8b3b4223368d8f706784eeaeac5591ea1aaa92a066a41206fcdd07b3ac96990c",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/audio/undo.ogg",
+      "use": "Revision",
+      "bytes": 2532,
+      "sha256": "6066258a6d0d1012123f9762c77ae3c74e93cdb0e2e7bc7e7e746ed9372ddff5",
+      "codec": "Ogg/Opus",
+      "channels": 1,
+      "rateHz": 48000,
+      "seconds": 0.5
+    },
+    {
+      "file": "public/icon-192.png",
+      "use": "Installation mark",
+      "bytes": 5088,
+      "sha256": "d0af291eb8aecc3501a8d6a520ede863568cdb4408c8fbcad425285b6a06b39f"
+    },
+    {
+      "file": "public/icon-512.png",
+      "use": "Installation mark",
+      "bytes": 13034,
+      "sha256": "04f1dfcb91f55dea89a439331e66346983ecbf212a0c7d0c80b98ba9b851c233"
+    },
+    {
+      "file": "public/icon.svg",
+      "use": "Installation mark",
+      "bytes": 837,
+      "sha256": "43c76a583e104e3f51ab75eb7497d2c763d0b1430a1168959410bdec742b313c"
+    },
+    {
+      "file": "public/studio/book-0.webp",
+      "use": "Monoprint surface and stencil / First friends",
+      "bytes": 85554,
+      "sha256": "0cec88987fa3522849affc91c87ed807775d6ca3e0350eff4941f2f2760380fb",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/studio/book-1.webp",
+      "use": "Monoprint surface and stencil / Stay a while",
+      "bytes": 75200,
+      "sha256": "7e88dee1f8a6f41cfeec7e4d3c9cc48b3e172b11d755fd15f41707e267059e64",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/studio/book-2.webp",
+      "use": "Monoprint surface and stencil / Glass gardens",
+      "bytes": 77764,
+      "sha256": "eac604d709a9103b5e8835be03b845d01bdc8ed5b31399e004f6427789afb38b",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/studio/book-3.webp",
+      "use": "Monoprint surface and stencil / Wild company",
+      "bytes": 76754,
+      "sha256": "88b4647550b2e2e481613581fdc345e987396833092e6683c902cdde5719ecd1",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/studio/book-4.webp",
+      "use": "Monoprint surface and stencil / Rush hour",
+      "bytes": 80916,
+      "sha256": "f445aaeb9217080d065517391a59c3b0838820b1e97b56cfbfdf9ba9ffe3ba66",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/studio/book-5.webp",
+      "use": "Monoprint surface and stencil / Turntables",
+      "bytes": 80862,
+      "sha256": "8c6deabab278fb6bf8df3e613b68cbc9a5f2fc43f4e510ab634cabeb1f964f19",
+      "width": 1600,
+      "height": 920
+    },
+    {
+      "file": "public/type/Nunito-OFL.txt",
+      "use": "Nunito Latin font or license",
+      "bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "file": "public/type/nunito-latin-500-normal.woff2",
+      "use": "Nunito Latin font or license",
+      "bytes": 16428,
+      "sha256": "23ae3083dbdaeabf3b9969a3947ddf5d5614683516e28ffa110ca4eb6192a9ff",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "file": "public/type/nunito-latin-700-normal.woff2",
+      "use": "Nunito Latin font or license",
+      "bytes": 16228,
+      "sha256": "fa89300b9bbb3bd0f60d6991aa055965d98e2ccca27bf8688fe0c39cdc796846",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "file": "public/type/nunito-latin-900-normal.woff2",
+      "use": "Nunito Latin font or license",
+      "bytes": 16676,
+      "sha256": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
+      "license": "SIL OFL 1.1"
+    },
+    {
+      "file": "src/symbols.svg",
+      "use": "48-unit editable inline masters",
+      "bytes": 5577,
+      "sha256": "67a419fef623e322477b071783596cc5bf500fb8a37de3efe10778e0ee1d0071"
+    },
+    {
+      "file": "src/workbench.svg",
+      "use": "Paint tubes, brush and glass mixing palette",
+      "bytes": 6199,
+      "sha256": "011fc5fc28dade3384026109c3ffca55ae9c2c56bdaa5a1a05e2ac3ffccc5715"
+    }
+  ]
+}
