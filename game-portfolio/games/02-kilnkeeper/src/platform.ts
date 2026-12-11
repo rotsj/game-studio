@@ -1,10 +1,16 @@
+import { StudioSound, type StudioCue } from './bench/StudioSound';
 // This file is owned by this application; no portfolio runtime dependency.
-export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean };
+export type AudioSettings = {
+  music: boolean;
+  sfx: boolean;
+  reducedMotion: boolean;
+};
 export const defaultAudio = (): AudioSettings => ({
   music: false,
   sfx: true,
   reducedMotion:
-    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
 export function notice(message: string) {
   if (typeof document === 'undefined') return;
@@ -51,14 +57,36 @@ export class Sound {
   private context?: AudioContext;
   private roomTimer?: ReturnType<typeof setInterval>;
   private roomNote = 0;
+  private studio?: StudioSound;
+  private chapter = 0;
+  private selected = false;
+  private active = false;
+  room(stage: number, selected: boolean, active: boolean) {
+    this.chapter = Math.floor(stage / 4);
+    this.selected = selected;
+    this.active = active;
+    this.refresh();
+  }
+  refresh() {
+    if (!this.settings.sfx) this.studio?.silenceEffects();
+    this.studio?.room(
+      this.chapter,
+      this.selected,
+      this.active && this.settings.music,
+    );
+  }
   constructor(
     public settings: AudioSettings,
     private wave: OscillatorType = 'sine',
   ) {}
   unlock() {
+    if (!this.settings.sfx && !this.settings.music) return;
     try {
       this.context ??= new AudioContext();
-      void this.context.resume().catch(() => {});
+      if (!this.studio && typeof this.context.createBufferSource === 'function')
+        this.studio = new StudioSound(this.context);
+      if (this.context.state !== 'running' && this.context.state !== 'closed')
+        void this.context.resume().catch(() => {});
     } catch {
       /* Visual feedback remains available. */
     }
@@ -88,25 +116,40 @@ export class Sound {
     };
   }
   /** One semitone per perfect firing keeps a chain audible without becoming music. */
-  cue(kind: 'select' | 'heat' | 'fire' | 'crack' | 'win', chain = 1) {
-    if (!this.settings.sfx || !this.context || this.context.state !== 'running') return;
+  cue(kind: StudioCue, chain = 1, delay = 0) {
+    if (!this.settings.sfx || !this.context || this.context.state !== 'running')
+      return;
+    if (this.studio) {
+      void this.studio.cue(kind, chain, delay);
+      return;
+    }
     const base =
       kind === 'select'
         ? 176
-        : kind === 'heat'
+        : kind === 'stoke' || kind === 'vent'
           ? 196
           : kind === 'crack'
             ? 116
             : kind === 'win'
               ? 330
               : 220;
-    const frequency = kind === 'fire' || kind === 'win' ? comboFrequency(base, chain) : base;
-    this.tone(frequency, kind === 'win' ? 0.22 : 0.11, kind === 'crack' ? 0.045 : 0.055);
-    if (kind === 'fire' || kind === 'win') this.tone(frequency * 2, 0.07, 0.018);
+    const frequency =
+      kind === 'fire' || kind === 'win' ? comboFrequency(base, chain) : base;
+    this.tone(
+      frequency,
+      kind === 'win' ? 0.22 : 0.11,
+      kind === 'crack' ? 0.045 : 0.055,
+    );
+    if (kind === 'fire' || kind === 'win')
+      this.tone(frequency * 2, 0.07, 0.018);
   }
   /** Sparse room tones are explicitly opt-in and never compete with the firing cues. */
   start() {
     this.unlock();
+    if (this.studio) {
+      this.refresh();
+      return;
+    }
     if (!this.settings.music || this.roomTimer) return;
     const notes = [146.83, 174.61, 220, 261.63];
     this.roomTimer = setInterval(() => {
@@ -114,12 +157,12 @@ export class Sound {
     }, 5600);
   }
   stop() {
+    this.studio?.stop();
     if (this.roomTimer) clearInterval(this.roomTimer);
     this.roomTimer = undefined;
     void this.context?.suspend().catch(() => {});
   }
   resume() {
-    this.unlock();
     this.start();
   }
   dispose() {
@@ -131,15 +174,23 @@ export const comboFrequency = (base: number, chain = 1) =>
   base * 2 ** ((Math.max(1, chain) - 1) / 12);
 export function registerPWA() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+  void navigator.serviceWorker
+    .register('./sw.js', { scope: './' })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
         worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller)
-            notice('An update is ready. Close all game windows to apply it safely.');
+          if (
+            worker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          )
+            notice(
+              'An update is ready. Close all game windows to apply it safely.',
+            );
         });
       });
     })
-    .catch(() => notice('Offline installation is unavailable. Online play still works.'));
+    .catch(() =>
+      notice('Offline installation is unavailable. Online play still works.'),
+    );
 }

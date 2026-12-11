@@ -1,11 +1,9 @@
-# Kilnkeeper — art direction
+# Greenbank Pottery
 
-Kilnkeeper is an earthen night studio: charcoal kiln brick, terracotta clay, celadon glaze, and ivory firelight. The composition uses a quiet serif display face for titles and a compact system sans for operational labels, so the shelf and kiln remain the focus.
+A front-facing cast-iron kiln sits between a north window and the glaze-room shelves. The three chapter plates move from green morning light through amber afternoon to blue dusk. The same firebrick spring line, warming shelf and peened metal jacket register every vessel against the kiln floor. The cover and installation icon use pieces from the playable catalogue.
 
-Vessels, kiln seals, flame marks, cover art, and app icon are original inline SVG geometry. The tactile surface comes from layered clay shadows, shelf lines, paper-like grain, kiln glow, and brief firing stamps. Glaze names, vessel silhouettes, temperature numerals, and crack/check marks keep state distinct without relying on color alone.
+Bricolage Grotesque supplies the studio imprint and commission title. Atkinson Hyperlegible Next carries the signatures, heat gauge and paper ledger. The amber, celadon and porcelain slips have separate shoulder profiles and incised marks. The game prints the name, target heat and firing grade alongside each illustrated piece.
 
-Touch feedback is deliberately physical: a pressed vessel scales to 1.06, tilts toward the contact point, rises above the shelf, and casts a deeper shadow. The fire is shown through a transient glow and score rise. Reduced-motion settings and the system preference remove nonessential motion.
+A held vessel tilts toward the contact point and previews the entire batch. Keyboard focus lifts the piece six pixels. The dial forecasts a held vent or stoke immediately. The receipt separates piece values, surviving glaze synergy and the perfect-chain increment. A fire latches the door, warms the shelf and reveals the glaze. Exact pieces catch the north light, near pieces keep a matte patch and the two edges of a fractured pot separate. Reduced motion retains the printed receipt and outline patterns.
 
-Audio is local WebAudio rather than downloaded media. The first pointer interaction unlocks short ceramic cues; firing chains rise one semitone per step. Optional Room tones add sparse, restrained workshop notes. No external artwork, fonts, audio, or CDN assets ship with the game.
-
-Portrait browser emulation has been used for visual QA. It does not replace a physical iPhone check.
+The room beds, rain, brush strokes, ceramic voices and sparse 68 BPM marimba parts are authored and encoded locally. Optional music follows batch selection while the effects preference controls the tactical and settlement cues. [Recipes and delivery inventory](../../../asset-production/kilnkeeper/README.md)

@@ -1,0 +1,300 @@
+{
+  "select-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -11,
+    "rmsDbFS": -29.05,
+    "loopSamples": null,
+    "bytes": 3908,
+    "encodedIntegratedLufs": -28.75,
+    "encodedTruePeakDbtp": -10.96
+  },
+  "select-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -11,
+    "rmsDbFS": -29.17,
+    "loopSamples": null,
+    "bytes": 4051,
+    "encodedIntegratedLufs": -28.55,
+    "encodedTruePeakDbtp": -11.21
+  },
+  "clay-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -11,
+    "rmsDbFS": -28.4,
+    "loopSamples": null,
+    "bytes": 3393,
+    "encodedIntegratedLufs": -28.65,
+    "encodedTruePeakDbtp": -10.94
+  },
+  "clay-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -11,
+    "rmsDbFS": -30.77,
+    "loopSamples": null,
+    "bytes": 3505,
+    "encodedIntegratedLufs": -30.55,
+    "encodedTruePeakDbtp": -10.79
+  },
+  "stoke-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -11,
+    "rmsDbFS": -28.68,
+    "loopSamples": null,
+    "bytes": 3206,
+    "encodedIntegratedLufs": -29.05,
+    "encodedTruePeakDbtp": -10.98
+  },
+  "stoke-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -11,
+    "rmsDbFS": -27.97,
+    "loopSamples": null,
+    "bytes": 3478,
+    "encodedIntegratedLufs": -27.95,
+    "encodedTruePeakDbtp": -10.88
+  },
+  "vent-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -11,
+    "rmsDbFS": -29.21,
+    "loopSamples": null,
+    "bytes": 3255,
+    "encodedIntegratedLufs": -26.35,
+    "encodedTruePeakDbtp": -10.86
+  },
+  "vent-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -11,
+    "rmsDbFS": -30.71,
+    "loopSamples": null,
+    "bytes": 3491,
+    "encodedIntegratedLufs": -27.65,
+    "encodedTruePeakDbtp": -11.07
+  },
+  "fire-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -8,
+    "rmsDbFS": -21.73,
+    "loopSamples": null,
+    "bytes": 3849,
+    "encodedIntegratedLufs": -22.15,
+    "encodedTruePeakDbtp": -8.02
+  },
+  "fire-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -8,
+    "rmsDbFS": -21.9,
+    "loopSamples": null,
+    "bytes": 4484,
+    "encodedIntegratedLufs": -21.85,
+    "encodedTruePeakDbtp": -7.84
+  },
+  "exact-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 40800,
+    "peakDbFS": -11,
+    "rmsDbFS": -26.07,
+    "loopSamples": null,
+    "bytes": 11708,
+    "encodedIntegratedLufs": -26.99,
+    "encodedTruePeakDbtp": -10.98
+  },
+  "exact-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 43452,
+    "peakDbFS": -11,
+    "rmsDbFS": -25.65,
+    "loopSamples": null,
+    "bytes": 12234,
+    "encodedIntegratedLufs": -26.16,
+    "encodedTruePeakDbtp": -10.98
+  },
+  "near-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -11,
+    "rmsDbFS": -27.93,
+    "loopSamples": null,
+    "bytes": 3303,
+    "encodedIntegratedLufs": -27.95,
+    "encodedTruePeakDbtp": -10.88
+  },
+  "near-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -11,
+    "rmsDbFS": -30.76,
+    "loopSamples": null,
+    "bytes": 3521,
+    "encodedIntegratedLufs": -30.55,
+    "encodedTruePeakDbtp": -10.98
+  },
+  "crack-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 21600,
+    "peakDbFS": -8,
+    "rmsDbFS": -27.57,
+    "loopSamples": null,
+    "bytes": 4019,
+    "encodedIntegratedLufs": -26.45,
+    "encodedTruePeakDbtp": -7.93
+  },
+  "crack-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 23004,
+    "peakDbFS": -8,
+    "rmsDbFS": -28.35,
+    "loopSamples": null,
+    "bytes": 4364,
+    "encodedIntegratedLufs": -27.15,
+    "encodedTruePeakDbtp": -8.06
+  },
+  "synergy-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 40800,
+    "peakDbFS": -11,
+    "rmsDbFS": -24.47,
+    "loopSamples": null,
+    "bytes": 9984,
+    "encodedIntegratedLufs": -23.98,
+    "encodedTruePeakDbtp": -10.99
+  },
+  "synergy-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 43452,
+    "peakDbFS": -11,
+    "rmsDbFS": -24.96,
+    "loopSamples": null,
+    "bytes": 9801,
+    "encodedIntegratedLufs": -24.15,
+    "encodedTruePeakDbtp": -11.01
+  },
+  "win-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 40800,
+    "peakDbFS": -8,
+    "rmsDbFS": -20.76,
+    "loopSamples": null,
+    "bytes": 8831,
+    "encodedIntegratedLufs": -20.58,
+    "encodedTruePeakDbtp": -7.96
+  },
+  "win-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 43452,
+    "peakDbFS": -8,
+    "rmsDbFS": -20.53,
+    "loopSamples": null,
+    "bytes": 9444,
+    "encodedIntegratedLufs": -20.05,
+    "encodedTruePeakDbtp": -8.03
+  },
+  "fail-0": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 40800,
+    "peakDbFS": -11,
+    "rmsDbFS": -23.67,
+    "loopSamples": null,
+    "bytes": 7182,
+    "encodedIntegratedLufs": -23.74,
+    "encodedTruePeakDbtp": -11.01
+  },
+  "fail-1": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 43452,
+    "peakDbFS": -11,
+    "rmsDbFS": -24.24,
+    "loopSamples": null,
+    "bytes": 7737,
+    "encodedIntegratedLufs": -23.97,
+    "encodedTruePeakDbtp": -11.04
+  },
+  "kiln": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 3600000,
+    "peakDbFS": -20,
+    "rmsDbFS": -37.03,
+    "loopSamples": [
+      0,
+      3600000
+    ],
+    "bytes": 332999,
+    "encodedIntegratedLufs": -38.39,
+    "encodedTruePeakDbtp": -19.73
+  },
+  "rain": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 3600000,
+    "peakDbFS": -20,
+    "rmsDbFS": -38.94,
+    "loopSamples": [
+      0,
+      3600000
+    ],
+    "bytes": 298683,
+    "encodedIntegratedLufs": -40.19,
+    "encodedTruePeakDbtp": -19.49
+  },
+  "marimba": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 3600000,
+    "peakDbFS": -17,
+    "rmsDbFS": -34.3,
+    "loopSamples": [
+      0,
+      3600000
+    ],
+    "bytes": 399907,
+    "encodedIntegratedLufs": -32.99,
+    "encodedTruePeakDbtp": -16.48
+  },
+  "porcelain": {
+    "rate": 48000,
+    "channels": 1,
+    "samples": 3600000,
+    "peakDbFS": -17,
+    "rmsDbFS": -34.32,
+    "loopSamples": [
+      0,
+      3600000
+    ],
+    "bytes": 413501,
+    "encodedIntegratedLufs": -32.91,
+    "encodedTruePeakDbtp": -16.58
+  }
+}
