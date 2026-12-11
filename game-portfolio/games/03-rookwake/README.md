@@ -1,6 +1,6 @@
 # Rookwake
 
-A portrait coastal rescue game. Sail a carved rook through an engraved harbour chart, link lantern pickups, and reach the lighthouse before the tide. The first watch is immediately playable; its glowing target and ghost gesture teach the opening move without a tutorial screen.
+A tactical rescue across eighteen coastal charts. Sail a brass cutter with a rook-shaped cabin, link lantern pickups, and reach the lighthouse before the tide. The first watch is immediately playable; its glowing target and ghost gesture teach the opening move without a tutorial screen.
 
 ## Run
 
@@ -32,13 +32,13 @@ Playwright uses installed Chrome locally and downloaded Chromium in CI, plus Web
 - Storm hatching marks the destination tiles that will be hit on the next action. Time passes only when you move or wait. Sailing through a threatened tile is safe; landing on it takes the strike.
 - Collect every lantern and reach the lighthouse. Each spare move contributes 50 bonus points. Three stars require an efficient rescue with at least two hull remaining and a three-lantern chain.
 
-Every action saves locally. Reopening restores the current chart or result. Older v2–v4 profiles retain settings, unlocked watches (capped to the new campaign), and medal values; incompatible active missions restart at the new opening watch. No accounts, telemetry, runtime CDNs, downloaded fonts, or external media.
+Every action saves locally. Reopening restores the current chart or result. Older v2–v4 profiles retain settings, unlocked watches (capped to the new campaign), and medal values; incompatible active missions restart at the new opening watch. Fonts, audio and chart plates are bundled beneath the game route.
 
 ## Implementation
 
-`src/rules.ts` owns deterministic rules and campaign data. `src/save.ts` validates and migrates profiles. `src/main.ts` owns input, navigation and DOM/SVG presentation; `src/art.ts` contains original vector artwork. A full canvas engine is unnecessary for this small turn-based board, so the former Phaser dependency has been removed. Rendering occurs only on state changes; short Web Animations move the rook.
+`src/rules.ts` owns the deterministic campaign and EngineHost transitions. `src/save.ts` validates and migrates the existing local profile. `src/main.ts` registers pointer, keyboard, projection and settlement against the same thirty cell buttons. Turns keep the chart, controls and focused tile mounted. The compass, twelve current cuts, six headlands and actor plates use local art. The desktop layout places the watch ledger beside the chart.
 
-WebAudio unlocks on the first pointer press. Short brass bells rise one semitone per chain step; background ambience is opt-in. Sound and music are independent. Reduced motion follows the system by default. Keyboard focus, named tiles, modal focus containment, and live status updates supplement touch controls.
+The sound control toggles effects. Field settings also control optional music and harbour atmosphere. Audio begins after a gesture and pauses when the rescue leaves the foreground. Reduced motion respects the saved setting and the system preference.
 
 ## PWA and release
 

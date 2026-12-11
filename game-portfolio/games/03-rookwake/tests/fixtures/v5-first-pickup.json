@@ -1,0 +1,59 @@
+{
+  "version": 5,
+  "state": {
+    "version": 5,
+    "mission": 0,
+    "rook": {
+      "x": 2,
+      "y": 3
+    },
+    "lanterns": [
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 1
+      }
+    ],
+    "rescued": 1,
+    "health": 3,
+    "turn": 1,
+    "status": "play",
+    "chain": 1,
+    "bestChain": 1,
+    "score": 100,
+    "ward": 0,
+    "bonusTurns": 0,
+    "lastEvent": "lantern",
+    "lastGain": 100
+  },
+  "settings": {
+    "music": false,
+    "sfx": true,
+    "reducedMotion": false
+  },
+  "unlocked": 0,
+  "medals": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "touched": true
+}
