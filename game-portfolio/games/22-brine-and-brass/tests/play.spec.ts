@@ -22,7 +22,7 @@ async function begin(p: Page) {
 }
 async function freeze(p: Page) {
   const time = new Date('2026-11-30T12:00:00Z');
-  await p.clock.install({ time });
+  await p.clock.install({ time: new Date(time.getTime() - 5_000) });
   await p.clock.pauseAt(time);
 }
 async function prepared(p: Page, region: number, commission = region * 8) {
@@ -46,6 +46,10 @@ async function prepared(p: Page, region: number, commission = region * 8) {
   await p.getByTestId('continue').tap();
 }
 async function trip(p: Page, fail = false) {
+  // The field and pedal stay in place for this fixed-viewport voyage.
+  const box = await p.getByTestId('game-board').boundingBox();
+  const b = await p.getByTestId('reel').boundingBox();
+  if (!box || !b) throw Error('Missing voyage controls');
   let held = false,
     n = 0;
   while (n++ < 1500) {
@@ -54,7 +58,6 @@ async function trip(p: Page, fail = false) {
     const d = decision(r);
     if (d.drop) await p.getByTestId('release').tap();
     if (r.phase === 'descent') {
-      const box = await p.getByTestId('game-board').boundingBox();
       await p.mouse.move(
         box!.x + Math.max(0.04, Math.min(0.96, d.target)) * box!.width,
         box!.y + box!.height * 0.5,
@@ -62,7 +65,6 @@ async function trip(p: Page, fail = false) {
     } else {
       const wants = fail || d.hold;
       if (wants && !held) {
-        const b = await p.getByTestId('reel').boundingBox();
         await p.mouse.move(b!.x + b!.width * 0.5, b!.y + b!.height * 0.5);
         await p.mouse.down();
         held = true;
@@ -71,7 +73,7 @@ async function trip(p: Page, fail = false) {
         held = false;
       }
     }
-    await p.clock.runFor(100);
+    await p.clock.fastForward(100);
   }
   if (held) await p.mouse.up();
   expect(n).toBeLessThan(1500);

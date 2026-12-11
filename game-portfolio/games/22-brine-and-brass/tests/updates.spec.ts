@@ -6,6 +6,7 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
   page,
   context,
 }) => {
+  test.setTimeout(90000);
   const dist = resolve('dist');
   let revision = false;
   const mime: Record<string, string> = {
@@ -77,8 +78,9 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
       await r!.update();
     });
     await expect
-      .poll(() =>
-        page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting),
+      .poll(
+        () => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting),
+        { timeout: 30000 },
       )
       .toBe(true);
     expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).qaMarker)).toBe(

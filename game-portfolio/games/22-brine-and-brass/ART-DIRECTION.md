@@ -1,21 +1,17 @@
-# Abyssal Bathysphere & Copper Pressure Gauge
+# Expedition cabinet
 
-The source of truth is the game 22 entry in the root `THEME_MANIFEST.md`. The entire interface, Canvas sea, SVG bathysphere and installed icons use exactly these five source pigments:
+A brass inspection collar frames three looping etched strata. Each region has its own rock profile, fauna and plant or mineral structures. Moving matter stays low contrast along the cliffs. The animal interiors are pearlescent, with dark hatch marks and clear silhouettes. The nautical sans and live monospaced figures carry through the dock, porcelain gauges and illuminated archive.
 
-| Role | Hex |
-| --- | --- |
-| Background | `#071622` |
-| Hull surface | `#0f273a` |
-| Seafoam ink | `#e2eef4` |
-| Naval brass | `#e09f3e` |
-| Thermal alert | `#ff4d4d` |
+The six rigged families have a common pivot, six swim poses and a regional anatomical variant. Their 256 px diary cuts share their live anatomy. The third habitat plane sits in front of the animals and the lamp. The dashboard rim, coral danger and primary hook stay above both. A separate point marks the actual simulation line during interpolation. Reduced motion holds the scenery and pose still while preserving contact positions, depth and heat.
 
-Alpha blends and radial sonar light derive from those pigments. There are no region-specific color swaps. Region identity comes from current motion, sonar visibility and specimen silhouettes. Hull cards have 8px corners; instrument pills, bezels and portholes use 999px corners. The standard bezel is `2px solid rgba(224, 159, 62, 0.35)`, with subtle radial illumination and no hard drop shadow. Titles and controls use bold `system-ui`; depth, heat, cargo and gauge graduations use `ui-monospace`.
+Rebuild from the game directory. The etching recipes require Python 3, Pillow, NumPy, system librsvg, libcairo and GObject. The audio recipe also requires SciPy and FFmpeg with AAC encoding.
 
-The title is an original bathysphere illustration inside a riveted porthole. Gameplay places depth/hull/cargo instruments above one tall abyss column, followed by a horizontal heat gauge and a full-width 76px hold pedal. The combo instrument sits above the descending fish path. A red shear silhouette and striped hot zone communicate danger by shape as well as color.
+```sh
+python3 scripts/plates/specimens.py
+python3 scripts/plates/habitats.py
+python3 scripts/plates/instruments.py
+python3 scripts/plates/sound.py
+python3 scripts/plates/inventory.py
+```
 
-On the first gameplay frame, the sea waits for input. A dashed sonar target, dotted hook trajectory and animated ghost hand mark the first visible specimen. The hand disappears on press; the hook enlarges and a projected capture radius follows the finger. Release begins the dive; cancellation restores the guide. No tutorial pages or instruction modals intervene.
-
-Every catch plays a synthesized sonar note, raised one semitone per combo step. Music and SFX have independent saved toggles. Reduced motion suppresses decorative pulses and catch scaling. Artwork is code-native and local; no remote fonts or raster references are loaded.
-
-Required final captures are in the ignored `screenshots/` directory, with 440×956 touch emulation and a 2× raster scale. See `TEST-REPORT.md` for the verification boundary.
+The audio recipe writes 48 kHz WAV press masters into the ignored local .cache/brine-masters directory. Only regional WebP sheets, SVG or PNG instruments and AAC releases enter the install scope. [Delivery inventory](scripts/plates/inventory.json)

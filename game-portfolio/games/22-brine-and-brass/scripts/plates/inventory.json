@@ -1,0 +1,1418 @@
+{
+  "provenance": "Original project material; ASSET-LICENSES.md",
+  "species": [
+    {
+      "speciesId": 0,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 0,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 1,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 1,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 2,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 2,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 3,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 3,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 4,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 4,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 5,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-0.webp",
+      "row": 5,
+      "diary": "plates/diary-0.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 6,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 0,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 7,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 1,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 8,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 2,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 9,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 3,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 10,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 4,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 11,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-1.webp",
+      "row": 5,
+      "diary": "plates/diary-1.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 12,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 0,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 13,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 1,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 14,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 2,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 15,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 3,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 16,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 4,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 17,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-2.webp",
+      "row": 5,
+      "diary": "plates/diary-2.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 18,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 0,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 19,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 1,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 20,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 2,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 21,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 3,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 22,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 4,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 23,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-3.webp",
+      "row": 5,
+      "diary": "plates/diary-3.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 24,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 0,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 25,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 1,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 26,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 2,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 27,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 3,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 28,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 4,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 29,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-4.webp",
+      "row": 5,
+      "diary": "plates/diary-4.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 30,
+      "rig": "dart",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 0,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 31,
+      "rig": "ray",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 1,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 32,
+      "rig": "orb",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 2,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 33,
+      "rig": "eel",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 3,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 34,
+      "rig": "crab",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 4,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "speciesId": 35,
+      "rig": "crown",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "catchRange": "run.gear.radius * viewport.width",
+      "frameSize": 192,
+      "frames": 6,
+      "swim": "plates/swim-5.webp",
+      "row": 5,
+      "diary": "plates/diary-5.webp",
+      "diaryRect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    }
+  ],
+  "rigs": [
+    {
+      "rigId": 0,
+      "swatch": [
+        0,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 1,
+      "swatch": [
+        128,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 2,
+      "swatch": [
+        256,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 3,
+      "swatch": [
+        384,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 4,
+      "swatch": [
+        512,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 5,
+      "swatch": [
+        640,
+        0,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 6,
+      "swatch": [
+        0,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 7,
+      "swatch": [
+        128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 8,
+      "swatch": [
+        256,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 9,
+      "swatch": [
+        384,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 10,
+      "swatch": [
+        512,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 11,
+      "swatch": [
+        640,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 12,
+      "swatch": [
+        0,
+        256,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 13,
+      "swatch": [
+        128,
+        256,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 14,
+      "swatch": [
+        256,
+        256,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 15,
+      "swatch": [
+        384,
+        256,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 16,
+      "swatch": [
+        512,
+        256,
+        128,
+        128
+      ]
+    },
+    {
+      "rigId": 17,
+      "swatch": [
+        640,
+        256,
+        128,
+        128
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "region": 0,
+      "planes": [
+        "plates/sea-0-0.webp",
+        "plates/sea-0-1.webp",
+        "plates/sea-0-2.webp"
+      ],
+      "verticalPeriod": 1536
+    },
+    {
+      "region": 1,
+      "planes": [
+        "plates/sea-1-0.webp",
+        "plates/sea-1-1.webp",
+        "plates/sea-1-2.webp"
+      ],
+      "verticalPeriod": 1536
+    },
+    {
+      "region": 2,
+      "planes": [
+        "plates/sea-2-0.webp",
+        "plates/sea-2-1.webp",
+        "plates/sea-2-2.webp"
+      ],
+      "verticalPeriod": 1536
+    },
+    {
+      "region": 3,
+      "planes": [
+        "plates/sea-3-0.webp",
+        "plates/sea-3-1.webp",
+        "plates/sea-3-2.webp"
+      ],
+      "verticalPeriod": 1536
+    },
+    {
+      "region": 4,
+      "planes": [
+        "plates/sea-4-0.webp",
+        "plates/sea-4-1.webp",
+        "plates/sea-4-2.webp"
+      ],
+      "verticalPeriod": 1536
+    },
+    {
+      "region": 5,
+      "planes": [
+        "plates/sea-5-0.webp",
+        "plates/sea-5-1.webp",
+        "plates/sea-5-2.webp"
+      ],
+      "verticalPeriod": 1536
+    }
+  ],
+  "assets": {
+    "apple-touch-icon.png": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "5f82f8cc79b39afc19670789f0a214a318914fd192958e3b32725e0a3c4d28e9",
+      "bytes": 24981,
+      "size": [
+        180,
+        180
+      ]
+    },
+    "icon-192.png": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "e2e0ede53c8f49c8492b7b500e710fc56221ea8bb1ccf02382a8a28148de7a5d",
+      "bytes": 27667,
+      "size": [
+        192,
+        192
+      ]
+    },
+    "icon-512.png": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "e2cd0f5f6b2f13bd4b13d3963f4155dd3f225eee1b0a1babcdb4b4e8b1a94f8f",
+      "bytes": 113016,
+      "size": [
+        512,
+        512
+      ]
+    },
+    "icon.svg": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "9cea21ffda243ffd584220103146654db29918acd9d8cc6affa98f9b8c71dd0c",
+      "bytes": 28631
+    },
+    "plates/bathysphere.svg": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "a9b979a53ec7ac143ae987dda84378b1a35ec07cdf18f4a1f5ef27094e7ab5e6",
+      "bytes": 28364
+    },
+    "plates/diary-0.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "157ea0e987cc777f5af0e3fc1ddb73f6b6c33c69a6cb4ab71c9ce608fad2892a",
+      "bytes": 85922,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/diary-1.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "fafc9ea5b9c1cee03f0ec0c2f29ba0f9bb1831cacd84a21eca47508519a88689",
+      "bytes": 87842,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/diary-2.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "f90710bf246635ce487a4fa5e2c9d291ef5ace9599947ed9f58b9f536d052bd9",
+      "bytes": 89090,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/diary-3.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "6ffa812574083473a6f37230d7bb7c81e70f1a336115eb27672930b89e82efde",
+      "bytes": 89842,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/diary-4.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "ee5d3dacb44ac4c6f9d84f979f8072116e0681cb851856f6ae72c56b91f1c2dd",
+      "bytes": 92376,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/diary-5.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "97ee8a99e7f8f9ab16b327402f665b7c19e3cfb3b1db2a23c6381ac9dcf8748b",
+      "bytes": 93740,
+      "size": [
+        768,
+        512
+      ]
+    },
+    "plates/lamp.webp": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "52f28e37bea9867c0cc309e27754f3aa81f6a9f5fd2facb9ab2c647403418456",
+      "bytes": 1262,
+      "size": [
+        256,
+        256
+      ]
+    },
+    "plates/locker.webp": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "a464f3d0ebe0b1771acc2df066301e34066c7bcc6624b44c21d0c537d550ac3c",
+      "bytes": 43886,
+      "size": [
+        768,
+        384
+      ]
+    },
+    "plates/sea-0-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "c8c2859ca204070a8ba2891d784df118bcadd1b3da186a0be748cf91dc39cd86",
+      "bytes": 49852,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-0-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "bd1bb888ac67922302255e1089f2c52748c5505f7ccc9532f90752b6ad60397a",
+      "bytes": 70528,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-0-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "c11514151340af7c33dfb0dd04a056e5647d2ca82de4f4418794ae91a6778b86",
+      "bytes": 24034,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-1-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "aaba0fa543f13e5c81cfb0084982b601f30f8780ff5072622aafb494386a9ec4",
+      "bytes": 51580,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-1-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "6317457853350370e8b8e3ed53eb361ee57f0fcf9f452bd1ce053818dd0d0064",
+      "bytes": 67166,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-1-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "b46a5b02c002f9278f0b459012c3535407948a7ecd933c9b16491869812a74cd",
+      "bytes": 23318,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-2-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "b64e0de0138cbaa2a7b683e71916f3a91ca56145933444ab5c532fce74860b4f",
+      "bytes": 51178,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-2-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "d9b5822d2e355b559fc7f92352a7fe74978d7d639614fa3da5b2c0e27b4f6ff2",
+      "bytes": 73404,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-2-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "1bed5ee53a1b4fd4acdc52f5365640588a23f8ecc998519ef6dc83eefef2fc1f",
+      "bytes": 27276,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-3-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "f6fd917689100de4ae69b2534ffac29c38dd24323886cda14495eb01bac465ca",
+      "bytes": 50936,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-3-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "56da462da259f63165ae56dc2ab6d5119ea18aacc9e980c904ff93e0cebc6aaf",
+      "bytes": 64736,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-3-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "da4e9ca83316cc891d3552862e882d07221bc5d15a4f0072bf2e78fa60846cde",
+      "bytes": 21596,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-4-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "3b2a6b69006cd2a38f1defbd2631f8b37a64f440c3e41c27b176b01630854a09",
+      "bytes": 52960,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-4-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "9077b3f74371c01a68ff15a08f136e147d22c3adafe401c65827bf277def93de",
+      "bytes": 70860,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-4-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "c5ff7d8533b39afd171c1c03d8478906c8b4e0b25832db53cd29dd3469628b3f",
+      "bytes": 24204,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-5-0.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "9bcb208101c2faf51afaefc868d6da51c7320d2347b90cc6fe0ca32436c810a6",
+      "bytes": 49502,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-5-1.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "07228b5711b33e7739dffcecf8d0c33d6636a66f678d1cdfea08bd131cec0708",
+      "bytes": 71314,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/sea-5-2.webp": {
+      "source": "scripts/plates/habitats.py",
+      "sha256": "78f1d780a2ea60997d113d2dc6a40c42e74ecffe35810339ffd77c70553d797e",
+      "bytes": 23176,
+      "size": [
+        768,
+        1536
+      ]
+    },
+    "plates/swim-0.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "8911ccb89cc4e1fe467fe423928d740f3ee4b21ea857172ada6bf1a1582b2336",
+      "bytes": 174980,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/swim-1.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "7e21724fd180bca417ec41c267a0e92673946f3534e2bc68fd8796dc018e2bca",
+      "bytes": 176088,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/swim-2.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "4c926affbac4824850eaccb20f95868fc63d49221b74f4d8bfaddba0c31c5576",
+      "bytes": 177846,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/swim-3.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "1590719463245b34210a5a2fb11fd8760465ca9ff1c5411ebc366832e18b6de9",
+      "bytes": 179398,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/swim-4.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "8df0e0e16c902d430e47e4addf99091a8675a9aa22ac7b2e0248d6b1be9ec195",
+      "bytes": 179150,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/swim-5.webp": {
+      "source": "scripts/plates/specimens.py",
+      "sha256": "ed2d3466a78ef591601cd50ef7df4292b20747e183240c9f1d32d9a510ad06aa",
+      "bytes": 183100,
+      "size": [
+        1152,
+        1152
+      ]
+    },
+    "plates/water.webp": {
+      "source": "scripts/plates/instruments.py",
+      "sha256": "40a01ab079d6b5c8cd93f61fbf9572f87e5817dbc034cf04037652f84c4b6976",
+      "bytes": 1176,
+      "size": [
+        768,
+        96
+      ]
+    },
+    "sound/ascent.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "e556365a3bb435d299cbaadaf50b9edb813fc9de64de7715d2a519ebe8ab99b2",
+      "bytes": 1054247,
+      "pcm24MasterSHA256": "5d22d9b91f3b20569c29960fafd2f7a25e86f90d869b9ffebf117460717fd057"
+    },
+    "sound/bank.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "b59eff06fd2acc0b9987670fdda1b97453203436cf90f440bc88ccbf8e3e11cc",
+      "bytes": 19874,
+      "pcm24MasterSHA256": "fc3f72bf2d0ef26b32cbd2e018e2865af136e3cdb680ba84668fd4d0106a2d27"
+    },
+    "sound/clasp.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "16012cbbc6faa90f03a4a4403c54d31beaf017dc2b3503a4b3aec3d3ed7c3b27",
+      "bytes": 4859,
+      "pcm24MasterSHA256": "9ca2e1a3f4271f51bf5762ed7c0d7930888b8a10106e617a17fe6507c4853d4a"
+    },
+    "sound/coil.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "b7943402ac898c92d6d620ce2438e2dfd7b0a90252f8b9fee44b915b07323bed",
+      "bytes": 5852,
+      "pcm24MasterSHA256": "eb315cd25f7a3219a4ca43782a2d2edc7408fd3f23672582eb43f2b066051982"
+    },
+    "sound/cues.json": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "4915ad7a13ecc6f73fa12994eaa50703065473756b45fc86f366305d975e98b3",
+      "bytes": 4528
+    },
+    "sound/deploy.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "01c00cd9fe63313ef7950240f94c37fbfb78b93b9968b7039b3393086bbd0544",
+      "bytes": 8311,
+      "pcm24MasterSHA256": "846f8a8b6ed81b178f7f582816d8dbf2d429278ff19808091a872de7457fa214"
+    },
+    "sound/descent.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "99072abf02765426afae35b90b1abf09d737cebc703bdb15ea319cf136daf179",
+      "bytes": 1066023,
+      "pcm24MasterSHA256": "cae48d6652ec3bc28e204fe93cfa1312045b07956e7dde6380e4859ff7ff3195"
+    },
+    "sound/landing.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "d06411c02b98b7d0c1cd2c5cc1dc38ccd169ca0e32d8eb486650d6855d76ae93",
+      "bytes": 21545,
+      "pcm24MasterSHA256": "95d0eba3df995b9e638c1cbe747890baf7e9d349489f7f0c12482b8add3a72be"
+    },
+    "sound/miss.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "dbb4e4b4e56d8d1abdba254a3a83b4dcbad993e0291c210dea345038f56ecf21",
+      "bytes": 4456,
+      "pcm24MasterSHA256": "14b3eceb5d4fc2fbf81d407205cf5a67e3ed6921298e7dd01f260c96888d918e"
+    },
+    "sound/release.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "3abd012949a0c2a13336351b87d2a7d0fb3d07a3c24ae4e6c2f505e6cc77fb26",
+      "bytes": 5371,
+      "pcm24MasterSHA256": "fb939f3494c1b46da12e7d737797279f3b0db6c47cebb7536b28a8de7d6d6e1b"
+    },
+    "sound/scrape.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "b2f8040ad99b7fa26323f21916d98ff13615c01b731df15a75dbe1bddfcf4184",
+      "bytes": 10279,
+      "pcm24MasterSHA256": "3a2c4d9ba7b0676184e30729f7ea08d8445c771f87b541c8bfe2467ec6d5c932"
+    },
+    "sound/sighting.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "4c375919f963f9ef6815de183908d78421338e26cd2f6753436003b0057bd9d7",
+      "bytes": 4932,
+      "pcm24MasterSHA256": "ce979783d6b0132b5c2635502fc43b0d76f62053cbce10398a23e205729ecbbe"
+    },
+    "sound/snap.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "d222f0fd4663db40da615c62a1a9cf2de70d181278ae54ab7eda490823ae212a",
+      "bytes": 8618,
+      "pcm24MasterSHA256": "f53ae2c442168e3e57e774d96131a9a15f04bc7f7bb08b71e8e325afbd7ed793"
+    },
+    "sound/strain.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "548075b948555850b0e8f98ff439922b84f3603f85c1c5ffb64f579b18ce434e",
+      "bytes": 8284,
+      "pcm24MasterSHA256": "e683fddf6b0e4a1fd0bf43466f16eedf9b27364b529d67a08ae402f34c44473d"
+    },
+    "sound/trait-0.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "3e6a9c2d57bc9ca8b76e6254d7cd381d627da6caf7a323221da765fc2283ff32",
+      "bytes": 6783,
+      "pcm24MasterSHA256": "a52ead6573788c64f76d17a8887f6c0853e1e828c4a28c811110610c3f0a9657"
+    },
+    "sound/trait-1.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "a582e6c42b1ca521ad690120ecf48840cb000bea5c31f12c5ee0ac7119878ce3",
+      "bytes": 7054,
+      "pcm24MasterSHA256": "e0fd97112d0052189edb57e01d1a48f8dd69186114cf31f0cd960ed9de80d2d3"
+    },
+    "sound/trait-2.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "17a606767b2240882d903968ca5a7a48472eef5bf6ff2020ae60f207f3e30ae9",
+      "bytes": 7050,
+      "pcm24MasterSHA256": "7040e22fa7f22951259aa0e6b02a5bf33641bc2cf580c55bd23f8c90095a8c89"
+    },
+    "sound/trait-3.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "0bfb68128584620c1b19302b95e7b09039e209014c2211f8e888ca8ac25bf1d5",
+      "bytes": 7157,
+      "pcm24MasterSHA256": "42dbfd122a6cce476777b4d44fd6e6c302647b078fb7921609ee9ff52913521a"
+    },
+    "sound/trait-4.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "edc05e207b038ce6b79eeeed824566b6399ff3338448b07b422d6f1e3299ae6f",
+      "bytes": 7277,
+      "pcm24MasterSHA256": "38c1a6a15ef6e08c22cee6ac72e33138978d8b577dab1de00fdbfdcaeb583573"
+    },
+    "sound/trait-5.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "8a703a7b937bef16855a6da33cd0731dc3dc9e807d16baab66e59005ad96c531",
+      "bytes": 7146,
+      "pcm24MasterSHA256": "12b6731eed32256c5a576a9616d408278a913f866cf8d1bf20713017db8b719b"
+    },
+    "sound/water-0.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "e867ee8587590b820345fab73419332a9d41552e69786b89e309f9c09e1ee900",
+      "bytes": 389524,
+      "pcm24MasterSHA256": "abd7bb335deec60e60f8434755a9920378d54ae961220983eb864c621c851493"
+    },
+    "sound/water-1.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "6db9aa8ad543195f2e8c67b3be2b3b1f2166e325e9d9fdf4913eff1ce7ae8446",
+      "bytes": 389522,
+      "pcm24MasterSHA256": "fda74e4a5b4e5b99cf3f905501b0d1f822da4fe02f712583d1555a98352368ff"
+    },
+    "sound/water-2.m4a": {
+      "source": "scripts/plates/sound.py",
+      "sha256": "0baff63c0c6252b8606894d92d7de6277820deb79c6010a68cbfaa1430e78c66",
+      "bytes": 389507,
+      "pcm24MasterSHA256": "39152bcc7f35883ce54798636647c9362404724b94bd7ebf21cddf5d61665769"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "trait-0": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "3e6a9c2d57bc9ca8b76e6254d7cd381d627da6caf7a323221da765fc2283ff32"
+  },
+  "trait-1": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "a582e6c42b1ca521ad690120ecf48840cb000bea5c31f12c5ee0ac7119878ce3"
+  },
+  "trait-2": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "17a606767b2240882d903968ca5a7a48472eef5bf6ff2020ae60f207f3e30ae9"
+  },
+  "trait-3": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "0bfb68128584620c1b19302b95e7b09039e209014c2211f8e888ca8ac25bf1d5"
+  },
+  "trait-4": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "edc05e207b038ce6b79eeeed824566b6399ff3338448b07b422d6f1e3299ae6f"
+  },
+  "trait-5": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 28800,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "8a703a7b937bef16855a6da33cd0731dc3dc9e807d16baab66e59005ad96c531"
+  },
+  "clasp": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 23040,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "16012cbbc6faa90f03a4a4403c54d31beaf017dc2b3503a4b3aec3d3ed7c3b27"
+  },
+  "deploy": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 46080,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "01c00cd9fe63313ef7950240f94c37fbfb78b93b9968b7039b3393086bbd0544"
+  },
+  "release": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 26160,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "3abd012949a0c2a13336351b87d2a7d0fb3d07a3c24ae4e6c2f505e6cc77fb26"
+  },
+  "coil": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 29472,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "b7943402ac898c92d6d620ce2438e2dfd7b0a90252f8b9fee44b915b07323bed"
+  },
+  "scrape": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 42288,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "b2f8040ad99b7fa26323f21916d98ff13615c01b731df15a75dbe1bddfcf4184"
+  },
+  "strain": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 44880,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "548075b948555850b0e8f98ff439922b84f3603f85c1c5ffb64f579b18ce434e"
+  },
+  "snap": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 52368,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "d222f0fd4663db40da615c62a1a9cf2de70d181278ae54ab7eda490823ae212a"
+  },
+  "bank": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 107040,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "b59eff06fd2acc0b9987670fdda1b97453203436cf90f440bc88ccbf8e3e11cc"
+  },
+  "landing": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 121920,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "d06411c02b98b7d0c1cd2c5cc1dc38ccd169ca0e32d8eb486650d6855d76ae93"
+  },
+  "sighting": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 24960,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "4c375919f963f9ef6815de183908d78421338e26cd2f6753436003b0057bd9d7"
+  },
+  "miss": {
+    "role": "foley",
+    "channels": 1,
+    "samples": 23040,
+    "rate": 48000,
+    "loop": null,
+    "sha256": "dbb4e4b4e56d8d1abdba254a3a83b4dcbad993e0291c210dea345038f56ecf21"
+  },
+  "water-0": {
+    "role": "water",
+    "channels": 2,
+    "samples": 1152000,
+    "rate": 48000,
+    "loop": [
+      0,
+      1152000
+    ],
+    "sha256": "e867ee8587590b820345fab73419332a9d41552e69786b89e309f9c09e1ee900"
+  },
+  "water-1": {
+    "role": "water",
+    "channels": 2,
+    "samples": 1152000,
+    "rate": 48000,
+    "loop": [
+      0,
+      1152000
+    ],
+    "sha256": "6db9aa8ad543195f2e8c67b3be2b3b1f2166e325e9d9fdf4913eff1ce7ae8446"
+  },
+  "water-2": {
+    "role": "water",
+    "channels": 2,
+    "samples": 1152000,
+    "rate": 48000,
+    "loop": [
+      0,
+      1152000
+    ],
+    "sha256": "0baff63c0c6252b8606894d92d7de6277820deb79c6010a68cbfaa1430e78c66"
+  },
+  "descent": {
+    "role": "score",
+    "channels": 2,
+    "samples": 3072000,
+    "rate": 48000,
+    "loop": [
+      0,
+      3072000
+    ],
+    "sha256": "99072abf02765426afae35b90b1abf09d737cebc703bdb15ea319cf136daf179"
+  },
+  "ascent": {
+    "role": "score",
+    "channels": 2,
+    "samples": 3072000,
+    "rate": 48000,
+    "loop": [
+      0,
+      3072000
+    ],
+    "sha256": "e556365a3bb435d299cbaadaf50b9edb813fc9de64de7715d2a519ebe8ab99b2"
+  }
+}
