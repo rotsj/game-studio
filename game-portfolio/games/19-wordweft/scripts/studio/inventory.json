@@ -1,0 +1,472 @@
+{
+  "edition": "Wordweft textile studio",
+  "artSeed": 177,
+  "rights": "ASSET-LICENSES.md",
+  "files": [
+    {
+      "path": "studio/book-1.webp",
+      "bytes": 52770,
+      "sha256": "157cec56da671a8a477acd7e2fbc87b8fb4dd0fc63b5fd90fcb333cdcb1810cf",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "First Threads"
+    },
+    {
+      "path": "studio/book-2.webp",
+      "bytes": 51960,
+      "sha256": "5ad31b606bbe7278fad7bd198da64f2940ce6dfef3cec30840f1602da781d21a",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "Cross Stitch"
+    },
+    {
+      "path": "studio/book-3.webp",
+      "bytes": 52964,
+      "sha256": "41247e89a082696483228becbca1e8011bd1b83aac111d8afa6cb07f2b29589c",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "Silver Rivets"
+    },
+    {
+      "path": "studio/book-4.webp",
+      "bytes": 51508,
+      "sha256": "c8b1f38839c4189f82e2664205260d16e97f2f0c5e4a42fc8337533981991435",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "Mirrorwork"
+    },
+    {
+      "path": "studio/book-5.webp",
+      "bytes": 49710,
+      "sha256": "b8a1e13fcdbd8b1e8639d13ff877506250ff9cb5778143674953a3f45ed06672",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "Vowel Garden"
+    },
+    {
+      "path": "studio/book-6.webp",
+      "bytes": 51600,
+      "sha256": "42875ee1da9f127fd044e6cdc90473d0da9e76f723bf11c26ec02c20be5dc590",
+      "size": [
+        512,
+        512
+      ],
+      "source": "textiles.py",
+      "book": "Masterweaves"
+    },
+    {
+      "path": "studio/fonts/montagu-slab-OFL.txt",
+      "bytes": 4399,
+      "sha256": "52a79cfa8ce6c02d5b5086c7a395903dfe71d0f06037bfd7ccb5138eb486735e",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/fonts/montagu-slab-latin-400-normal.woff2",
+      "bytes": 18160,
+      "sha256": "55c78fe12ea367d5c74a120cd8fce0921ce1eec0c7d5d1d7c3019f5745cc9773",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/fonts/montagu-slab-latin-600-normal.woff2",
+      "bytes": 18944,
+      "sha256": "a5cd445a6dc5baa27d0cf10869affbc53aa11b752d491055e066b1e9c1cdb90a",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/fonts/work-sans-OFL.txt",
+      "bytes": 4515,
+      "sha256": "e7c426573d51f3d2e5e92254878c862344ffa0b9272f79a880f9f99010f002c7",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/fonts/work-sans-latin-400-normal.woff2",
+      "bytes": 19900,
+      "sha256": "418b06936717d2e9b6c7a1fb61acb7e2f40030be4b230452f96505230e7b6b41",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/fonts/work-sans-latin-600-normal.woff2",
+      "bytes": 20984,
+      "sha256": "c536b548fdcb2734cdc97e0ff0bf26e6719a8b067856d7021971f52ed53a874e",
+      "source": "fonts.py"
+    },
+    {
+      "path": "studio/hem.svg",
+      "bytes": 328,
+      "sha256": "dba314d71c92be4ebc524dc9440ff8223240e8f3a28a905b8b79193a5e036f9c",
+      "source": "editable SVG"
+    },
+    {
+      "path": "studio/linen.webp",
+      "bytes": 642,
+      "sha256": "90b9cc8024518b41047530de3dbc9f39524ca1f215c8eaca2067c3341a719389",
+      "size": [
+        112,
+        112
+      ],
+      "source": "textiles.py"
+    },
+    {
+      "path": "studio/sound/book-1.ogg",
+      "bytes": 175937,
+      "sha256": "d7ff25bf149cc02764e43523a52bd57d9426d375f765b729d7f262758b391c07",
+      "source": "sound.py",
+      "family": "book",
+      "book": "First Threads"
+    },
+    {
+      "path": "studio/sound/book-2.ogg",
+      "bytes": 166378,
+      "sha256": "61ce34d873cb28a24c0e5ee7c9f66da9192a0e1bbd918dfb065d96f65239a715",
+      "source": "sound.py",
+      "family": "book",
+      "book": "Cross Stitch"
+    },
+    {
+      "path": "studio/sound/book-3.ogg",
+      "bytes": 172892,
+      "sha256": "7683facc73db757184aa035bf278b1d2e60bc743fabc0a64dbf89c328288543e",
+      "source": "sound.py",
+      "family": "book",
+      "book": "Silver Rivets"
+    },
+    {
+      "path": "studio/sound/book-4.ogg",
+      "bytes": 178748,
+      "sha256": "059f49cfcb7cccef9ddc60099db10ce22a0dc10422444ade6c417f14c5c48905",
+      "source": "sound.py",
+      "family": "book",
+      "book": "Mirrorwork"
+    },
+    {
+      "path": "studio/sound/book-5.ogg",
+      "bytes": 172929,
+      "sha256": "6099eca8798ca75e31fc77f02594a779a097a4c4ddbb76c66415ac79ee1c29d2",
+      "source": "sound.py",
+      "family": "book",
+      "book": "Vowel Garden"
+    },
+    {
+      "path": "studio/sound/book-6.ogg",
+      "bytes": 172028,
+      "sha256": "db40db48630c97cabf7bbb74ecab70403c390b3b29260a0d1d07eb491f786b5f",
+      "source": "sound.py",
+      "family": "book",
+      "book": "Masterweaves"
+    },
+    {
+      "path": "studio/sound/check-1.ogg",
+      "bytes": 2139,
+      "sha256": "6ef0526ce44ee6ce5f56813f0322d819e408bcd8ff942fe2e266f5d5a2b7c9c4",
+      "source": "sound.py",
+      "family": "check"
+    },
+    {
+      "path": "studio/sound/correct-1.ogg",
+      "bytes": 2292,
+      "sha256": "f36d6fcc719949e9fa4d37e927e1b2d9353c6225ad2c0a0f5e8676ed81ee551b",
+      "source": "sound.py",
+      "family": "correct"
+    },
+    {
+      "path": "studio/sound/cross-1.ogg",
+      "bytes": 2517,
+      "sha256": "2fc8f219664025789eb81592b866fefc24b0cb50fd602ebb175a5d2e4b4b3f14",
+      "source": "sound.py",
+      "family": "cross"
+    },
+    {
+      "path": "studio/sound/cross-2.ogg",
+      "bytes": 2583,
+      "sha256": "92e36423c4c3102e5f80f11d73e403e344ec17a6df1b8043336b74d8a24431f6",
+      "source": "sound.py",
+      "family": "cross"
+    },
+    {
+      "path": "studio/sound/cross-3.ogg",
+      "bytes": 2471,
+      "sha256": "79e5b515de55b0029cd82405d61d717642edc9ad366bf8d24401609d411b2874",
+      "source": "sound.py",
+      "family": "cross"
+    },
+    {
+      "path": "studio/sound/erase-1.ogg",
+      "bytes": 916,
+      "sha256": "4802dc1c33ff72e3b2b62cf66b1c488caa0de9e0487abbb29122a46f1b9474dc",
+      "source": "sound.py",
+      "family": "erase"
+    },
+    {
+      "path": "studio/sound/hint-1.ogg",
+      "bytes": 2422,
+      "sha256": "10edb1e16d2473ac602f6ba3906b06af5c205151950cf07fb1adf732c5600835",
+      "source": "sound.py",
+      "family": "hint"
+    },
+    {
+      "path": "studio/sound/knot-1.ogg",
+      "bytes": 2072,
+      "sha256": "5b02d4b9d3685b0492ca9e7ebb7696844ec0b7957ba8a4fd347c0f57b044a96d",
+      "source": "sound.py",
+      "family": "knot"
+    },
+    {
+      "path": "studio/sound/knot-2.ogg",
+      "bytes": 2111,
+      "sha256": "f7b480c4c38e6fb42953e65483d55269420b8a764b0d1196b0e9c18fa153a4cc",
+      "source": "sound.py",
+      "family": "knot"
+    },
+    {
+      "path": "studio/sound/lost-1.ogg",
+      "bytes": 3484,
+      "sha256": "d4a2d48b5c196ee58cbff16884bc7308ac366ae82583e2a5b3b39d615edcec67",
+      "source": "sound.py",
+      "family": "lost"
+    },
+    {
+      "path": "studio/sound/low-1.ogg",
+      "bytes": 2245,
+      "sha256": "d1dbe05eee445684a530140a3fe2012c37b7116e1fe7d8d885d0235097235daf",
+      "source": "sound.py",
+      "family": "low"
+    },
+    {
+      "path": "studio/sound/page-1.ogg",
+      "bytes": 2168,
+      "sha256": "4d328ea0822eddc9e39a7c6f9499321c82e65d77e5da08f5bd4c5daa80fb465a",
+      "source": "sound.py",
+      "family": "page"
+    },
+    {
+      "path": "studio/sound/pen-1.ogg",
+      "bytes": 897,
+      "sha256": "1b032420aa1210f37f1cf51290bcc4d9e57470d9ced97d1ff6ed468c38b8e533",
+      "source": "sound.py",
+      "family": "pen"
+    },
+    {
+      "path": "studio/sound/pencil-1.ogg",
+      "bytes": 901,
+      "sha256": "7acd583dce85613e262c3af78ef2b7c039948d034cf7edd6e51634f507d9feca",
+      "source": "sound.py",
+      "family": "pencil"
+    },
+    {
+      "path": "studio/sound/pencil-2.ogg",
+      "bytes": 901,
+      "sha256": "a7bcc0c8087e1e36674d48c8d0df83c82781dc74ea2f6683c84f6a4791fa0783",
+      "source": "sound.py",
+      "family": "pencil"
+    },
+    {
+      "path": "studio/sound/place-1.ogg",
+      "bytes": 2054,
+      "sha256": "077c213ed438c8f0a47e9dfdda85c8bb854495a8e7d7dfeb5c3e4e9cc4813074",
+      "source": "sound.py",
+      "family": "place"
+    },
+    {
+      "path": "studio/sound/place-2.ogg",
+      "bytes": 2097,
+      "sha256": "fb63158e6e487192bf678ce5960d0d02fc1ab351eed4728bf6dd6fe43e644435",
+      "source": "sound.py",
+      "family": "place"
+    },
+    {
+      "path": "studio/sound/place-3.ogg",
+      "bytes": 2072,
+      "sha256": "7bab71bed7860918efbddd7c4f9c1779279d59e8ed5710b170e9bbf23344999e",
+      "source": "sound.py",
+      "family": "place"
+    },
+    {
+      "path": "studio/sound/place-4.ogg",
+      "bytes": 2075,
+      "sha256": "c3d515111a09298486ce09ed1205d465ac80c5a64f483cb2baf150eb1e846381",
+      "source": "sound.py",
+      "family": "place"
+    },
+    {
+      "path": "studio/sound/room-1.ogg",
+      "bytes": 116545,
+      "sha256": "3a08a95863fd9fa8744dd2888b3694b9031fc975c07f68fb0fc4c9dcab990ee3",
+      "source": "sound.py",
+      "family": "room",
+      "book": "First Threads"
+    },
+    {
+      "path": "studio/sound/room-2.ogg",
+      "bytes": 115777,
+      "sha256": "a88c9efcf2a5827a184f307331add4611366995c899062a7d6142273d272610d",
+      "source": "sound.py",
+      "family": "room",
+      "book": "Cross Stitch"
+    },
+    {
+      "path": "studio/sound/room-3.ogg",
+      "bytes": 116224,
+      "sha256": "8a1112430f167d5af820f57895241b1a3333352ca4050c1b1b2a168eb173519f",
+      "source": "sound.py",
+      "family": "room",
+      "book": "Silver Rivets"
+    },
+    {
+      "path": "studio/sound/room-4.ogg",
+      "bytes": 117082,
+      "sha256": "565c41690fb14e9e21169ba185dfbc9729021147e48d0e5278a4c65b88f2da61",
+      "source": "sound.py",
+      "family": "room",
+      "book": "Mirrorwork"
+    },
+    {
+      "path": "studio/sound/room-5.ogg",
+      "bytes": 116134,
+      "sha256": "46728920321ef675b3372170df13d4a7442a2a45f968a6b3259c6ad04b36886a",
+      "source": "sound.py",
+      "family": "room",
+      "book": "Vowel Garden"
+    },
+    {
+      "path": "studio/sound/room-6.ogg",
+      "bytes": 117007,
+      "sha256": "477ec901eae6b619b834cb71409f864cfb1ad8c93fbeb6c93a0aa60835d72bcc",
+      "source": "sound.py",
+      "family": "room",
+      "book": "Masterweaves"
+    },
+    {
+      "path": "studio/sound/select-1.ogg",
+      "bytes": 858,
+      "sha256": "c2f43cd5caff1d5b0ec576e5b660a936f94020b98265e69403455abea0afae4d",
+      "source": "sound.py",
+      "family": "select"
+    },
+    {
+      "path": "studio/sound/select-2.ogg",
+      "bytes": 863,
+      "sha256": "4e8dfaa98204c3fef66d27281571f69ad2df8156531032638165cf635849de47",
+      "source": "sound.py",
+      "family": "select"
+    },
+    {
+      "path": "studio/sound/sprint-1.ogg",
+      "bytes": 916,
+      "sha256": "041416066e0ca598620f7c5f28db4682ca34d3221cff2792759c885bb493ffd7",
+      "source": "sound.py",
+      "family": "sprint"
+    },
+    {
+      "path": "studio/sound/undo-1.ogg",
+      "bytes": 2061,
+      "sha256": "244170df08a16889007ffa5aca2cb48944d2faec351a211f675f80b32e111937",
+      "source": "sound.py",
+      "family": "undo"
+    },
+    {
+      "path": "studio/sound/won-1.ogg",
+      "bytes": 4960,
+      "sha256": "2538e2f2ca7e2d71b3a4f4f91ff767bc70fa74771429a2fd22733285312bc148",
+      "source": "sound.py",
+      "family": "won"
+    },
+    {
+      "path": "studio/table-1.webp",
+      "bytes": 33874,
+      "sha256": "4417d9bc1a858e8b5d48d739c2a411e6eeb04b9f3464a0d15d46d7d1789e6d9d",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "First Threads"
+    },
+    {
+      "path": "studio/table-2.webp",
+      "bytes": 29928,
+      "sha256": "b81773636b7db43448c8a48910ef3534786b4997a7bb767932becd2fea456c13",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "Cross Stitch"
+    },
+    {
+      "path": "studio/table-3.webp",
+      "bytes": 31394,
+      "sha256": "0f2cad0bc2d3d804ce7f14ccf8dec842c570c2ec89b1cde00151f0ff02bdd2a5",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "Silver Rivets"
+    },
+    {
+      "path": "studio/table-4.webp",
+      "bytes": 32174,
+      "sha256": "60d43538be1941898d250a725e7519ab2dd88b22b6a70b91a82f99989d3f07b4",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "Mirrorwork"
+    },
+    {
+      "path": "studio/table-5.webp",
+      "bytes": 28646,
+      "sha256": "3bcc731d0714a495094d415df7aa6984743637aae5b9402b88c42607bc940e66",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "Vowel Garden"
+    },
+    {
+      "path": "studio/table-6.webp",
+      "bytes": 32030,
+      "sha256": "10885327ac0c8f75d6a91a5ea2994ca56c80f4953b8e3effeb69ae12b7683970",
+      "size": [
+        1600,
+        960
+      ],
+      "source": "textiles.py",
+      "book": "Masterweaves"
+    }
+  ],
+  "inline": {
+    "src/textile.ts": [
+      "six regional selvedges and bobbins",
+      "64 px thread token",
+      "96 px crossing flourish",
+      "tool, constraint, rivet and focus marks"
+    ],
+    "src/art.ts": [
+      "first-touch hand"
+    ]
+  },
+  "ruleSources": {
+    "lexicon.json": "a5c2b6cbe226c11be1ef3e0be15145043a2b3fb9fccf2c1dda31984812e4ae45",
+    "grid-library.json": "331d4c0ba3caf03a07820f340f0a17a93c4eb9d74c99e8e58a29b8143c8f3f8d",
+    "campaign-layouts.json": "f7df702924bb766be9290a5d51387d73fd3015f6c4042d07709af74a1b251f9c",
+    "common-words.json": "55efacc6f5e1aee0f5134c3972e8eec3da2d63241b80330bc9504e7395354e95"
+  }
+}

@@ -1,7 +1,9 @@
-# Assets and licensing
+# Wordweft assets and rights
 
-- The Wordweft implementation, UI, loom/spool/ghost-hand SVG artwork, icon artwork, sound synthesis, puzzle rules, stage-variant design, and selection of the campaign vocabulary are original to this repository.
-- Accepted words come from ENABLE by Alan Beale and Mendel Cooper, a public-domain word list. Its release notice is retained at `public/ENABLE-NOTICE.txt`; the offline lexicon is shipped with the game.
-- `scripts/generate-library.py` deterministically constructs the shipped candidate-grid library from the repository’s vocabulary inputs.
-- Vue, Vite, TypeScript, Vitest, Playwright, and other package dependencies retain their own licenses, recorded by the independent lockfile.
-- Wordweft has no runtime remote fonts, images, scripts, services, or third-party game assets.
+The counted-thread birds, flowers, chapter samplers, worktable paintings, bobbins, letter tokens, fabric, interface symbols and recordings are original project material. The editable coordinates, stitch palettes and synthesis scores are in [the studio recipes](scripts/studio/). The original hand guide and installation icons remain project artwork.
+
+Montagu Slab and Work Sans ship as unmodified Latin WOFF2 subsets at weights 400 and 600 from the Fontsource 5.3.1 packages. Both use the SIL Open Font License 1.1. The fonts and their original copyright notices stay available offline. [Montagu Slab license](public/studio/fonts/montagu-slab-OFL.txt) · [Work Sans license](public/studio/fonts/work-sans-OFL.txt)
+
+Alan Beale and Mendel Cooper released the ENABLE word list into the public domain. The full release notice accompanies the local dictionary, including in an offline installation. [ENABLE release notice](public/ENABLE-NOTICE.txt)
+
+The deterministic puzzle library, game rules, stage layouts, UI and sound arrangements belong to the project. Third-party packages retain their own licenses. [Lockfile](package-lock.json)
