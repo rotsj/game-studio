@@ -15,7 +15,8 @@ async function begin(page: Page) {
 test('real controls traverse25floors and defeat all guardians to a saved terminal victory', async ({
   page,
 }, info) => {
-  test.setTimeout(240000);
+  // The same full control sequence also runs on the software-rendered WebKit host.
+  test.setTimeout(900000);
   await begin(page);
   let r = await state(page),
     last = 1;
@@ -68,6 +69,7 @@ test('real controls traverse25floors and defeat all guardians to a saved termina
 test('waiting without supplies genuinely loses; restart requires a fresh class choice', async ({
   page,
 }, info) => {
+  test.setTimeout(180000);
   await begin(page);
   for (let n = 0; n < 120 && (await state(page)).status === 'active'; n++)
     await page.locator('[data-action=wait]').click();

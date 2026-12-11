@@ -1,327 +1,409 @@
-import { tileAt, visible, type Pos, type Run } from './rules';
+import { BIOMES, visible, tileAt, type Pos, type Run, type Tile } from './rules';
 
-const PAL = {
-  bg: '#0f1215',
-  fog: '#14181d',
-  surface: '#1e242b',
-  floor: '#1a2027',
-  bevel: '#353f4b',
-  shadow: '#07090b',
-  ink: '#d8dde3',
-  accent: '#92c47d',
-  alert: '#e06c50',
-} as const;
-
-const terrainColors: Record<string, string> = {
-  floor: PAL.floor,
-  stairs: '#252d36',
-  trap: '#281d1d',
-  chest: '#232a32',
-  shop: '#232a32',
-  shrine: '#1e2b26',
-  secret: '#202b24',
-  water: '#17222b',
-  ash: '#291e1d',
-  mirror: '#28313a',
-  briar: '#1b2720',
-  door: '#262b33',
+export const realms = ['Flooded crypt', 'Fungal kiln', 'Ossuary', 'Salt vault', 'Cinder throne'];
+export const classes = ['vanguard', 'cinder', 'warden', 'seeker'] as const;
+const actors: readonly string[] = [
+  ...classes,
+  'scuttle',
+  'burrow',
+  'sporeburst',
+  'bulwark',
+  'firebolt',
+  'pounce',
+  'mend',
+  'sunder',
+  'pilfer',
+  'reflect',
+  'ray',
+  'split',
+  'drain',
+  'mark',
+  'hex',
+  'dash',
+  'command',
+  'flare',
+  'revive',
+  'harry',
+  'boss-root',
+  'boss-ash',
+  'boss-mirror',
+  'boss-flood',
+  'boss-summon',
+];
+const tiles: Tile[] = [
+  'floor',
+  'wall',
+  'stairs',
+  'trap',
+  'chest',
+  'shop',
+  'shrine',
+  'secret',
+  'water',
+  'ash',
+  'mirror',
+  'briar',
+  'door',
+];
+const size = 40;
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const same = (a: Pos, b: Pos) => a.x === b.x && a.y === b.y;
+type PaintOptions = {
+  previous?: Run;
+  elapsed: number;
+  reduced: boolean;
+  contrast: boolean;
+  preview?: Pos | null;
+  hint?: Pos | null;
 };
-
-export type PaintOptions = {
-  previewPos?: Pos | null;
-  onboarding?: boolean;
-  hintPos?: Pos | null;
-  pulse?: number;
-};
-
-export function paintDungeon(canvas: HTMLCanvasElement, r: Run, opts: PaintOptions = {}) {
-  const size = 40;
-  const w = r.width * size;
-  const h = r.height * size;
-  const dpr = Math.min(3, devicePixelRatio || 1);
-  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+type Loaded = { name: string; image: HTMLImageElement };
+const textures = new Map<string, Loaded>();
+let revision = 0;
+function texture(key: string, name: string) {
+  let slot = textures.get(key);
+  if (slot?.name !== name) {
+    const image = new Image();
+    image.onload = image.onerror = () => {
+      revision++;
+      window.dispatchEvent(new Event('ashen-art'));
+    };
+    image.src = './folio/' + name + '.webp';
+    slot = { name, image };
+    textures.set(key, slot);
   }
-  const c = canvas.getContext('2d')!;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.imageSmoothingEnabled = false;
-  c.fillStyle = PAL.bg;
-  c.fillRect(0, 0, w, h);
-
-  const pulse = opts.pulse ?? 0.5;
-  const cell = (x: number, y: number) => {
-    const at = { x, y };
-    const current = visible(r, at);
-    const seen = current || r.discovered.includes(`map-${r.floor}-${x}-${y}`);
-    const t = tileAt(r, at);
-    const px = x * size;
-    const py = y * size;
-
-    c.fillStyle = !seen ? PAL.fog : t === 'wall' ? PAL.surface : (terrainColors[t] ?? PAL.floor);
-    c.fillRect(px + 1, py + 1, size - 2, size - 2);
-    if (!seen) return;
-
-    c.globalAlpha = current ? 1 : 0.35;
-
-    if (t === 'wall') {
-      c.fillStyle = PAL.bevel;
-      c.fillRect(px + 1, py + 1, size - 2, 4);
-      c.fillStyle = PAL.bg;
-      c.fillRect(px + 19, py + 8, 2, 18);
-      c.fillRect(px + 1, py + 28, size - 2, 3);
-      c.globalAlpha = 1;
-      return;
-    }
-
-    // Subtle stone flagstone grain
-    c.fillStyle = 'rgba(216, 221, 227, 0.04)';
-    c.fillRect(px + 4 + ((x * 7 + y * 13) % 13), py + 7 + ((x * 3 + y * 7) % 17), 10, 3);
-
-    c.strokeStyle = PAL.bevel;
-    c.lineWidth = 2;
-
-    if (t === 'stairs') {
-      const open = r.bossDefeated;
-      for (let i = 0; i < 5; i++) {
-        c.fillStyle = i % 2 === 0 ? (open ? PAL.accent : PAL.ink) : PAL.surface;
-        c.fillRect(px + 7 + i * 2, py + 6 + i * 6, 26 - i * 3, 4);
-      }
-      if (open) {
-        c.strokeStyle = PAL.accent;
-        c.strokeRect(px + 3, py + 3, 34, 34);
-      }
-    } else if (t === 'chest') {
-      c.fillStyle = PAL.surface;
-      c.fillRect(px + 8, py + 14, 24, 17);
-      c.fillStyle = PAL.accent;
-      c.fillRect(px + 8, py + 11, 24, 6);
-      c.fillStyle = PAL.ink;
-      c.fillRect(px + 18, py + 15, 4, 8);
-      c.strokeStyle = PAL.ink;
-      c.strokeRect(px + 8, py + 11, 24, 20);
-    } else if (t === 'trap') {
-      c.fillStyle = PAL.alert;
-      for (let i = 0; i < 3; i++) {
-        c.beginPath();
-        c.moveTo(px + 7 + i * 9, py + 29);
-        c.lineTo(px + 11 + i * 9, py + 16);
-        c.lineTo(px + 15 + i * 9, py + 29);
-        c.fill();
-      }
-    } else if (t === 'shrine') {
-      c.fillStyle = PAL.accent;
-      c.fillRect(px + 17, py + 7, 6, 23);
-      c.fillRect(px + 10, py + 14, 20, 5);
-      c.fillStyle = PAL.ink;
-      c.fillRect(px + 7, py + 31, 26, 4);
-    } else if (t === 'shop') {
-      c.fillStyle = PAL.ink;
-      c.fillRect(px + 7, py + 9, 26, 7);
-      c.fillStyle = PAL.alert;
-      c.fillRect(px + 7, py + 16, 26, 15);
-      c.fillStyle = PAL.accent;
-      c.fillRect(px + 14, py + 20, 12, 4);
-    } else if (t === 'water') {
-      c.strokeStyle = PAL.ink;
-      c.globalAlpha = current ? 0.55 : 0.25;
-      for (let i = 0; i < 3; i++) {
-        c.beginPath();
-        c.moveTo(px + 5, py + 10 + i * 9);
-        c.lineTo(px + 17, py + 14 + i * 9);
-        c.lineTo(px + 34, py + 10 + i * 9);
-        c.stroke();
-      }
-    } else if (t === 'briar') {
-      c.strokeStyle = PAL.accent;
-      c.beginPath();
-      c.moveTo(px + 7, py + 30);
-      c.lineTo(px + 28, py + 9);
-      c.moveTo(px + 15, py + 21);
-      c.lineTo(px + 9, py + 11);
-      c.moveTo(px + 23, py + 16);
-      c.lineTo(px + 32, py + 23);
-      c.stroke();
-    } else if (t === 'ash') {
-      c.fillStyle = PAL.alert;
-      c.fillRect(px + 11, py + 24, 6, 4);
-      c.fillRect(px + 24, py + 12, 4, 5);
-      c.fillRect(px + 18, py + 17, 6, 4);
-    } else if (t === 'mirror') {
-      c.fillStyle = PAL.bevel;
-      c.fillRect(px + 10, py + 7, 20, 27);
-      c.fillStyle = PAL.ink;
-      c.fillRect(px + 14, py + 10, 3, 18);
-    } else if (t === 'door') {
-      c.fillStyle = PAL.bevel;
-      c.fillRect(px + 7, py + 4, 26, 32);
-      c.fillStyle = PAL.bg;
-      c.fillRect(px + 16, py + 16, 8, 12);
-      c.fillStyle = PAL.alert;
-      c.fillRect(px + 24, py + 19, 3, 4);
-    } else if (t === 'secret') {
-      c.fillStyle = PAL.accent;
-      c.fillRect(px + 18, py + 18, 4, 4);
-    }
-
-    c.globalAlpha = 1;
-  };
-
-  for (let y = 0; y < r.height; y++) {
-    for (let x = 0; x < r.width; x++) {
-      cell(x, y);
-    }
-  }
-
-  // Diegetic frame-1 onboarding affordance: pulse valid adjacent tiles
-  if (opts.onboarding) {
-    const dirs = [
-      { x: 0, y: -1 },
-      { x: 0, y: 1 },
-      { x: -1, y: 0 },
-      { x: 1, y: 0 },
-    ];
-    for (const d of dirs) {
-      const tx = r.player.x + d.x;
-      const ty = r.player.y + d.y;
-      if (tx < 0 || tx >= r.width || ty < 0 || ty >= r.height) continue;
-      if (tileAt(r, { x: tx, y: ty }) === 'wall') continue;
-      const isHint = opts.hintPos && opts.hintPos.x === tx && opts.hintPos.y === ty;
-      c.save();
-      c.strokeStyle = PAL.accent;
-      c.lineWidth = isHint ? 2.5 : 1.5;
-      c.globalAlpha = isHint ? 0.55 + pulse * 0.4 : 0.25 + pulse * 0.25;
-      c.strokeRect(tx * size + 4, ty * size + 4, size - 8, size - 8);
-      c.restore();
-    }
-  }
-
-  // Live target preview reticle on pointerdown
-  if (opts.previewPos) {
-    const { x, y } = opts.previewPos;
-    const hasEnemy = r.enemies.some((e) => e.x === x && e.y === y);
-    const t = tileAt(r, opts.previewPos);
-    if (t !== 'wall') {
-      const px = x * size;
-      const py = y * size;
-      c.save();
-      c.strokeStyle = hasEnemy || t === 'trap' ? PAL.alert : PAL.accent;
-      c.lineWidth = 2.5;
-      c.strokeRect(px + 3, py + 3, size - 6, size - 6);
-      c.fillStyle = hasEnemy || t === 'trap' ? 'rgba(224, 108, 80, 0.16)' : 'rgba(146, 196, 125, 0.16)';
-      c.fillRect(px + 3, py + 3, size - 6, size - 6);
-      c.restore();
-    }
-  }
-
-  // Enemies
-  for (const e of r.enemies) {
-    if (!visible(r, e)) continue;
-    const x = e.x * size;
-    const y = e.y * size;
-    const boss = e.behavior.startsWith('boss-');
-
-    c.fillStyle = PAL.shadow;
-    c.beginPath();
-    c.ellipse(x + 20, y + 33, 14, 5, 0, 0, Math.PI * 2);
-    c.fill();
-
-    c.fillStyle = boss
-      ? PAL.alert
-      : e.behavior === 'reflect' || e.behavior === 'ray'
-        ? PAL.ink
-        : e.behavior.includes('fire')
-          ? PAL.alert
-          : PAL.bevel;
-    c.fillRect(x + (boss ? 6 : 10), y + 12, boss ? 28 : 20, boss ? 20 : 16);
-    c.fillRect(x + 8, y + 8, 5, 10);
-    c.fillRect(x + 27, y + 8, 5, 10);
-
-    // Eyes
-    c.fillStyle = boss || e.behavior.includes('fire') ? PAL.ink : PAL.alert;
-    c.fillRect(x + 14, y + 17, 4, 4);
-    c.fillRect(x + 23, y + 17, 4, 4);
-
-    // Mouth
-    c.fillStyle = PAL.bg;
-    c.fillRect(x + 16, y + 25, 8, 3);
-
-    // HP bar
-    c.fillStyle = PAL.bg;
-    c.fillRect(x + 5, y + 35, 30, 4);
-    c.fillStyle = PAL.alert;
-    c.fillRect(x + 5, y + 35, 30 * Math.max(0, e.hp / e.maxHp), 4);
-
-    // Telegraphed ranged aim
-    if (e.aim) {
-      c.strokeStyle = PAL.alert;
-      c.lineWidth = 2;
-      c.strokeRect(e.aim.x * size + 3, e.aim.y * size + 3, 34, 34);
-      c.beginPath();
-      c.moveTo(e.aim.x * size + 12, e.aim.y * size + 12);
-      c.lineTo(e.aim.x * size + 28, e.aim.y * size + 28);
-      c.moveTo(e.aim.x * size + 28, e.aim.y * size + 12);
-      c.lineTo(e.aim.x * size + 12, e.aim.y * size + 28);
-      c.stroke();
-    }
-  }
-
-  // Player
-  const px = r.player.x * size;
-  const py = r.player.y * size;
-  // Lantern radial aura
-  const auraRadius = r.player.light <= 12 ? 32 : 46;
-  const grad = c.createRadialGradient(px + 20, py + 20, 4, px + 20, py + 20, auraRadius);
-  grad.addColorStop(0, r.player.light <= 12 ? 'rgba(224, 108, 80, 0.22)' : 'rgba(146, 196, 125, 0.22)');
-  grad.addColorStop(1, 'rgba(15, 18, 21, 0)');
-  c.fillStyle = grad;
-  c.fillRect(px - 28, py - 28, 96, 96);
-
-  c.fillStyle = PAL.shadow;
-  c.beginPath();
-  c.ellipse(px + 20, py + 33, 15, 5, 0, 0, Math.PI * 2);
-  c.fill();
-
-  // Cloak (cinder ember)
-  c.fillStyle = PAL.alert;
-  c.beginPath();
-  c.moveTo(px + 20, py + 9);
-  c.lineTo(px + 7, py + 33);
-  c.lineTo(px + 31, py + 33);
-  c.closePath();
-  c.fill();
-
-  // Face / Hood
-  c.fillStyle = PAL.ink;
-  c.fillRect(px + 14, py + 7, 12, 11);
-  c.fillStyle = PAL.surface;
-  c.fillRect(px + 12, py + 5, 16, 5);
-
-  // Lantern (pale lichen)
-  c.fillStyle = PAL.accent;
-  c.fillRect(px + 29, py + 17, 6, 9);
-  c.fillStyle = PAL.ink;
-  c.fillRect(px + 31, py + 19, 2, 4);
-
-  // Staff / Blade
-  c.fillStyle = PAL.ink;
-  c.fillRect(px + 5, py + 15, 3, 18);
+  return slot.image.complete && slot.image.naturalWidth ? slot.image : undefined;
 }
 
-export const entranceArt = `<svg viewBox="0 0 400 220" aria-hidden="true">
-  <rect width="400" height="220" fill="#0f1215"/>
-  <rect x="20" y="0" width="360" height="220" fill="#1e242b"/>
-  <path fill="#14181d" d="M74 220V108Q74 22 200 22Q326 22 326 108V220Z"/>
-  <path fill="#353f4b" d="M104 220V114Q104 48 200 48Q296 48 296 114V220Z"/>
-  <path fill="#0f1215" d="M126 220V122Q126 68 200 68Q274 68 274 122V220Z"/>
-  <rect x="28" y="156" width="46" height="10" fill="#353f4b"/>
-  <rect x="326" y="156" width="46" height="10" fill="#353f4b"/>
-  <path fill="#e06c50" d="M38 154Q24 130 51 114Q72 132 62 154ZM338 154Q324 130 351 114Q372 132 362 154Z"/>
-  <circle cx="232" cy="182" r="28" fill="#92c47d" opacity="0.16"/>
-  <path fill="#e06c50" d="M174 220L188 164H212L226 220Z"/>
-  <rect x="189" y="148" width="22" height="18" fill="#d8dde3"/>
-  <rect x="185" y="144" width="30" height="6" fill="#353f4b"/>
-  <rect x="223" y="172" width="12" height="18" fill="#92c47d"/>
-  <rect x="226" y="176" width="6" height="8" fill="#d8dde3"/>
-  <rect x="166" y="160" width="4" height="58" fill="#d8dde3"/>
-</svg>`;
+export function prepareFigures() {
+  texture('actors', 'figures');
+  texture('fog', 'blind-chart');
+  texture('lamp', 'lantern');
+}
+
+export function inspectTile(r: Run, at: Pos) {
+  if (at.x < 0 || at.x >= r.width || at.y < 0 || at.y >= r.height) return 'Boundary';
+  if (!visible(r, at)) return 'Beyond lantern sight';
+  const foe = r.enemies.find((e) => same(e, at));
+  return foe ? foe.name + ' · ' + foe.hp + ' HP' : same(r.player, at) ? 'Wayfarer' : tileAt(r, at);
+}
+
+const intentNames: Record<string, string> = {
+  scuttle: 'closing in',
+  burrow: 'burrowing',
+  sporeburst: 'poison spores',
+  bulwark: 'braced',
+  firebolt: 'fire bolt',
+  pounce: 'pouncing',
+  mend: 'mending allies',
+  sunder: 'breaking armor',
+  pilfer: 'stealing supplies',
+  reflect: 'reflecting damage',
+  ray: 'lined shot',
+  split: 'splitting',
+  drain: 'draining light',
+  mark: 'marking',
+  hex: 'casting hex',
+  dash: 'rushing',
+  command: 'rallying guards',
+  flare: 'blinding flare',
+  revive: 'reviving',
+  harry: 'ranged harrier',
+  guard: 'guarding',
+  'boss-root': 'raising thorns',
+  'boss-ash': 'stoking ash',
+  'boss-mirror': 'mirror barrier',
+  'boss-flood': 'rising water',
+  'boss-summon': 'summoning guards',
+};
+export const intentLabel = (intent: string) => intentNames[intent] ?? intent;
+
+let field:
+  | { run: Run; contrast: boolean; rev: number; base: HTMLCanvasElement; mask: Path2D }
+  | undefined;
+// Host snapshots are immutable. Reuse unchanged terrain during combat, rests and status ticks.
+// Visibility itself stays in the rules, including class, lantern and talent modifiers.
+function sameField(a: Run, b: Run) {
+  if (a === b) return true;
+  if (
+    a.seed !== b.seed ||
+    a.floor !== b.floor ||
+    a.width !== b.width ||
+    a.height !== b.height ||
+    a.biome !== b.biome ||
+    !same(a.player, b.player) ||
+    a.player.light > 12 !== b.player.light > 12 ||
+    a.player.light > 0 !== b.player.light > 0 ||
+    a.discovered.length !== b.discovered.length
+  )
+    return false;
+  return (
+    b.tiles.every(
+      (tile, i) =>
+        tile === a.tiles[i] &&
+        visible(a, { x: i % a.width, y: Math.floor(i / a.width) }) ===
+          visible(b, { x: i % b.width, y: Math.floor(i / b.width) }),
+    ) && b.discovered.every((id, i) => id === a.discovered[i])
+  );
+}
+
+function background(r: Run, contrast: boolean) {
+  const biome = BIOMES.indexOf(r.biome);
+  const atlas = texture('biome', 'stone-' + biome),
+    chart = texture('fog', 'blind-chart'),
+    light = texture('lamp', 'lantern');
+  if (field && field.contrast === contrast && field.rev === revision && sameField(field.run, r)) {
+    field.run = r;
+    return field;
+  }
+  const base = field?.base ?? document.createElement('canvas');
+  if (base.width !== r.width * 64 || base.height !== r.height * 64) {
+    base.width = r.width * 64;
+    base.height = r.height * 64;
+  }
+  const c = base.getContext('2d', { alpha: false })!;
+  c.setTransform(64 / size, 0, 0, 64 / size, 0, 0);
+  const w = r.width * size,
+    h = r.height * size,
+    mask = new Path2D();
+  c.fillStyle = '#212a28';
+  c.fillRect(0, 0, w, h);
+  if (chart && !contrast) c.drawImage(chart, 0, 0, w, h);
+  const seen = new Set(r.discovered);
+  for (let y = 0; y < r.height; y++)
+    for (let x = 0; x < r.width; x++) {
+      const at = { x, y },
+        current = visible(r, at);
+      if (!current && !seen.has('map-' + r.floor + '-' + x + '-' + y)) continue;
+      const px = x * size,
+        py = y * size,
+        t = tileAt(r, at),
+        col = (x * 31 + y * 13 + r.floor * 7 + r.seed) % 16;
+      c.globalAlpha = current ? 1 : contrast ? 0.62 : 0.41;
+      if (atlas) c.drawImage(atlas, col * 64, tiles.indexOf(t) * 64, 64, 64, px, py, size, size);
+      else {
+        c.fillStyle = t === 'wall' ? '#50594d' : '#83816d';
+        c.fillRect(px, py, size, size);
+      }
+      c.globalAlpha = 1;
+      if (current) mask.rect(px, py, size, size);
+      else if (contrast) {
+        c.strokeStyle = '#a1a494';
+        c.setLineDash([2, 4]);
+        c.strokeRect(px + 1, py + 1, size - 2, size - 2);
+        c.setLineDash([]);
+      }
+    }
+  c.save();
+  c.clip(mask);
+  if (light && !contrast && r.player.light > 0) {
+    c.globalCompositeOperation = 'screen';
+    const radius = (r.player.light > 12 ? 3.5 : 1.75) * size;
+    c.drawImage(
+      light,
+      (r.player.x + 0.5) * size - radius,
+      (r.player.y + 0.5) * size - radius,
+      radius * 2,
+      radius * 2,
+    );
+  }
+  c.restore();
+  field = { run: r, rev: revision, contrast, base, mask };
+  return field;
+}
+
+function frame(
+  c: CanvasRenderingContext2D,
+  img: HTMLImageElement | undefined,
+  id: string,
+  pose: number,
+  x: number,
+  y: number,
+) {
+  c.fillStyle = 'rgba(15,21,19,.55)';
+  c.beginPath();
+  c.ellipse(x + 20, y + 34, 14, 4, 0, 0, 2 * Math.PI);
+  c.fill();
+  if (img)
+    c.drawImage(
+      img,
+      Math.floor(pose) * 64,
+      Math.max(0, actors.indexOf(id)) * 64,
+      64,
+      64,
+      x - 1,
+      y - 3,
+      42,
+      42,
+    );
+  else {
+    c.fillStyle = '#efe4c8';
+    c.font = 'bold 22px serif';
+    c.textAlign = 'center';
+    c.fillText(classes.some((role) => role === id) ? '☉' : '!', x + 20, y + 28);
+  }
+}
+function reticle(c: CanvasRenderingContext2D, at: Pos, color: string, cross: boolean) {
+  const x = at.x * size + 2,
+    y = at.y * size + 2;
+  c.save();
+  c.translate(x, y);
+  c.beginPath();
+  for (let i = 0; i < 4; i++) {
+    c.moveTo(0, 9);
+    c.lineTo(0, 0);
+    c.lineTo(9, 0);
+    c.translate(36, 0);
+    c.rotate(Math.PI / 2);
+  }
+  if (cross) {
+    c.moveTo(13, 13);
+    c.lineTo(23, 23);
+    c.moveTo(23, 13);
+    c.lineTo(13, 23);
+  }
+  c.strokeStyle = '#282621';
+  c.lineWidth = 4;
+  c.stroke();
+  c.strokeStyle = color;
+  c.lineWidth = 2;
+  c.stroke();
+  c.restore();
+}
+export function paintDungeon(canvas: HTMLCanvasElement, r: Run, opts: PaintOptions) {
+  const { base, mask } = background(r, opts.contrast),
+    sheet = texture('actors', 'figures');
+  const ready = ['actors', 'biome', 'fog'].every((key) => textures.get(key)?.image.complete);
+  if (canvas.dataset.ready !== String(ready)) canvas.dataset.ready = String(ready);
+  const w = r.width * size,
+    h = r.height * size,
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.round((canvas.clientWidth || w) * dpr),
+    height = Math.round((width * h) / w);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const c = canvas.getContext('2d', { alpha: false })!;
+  c.setTransform(width / w, 0, 0, height / h, 0, 0);
+  c.drawImage(base, 0, 0, w, h);
+  c.save();
+  c.clip(mask);
+  const old = opts.previous?.floor === r.floor ? opts.previous : undefined;
+  const t = opts.elapsed,
+    phase = opts.reduced ? 1 : clamp(t / 140);
+  if (old && t < 180) {
+    c.fillStyle = '#202a27';
+    c.globalAlpha = (1 - clamp(t / (opts.reduced ? 90 : 180))) * 0.85;
+    for (let y = 0; y < r.height; y++)
+      for (let x = 0; x < r.width; x++) {
+        if (visible(r, { x, y }) && !visible(old, { x, y }))
+          c.fillRect(x * size, y * size, size, size);
+      }
+    c.globalAlpha = 1;
+  }
+  const foes = r.enemies.filter((e) => visible(r, e));
+  const floats: { at: Pos; value: number; delay: number }[] = [];
+  for (const [i, e] of foes.entries()) {
+    const prior = old?.enemies.find((a) => a.id === e.id);
+    const from = prior && old && visible(old, prior) && visible(r, prior) ? prior : e;
+    const local = t - 140 - 110 * i,
+      progress = opts.reduced ? 1 : clamp(local / 110);
+    const damaged = prior && prior.hp > e.hp,
+      moved = !same(from, e);
+    const pose =
+      damaged && t < 150 && !opts.reduced
+        ? 24 + Math.min(3, Math.floor(t / 38))
+        : moved && progress < 1
+          ? Math.floor(progress * 15)
+          : 16 + Math.min(3, Math.floor(Math.max(0, t) / 100) % 4);
+    const x = lerp(from.x, e.x, progress) * size,
+      y = lerp(from.y, e.y, progress) * size;
+    if (e.behavior.startsWith('boss-')) {
+      c.strokeStyle = '#ebb977';
+      c.lineWidth = 2;
+      c.strokeRect(x + 2, y + 2, 36, 35);
+    }
+    frame(c, sheet, e.behavior, pose, x, y);
+    if (prior?.aim && !e.aim && !opts.reduced && local < 0 && visible(r, prior.aim))
+      reticle(c, prior.aim, '#fff0c1', true);
+    c.fillStyle = '#241f19';
+    c.fillRect(x + 4, y + 35, 32, 4);
+    c.fillStyle = '#de956f';
+    c.fillRect(x + 5, y + 36, 30 * clamp(e.hp / e.maxHp), 2);
+    if (damaged) floats.push({ at: e, value: prior.hp - e.hp, delay: 0 });
+  }
+  if (old && !opts.reduced && t < 170) {
+    for (const e of old.enemies)
+      if (visible(old, e) && visible(r, e) && !r.enemies.some((a) => a.id === e.id)) {
+        frame(c, sheet, e.behavior, 28 + Math.min(3, Math.floor(t / 43)), e.x * size, e.y * size);
+        floats.push({ at: e, value: e.hp, delay: 0 });
+      }
+  }
+  const start = old?.player ?? r.player,
+    moved = !same(start, r.player),
+    hit = old && old.player.hp > r.player.hp;
+  const attack = old && old.player.strikes !== r.player.strikes;
+  const x = lerp(start.x, r.player.x, phase) * size,
+    y = lerp(start.y, r.player.y, phase) * size;
+  if (opts.hint) reticle(c, opts.hint, '#ebd193', false);
+  c.strokeStyle = '#f9d487';
+  c.lineWidth = 1.6;
+  c.beginPath();
+  c.ellipse(x + 20, y + 32, 15, 5, 0, 0, Math.PI * 2);
+  c.stroke();
+  const pose =
+    phase < 1
+      ? attack
+        ? 20 + Math.floor(phase * 3.99)
+        : moved
+          ? Math.floor(phase * 15)
+          : hit
+            ? 24 + Math.floor(phase * 3.99)
+            : 16
+      : 16 + Math.min(3, Math.floor(Math.max(0, t) / 100) % 4);
+  frame(c, sheet, r.player.classId, pose, x, y);
+  c.fillStyle = '#ffdd90';
+  c.beginPath();
+  c.moveTo(x + 15, y + 36);
+  c.lineTo(x + 20, y + 39);
+  c.lineTo(x + 25, y + 36);
+  c.fill();
+  for (const e of foes) {
+    if (e.aim && visible(r, e.aim))
+      reticle(c, e.aim, t < 110 && !opts.reduced ? '#fff0c1' : '#fbab89', true);
+  }
+  if (opts.preview && visible(r, opts.preview)) reticle(c, opts.preview, '#fff5cf', false);
+  if (hit) floats.unshift({ at: r.player, value: old.player.hp - r.player.hp, delay: 100 });
+  c.font = 'bold 14px sans-serif';
+  c.textAlign = 'center';
+  c.lineWidth = 3.5;
+  for (const n of floats.slice(0, 5)) {
+    const fraction = (t - n.delay) / 420;
+    if (fraction < 0 || fraction >= 1) continue;
+    const tx = (n.at.x + 0.54) * size,
+      ty = (n.at.y + 0.27) * size - (opts.reduced ? 0 : fraction * 8);
+    c.strokeStyle = '#251f19';
+    c.fillStyle = '#ffe1af';
+    c.strokeText('−' + n.value, tx, ty);
+    c.fillText('−' + n.value, tx, ty);
+  }
+  c.restore();
+}
+
+// Sample original plate cells for the inspection loupe without synchronizing the main canvas.
+export function paintLens(canvas: HTMLCanvasElement, r: Run, at: Pos) {
+  const c = canvas.getContext('2d')!;
+  c.clearRect(0, 0, 64, 64);
+  if (!visible(r, at) || at.x < 0 || at.x >= r.width || at.y < 0 || at.y >= r.height) return;
+  const tile = tileAt(r, at),
+    stone = texture('biome', 'stone-' + BIOMES.indexOf(r.biome));
+  const variant = (at.x * 31 + at.y * 13 + r.floor * 7 + r.seed) % 16;
+  if (stone) c.drawImage(stone, variant * 64, tiles.indexOf(tile) * 64, 64, 64, 0, 0, 64, 64);
+  const subject = same(r.player, at)
+    ? r.player.classId
+    : r.enemies.find((e) => same(e, at))?.behavior;
+  const sheet = texture('actors', 'figures');
+  if (subject && sheet)
+    c.drawImage(sheet, 16 * 64, Math.max(0, actors.indexOf(subject)) * 64, 64, 64, 0, 0, 64, 64);
+}

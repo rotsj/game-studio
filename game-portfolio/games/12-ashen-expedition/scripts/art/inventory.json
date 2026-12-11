@@ -1,0 +1,620 @@
+{
+  "units": "pixel",
+  "tileAtlas": {
+    "families": [
+      "Mossvault",
+      "Cinder Warren",
+      "Glass Crypt",
+      "Tide Archive",
+      "Sunken Crown"
+    ],
+    "tile": 64,
+    "variantsPerRow": 16,
+    "rows": [
+      "floor",
+      "wall",
+      "stairs",
+      "trap",
+      "chest",
+      "shop",
+      "shrine",
+      "secret",
+      "water",
+      "ash",
+      "mirror",
+      "briar",
+      "door"
+    ],
+    "pivot": [
+      32,
+      32
+    ]
+  },
+  "figures": {
+    "registeredSourceSize": [
+      128,
+      128
+    ],
+    "tile": 64,
+    "pivot": [
+      32,
+      54
+    ],
+    "rows": [
+      "vanguard",
+      "cinder",
+      "warden",
+      "seeker",
+      "scuttle",
+      "burrow",
+      "sporeburst",
+      "bulwark",
+      "firebolt",
+      "pounce",
+      "mend",
+      "sunder",
+      "pilfer",
+      "reflect",
+      "ray",
+      "split",
+      "drain",
+      "mark",
+      "hex",
+      "dash",
+      "command",
+      "flare",
+      "revive",
+      "harry",
+      "boss-root",
+      "boss-ash",
+      "boss-mirror",
+      "boss-flood",
+      "boss-summon"
+    ],
+    "columns": {
+      "walk": [
+        0,
+        15
+      ],
+      "idle": [
+        16,
+        19
+      ],
+      "strike": [
+        20,
+        23
+      ],
+      "wound": [
+        24,
+        27
+      ],
+      "fall": [
+        28,
+        31
+      ]
+    }
+  },
+  "satchel": {
+    "tile": 96,
+    "columns": 8,
+    "order": "ITEM_DEFS index, then concealed wrapper at index 48"
+  },
+  "files": [
+    {
+      "path": "folio/binding.webp",
+      "source": "terrain.py",
+      "sha256": "c6ea3d954796b31484e273cf5fbf42860dfae5e9c45fbe680b694d0b850200d5",
+      "bytes": 10356,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "folio/blind-chart.webp",
+      "source": "terrain.py",
+      "sha256": "a17ffad01966f532a9643042fb1557c3924de02831bd2dceb6288b2ff27d92a4",
+      "bytes": 11606,
+      "dimensions": [
+        540,
+        660
+      ]
+    },
+    {
+      "path": "folio/figures.webp",
+      "source": "figures.py",
+      "sha256": "4d367661578baad8d496b39010520fa59f6c1457989b8f44f634de652f6fd993",
+      "bytes": 1781184,
+      "dimensions": [
+        2048,
+        1856
+      ]
+    },
+    {
+      "path": "folio/frontispiece.webp",
+      "source": "landscape.py",
+      "sha256": "6eb04eb4230d454dbe35200dcddeb40aab732b0e76dda9f180e82399218bb496",
+      "bytes": 72058,
+      "dimensions": [
+        800,
+        510
+      ]
+    },
+    {
+      "path": "folio/items.webp",
+      "source": "reliquary.py",
+      "sha256": "f3894424178b36740d9a573137ad0c5315f907d822f2ea67b55e6c9d86e17cd0",
+      "bytes": 85746,
+      "dimensions": [
+        768,
+        672
+      ]
+    },
+    {
+      "path": "folio/lantern.webp",
+      "source": "terrain.py",
+      "sha256": "40546e86278ca3c1c85079647de4ed282f76dc840132ecee55b3fce29fb4f2db",
+      "bytes": 12176,
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "folio/marks.svg",
+      "source": "reliquary.py",
+      "sha256": "c1df13a9034f7122731ad3a09a145f31d26039b8ff34bda1b6a84ef3f2f5569f",
+      "bytes": 52516
+    },
+    {
+      "path": "folio/paper.webp",
+      "source": "terrain.py",
+      "sha256": "2f3c6b8d6bd54244b6d6375e5b41cde909ff5258d9a7479f9965a8b9b8e4cebb",
+      "bytes": 2790,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "path": "folio/stone-0.webp",
+      "source": "terrain.py",
+      "sha256": "7a128874c66238acbd7b3bcb4aca585c16038d0cd202b950571a363c4fd6376e",
+      "bytes": 175946,
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "path": "folio/stone-1.webp",
+      "source": "terrain.py",
+      "sha256": "e3bd8250b4acba43f7e18ab5f8d8acf9cde8ff6f3ed2a5483333574d5235b6bc",
+      "bytes": 183280,
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "path": "folio/stone-2.webp",
+      "source": "terrain.py",
+      "sha256": "ab29c00f9df8f39be00546c0e927570b273259bf22da397014dd239246901338",
+      "bytes": 183238,
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "path": "folio/stone-3.webp",
+      "source": "terrain.py",
+      "sha256": "dc2ad92a87adec7ca87c88dc78668f8e6e7a2347c0c29045882bf04282e95e0a",
+      "bytes": 190714,
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "path": "folio/stone-4.webp",
+      "source": "terrain.py",
+      "sha256": "669f7b712eaf6c64b10e05230cc0ec641946cd4f1643f2952288217b225c8646",
+      "bytes": 175486,
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "path": "sound/descent-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "f8a92bcd0136d9fe9ac896e4f63e35353bf4e0a1728e152ecc7245a64a8b60df",
+      "bytes": 9441
+    },
+    {
+      "path": "sound/descent-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "85c6e71cc1726f1cd2865dcb6941724ec11f82c8ef4cbeb517db7c660d4c07d2",
+      "bytes": 10422
+    },
+    {
+      "path": "sound/descent-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "07ca681d644e5be590584917e75edeb454de69483f9eb8b3a867761c1128cfa4",
+      "bytes": 10997
+    },
+    {
+      "path": "sound/descent-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "5255500c1e66915891d7d521bd1d0e5d6ee8064559188d63d4028a90f41ad3b0",
+      "bytes": 11647
+    },
+    {
+      "path": "sound/find-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "ea6d22b8177ef56b20e0cb07c252eaef4b0ce1a7bb64f5c5566d7734a9607ff3",
+      "bytes": 5437
+    },
+    {
+      "path": "sound/find-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "7ea01031258fc0026bacc8fc0375f15b8192d597bfb7683c0a9090a422ea6675",
+      "bytes": 5503
+    },
+    {
+      "path": "sound/find-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "9701e251d59bf4113f61d7dd4116f6c10146e0909a0772c858b42a46e9844a5d",
+      "bytes": 5652
+    },
+    {
+      "path": "sound/find-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "91d1f1e0a043fa41c99350dc432041952896612f5aba3e6a7172f3e1bad4571b",
+      "bytes": 5437
+    },
+    {
+      "path": "sound/guardian-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "005d0e74fad05ea09b003d199b11d956cb7519f9bfe789e7e5465ad472fadfaa",
+      "bytes": 14765
+    },
+    {
+      "path": "sound/guardian-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "8d053cb907debed6f5a208145dc5042c54a6de45c148c4779cfc2b0554b1e550",
+      "bytes": 14427
+    },
+    {
+      "path": "sound/guardian-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "5309ad8c61eb52f8e46530018ad61a3d6165a49264ad700dace679d87f78c41e",
+      "bytes": 15394
+    },
+    {
+      "path": "sound/guardian-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "26f98523e6a9ce7ded60f205df80682ac5daa13cfafabed439a2e17ca3e30cec",
+      "bytes": 15312
+    },
+    {
+      "path": "sound/hurt-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "bbc6a8ea0772d46a00f9ff78bdd9d6762e09f001decd0bfaca658258dad10ace",
+      "bytes": 3246
+    },
+    {
+      "path": "sound/hurt-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "43ef6e24bbb133ffaef458ab5e1fd135d9b9d8759de2b044a561923390340f1c",
+      "bytes": 3311
+    },
+    {
+      "path": "sound/hurt-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "dd4f7301cbf849df766fd5d95f33d1c92c163ed4e2361d0f323a0205b369efb0",
+      "bytes": 3506
+    },
+    {
+      "path": "sound/hurt-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "f4eda7b11f7015113b4f7251f28a02b5cab63f37b5b4844bf7067e56591d34fe",
+      "bytes": 3521
+    },
+    {
+      "path": "sound/motif-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "1ccdd26078a240a8c08da58bc40b771a6127258b3b699327d3b6d05b39305923",
+      "bytes": 18104
+    },
+    {
+      "path": "sound/motif-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "84f6ba66c289199e1f7bb55f83a23fec9abe33f53c3c68057595a26ee1138672",
+      "bytes": 16304
+    },
+    {
+      "path": "sound/motif-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "791314d35861a032087ea2872c5793f34dfdc5ee6ac9627a0a1f2f5e226ab1ff",
+      "bytes": 16919
+    },
+    {
+      "path": "sound/motif-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "57d9e55103ce6182fe120e70a683e9c854419b59e97f41eb31ba1da8d4a0cd6b",
+      "bytes": 16327
+    },
+    {
+      "path": "sound/quiet-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "13db3333ab72596af795b33eb8b1da6a68ad5e2f2f118f121f915b6afd4a8441",
+      "bytes": 2374
+    },
+    {
+      "path": "sound/quiet-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "0a79c55b27a2bef39c4b85f1667c8be98ca2a8099c84a7ab9c77e9acf4606701",
+      "bytes": 2377
+    },
+    {
+      "path": "sound/quiet-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "e6980f171efec0961c8d0ca723873d187ed68e1f913a52c02b4cf507b95e1ae4",
+      "bytes": 2217
+    },
+    {
+      "path": "sound/quiet-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "8f7e8e777feb2752be49519dd60c58716ab52bfd39c5230726c08ed1037fdfab",
+      "bytes": 2169
+    },
+    {
+      "path": "sound/room-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "51f1ecf414a499fe069b5227d7f059acdb4885951784b83a753f6a82e9c605c8",
+      "bytes": 290678
+    },
+    {
+      "path": "sound/room-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "26b1f3825c95fc2b12cce8b2acf3e35eb7e55fc087ce87cd90a5d865a21077b5",
+      "bytes": 273291
+    },
+    {
+      "path": "sound/room-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "23cee66bccdf9bb50dd34b19a242d822485931a19770b2a321821260f5975665",
+      "bytes": 297876
+    },
+    {
+      "path": "sound/room-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "c504011288f1216ec447309f180c24158f6e493918fe7b7e5899eca6aee16d81",
+      "bytes": 269126
+    },
+    {
+      "path": "sound/room-4.ogg",
+      "source": "soundtrack.py",
+      "sha256": "f3f742d6bcd945180b82c19db449bc79fffd7ae2fcb672ca523b0cb78ea8c8d4",
+      "bytes": 281780
+    },
+    {
+      "path": "sound/score-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "3a558aa94f3cbf62349ebd06900f97d406abde25717f0681b09c6b35c1069c72",
+      "bytes": 433884
+    },
+    {
+      "path": "sound/score-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "76514e4ba93fcc9f46ef30008573b84f83e964a38e3ade2c09a0e320b6548923",
+      "bytes": 384877
+    },
+    {
+      "path": "sound/score-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "b7ea664f325f0555e59a645242348f379de27c598dcaa9193b964ffcdc544037",
+      "bytes": 356884
+    },
+    {
+      "path": "sound/score-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "a15d17ca22ed49773fe6ff24b8536c5cef6ff62ad8786c25fb1b964d3e433587",
+      "bytes": 425105
+    },
+    {
+      "path": "sound/score-4.ogg",
+      "source": "soundtrack.py",
+      "sha256": "47eda0529d4b38bc5ccdf3ed0f59d7d59cb499c477225188ee14d17580d86694",
+      "bytes": 341084
+    },
+    {
+      "path": "sound/shrine-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "64a8d93e5e765ec2d34966378afdbeeaf1e7d440ae45b9d9049b30e56e76eb2c",
+      "bytes": 7933
+    },
+    {
+      "path": "sound/shrine-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "803cd0a9d030ba4a17fc046e004a6c6a1e7aa1b24b1a2f9fa8eb3f3678df16bf",
+      "bytes": 8186
+    },
+    {
+      "path": "sound/shrine-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "843d145e9af08eaf3a1365a8f65aa80f62f512d305e7766e050abde42f8d870b",
+      "bytes": 8178
+    },
+    {
+      "path": "sound/shrine-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "c4fb5ac5981257971f48d8d6d31ad5e8bb1aa8779e7608462c0768db14ea4b50",
+      "bytes": 7766
+    },
+    {
+      "path": "sound/steel-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "2e209971d8537b8bed8a7d8d1df74ae1b823dece30b2ff9cb5460caa1345547f",
+      "bytes": 4071
+    },
+    {
+      "path": "sound/steel-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "489bb1b9228ee57a8c48a7a5bee8b46badbc373dfad493d51e2141d504d90bb2",
+      "bytes": 4315
+    },
+    {
+      "path": "sound/steel-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "2dd21a1d36a23d4f41c22df5c2482cbe53192e7b3723188af37d2824b0f3c0b1",
+      "bytes": 4392
+    },
+    {
+      "path": "sound/steel-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "893c12f216b960623ba97a8b4e7d5833515d018345992efb6d6a66db578ff3aa",
+      "bytes": 4136
+    },
+    {
+      "path": "sound/step-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "7e770f19fc7a824d78be336e83dde5775058a7909725f7eaef510655cdd9c9bb",
+      "bytes": 1877
+    },
+    {
+      "path": "sound/step-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "8e75f45face8be1a35ac0cec6815ef56bd6c670eda24d93ebc547507ec1ced85",
+      "bytes": 2118
+    },
+    {
+      "path": "sound/step-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "ead46ae50a9c0fd39d871f1ec5cc7fab55d1dd42f7dc471c5770af2d35f6e973",
+      "bytes": 1986
+    },
+    {
+      "path": "sound/step-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "371f7c2e17b54ad34f48ff75d43dd51679e83350e0d98403223c2928d0904faf",
+      "bytes": 2007
+    },
+    {
+      "path": "sound/trap-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "3c50f4ae9ec65517edc7333723561de8a6fc31a1758eabc16ead8e9684eab0da",
+      "bytes": 4457
+    },
+    {
+      "path": "sound/trap-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "3f145493934e0869466b8bd49725455bbdab6f7d63e6b257994392ccf24eb35c",
+      "bytes": 4583
+    },
+    {
+      "path": "sound/trap-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "05c3525217078e01916f2e521475b47d6991562b2a07cea6e6f2cd4c909398f5",
+      "bytes": 4496
+    },
+    {
+      "path": "sound/trap-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "2215f94f666b4e4b9c563b26cbad18405368d941af9e4a51a94af235ffc8bb81",
+      "bytes": 4541
+    },
+    {
+      "path": "sound/warn-0.ogg",
+      "source": "soundtrack.py",
+      "sha256": "8a31a4907d1fc19383cee88fde435cdbd82c84c2ed9edf8182461fc78fca36f1",
+      "bytes": 7426
+    },
+    {
+      "path": "sound/warn-1.ogg",
+      "source": "soundtrack.py",
+      "sha256": "ace793e3ba78d14dc328817aa679777d2a7813430e5e6d3b0862884c625e209e",
+      "bytes": 7721
+    },
+    {
+      "path": "sound/warn-2.ogg",
+      "source": "soundtrack.py",
+      "sha256": "a80aec6a8ea4fe3d8addb37eaa5a979944385e6f945498865ef35303dc95bdfa",
+      "bytes": 8084
+    },
+    {
+      "path": "sound/warn-3.ogg",
+      "source": "soundtrack.py",
+      "sha256": "e4c67f524f16ac22433f0122bd0abc2a066302a15d076a6a0ea89c301a697378",
+      "bytes": 8326
+    },
+    {
+      "path": "type/castoro-OFL.txt",
+      "source": "@fontsource/castoro@5.3.2",
+      "sha256": "4b61bdeb3eed494de913f8bd4e9230f44933886a2415edc6eb56faa3577f5f94",
+      "bytes": 4500
+    },
+    {
+      "path": "type/castoro-latin-400-normal.woff2",
+      "source": "@fontsource/castoro@5.3.2",
+      "sha256": "768e8f62358976f2076d80cfa772a031e20cbe5a19fa3bda134a3150ba3c7a39",
+      "bytes": 20876
+    },
+    {
+      "path": "type/source-sans-3-OFL.txt",
+      "source": "@fontsource/source-sans-3@5.3.2",
+      "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+      "bytes": 4314
+    },
+    {
+      "path": "type/source-sans-3-latin-400-normal.woff2",
+      "source": "@fontsource/source-sans-3@5.3.2",
+      "sha256": "0f73f35e08cde0a2f10c109c6e01d71459d97e4099ecd9a50f1b6c0209e4de2b",
+      "bytes": 15696
+    },
+    {
+      "path": "type/source-sans-3-latin-600-normal.woff2",
+      "source": "@fontsource/source-sans-3@5.3.2",
+      "sha256": "14527d193b0e30bc32ef931549a246cdfd286573bb12869b7e052b8101a39d38",
+      "bytes": 15668
+    },
+    {
+      "path": "icon.svg",
+      "source": "icon.py",
+      "bytes": 948,
+      "sha256": "85b608a2d4218435286a4c2af96bdac931f93a63b6f0e7ea939eaa241095c839"
+    },
+    {
+      "path": "icon-192.png",
+      "source": "icon.py",
+      "bytes": 15466,
+      "sha256": "c197286b127b3b6348d8cfb4ed9b1b7056d0829e16bc2aa383ddb0d92606a09e",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "icon-512.png",
+      "source": "icon.py",
+      "bytes": 23670,
+      "sha256": "f268e9e4c0dd602d1a24b9974c4239e87457dfb987990264915913e61e9cfbc5",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "apple-touch-icon.png",
+      "source": "icon.py",
+      "bytes": 14395,
+      "sha256": "d52a5f77c2b58ff6fb3122304c079de7f4adcf2d209b32005369dee32d8e1e35",
+      "dimensions": [
+        180,
+        180
+      ]
+    }
+  ]
+}
