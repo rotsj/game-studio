@@ -1,9 +1,9 @@
-# Bramble Atlas — art direction
+# Bramble Atlas field journal
 
-The game is a forest field journal at dusk: deep green forest ink around warm parchment pages, with copper and muted gold marking light, trails and important interactions. Georgia-style editorial display type gives chapter headings weight; compact system sans-serif text keeps values readable at phone scale.
+The trail is an illustrated specimen journal. A weathered cream leaf holds the landscape and forecast, with a green cloth tray for the playable pages. Neuton sets names and chapter titles. Source Sans 3 sets costs, family, actions and predictions. Live text sits on paper or cloth outside the active silhouette.
 
-The cover, trail scenes, guardians, plants, icons, health tracks and card art are original local SVG geometry. Cards use distinct Trail, Thorn and Seed motifs, while the illustrated woodland shifts between Mosswood, Briar Reach, Glass Canopy and Moon Orchard. The layout uses a narrow portrait column with safe-area padding for an installed iPhone PWA.
+Four woodlands use a distant tree line, middle bank and near plants. The Root Tyrant wears scored bark, the Glass Stag catches pale sidelight, the Thorn Choir carries a cluster of singing caps and the Night Heron has an elongated head and neck. The Root Howler appears on the cover and first Keeper trail. Its undercoat breaks into fern fronds. Each planted page has a separate botanical illustration keyed to its rule ID.
 
-Touch feedback is physical: cards lift, deepen their shadow and tilt under a press; compatible weave cards gain a restrained glow. A held card also overlays a concrete forecast instead of asking the player to infer the result. The first-move pulse and hand gesture are diegetic visual prompts that stop after any touch.
+The three-family weave, guard and intent remain legible during attack and Bloom. The player can hold a page for its exact projection, slide away to cancel or use a keyboard. At the smallest size the journal keeps the hand, intent and end-turn forecast in the viewport. The wide desk places the status leaf beside the encounter.
 
-Sound is synthesized with Web Audio after the first pointer interaction. Card and Bloom cues use a short plucked triangle-wave pair, with each chain step rising by one equal-tempered semitone. Soft local arpeggios, effects and reduced motion have separate user controls. No external artwork, font, recording, runtime CDN or reference screenshot is used.
+The score pairs each biome’s 90-second exploration arrangement with a synchronized combat stem. Plucked strings, reed phrases, page movement and wood impacts are generated offline. Saved settings govern sound, music and reduced motion. Static portraits replace animated clips when motion is reduced. See the [implementation report](../../../docs/remaster/results/04-bramble-atlas.md) and [asset provenance](ASSET-LICENSES.md).

@@ -1,6 +1,6 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './muted-browser';
 import { type Run, ENCOUNTERS, bossPattern, boss } from '../src/rules';
-import { chooseAction } from './policy';
+import { chooseAction, policy } from './policy';
 import { writeFile } from 'node:fs/promises';
 const read = (page: Page): Promise<Run> =>
   page.evaluate(() => JSON.parse(localStorage.getItem('bramble-atlas-profile')!).run);
@@ -15,7 +15,9 @@ for (const style of [0, 1, 2])
   test(`folio ${style + 1} completes all twelve trails through real touch`, async ({
     page,
   }, info) => {
-    test.setTimeout(120000);
+    // Each tap now also compares the complete saved state against the independent rules.
+    // The WPE software renderer needs extra wall time for 100+ real touches at DPR 2.
+    test.setTimeout(info.project.name === 'webkit' ? 300000 : 120000);
     await page.addInitScript(
       (style) =>
         localStorage.setItem(
@@ -26,7 +28,8 @@ for (const style of [0, 1, 2])
             settings: { music: false, sfx: false, reducedMotion: true },
             wins: 0,
             best: 0,
-            volumes: style === 1 ? 1 : 0,
+            // These are the three victorious seeds exercised by rules.test.ts.
+            volumes: [2, 1, 0][style],
             bestScore: 0,
           }),
         ),
@@ -43,6 +46,7 @@ for (const style of [0, 1, 2])
       if (['won', 'lost'].includes(r.phase)) break;
       if (boss(r)) guardians.add(bossPattern(r));
       await act(page, r);
+      expect(await read(page)).toEqual(policy(r));
     }
     const r = await read(page);
     expect(r.phase).toBe('won');
@@ -55,6 +59,8 @@ for (const style of [0, 1, 2])
 test('visual first move, hold preview, Bloom, near-miss and immediate retry', async ({
   page,
 }, info) => {
+  // Allow for the six full-size evidence captures on the software WebKit renderer.
+  if (info.project.name === 'webkit') test.setTimeout(90000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');

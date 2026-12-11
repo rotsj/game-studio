@@ -1,0 +1,1034 @@
+[
+  {
+    "file": "plates/card-amber.webp",
+    "role": "cards.amber full specimen",
+    "bytes": 27438,
+    "sha256": "eb034a01c5da0134d39a9e5bfe1e06c482ff7385b73b3222a73cab901005e201",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-ash.webp",
+    "role": "cards.ash full specimen",
+    "bytes": 21616,
+    "sha256": "55ad02632488ccce0be6a283f1ba21d44790637927baf2ad09d789a62dd17c8d",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-bloom.webp",
+    "role": "cards.bloom full specimen",
+    "bytes": 32332,
+    "sha256": "e159ba94116f86e2cde33bfe65af065ecdfbdc923e9a917b5ccb7c38238f776a",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-bracken.webp",
+    "role": "cards.bracken full specimen",
+    "bytes": 47178,
+    "sha256": "d1e805452b7775520bcdcde0f5522e9e4cb4fab2764db2b5f8c6ce4f185410e1",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-briar.webp",
+    "role": "cards.briar full specimen",
+    "bytes": 26396,
+    "sha256": "1973ebbfb55f6d184090b2715171cf5db07e7e34e4e917ec2af2b5af90ffa65c",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-cairn.webp",
+    "role": "cards.cairn full specimen",
+    "bytes": 39322,
+    "sha256": "2a26aca1a7c423d2cb52e628f53d546a8e129740b9fc3d51ec6be9847169a7cd",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-comet.webp",
+    "role": "cards.comet full specimen",
+    "bytes": 32312,
+    "sha256": "9b148c227fbbb0ea3ee734eebf946d1aee485b5ba1ae3c2491c3f7a687380bdf",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-elm.webp",
+    "role": "cards.elm full specimen",
+    "bytes": 27460,
+    "sha256": "8bed12d60143160b3f032a0a256616ca1d88d66487985498cc55404d733760f8",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-fern.webp",
+    "role": "cards.fern full specimen",
+    "bytes": 44878,
+    "sha256": "9da422357ec81aa493742f91bf87ef15bfcdc84089c3b355911a86046cf853f8",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-foxglove.webp",
+    "role": "cards.foxglove full specimen",
+    "bytes": 25322,
+    "sha256": "c284cf64a107105053d917b19995c68abb9ede2f169bcb62eef1c42d8cd037bc",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-frost.webp",
+    "role": "cards.frost full specimen",
+    "bytes": 28816,
+    "sha256": "8686dc41af923765e0c54fde8bdfb93a8f20e6c94190aa92046207e03d1a6d14",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-heather.webp",
+    "role": "cards.heather full specimen",
+    "bytes": 22280,
+    "sha256": "ac5bab5c5ad2ba0337ad1a5fb09bdd1bd26a8e50908a6653c435cde5d229ad52",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-iris.webp",
+    "role": "cards.iris full specimen",
+    "bytes": 27426,
+    "sha256": "ed34860359b9090a6ac2a1b9ae8a5e14d1ec4705ed54a7ff6adb70eb7528b187",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-iris2.webp",
+    "role": "cards.iris2 full specimen",
+    "bytes": 30286,
+    "sha256": "58540e148be4a59529e363b2bfe64bb2e6cb7f4f955779cd411fe57dcbaba97a",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-juniper.webp",
+    "role": "cards.juniper full specimen",
+    "bytes": 33958,
+    "sha256": "40558689ed9772648c95fbd576b2c9678e6444a58d1fd153d749abd9b3ae4c53",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-larch.webp",
+    "role": "cards.larch full specimen",
+    "bytes": 27896,
+    "sha256": "0eb5c35982dbfa1d1c14f66283c35a081c3efcf1abe06da8e6da319a513a4e37",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-mist.webp",
+    "role": "cards.mist full specimen",
+    "bytes": 23056,
+    "sha256": "656de4ab389056d50dc827d98bbdd91215ad50a9558dfe918ebc32d9da72767a",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-moss.webp",
+    "role": "cards.moss full specimen",
+    "bytes": 30856,
+    "sha256": "29b1234801306735748d01f14bcf7be5732b64219a09c2ee775f59a3a64add2d",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-oak.webp",
+    "role": "cards.oak full specimen",
+    "bytes": 30854,
+    "sha256": "a3861f353be16030674180a84ddc42779bd14586a0b7cb5cb5d8f7045dfbea60",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-poppy.webp",
+    "role": "cards.poppy full specimen",
+    "bytes": 29268,
+    "sha256": "f7bfe8a5f1eae436d68944f47a0e33db3afc6251ded2b953b51a1039c8ad8782",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-root.webp",
+    "role": "cards.root full specimen",
+    "bytes": 44202,
+    "sha256": "f65242726549a06ccf9c0cde51414c2b2cf82697dfb64dd2c053410cbc618ca7",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-rose.webp",
+    "role": "cards.rose full specimen",
+    "bytes": 25676,
+    "sha256": "85a9453f804b6526e9977f1b826448b7cef9bd3beb314779500942a09d6f0c4f",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-rowan.webp",
+    "role": "cards.rowan full specimen",
+    "bytes": 27642,
+    "sha256": "10113c6464e69da698565f9ff9d216444cbbb04d9e34fe0aba42184161947a9b",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-sage.webp",
+    "role": "cards.sage full specimen",
+    "bytes": 22432,
+    "sha256": "cd0ef61bd57688ec77329a2b9f8c20322b0d5d46f05289a66718eef25e3a7f30",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-sloe.webp",
+    "role": "cards.sloe full specimen",
+    "bytes": 27444,
+    "sha256": "483e4f08b9a4dce131beda7bbe96f8700cc7aa06dfe64b425ec1ad44acc096b6",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-thyme.webp",
+    "role": "cards.thyme full specimen",
+    "bytes": 20332,
+    "sha256": "6053013b057c1a677a81ff7cb3ba2414011bc8bbd6b43448b621c51a35ab8aeb",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-tide.webp",
+    "role": "cards.tide full specimen",
+    "bytes": 47712,
+    "sha256": "ae0db119fc3b3699b52a5b85fcaec718e82210b854bd7e6e267629cbfe08f711",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-willow.webp",
+    "role": "cards.willow full specimen",
+    "bytes": 18920,
+    "sha256": "5841a28eeca77c3e0f8b7c88515aed5b39c2a15e75d8229569fbca05fd0818f6",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-wren.webp",
+    "role": "cards.wren full specimen",
+    "bytes": 25150,
+    "sha256": "92dd8d8ef2e08de20794ecd201c2eac747b297bf7354d2872ae921ad9dd16e86",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/card-yarrow.webp",
+    "role": "cards.yarrow full specimen",
+    "bytes": 33416,
+    "sha256": "c18dd4fc265860c2cb9db01eea207afaf95e91cb4ffc3cf004274c17b84fb43a",
+    "width": 768,
+    "height": 1152,
+    "frames": 1
+  },
+  {
+    "file": "plates/choir-attack.webp",
+    "role": "encounter portrait or anchored animation of choir-attack",
+    "bytes": 224776,
+    "sha256": "8f97579657de8d027c046a298984b378c6dbd44a41a5c1758943d3b5aa2566d4",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/choir-hurt.webp",
+    "role": "encounter portrait or anchored animation of choir-hurt",
+    "bytes": 221994,
+    "sha256": "1252253263b12f0268325d3335dd4f3a3960cb74fb8c99bc34b8a78b76f16862",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/choir-idle.webp",
+    "role": "encounter portrait or anchored animation of choir-idle",
+    "bytes": 223416,
+    "sha256": "ababc712269d1882f01880d8d8b33620ee26bc4d98c684201b58b76d1db11ee4",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/choir-screen.webp",
+    "role": "encounter portrait or anchored animation of choir-screen",
+    "bytes": 23668,
+    "sha256": "d0d83ae06828962f623790bd73606fe6f582314c1dbd507fea3fb4e5ae63d36c",
+    "width": 620,
+    "height": 465,
+    "frames": 1
+  },
+  {
+    "file": "plates/choir.webp",
+    "role": "encounter portrait or anchored animation of choir",
+    "bytes": 49696,
+    "sha256": "06efefe49dd51b80229d63bf5c8f13725da10717dc67c30f9c2e8d1c60a4069f",
+    "width": 1600,
+    "height": 1200,
+    "frames": 1
+  },
+  {
+    "file": "plates/frame-seed.svg",
+    "role": "seed family frame",
+    "bytes": 358,
+    "sha256": "0c3e96b1e6929481add20847c97cf590029b06600b2c9780bc64ed52d1f13593"
+  },
+  {
+    "file": "plates/frame-thorn.svg",
+    "role": "thorn family frame",
+    "bytes": 358,
+    "sha256": "c7757f1cbb7418a20dca77f9f21245d7eb5fa365674a1ed44c62a438f8574626"
+  },
+  {
+    "file": "plates/frame-trail.svg",
+    "role": "trail family frame",
+    "bytes": 358,
+    "sha256": "412de1ddb5e0b425b51da16e0527b2d96e0564769292c685158831b52acc88d9"
+  },
+  {
+    "file": "plates/hand-amber.webp",
+    "role": "cards.amber hand mount",
+    "bytes": 6608,
+    "sha256": "c9fe0c1312e494f2fffe7747ce4c80eddc28bd81b971a78b3047b8e2d947d9e0",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-ash.webp",
+    "role": "cards.ash hand mount",
+    "bytes": 5302,
+    "sha256": "cfc4dd37539c18781a7907caf1eb313a61794c7acfafd74bbf04be3492b511a3",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-bloom.webp",
+    "role": "cards.bloom hand mount",
+    "bytes": 7438,
+    "sha256": "eb5cbfc66f8bc82302fb9685f9567e4fa152cda2803458e6e57fe5906a4b173a",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-bracken.webp",
+    "role": "cards.bracken hand mount",
+    "bytes": 9350,
+    "sha256": "813da309f421cac6d25227fa6b0bd63542eaadc20c4999e9ef9964b087c762cb",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-briar.webp",
+    "role": "cards.briar hand mount",
+    "bytes": 6018,
+    "sha256": "f13cd68cabd3a2645cc431629ef47849a1239950ec41e89c3e098b5b7eeccf13",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-cairn.webp",
+    "role": "cards.cairn hand mount",
+    "bytes": 7296,
+    "sha256": "39e0e3a5d76000a4174b9304f4b401fef466a0a3e90e4591a8a8c4ec538ade3e",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-comet.webp",
+    "role": "cards.comet hand mount",
+    "bytes": 7306,
+    "sha256": "6c7a2bb8ba49588ea54d4e0a73070cef730c2fc858956e692b74597576af4ec7",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-elm.webp",
+    "role": "cards.elm hand mount",
+    "bytes": 6630,
+    "sha256": "b65269acbed5d0a0d71cbb8f15e32af57b402e94a925a5cab7d202ef660f62a2",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-fern.webp",
+    "role": "cards.fern hand mount",
+    "bytes": 9186,
+    "sha256": "ab6dd5a019cfd59f17aa8807af007650987d728f476afc6c96b354424fcfef90",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-foxglove.webp",
+    "role": "cards.foxglove hand mount",
+    "bytes": 6198,
+    "sha256": "d25dae9372c98d41a98646436efe5d6bbef8e4466f275668227fed5b415ffec9",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-frost.webp",
+    "role": "cards.frost hand mount",
+    "bytes": 5862,
+    "sha256": "03e6876776a7dbe4ca419a529d00ac457861a86cd66e9aa0a7305afd268816ce",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-heather.webp",
+    "role": "cards.heather hand mount",
+    "bytes": 5442,
+    "sha256": "c796b60ab236c17b7c67ba5e89c02417c5f4792d7635509385cff874a0b68dec",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-iris.webp",
+    "role": "cards.iris hand mount",
+    "bytes": 6372,
+    "sha256": "edbe3a5684274f9fcb32c3277fe3d2fa8d01175b13292eb173d81730016612a3",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-iris2.webp",
+    "role": "cards.iris2 hand mount",
+    "bytes": 6886,
+    "sha256": "28dd52d2445bc403aa02bbef1e45ddf141515e5dafed03bfbd1fb96311686f83",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-juniper.webp",
+    "role": "cards.juniper hand mount",
+    "bytes": 7150,
+    "sha256": "352816eab08fd35fc308f1cf1ce7045a99394fbab9f8149c96c3d03499f3c987",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-larch.webp",
+    "role": "cards.larch hand mount",
+    "bytes": 5872,
+    "sha256": "698f0342ee802edb4659c8449a0d76aa62e5f851d4f5e1bc1277601ed737108e",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-mist.webp",
+    "role": "cards.mist hand mount",
+    "bytes": 4890,
+    "sha256": "44c632317744a6e7be3dc10b97c32abf4ecabdc50271658df7030dcd5acde1dc",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-moss.webp",
+    "role": "cards.moss hand mount",
+    "bytes": 7204,
+    "sha256": "38b0dd5de78b0a90522fc6cf48eb186f9add24cc1fd4c6e20745cdfa95d2619f",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-oak.webp",
+    "role": "cards.oak hand mount",
+    "bytes": 7574,
+    "sha256": "9090a70281b1682584f3ce282a8e4b2d54b9866632af31e0ca4634f54ac79e38",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-poppy.webp",
+    "role": "cards.poppy hand mount",
+    "bytes": 6972,
+    "sha256": "ae22c566d7c79cea732e283cc04027c14ac49b29dbe4744b1a560d98855b1b22",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-root.webp",
+    "role": "cards.root hand mount",
+    "bytes": 8452,
+    "sha256": "ecc3fe9c96b4544549f847352d02a275a6acabdeecd1c8a80d73de227dca83a6",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-rose.webp",
+    "role": "cards.rose hand mount",
+    "bytes": 6214,
+    "sha256": "7c66649228b5c816ea87f1fa1088ab398fb9dae1aff8bc4f4d62d6cdbeb9a2f3",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-rowan.webp",
+    "role": "cards.rowan hand mount",
+    "bytes": 6342,
+    "sha256": "bb62705cf14abed7aa100f16098c1a8d31cde69198631b17472b397533106ffb",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-sage.webp",
+    "role": "cards.sage hand mount",
+    "bytes": 5404,
+    "sha256": "beaf07ad68d9873ffd4f0c49f2b1b8471d2b160ef3c86d599e396bee1ab63ee4",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-sloe.webp",
+    "role": "cards.sloe hand mount",
+    "bytes": 6542,
+    "sha256": "b66b2f61d1c35711156a16095876f5e290ac2cce45b31127c8e99a7c0f7e4e35",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-thyme.webp",
+    "role": "cards.thyme hand mount",
+    "bytes": 4902,
+    "sha256": "cb8dcfdc1d5d586ce4b4f3bef37e38af13e5bcc2d0d3b5aedc255520546a8dda",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-tide.webp",
+    "role": "cards.tide hand mount",
+    "bytes": 8964,
+    "sha256": "44581f9d57dbf4a6e04457d8274a8247ebbbfcf343a45d8bad003bd3ab94aa85",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-willow.webp",
+    "role": "cards.willow hand mount",
+    "bytes": 4386,
+    "sha256": "33ba6bb54589d2cffe81ce55286cd452116ef6de04d37329fcaba4bdb2c56506",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-wren.webp",
+    "role": "cards.wren hand mount",
+    "bytes": 5602,
+    "sha256": "6cb6677f9e86808b64c6133fd22cb6e02ab191775237951d6268363578aebfec",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/hand-yarrow.webp",
+    "role": "cards.yarrow hand mount",
+    "bytes": 6998,
+    "sha256": "467b182f72b47439f89259703de4aa03cef7d91804a7efd9846d3da2696c63ba",
+    "width": 310,
+    "height": 242,
+    "frames": 1
+  },
+  {
+    "file": "plates/heron-attack.webp",
+    "role": "encounter portrait or anchored animation of heron-attack",
+    "bytes": 140494,
+    "sha256": "57fb53f125b665c18757f5cd189290c284eae1976e74d3f9c5d0ec871f465002",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/heron-hurt.webp",
+    "role": "encounter portrait or anchored animation of heron-hurt",
+    "bytes": 138158,
+    "sha256": "89abb9b25ae6fb790a195515e25473261adee6a3ef3c5718b0216f0523c33ed1",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/heron-idle.webp",
+    "role": "encounter portrait or anchored animation of heron-idle",
+    "bytes": 139392,
+    "sha256": "79577645f00f632e63a56ceb58f1309075d983341cc7521c172a9c2e33596252",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/heron-screen.webp",
+    "role": "encounter portrait or anchored animation of heron-screen",
+    "bytes": 15166,
+    "sha256": "fc0fe35c431dbebaee9cb4c68fe9184bbc097f6cda4a56281e2d56101e7a542a",
+    "width": 620,
+    "height": 465,
+    "frames": 1
+  },
+  {
+    "file": "plates/heron.webp",
+    "role": "encounter portrait or anchored animation of heron",
+    "bytes": 27562,
+    "sha256": "6fbab796a3b31b1ebb674e51353ae0545800b34ad470e74670b73feceb2e1153",
+    "width": 1600,
+    "height": 1200,
+    "frames": 1
+  },
+  {
+    "file": "plates/howler-attack.webp",
+    "role": "encounter portrait or anchored animation of howler-attack",
+    "bytes": 208172,
+    "sha256": "eb9ca2811e99c361fa0c1aa9512d548024c8bba5653bedaad467e6a1886697fb",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/howler-hurt.webp",
+    "role": "encounter portrait or anchored animation of howler-hurt",
+    "bytes": 208484,
+    "sha256": "9b5e7eb960779d1746e1b9bba3232e1aa6d7d1aabef0cbd709ecf0fa19d2385e",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/howler-idle.webp",
+    "role": "encounter portrait or anchored animation of howler-idle",
+    "bytes": 208232,
+    "sha256": "a4588c67763cd1ffeca651ade85da54f659cf22050149f0f82c828788e095bd4",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/howler-screen.webp",
+    "role": "encounter portrait or anchored animation of howler-screen",
+    "bytes": 23098,
+    "sha256": "9eeec0b4d91a80b33b888f11332a06d11611fb6a23d9658c3ec0b50745f53c00",
+    "width": 620,
+    "height": 465,
+    "frames": 1
+  },
+  {
+    "file": "plates/howler.webp",
+    "role": "encounter portrait or anchored animation of howler",
+    "bytes": 51366,
+    "sha256": "ffcefe31ef9035f6b5b8527731835f6814aeb13f8d4c78335e738e956b8c4fb0",
+    "width": 1600,
+    "height": 1200,
+    "frames": 1
+  },
+  {
+    "file": "plates/seal.svg",
+    "role": "first playable page guidance seal",
+    "bytes": 548,
+    "sha256": "a71c51b5d297d5bc8091cde6a91707860f14c3a9091e3d47cd01c1cb63c83ae9"
+  },
+  {
+    "file": "plates/stag-attack.webp",
+    "role": "encounter portrait or anchored animation of stag-attack",
+    "bytes": 259326,
+    "sha256": "5b525de6f51c82d11bf1a7b570e4fa45a4c584822325035af2eaa696c499c3c3",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/stag-hurt.webp",
+    "role": "encounter portrait or anchored animation of stag-hurt",
+    "bytes": 257916,
+    "sha256": "9f8c0b902e7a4e84c9bdf76ab9d23a3cd1d0342e74840e5578cc85971756a9a7",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/stag-idle.webp",
+    "role": "encounter portrait or anchored animation of stag-idle",
+    "bytes": 257410,
+    "sha256": "3f83118db49f24397ae4c0c3b5ab7fca557f3f69fcf7ef2552c834d9783d3c0a",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/stag-screen.webp",
+    "role": "encounter portrait or anchored animation of stag-screen",
+    "bytes": 27126,
+    "sha256": "cbf96f44da3c39895a21d600dae906f613dbb80a0d3c7a579ac356dc39576ae4",
+    "width": 620,
+    "height": 465,
+    "frames": 1
+  },
+  {
+    "file": "plates/stag.webp",
+    "role": "encounter portrait or anchored animation of stag",
+    "bytes": 47530,
+    "sha256": "558a1d57b16781e209bd562e625531ca6c24027aa585025db39c73b86a48d90f",
+    "width": 1600,
+    "height": 1200,
+    "frames": 1
+  },
+  {
+    "file": "plates/tyrant-attack.webp",
+    "role": "encounter portrait or anchored animation of tyrant-attack",
+    "bytes": 320888,
+    "sha256": "ce5c392b516525a27d816df610f49a71636d209632a23a679fe9de28a3936be8",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/tyrant-hurt.webp",
+    "role": "encounter portrait or anchored animation of tyrant-hurt",
+    "bytes": 319512,
+    "sha256": "aa7fc38f08acfa99d853221830ad7b1c2f4eb92815da602d8c3143410699b181",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/tyrant-idle.webp",
+    "role": "encounter portrait or anchored animation of tyrant-idle",
+    "bytes": 318626,
+    "sha256": "a77c78793db4d4240cc46ee40a76c495347e3162ccae9558bc4e710e0e922e6a",
+    "width": 1024,
+    "height": 768,
+    "frames": 6
+  },
+  {
+    "file": "plates/tyrant-screen.webp",
+    "role": "encounter portrait or anchored animation of tyrant-screen",
+    "bytes": 34064,
+    "sha256": "91e94883f71e23d021d91162f5a0487edf5bdef4ce2eb8bd36af5e0b85f89644",
+    "width": 620,
+    "height": 465,
+    "frames": 1
+  },
+  {
+    "file": "plates/tyrant.webp",
+    "role": "encounter portrait or anchored animation of tyrant",
+    "bytes": 69900,
+    "sha256": "c73257fe5327063370bfc1468d2abd4d262427fcbb33f8cf1f68f7a541182593",
+    "width": 1600,
+    "height": 1200,
+    "frames": 1
+  },
+  {
+    "file": "plates/vfx-bloom.webp",
+    "role": "bloom four-cell effect strip",
+    "bytes": 16902,
+    "sha256": "0efa4c802663bd15c0001fd3f46cbaba44adfb3aad616881154ec81fd2fa354c",
+    "width": 512,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "plates/vfx-card-play.webp",
+    "role": "card-play four-cell effect strip",
+    "bytes": 5616,
+    "sha256": "65ed90295439cffdaf98905fd419b74088107442d9d21a8dd209d2dbaedff8fa",
+    "width": 512,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "plates/vfx-impact.webp",
+    "role": "impact four-cell effect strip",
+    "bytes": 13186,
+    "sha256": "d0b1c00d88246bbb83aadbbe6698fa456270f5671dad19d6f46ff6e7e0e1f011",
+    "width": 512,
+    "height": 128,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-backdrop-screen.webp",
+    "role": "biome 0 backdrop plane",
+    "bytes": 19468,
+    "sha256": "b5c99e06d6014dbc050a4a861a4c5aa16a06d6a3550bb06a8845ec873ccd8eeb",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-backdrop.avif",
+    "role": "biome 0 backdrop plane",
+    "bytes": 44812,
+    "sha256": "13b6a46d71bd6eeca91dcf2cb82e1406dbe0faf6a1a569323af6961dc86c33da",
+    "width": 2048,
+    "height": 1024,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-foreground-screen.webp",
+    "role": "biome 0 foreground plane",
+    "bytes": 19282,
+    "sha256": "9e5dc73e7ecdd43b0f62bb61b20eb9ba8b7b8e6d741453e65cfab70b3df21100",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-foreground.webp",
+    "role": "biome 0 foreground plane",
+    "bytes": 19348,
+    "sha256": "1d330185d46adec7790aa109e570bd02c995858a4dfedb7623ecacf78f7ce50e",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-midground-screen.webp",
+    "role": "biome 0 midground plane",
+    "bytes": 61122,
+    "sha256": "6a884867ae903de1a83b2ede9b234f8db424ee1524cafcfc622e5e75c6d58039",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-0-midground.webp",
+    "role": "biome 0 midground plane",
+    "bytes": 40874,
+    "sha256": "a79d0ceae54609c7ac6d10c5f66e1a45958413ee94b3c8170b6baab08308791e",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-backdrop-screen.webp",
+    "role": "biome 1 backdrop plane",
+    "bytes": 20340,
+    "sha256": "0ac7b123dedc0891da66c7c331d9513892abbdf9098031ac8c2bae5fa5736fb1",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-backdrop.avif",
+    "role": "biome 1 backdrop plane",
+    "bytes": 49669,
+    "sha256": "410160b9dc95bf50e99a3133fa9f2b25a649f682131e5eb443034794dbb07757",
+    "width": 2048,
+    "height": 1024,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-foreground-screen.webp",
+    "role": "biome 1 foreground plane",
+    "bytes": 32904,
+    "sha256": "2c59dce64a48fd40dc1f321c7534458ed7f21e8ed91699587b769dcf33fc5236",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-foreground.webp",
+    "role": "biome 1 foreground plane",
+    "bytes": 30030,
+    "sha256": "7e80c9175f4a846e5df51365118da2da94835e04196418f5bbda04cc1934b81b",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-midground-screen.webp",
+    "role": "biome 1 midground plane",
+    "bytes": 63208,
+    "sha256": "4bae1f8214f21f8711ce6fcc322efac6901fbb9bb61b5f7360e5550a399c5b56",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-1-midground.webp",
+    "role": "biome 1 midground plane",
+    "bytes": 43820,
+    "sha256": "ca6158c0d08dfb8794dfe42114220a558caa6eb83eb919bdedc0300cdb04cb08",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-backdrop-screen.webp",
+    "role": "biome 2 backdrop plane",
+    "bytes": 19188,
+    "sha256": "9506af6bdb79bef7e09bb5ec95198003a6f859a13d9b10472a9f560a0a1c80e2",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-backdrop.avif",
+    "role": "biome 2 backdrop plane",
+    "bytes": 44305,
+    "sha256": "273b41eaec345858b06ebb006753f88bb61dc40f0fad674166bd9d03c9eb6eb7",
+    "width": 2048,
+    "height": 1024,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-foreground-screen.webp",
+    "role": "biome 2 foreground plane",
+    "bytes": 30508,
+    "sha256": "ef72aaec4d7137443f1894189b481b92113119a27730a43fb806f72ad801520a",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-foreground.webp",
+    "role": "biome 2 foreground plane",
+    "bytes": 30684,
+    "sha256": "40af9e7bf671e709190e211e89b323902a9c6b7db25f3e65d14601475ff466c9",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-midground-screen.webp",
+    "role": "biome 2 midground plane",
+    "bytes": 62004,
+    "sha256": "b8c46de669fdac65e039f4ffbbb43cb475420387d3812116bc972341ae82565f",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-2-midground.webp",
+    "role": "biome 2 midground plane",
+    "bytes": 42860,
+    "sha256": "983b591d72d31868a3aa309b3c015e3874a3c3a6b67a2889f57c73253b8e71db",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-backdrop-screen.webp",
+    "role": "biome 3 backdrop plane",
+    "bytes": 23760,
+    "sha256": "6551244d2b08443cd02d7c46c1a1765042fa75b8257262cdf4f482ca7975b103",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-backdrop.avif",
+    "role": "biome 3 backdrop plane",
+    "bytes": 54970,
+    "sha256": "7c496928d1fac7b30d6d5cbf7a43008d348470faa000319c6e9537f0522f6305",
+    "width": 2048,
+    "height": 1024,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-foreground-screen.webp",
+    "role": "biome 3 foreground plane",
+    "bytes": 31978,
+    "sha256": "de329953c037ade103cd9657808b8ebe5e44ccb7c4bfcdd70246507c3c9d83b0",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-foreground.webp",
+    "role": "biome 3 foreground plane",
+    "bytes": 28678,
+    "sha256": "218454bf0eefa3d523e4611830bf09e3653597b958c71ba24b0fb3a44349d576",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-midground-screen.webp",
+    "role": "biome 3 midground plane",
+    "bytes": 60140,
+    "sha256": "015f5f1dc22eccc3299fc62946dd8108a2606ea4cc34ea4b589a0152108bb732",
+    "width": 920,
+    "height": 460,
+    "frames": 1
+  },
+  {
+    "file": "plates/wood-3-midground.webp",
+    "role": "biome 3 midground plane",
+    "bytes": 42022,
+    "sha256": "e6daef1caa5979b806ca4cd49d52dec039491ba7fd73664fe10a33275bbaa0bb",
+    "width": 1200,
+    "height": 600,
+    "frames": 1
+  }
+]
