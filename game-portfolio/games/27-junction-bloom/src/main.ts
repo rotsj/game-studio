@@ -1,13 +1,6 @@
 import './style.css';
-import {
-  STAGES,
-  stage,
-  apply,
-  legalActions,
-  type Stage,
-  type Board,
-  type Action,
-} from './rules';
+import { RailDiagram, nextEdge, stopName, forecast, wagon } from './diagram';
+import { STAGES, stage, apply, legalActions, type Stage, type Board, type Action } from './rules';
 import { fresh, valid, type Mode } from './session';
 import { createJunctionHost } from './sim/kernel';
 import { readStored, writeStored, Sound, registerPWA } from './platform';
@@ -24,19 +17,19 @@ try {
 } catch {
   host.dispatch({ type: 'HYDRATE_RUN', payload: { active: save.active ?? null } });
 }
-const root = document.querySelector<HTMLDivElement>('#app')!;
-const sound = new Sound(
-  { music: save.music, sfx: save.sfx, reducedMotion: save.reduced },
-  [196, 293.66, 246.94, 392],
-  'sine',
+document.documentElement.style.setProperty(
+  '--flap-image',
+  `url("${new URL('./plates/flip.png', document.baseURI).href}")`,
 );
+const root = document.querySelector<HTMLDivElement>('#app')!;
+const sound = new Sound({ music: save.music, sfx: save.sfx, reducedMotion: save.reduced });
 let view = 'home',
   paused = false,
   msg = '',
   firstTouch = true;
 let preview: Action | undefined;
 let held: { element: HTMLButtonElement; rect: DOMRect; pointer: number } | undefined;
-let suppressClickUntil = 0,
+let awaitingPointerClick = false,
   retryMs = 0,
   settlementFrame = 0;
 let dailyResult = { day: '', total: 0 };
@@ -67,11 +60,19 @@ const button = (a: string, text: string, c = '') =>
   `<button class="${c}" data-a="${a}"${a === 'pause' ? ' aria-label="Pause service"' : a === 'settings' ? ' aria-label="Settings"' : a === 'home' ? ' aria-label="Return to station"' : ''}>${text}</button>`;
 const home = () =>
   `<div class="page-top">${button('home', icon('back'), 'icon-button')}<span>JUNCTION BLOOM</span><span class="route-mark">27</span></div>`;
-const train = (x: number, y: number, ghost = false) =>
-  `<g class="train ${ghost ? 'ghost-train' : ''}" transform="translate(${x} ${y})"><rect x="-13" y="-17" width="26" height="34" rx="8"/><path d="M-7-10H7V0H-7ZM-7 10h2m10 0h2M-8 17l-3 5m19-5 3 5"/></g>`;
-function art() {
-  return `<svg class="hero" viewBox="0 0 400 320" aria-hidden="true"><path class="hero-track" d="M-20 290H110Q142 290 142 258V122Q142 90 174 90H260Q292 90 292 122V198Q292 230 260 230H88Q56 230 56 198V62Q56 30 88 30H208"/><path class="hero-branch" d="M142 320V160Q142 128 174 128H320Q352 128 352 96V-20"/><g class="hero-stations"><circle cx="56" cy="91" r="11"/><circle cx="142" cy="193" r="11"/><circle cx="292" cy="176" r="11"/><circle cx="221" cy="230" r="11"/></g><circle class="hero-terminal" cx="208" cy="30" r="25"/><path class="hero-flower" d="M198 30h20m-10-10v20m-7-17 14 14m0-14-14 14"/>${train(142, 275)}<text x="78" y="96">LOCAL</text><text x="235" y="277">EVERY STOP COUNTS.</text></svg>`;
+const familyNames: Record<string, string> = {
+  crossing: 'Flower Freight',
+  order: 'Pennant Parade',
+  bridge: 'Canal Watch',
+  depot: 'Seed Deliveries',
+  branch: 'One-way Gardens',
+  turns: 'Last Light',
+};
+const number = (n: number) => String(n).padStart(2, '0');
+function art(f = 'crossing') {
+  return `<img class="plate" src="./plates/${f}.webp" width="720" height="960" alt="A linocut of the ${familyNames[f]} line">`;
 }
+let graph: RailDiagram | undefined;
 function start(mode: Mode, id = 0) {
   const res = host.dispatch({ type: 'START_RUN', payload: { mode, stage: id, day: today() } });
   save.active = res.snapshot.entities.active ?? undefined;
@@ -85,17 +86,57 @@ function start(mode: Mode, id = 0) {
 }
 function action(a: Action) {
   if (paused || view !== 'play') return;
+  const before = active().board;
   const res = host.dispatch({ type: 'APPLY_ACTION', payload: { action: a } });
   save.active = res.snapshot.entities.active ?? undefined;
   const q = active();
   msg = res.snapshot.entities.lastMessage;
   preview = undefined;
-  sound.unlock();
   const lost = res.snapshot.entities.lastOutcome === 'loss';
-  if (a.kind === 'dispatch' && !lost) sound.combo(Math.max(0, q.board.combo - 1));
-  else sound.tone(lost ? 110 : a.kind === 'toggle' ? 392 : 196, 0.12);
+  if (!lost && a.kind === 'dispatch' && !q.board.won) {
+    const increase = (q.board.bonus ?? 0) - (before.bonus ?? 0);
+    msg = `${stopName(stage(q.stage), q.board.node)} · ${q.board.combo ? 'chain ×' + q.board.combo : 'return visit'}${increase > 0 ? ' · +' + increase + ' detour' : ''}`;
+  }
+  if (lost) sound.cue('failure');
+  else if (a.kind === 'toggle') {
+    sound.cue('latch');
+    sound.cue('spindle');
+  } else if (a.kind === 'wait') sound.cue('wait');
+  else {
+    const b = q.board;
+    sound.combo(Math.max(0, b.combo - 1));
+    if (b.won) sound.cue(q.mode === 'career' && q.stage === 47 ? 'cadence' : 'roll');
+    else if (b.node === 'seed' || b.node === 'depot') sound.cue('loading');
+    else if (b.node === 'bell' || b.node === 'bridge') sound.cue('bell');
+    else if (['red', 'cream', 'stamp'].includes(b.node)) sound.cue('punch');
+    else sound.cue('dispatch');
+    if ((b.bonusStops?.length ?? 0) > (before.bonusStops?.length ?? 0)) sound.cue('detour');
+  }
+  if (
+    !lost &&
+    !q.board.won &&
+    before.moves !== q.board.moves &&
+    stage(q.stage).traffic[q.board.moves % stage(q.stage).traffic.length]
+  )
+    sound.cue('freight');
   put();
-  render();
+  if (a.kind === 'toggle' && !lost && !q.board.won) {
+    const s = stage(q.stage),
+      edge = nextEdge(s, q.board)!;
+    const step = root.querySelector<HTMLButtonElement>('.actions [data-a=dispatch]')!;
+    const hazard = apply(s, q.board, { kind: 'dispatch' }).loss;
+    step.classList.toggle('risk', hazard);
+    step.querySelector('small')!.textContent = destinationCost(s, edge);
+    root.querySelector<HTMLElement>('.lever')!.dataset.position = String(q.board.levers[a.lever!]);
+    const state = root.querySelector<HTMLElement>('.live-state')!;
+    state.classList.toggle('warning', hazard);
+    state.textContent = hazard ? forecast(s, q.board, { kind: 'dispatch' }) : msg;
+    updateDiagram();
+  } else render();
+}
+function destinationCost(s: Stage, edge: ReturnType<typeof nextEdge>) {
+  const cost = edge?.cost ?? 1;
+  return (edge ? stopName(s, edge.to) : 'Bloom') + ' · ' + cost + ' beat' + (cost === 1 ? '' : 's');
 }
 function claim() {
   const a = active(),
@@ -149,129 +190,90 @@ const words: Record<string, string> = {
   depot: 'DEPOT',
   stamp: 'STAMP',
 };
-const familyNames: Record<string, string> = {
-  crossing: 'Freight crossing',
-  order: 'Ordered platforms',
-  bridge: 'Bridge window',
-  depot: 'Seed deliveries',
-  branch: 'One-way gardens',
-  turns: 'Last light express',
-};
-const coord = (s: Stage, id: string) => {
-  const n = s.nodes.find((n) => n.id === id)!;
-  return { x: 22 + n.x * 1.08, y: 30 + n.y * 1.26 };
-};
-function nextEdge(s: Stage, b: Board) {
-  return s.edges.find(
-    (e) => e.from === b.node && (e.lever === undefined || b.levers[e.lever] === e.value),
-  );
-}
-function diagram(s: Stage, b: Board) {
-  const current = coord(s, b.node),
-    next = nextEdge(s, b);
-  const simulated = preview ? apply(s, b, preview) : undefined;
-  const shown = simulated?.board ?? b;
-  const chosenNext = nextEdge(s, shown);
-  const target = next ? coord(s, next.to) : undefined;
-  const terminal = b.won || !!b.failure;
-  const path = (from: string, to: string) => {
-    const a = coord(s, from),
-      z = coord(s, to);
-    if (from === 'stamp' && to === 'j0')
-      return `M${a.x} ${a.y}V${z.y + 38}H${z.x - (a.x < z.x ? 28 : -28)}L${z.x} ${z.y}`;
-    return `M${a.x} ${a.y}L${z.x} ${z.y}`;
-  };
-  return `<svg class="graph" viewBox="0 0 400 450" role="img" aria-label="Directed rail network. Train at ${s.nodes.find((n) => n.id === b.node)!.label}."><defs><marker id="direction" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="3" markerHeight="3" orient="auto"><path d="M1 1L6 4 1 7"/></marker></defs>
-  ${s.edges.map((e) => `<path class="track" d="${path(e.from, e.to)}"/>`).join('')}
-  ${s.edges
-    .filter((e) => e.lever === undefined || shown.levers[e.lever] === e.value)
-    .map(
-      (e) =>
-        `<path class="route ${b.history.includes(e.from) && b.history.includes(e.to) ? 'travelled' : ''}" d="${path(e.from, e.to)}" marker-mid="url(#direction)"/>`,
-    )
-    .join('')}
-  ${s.edges
-    .filter((e) => e.from !== 'stamp')
-    .map((e) => {
-      const a = coord(s, e.from),
-        z = coord(s, e.to);
-      return `<path class="rail-arrow" d="M${(a.x + z.x) / 2 - (z.x - a.x) * 0.01} ${(a.y + z.y) / 2 - (z.y - a.y) * 0.01}L${(a.x + z.x) / 2} ${(a.y + z.y) / 2}" marker-end="url(#direction)"/>`;
-    })
-    .join('')}
-  ${next && !terminal ? `<path class="next-route ${firstTouch ? 'invitation' : ''} ${simulated?.loss ? 'danger-route' : ''}" d="${path(b.node, preview?.kind === 'toggle' && chosenNext ? chosenNext.to : next.to)}"/>` : ''}
-  ${s.nodes
-    .map((n) => {
-      const p = coord(s, n.id),
-        visited = b.history.includes(n.id),
-        required = s.required.includes(n.kind),
-        here = n.id === b.node;
-      const glyphs: Record<string, string> = {
-        junction: n.label,
-        goal: '',
-        seed: 'S',
-        red: 'R',
-        cream: 'I',
-        bell: 'B',
-        depot: 'D',
-        bridge: '=',
-        crossing: '×',
-        stamp: '+',
-      };
-      const label =
-        n.kind === 'junction' || n.kind === 'track' ? '' : n.kind === 'cream' ? 'IVORY' : n.label;
-      return `<g class="station ${required ? 'required' : ''} ${visited ? 'visited' : ''} ${n.kind === 'goal' ? 'destination' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${required ? 14 : 11}"/>${n.kind === 'goal' ? `<path class="bloom-mark" d="M${p.x - 7} ${p.y}h14m-7-7v14m-5-12 10 10m0-10-10 10"/>` : ''}${!here ? `<text class="station-symbol" x="${p.x}" y="${p.y + 4}">${visited && required ? '✓' : (glyphs[n.kind] ?? '')}</text>` : ''}${s.bonusStops.includes(n.kind) && !b.bonusStops?.includes(n.id) ? `<text class="bonus-label" x="${p.x}" y="${p.y + 29}">+30</text>` : ''}${label ? `<rect class="label-paper" x="${p.x - (label.length * 6.8 + 6) / 2}" y="${p.y + (n.id === 'start' ? 35 : -22) - 11}" width="${label.length * 6.8 + 6}" height="14"/><text class="node-label" x="${p.x}" y="${p.y + (n.id === 'start' ? 35 : -22)}">${label}</text>` : ''}</g>`;
-    })
-    .join('')}
-  ${target && firstTouch && !terminal ? `<circle class="target-pulse" cx="${target.x}" cy="${target.y}" r="23"/><g class="ghost-hand" transform="translate(${target.x + 14} ${target.y + 12})"><path d="M0 19V2a4 4 0 0 1 8 0v9l3-3 5 3 5 0 4 5-2 17H7L-4 23q-3-7 4-4Z"/></g>` : ''}
-  ${train(current.x, current.y)}
-  ${simulated && preview?.kind === 'dispatch' ? train(coord(s, simulated.board.node).x, coord(s, simulated.board.node).y, true) : ''}
-  </svg>${next && !terminal && !paused ? `<button class="station-target" data-a="dispatch" aria-label="Step to ${s.nodes.find((n) => n.id === next.to)!.label}" style="left:${target!.x / 4}%;top:${target!.y / 4.5}%"></button>` : ''}`;
-}
 function cover() {
-  return `<section class="cover"><div class="masthead"><span class="route-mark">27</span><span>SMALL WORLDS<br>TRANSIT AUTHORITY</span>${button('settings', icon('settings'), 'icon-button settings-icon')}</div><div class="title-block"><p class="eyebrow">A railway in your hands.</p><h1>Junction<br>Bloom<span class="title-dot">.</span></h1><div class="title-sub"><span>MAKE THE CONNECTION.</span><span>EST. 0027</span></div></div>${art()}<div class="cover-bottom"><div class="service-line"><span class="service-round">●</span><b>48 stops. One beautiful line.</b><span class="mono">${String(save.wins).padStart(2, '0')}/48</span></div>${button(save.active ? 'continue' : 'new', `<span>${save.active ? 'Continue service' : 'Start service'}</span>${icon('step')}`, 'primary launch')}<nav class="home-nav">${button('map', 'Timetables')}${button('daily', 'Daily line')}${button('endless', 'Endless')}</nav><div class="footer-line">${button('ledger', 'Stamp book', 'text-button')}<span>LOCAL · EXPRESS · BLOOM</span></div></div></section>`;
+  const s = stage(save.active?.stage ?? save.unlocked);
+  return `<section class="cover"><div class="cover-art">${art(s.family)}
+    <div class="plate-caption"><b>${familyNames[s.family]}</b><span>Line ${number(Math.floor(s.id / 8) + 1)} / 06</span></div></div>
+    <div class="cover-info"><div class="masthead"><span class="roundel" aria-hidden="true">JB</span><span>Small Worlds<br>Railway</span>${button('settings', icon('settings'), 'icon-button settings-icon')}</div>
+    <div class="title-block"><h1><span class="word">Junction</span> <span class="word">Bloom</span><span>.</span></h1><p>Set the points. Read the freight. Bring your train to Bloom on time.</p></div>
+    <div class="cover-bottom"><div class="service-line"><span>Career timetable</span><b>${number(save.wins)} / 48</b></div>
+    ${button(save.active ? 'continue' : 'new', `<span>${save.active ? 'Continue service' : 'Start service'}</span>${icon('step')}`, 'primary launch')}
+    <nav class="home-nav">${button('map', 'Timetables')}${button('daily', 'Daily line')}${button('endless', 'Endless')}</nav>
+    <div class="footer-line">${button('ledger', 'Stamp book', 'text-button')}<span>JUNCTION BLOOM • No. 27</span></div></div></div></section>`;
 }
 function play() {
   const a = active(),
     s = stage(a.stage),
-    b = a.board;
+    b = a.board,
+    e = nextEdge(s, b);
   const terminal = b.won || !!b.failure,
     available = legalActions(s, b).find((x) => x.kind === 'toggle');
-  const destination = nextEdge(s, b)?.to;
-  const outcome = preview ? apply(s, b, preview) : undefined;
-  const nextResult = apply(s, b, { kind: 'dispatch' });
-  const hazard = nextResult.loss && !terminal;
-  const tally = s.required.filter((r) => b.visits.includes(r)).length;
-  return `<header class="game-heading"><div class="route-identity"><span class="route-mark">${String(s.id + 1).padStart(2, '0')}</span><div><b>${familyNames[s.family]}</b><span class="eyebrow">${a.mode === 'career' ? 'SERVICE' : a.mode.toUpperCase()} ${String(s.id + 1).padStart(2, '0')} / 48</span></div></div>${button('pause', icon('pause'), 'icon-button')}</header>
-  <section class="timetable" aria-label="Stop checklist and beat clock"><div class="time-head"><span>REQUIRED STOPS ${tally}/${s.required.length}</span><span>BEATS LEFT</span></div><div class="time-body"><div class="stops">${s.required.map((r, i) => `<span class="stop ${b.visits.includes(r) ? 'done' : ''}"><i>${b.visits.includes(r) ? '✓' : String(i + 1).padStart(2, '0')}</i>${words[r] ?? r}</span>`).join('')}</div><div class="beat-clock" aria-label="${s.limit - b.moves} beats left">${String(
-    Math.max(0, s.limit - b.moves),
+  const next = apply(s, b, { kind: 'dispatch' }),
+    hazard = !terminal && next.loss;
+  const left = Math.max(0, s.limit - b.moves),
+    checked = s.required.filter((r) => b.visits.includes(r)).length;
+  const status = preview
+    ? forecast(s, b, preview)
+    : hazard
+      ? forecast(s, b, { kind: 'dispatch' })
+      : msg;
+  return `<aside class="dispatch-sheet"><header class="game-heading"><div class="service-no">${number(s.id + 1)}</div><div><span class="kicker">${a.mode} timetable</span><h2>${familyNames[s.family]}</h2></div>${button('pause', icon('pause'), 'icon-button')}</header>
+  <section class="timetable" aria-label="Required stops and beat clock"><div class="checklist"><div class="kicker">Stops <b>${checked}/${s.required.length}</b></div><div class="stops">${s.required.map((r) => `<span class="stop ${b.visits.includes(r) ? 'done' : ''}"><i>${b.visits.includes(r) ? '✓' : '○'}</i>${words[r] ?? r}</span>`).join('')}</div></div><div class="clock-box"><span class="kicker">Beats left</span><div class="beat-clock" aria-label="${left} beats left">${number(
+    left,
   )
-    .padStart(2, '0')
     .split('')
-    .map((n) => `<span>${n}</span>`)
+    .map(
+      (n) =>
+        `<span class="flap" style="--x:-${(Number(n) % 5) * 50}px;--y:-${Math.floor(Number(n) / 5) * 128}px"><b>${n}</b></span>`,
+    )
     .join('')}</div></div></section>
-  <div class="traffic"><span>FREIGHT</span><div class="traffic-beats">${Array.from(
+  <div class="traffic"><span class="kicker">Next freight</span><div class="traffic-beats">${Array.from(
     { length: 4 },
     (_, i) => {
       const beat = b.moves + i + 1,
         busy = !!s.traffic[beat % s.traffic.length];
-      return `<span class="${busy ? 'busy' : ''}" aria-label="Beat ${beat}: ${busy ? 'freight' : 'clear'}"><b>${busy ? '×' : '·'}</b><small>${String(beat).padStart(2, '0')}</small></span>`;
+      return `<span class="${busy ? 'busy' : ''}" aria-label="Beat ${beat}: ${busy ? 'freight' : 'clear'}">${busy ? '<svg viewBox="-13 -9 26 19">' + wagon + '</svg>' : '<i>–</i>'}${number(beat)}</span>`;
     },
-  ).join(
-    '',
-  )}</div><span class="bridge-indicator">${s.bridgeRequired ? `BRIDGE ${b.bell ? Math.max(0, b.bellUntil - b.moves) : '—'}` : s.ordered ? 'R → I' : 'LOCAL / 27'}</span></div>
-  <section class="rail" aria-label="Transit map"><div class="map-caption"><span>NORTHBOUND</span><span>${String(s.id + 1).padStart(2, '0')} — ${s.family.toUpperCase()}</span></div><div class="graph-wrap">${diagram(s, b)}</div></section>
-  <section class="dispatch-dock"><div class="score-strip"><div><span>LINE SCORE</span><b data-testid="score">${String(b.score ?? 0).padStart(4, '0')}</b></div><div class="chain"><b data-testid="combo">×${b.combo ?? 0}</b><span>${(b.combo ?? 0) > 1 ? 'IN THE FLOW' : b.combo ? 'CONNECTION' : 'CHAIN READY'}</span></div><div class="chain-track" aria-hidden="true">${Array.from({ length: 6 }, (_, i) => `<i class="${i < (b.combo ?? 0) ? 'filled' : ''}"></i>`).join('')}</div></div>
-  <div class="switch-row"><span class="switch-label">JUNCTION<br><b>${available ? String.fromCharCode(65 + available.lever!) : '—'}</b></span><button class="junction-switch" ${available ? `data-l="${available.lever}"` : 'disabled'} aria-label="${available ? `Switch junction ${String.fromCharCode(65 + available.lever!)}` : 'Switch available at a junction'}">${icon('switch')}<span>${destination ? (destination === 'cream' ? 'IVORY' : s.nodes.find((n) => n.id === destination)!.label) : 'TERMINAL'}</span><span class="switch-state">${available ? '⇄' : '—'}</span></button></div>
-  <div class="live-state ${outcome?.loss || hazard ? 'warning' : ''}" role="status">${preview ? (outcome?.loss ? outcome.message : preview.kind === 'wait' ? '1 beat · chain resets' : preview.kind === 'toggle' ? 'Points preview' : `+${(outcome?.board.score ?? 0) - (b.score ?? 0)} · ${s.nodes.find((n) => n.id === outcome?.board.node)?.label}`) : hazard ? nextResult.message : b.moves > 0 ? (b.combo > 1 ? `${b.combo} connections · keep the line moving` : msg) : ''}</div>
-  <div class="actions"><button data-a="wait" ${terminal || paused ? 'disabled' : ''}>${icon('wait')}<span>Wait<small>1 BEAT</small></span></button><button class="primary ${hazard ? 'risk' : ''}" data-a="dispatch" ${terminal || paused ? 'disabled' : ''}>${icon('step')}<span>Step<small>${hazard ? 'SIGNAL AT RISK' : 'NEXT STATION'}</small></span></button></div></section>
+  ).join('')}</div></div>
+  <div class="service-poster">${art(s.family)}<div class="plate-caption"><b>${familyNames[s.family]}</b><span>${number(s.id + 1)} / 48</span></div></div>
+  <div class="service-rules"><span class="kicker">Service orders</span><p>${s.ordered ? 'Visit Red before Ivory. ' : ''}${s.bridgeRequired ? 'Ring Bell within five beats of Bridge. ' : ''}${s.required.includes('depot') ? 'Load Seeds before Depot. ' : ''}${s.required.includes('stamp') ? 'Collect Stamp on the return line. ' : ''}Reach Bloom with every required stop punched.</p></div></aside>
+  <section class="rail" aria-label="Transit map"><header class="map-caption"><span><i></i> Signal diagram</span><span>${[b.cargo ? 'Seed load' : '', s.bridgeRequired ? 'Bridge ' + (b.bell && b.bellUntil >= b.moves ? b.bellUntil - b.moves + (b.bellUntil - b.moves === 1 ? ' beat' : ' beats') : 'closed') : '', s.ordered ? 'Red → Ivory' : ''].filter(Boolean).join(' · ') || 'Northbound ↑'}</span></header><div class="graph-slot"><div class="graph-wrap"></div></div><div class="map-key"><span><i class="key-required"></i> Required</span><span><i class="key-set"></i> Set rail</span><span><i class="key-next"></i> Next</span></div></section>
+  <section class="dispatch-dock"><div class="score-strip"><span>Line score <b data-testid="score">${String(b.score ?? 0).padStart(4, '0')}</b></span><span>Chain <b data-testid="combo">×${b.combo ?? 0}</b></span></div>
+  <div class="switch-row"><span class="switch-label">Points <b>${available ? String.fromCharCode(65 + available.lever!) : '—'}</b></span><button class="junction-switch" ${available ? `data-l="${available.lever}"` : 'disabled'} aria-label="${available ? 'Switch junction ' + String.fromCharCode(65 + available.lever!) : 'Switch available at a junction'}"><span class="lever" data-position="${available ? b.levers[available.lever!] : 0}"><i></i></span><span>${available ? 'Switch points' : 'Points locked'}</span></button></div>
+  <div class="live-state ${hazard || b.failure ? 'warning' : ''}" role="status">${status}</div><div class="actions"><button data-a="wait" ${terminal || paused ? 'disabled' : ''}>${icon('wait')}<span>Wait<small>1 beat</small></span></button><button class="primary ${hazard ? 'risk' : ''}" data-a="dispatch" ${terminal || paused ? 'disabled' : ''}>${icon('step')}<span>Step<small>${destinationCost(s, e)}</small></span></button></div></section>
   ${terminal || paused ? result(s, b) : ''}`;
 }
 function result(s: Stage, b: Board) {
   const remaining = s.required.filter((r) => !b.visits.includes(r)).length;
-  return `<section class="overlay" role="dialog" aria-modal="true" aria-label="${paused ? 'Paused' : b.won ? 'Route complete' : 'Service interrupted'}"><div class="result-sheet"><div class="result-top"><span>JUNCTION BLOOM</span><span class="route-mark">${String(s.id + 1).padStart(2, '0')}</span></div><div class="result-symbol ${b.won ? 'success' : ''}">${icon(paused ? 'pause' : b.won ? 'check' : 'cross')}</div><p class="eyebrow">${paused ? 'TRAIN HELD' : b.won ? 'ROUTE COMPLETE' : 'SIGNAL HELD'}</p><h2>${paused ? 'Take a\nbreather.' : b.won ? 'A beautiful\nconnection.' : 'So close.\nRun it back.'}</h2><p class="result-reason">${paused ? 'Your service is saved at this signal.' : b.won ? `${s.limit - b.moves} spare beats. Every one counts.` : b.failure}</p><div class="result-totals"><div><span>LINE SCORE</span><b data-settlement-score>${b.score ?? 0}</b></div><div><span>${b.won ? 'BEAT BONUS' : 'STOPS LEFT'}</span><b data-settlement-bonus>${b.won ? '+' + Math.max(0, s.limit - b.moves) * 25 : remaining}</b></div><div><span>BEST CHAIN</span><b>×${b.peakCombo ?? 0}</b></div></div>${button(paused ? 'resume' : b.won ? 'claim' : 'retry', paused ? 'Resume service' : b.won ? (s.id === 47 ? 'Complete the line' : `Next service · ${String(s.id + 2).padStart(2, '0')}`) : 'Retry service', 'primary result-cta')}${button('home', 'Return to station', 'text-button')}${paused ? `<div class="pause-audio">${audioButtons()}</div>` : ''}</div></section>`;
+  const win = b.won && !paused,
+    a = active(),
+    seq = s.id + 1;
+  const advance =
+    a.mode === 'daily'
+      ? a.index === 3
+        ? 'Finish daily line'
+        : 'Next daily service'
+      : a.mode === 'endless'
+        ? 'Next endless service'
+        : seq === 48
+          ? 'Complete the line'
+          : 'Next service · ' + number(seq + 1);
+  return `<section class="overlay" role="dialog" aria-modal="true" aria-label="${paused ? 'Paused' : win ? 'Route complete' : 'Service interrupted'}"><div class="result-sheet"><div class="receipt-art">${art(s.family)}<span class="number-stamp"><img src="./plates/${s.family}-stamp.svg" alt=""><b>${number(seq)}</b></span>${b.failure && !paused ? `<div class="hold-slip"><span class="kicker">Held at</span><b>${stopName(s, b.node)}</b><span>Beat ${b.moves}</span></div>` : ''}</div><div class="receipt-body"><div class="result-top"><span>${familyNames[s.family]}</span><span>No. ${number(seq)}</span></div><p class="eyebrow">${paused ? 'TRAIN HELD' : win ? 'ROUTE COMPLETE' : 'SIGNAL HELD'}</p><h2>${paused ? 'At the signal.' : win ? 'Right on time.' : 'Service halted.'}</h2><p class="result-reason">${paused ? 'Your place on the line is saved.' : win ? `Bloom received your train in ${b.moves} beats, with ${s.limit - b.moves} to spare.` : `<b>${stopName(s, b.node)} · Beat ${b.moves}</b><br>${b.failure}`}</p><div class="result-totals"><div><span>Line score</span><b data-settlement-score>${b.score ?? 0}</b></div><div><span>${win ? 'Slack bonus' : 'Stops left'}</span><b data-settlement-bonus>${win ? '+' + Math.max(0, s.limit - b.moves) * 25 : remaining}</b></div><div><span>Best chain</span><b>×${b.peakCombo ?? 0}</b></div></div>${button(paused ? 'resume' : win ? 'claim' : 'retry', paused ? 'Resume service' : win ? advance : 'Retry service', 'primary result-cta')}${button('home', 'Return to station', 'text-button')}${paused ? `<div class="pause-audio">${audioButtons()}</div>` : ''}</div></div></section>`;
 }
 function map() {
-  return `${home()}<p class="eyebrow">SIX LINES. FORTY-EIGHT SERVICES.</p><h2>Your next<br>connection.</h2><div class="map">${STAGES.map((s) => `<button data-stage="${s.id}" ${s.id > save.unlocked ? 'disabled' : ''}><b>${String(s.id + 1).padStart(2, '0')}</b><small>${save.best[s.id] ? '✓ ' + save.best[s.id] : s.id > save.unlocked ? '—' : 'READY'}</small></button>`).join('')}</div>`;
+  return `${home()}<h2>Timetables</h2><div class="boards">${Object.entries(familyNames)
+    .map(
+      ([f, name], index) =>
+        `<section class="board-book"><div class="strip-art" style="background-image:url('./plates/timetables.webp');background-position:50% ${index * 20}%" role="img" aria-label="${name} panorama"></div><h3>${name}</h3><div class="map">${STAGES.filter(
+          (s) => s.family === f,
+        )
+          .map(
+            (s) =>
+              `<button data-stage="${s.id}" ${s.id > save.unlocked ? 'disabled' : ''}><b>${number(s.id + 1)}</b><small>${save.best[s.id] ? '✓ ' + save.best[s.id] : s.id > save.unlocked ? 'Locked' : 'Ready'}</small></button>`,
+          )
+          .join('')}</div></section>`,
+    )
+    .join('')}</div>`;
 }
 function ledger() {
   return `${home()}<p class="eyebrow">THE STATION STAMP BOOK</p><h2>${save.wins}/48<br>On time.</h2><div class="books">${Object.entries(
@@ -279,7 +281,7 @@ function ledger() {
   )
     .map(
       ([f, label]) =>
-        `<article class="${save.badges.includes(f) ? 'stamped' : ''}"><b>${label}</b><span>${STAGES.filter((s) => s.family === f && save.best[s.id] > 0).length}/8 services</span></article>`,
+        `<article class="${save.badges.includes(f) ? 'stamped' : ''}"><img width="52" height="52" src="./plates/${f}-stamp.svg" alt=""><b>${label}</b><span>${STAGES.filter((s) => s.family === f && save.best[s.id] > 0).length}/8 services</span></article>`,
     )
     .join(
       '',
@@ -294,7 +296,7 @@ function audioButtons() {
     .join('');
 }
 function settings() {
-  return `${home()}<p class="eyebrow">THE CONDUCTOR’S CAB</p><h2>Your<br>railway.</h2><div class="settings">${audioButtons()}<button data-t="reduced" aria-pressed="${save.reduced}">REDUCED MOTION ${save.reduced ? 'ON' : 'OFF'}</button></div><p>Original transit artwork and synthesized station tones.<br>Small Worlds · No ads. No purchases.</p>`;
+  return `${home()}<p class="eyebrow">THE CONDUCTOR’S CAB</p><h2>Your<br>railway.</h2><div class="settings">${audioButtons()}<button data-t="reduced" aria-pressed="${save.reduced}">REDUCED MOTION ${save.reduced ? 'ON' : 'OFF'}</button></div><p>Original line posters and mechanical score.<br>Small Worlds · No ads. No purchases.</p>`;
 }
 function animateSettlement() {
   const b = active().board,
@@ -324,7 +326,8 @@ function animateSettlement() {
 function render() {
   cancelAnimationFrame(settlementFrame);
   document.documentElement.dataset.motion = save.reduced ? 'reduced' : 'full';
-  if (view === 'play' && !paused && !active().board.failure && !active().board.won) sound.resume();
+  if (view === 'play' && !paused && !active().board.failure && !active().board.won)
+    sound.resume(active().stage);
   else sound.stop();
   const content =
     view === 'home'
@@ -340,10 +343,74 @@ function render() {
               : view === 'daily-result'
                 ? `${home()}<p class="eyebrow">${dailyResult.day} · FOUR SERVICES</p><h2>A day<br>well run.</h2>${art()}<p>${dailyResult.total} beats · best ${save.daily[dailyResult.day]}</p>${button('daily', 'Replay today', 'primary launch')}`
                 : play();
-  const wasPlay = root.querySelector('.play-screen');
-  root.innerHTML = `<main class="${view === 'play' ? 'play-screen' : view === 'home' ? 'home-screen' : 'secondary-screen'}">${content}</main>`;
-  if (view === 'play' && !wasPlay) window.scrollTo(0, 0);
-  if (view === 'play') animateSettlement();
+  if (view === 'play') {
+    let main = root.querySelector<HTMLElement>('.play-screen');
+    if (!main) {
+      root.innerHTML = '<main class="play-screen"></main>';
+      main = root.firstElementChild as HTMLElement;
+      window.scrollTo(0, 0);
+    }
+    const priorDialog = !!main.querySelector('.overlay');
+    const digits = Array.from(main.querySelectorAll('.flap'), (leaf) => leaf.textContent);
+    const template = document.createElement('template');
+    template.innerHTML = content;
+    patchChildren(main, template.content);
+    const mount = main.querySelector<HTMLElement>('.graph-wrap')!;
+    const s = stage(active().stage);
+    if (!graph || graph.mount !== mount || graph.service !== s) {
+      graph?.dispose();
+      graph = new RailDiagram(mount, s);
+    }
+    updateDiagram();
+    main.querySelectorAll('.flap').forEach((leaf, i) => {
+      if (digits.length && digits[i] !== leaf.textContent) leaf.classList.add('turn');
+    });
+    const dialog = main.querySelector<HTMLElement>('.overlay');
+    for (const child of Array.from(main.children) as HTMLElement[])
+      child.inert = !!dialog && child !== dialog;
+    if (dialog && !priorDialog)
+      dialog.querySelector<HTMLButtonElement>('.result-cta')?.focus({ preventScroll: true });
+    if (!dialog && priorDialog)
+      main.querySelector<HTMLButtonElement>('[data-a=pause]')?.focus({ preventScroll: true });
+    animateSettlement();
+  } else {
+    graph?.dispose();
+    graph = undefined;
+    root.innerHTML = `<main class="${view === 'home' ? 'home-screen' : 'secondary-screen'}">${content}</main>`;
+  }
+}
+function updateDiagram() {
+  graph?.update(
+    active().board,
+    preview,
+    firstTouch,
+    paused,
+    save.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+}
+// Keep the capture target, active control, graph and clock leaves mounted between commands.
+function patchChildren(parent: ParentNode, fresh: ParentNode) {
+  const children = Array.from(fresh.childNodes);
+  children.forEach((next, i) => {
+    const old = parent.childNodes[i];
+    if (!old) {
+      parent.appendChild(next);
+      return;
+    }
+    if (old.nodeName !== next.nodeName) {
+      parent.replaceChild(next, old);
+      return;
+    }
+    if (old instanceof Element && next instanceof Element) {
+      if (old.classList.contains('graph-wrap') && next.classList.contains('graph-wrap')) return;
+      for (const { name } of Array.from(old.attributes))
+        if (!next.hasAttribute(name)) old.removeAttribute(name);
+      for (const { name, value } of Array.from(next.attributes))
+        if (old.getAttribute(name) !== value) old.setAttribute(name, value);
+      patchChildren(old, next);
+    } else if (old.nodeValue !== next.nodeValue) old.nodeValue = next.nodeValue;
+  });
+  while (parent.childNodes.length > children.length) parent.removeChild(parent.lastChild!);
 }
 function command(x: HTMLButtonElement) {
   if (x.disabled) return;
@@ -416,33 +483,82 @@ function command(x: HTMLButtonElement) {
   render();
 }
 const targetButton = (e: Event) => (e.target as Element).closest<HTMLButtonElement>('button');
+function showPreview(x: HTMLButtonElement) {
+  firstTouch = false;
+  if (x.dataset.l !== undefined) preview = { kind: 'toggle', lever: Number(x.dataset.l) };
+  else if (x.dataset.a === 'dispatch' || x.dataset.a === 'wait') preview = { kind: x.dataset.a };
+  if (!preview) return;
+  updateDiagram();
+  const state = root.querySelector('.live-state'),
+    s = stage(active().stage),
+    b = active().board;
+  if (state) {
+    state.textContent = forecast(s, b, preview);
+    const risk = apply(s, b, preview).loss;
+    state.classList.toggle('warning', risk);
+    if (risk) sound.cue('warning');
+  }
+}
+let keyHeld: HTMLButtonElement | undefined;
+root.addEventListener('keydown', (e) => {
+  awaitingPointerClick = false;
+  const x = targetButton(e);
+  if (
+    view !== 'play' ||
+    paused ||
+    !x ||
+    x.disabled ||
+    ![' ', 'Enter'].includes(e.key) ||
+    !(x.dataset.l !== undefined || x.dataset.a === 'wait' || x.dataset.a === 'dispatch')
+  )
+    return;
+  e.preventDefault();
+  if (e.repeat || keyHeld || held) return;
+  sound.unlock();
+  keyHeld = x;
+  x.classList.add('pressed');
+  showPreview(x);
+});
+root.addEventListener('keyup', (e) => {
+  if (!keyHeld || ![' ', 'Enter'].includes(e.key)) return;
+  e.preventDefault();
+  const x = keyHeld;
+  keyHeld = undefined;
+  preview = undefined;
+  x.classList.remove('pressed');
+  if (document.activeElement === x) command(x);
+  else render();
+});
+root.addEventListener('focusout', () => {
+  if (!keyHeld) return;
+  keyHeld.classList.remove('pressed');
+  keyHeld = undefined;
+  preview = undefined;
+  render();
+});
 root.addEventListener('pointerdown', (e) => {
   const x = targetButton(e);
-  if (!x || x.disabled || !e.isPrimary || e.button !== 0) return;
+  if (!x || x.disabled || keyHeld || held || !e.isPrimary || e.button !== 0) return;
   sound.unlock();
   held = { element: x, rect: x.getBoundingClientRect(), pointer: e.pointerId };
   root.setPointerCapture(e.pointerId);
   x.classList.add('pressed');
-  if (view === 'play' && !paused) {
-    firstTouch = false;
-    if (x.dataset.l !== undefined) preview = { kind: 'toggle', lever: Number(x.dataset.l) };
-    if (x.dataset.a === 'dispatch' || x.dataset.a === 'wait') preview = { kind: x.dataset.a };
-    if (preview) {
-      const rail = root.querySelector('.graph-wrap');
-      if (rail) rail.innerHTML = diagram(stage(active().stage), active().board);
-      const state = root.querySelector('.live-state');
-      const r = apply(stage(active().stage), active().board, preview);
-      if (state) {
-        state.textContent = r.loss
-          ? r.message
-          : preview.kind === 'wait'
-            ? '1 beat · chain resets'
-            : preview.kind === 'toggle'
-              ? 'Points preview'
-              : `+${r.board.score - (active().board.score ?? 0)} · ${stage(active().stage).nodes.find((n) => n.id === r.board.node)!.label}`;
-        state.classList.toggle('warning', r.loss);
-      }
-    }
+  if (view === 'play' && !paused) showPreview(x);
+});
+root.addEventListener('pointermove', (e) => {
+  if (!held || e.pointerId !== held.pointer) return;
+  const { rect } = held;
+  if (
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  ) {
+    held.element.classList.remove('pressed');
+    held = undefined;
+    preview = undefined;
+    awaitingPointerClick = true;
+    render();
   }
 });
 root.addEventListener('pointerup', (e) => {
@@ -450,25 +566,32 @@ root.addEventListener('pointerup', (e) => {
   const { element, rect } = held;
   held = undefined;
   preview = undefined;
-  suppressClickUntil = Date.now() + 500;
+  awaitingPointerClick = true;
   if (root.hasPointerCapture(e.pointerId)) root.releasePointerCapture(e.pointerId);
   element.classList.remove('pressed');
   const inside =
-    e.clientX >= rect.left - 8 &&
-    e.clientX <= rect.right + 8 &&
-    e.clientY >= rect.top - 8 &&
-    e.clientY <= rect.bottom + 8;
+    e.clientX >= rect.left &&
+    e.clientX <= rect.right &&
+    e.clientY >= rect.top &&
+    e.clientY <= rect.bottom;
   if (inside) command(element);
   else render();
 });
-root.addEventListener('pointercancel', () => {
+root.addEventListener('pointercancel', (e) => {
+  if (!held || e.pointerId !== held.pointer) return;
+  held.element.classList.remove('pressed');
   held = undefined;
   preview = undefined;
-  suppressClickUntil = Date.now() + 500;
+  awaitingPointerClick = true;
   render();
 });
 root.addEventListener('click', (e) => {
-  if (Date.now() < suppressClickUntil) return;
+  // Pointer release already committed or cancelled this press. Some touch engines
+  // dispatch the compatibility click later, including after an asynchronous paint.
+  if (e.isTrusted && (awaitingPointerClick || e.detail > 0)) {
+    awaitingPointerClick = false;
+    return;
+  }
   const x = targetButton(e);
   if (x) {
     firstTouch = false;
@@ -476,7 +599,9 @@ root.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && view === 'play') {
+  if (document.hidden && view === 'play' && !active().board.won && !active().board.failure) {
+    sound.silence();
+    keyHeld = undefined;
     paused = true;
     preview = undefined;
     held = undefined;
@@ -486,7 +611,7 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', () => {
   put();
-  sound.stop();
+  sound.silence();
 });
 Object.assign(window, {
   __junction: {

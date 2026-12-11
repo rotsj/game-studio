@@ -1,0 +1,82 @@
+{
+  "plates/branch-stamp.svg": {
+    "bytes": 3223,
+    "sha256": "2481290bde9b6a16608fcb1ff331db038f47c1a1205f0545adbb804c58e2d69c"
+  },
+  "plates/branch.webp": {
+    "bytes": 71180,
+    "sha256": "49a18cd9a3cfbc0af9a5e132ccc542e8ab2e372822b878eac8cff70169e5ad2c"
+  },
+  "plates/bridge-stamp.svg": {
+    "bytes": 3239,
+    "sha256": "17fb868351ed45567cc5193377fb42afeb629d2d16a0d43f7979d522e4324c31"
+  },
+  "plates/bridge.webp": {
+    "bytes": 58220,
+    "sha256": "726cb56faa94d8eeaef1dc597d63ea130521d9833df779a8322c48651dcafc6e"
+  },
+  "plates/crossing-stamp.svg": {
+    "bytes": 4547,
+    "sha256": "a4740e1c91bb2ada35a4851e41198c21541b4780e770ecefa0e6b74ca464d50d"
+  },
+  "plates/crossing.webp": {
+    "bytes": 67662,
+    "sha256": "16b3ccf3d85712f3e6b9a7dd0ccea457715144fac624900212595e6674987329"
+  },
+  "plates/depot-stamp.svg": {
+    "bytes": 3220,
+    "sha256": "6f2fd61120eb26995aeb416b6f41b4aa6b8f64959c358e4a09556a38ec122f34"
+  },
+  "plates/depot.webp": {
+    "bytes": 62154,
+    "sha256": "9ba6a37dc26b5286e8a1df13397a9939740a25691a0f36b3f4893ec02729228b"
+  },
+  "plates/flip.png": {
+    "bytes": 15597,
+    "sha256": "9b5341d3107990ec0a1db49758dd1073e9ab1ee36011242fc16b79b195df1591"
+  },
+  "plates/order-stamp.svg": {
+    "bytes": 3189,
+    "sha256": "3b693c644b5295d57fbe1fcac8439fd54f3082dc80e63fc403fd5620f4596e6a"
+  },
+  "plates/order.webp": {
+    "bytes": 56178,
+    "sha256": "97ccdf00500f1b829553d230151a6a8482bb686ef9880022fbd159b384c7e879"
+  },
+  "plates/timetables.webp": {
+    "bytes": 62318,
+    "sha256": "bbb794c5ef8aa5b3e17260f8d2338860c5ee07baed49de9ed32a11a7c408c5af"
+  },
+  "plates/turns-stamp.svg": {
+    "bytes": 3209,
+    "sha256": "d2dfa0a925491cc95e7afcf3c5e8fe5aee6e63eaa7d5de159c5826f288cd2f29"
+  },
+  "plates/turns.webp": {
+    "bytes": 54296,
+    "sha256": "6cff3e9326b143f2c1580170f29b7dc6cc6444f54f71ec3b43cf39c675e8f39f"
+  },
+  "sound/line-0.m4a": {
+    "bytes": 523242,
+    "sha256": "5406e56223f4aa633979d6eae993a3ad48b7cd972e44afcde9e9238f6a0fd366"
+  },
+  "sound/line-1.m4a": {
+    "bytes": 530126,
+    "sha256": "9f82af683caeb0e942f1c56e204a13f7546ecd34ad2e96ecabde9cbaeddbd2a0"
+  },
+  "sound/manifest.json": {
+    "bytes": 2258,
+    "sha256": "55dd039feba46b37a7bce6139c70de71142b953dc1da0b31d4c58be736e48838"
+  },
+  "sound/mechanisms.m4a": {
+    "bytes": 123320,
+    "sha256": "f38f46efeb12016c1a16c876ce439c5488aea31a6492817dc209816dd5a3e8b2"
+  },
+  "sound/platform-0.m4a": {
+    "bytes": 126828,
+    "sha256": "235bfe2f2bda77668469ba13a1237b06a8b3e011ebc4c89c3ba2698e57f8839b"
+  },
+  "sound/platform-1.m4a": {
+    "bytes": 126713,
+    "sha256": "e2e3a7830fbc1894452439522dd2b5c33ef8d2225900b1e4027dc57a70580406"
+  }
+}

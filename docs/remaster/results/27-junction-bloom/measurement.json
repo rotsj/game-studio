@@ -1,0 +1,51 @@
+{
+  "coverMs": 557,
+  "usableMs": 895,
+  "warmContinueMs": 146,
+  "opening": [
+    {
+      "path": "/assets/index-CIsaHOY5.js",
+      "bytes": 20228
+    },
+    {
+      "path": "/assets/index-DnM1tt67.css",
+      "bytes": 5035
+    },
+    {
+      "path": "/plates/crossing.webp",
+      "bytes": 67662
+    },
+    {
+      "path": "/sound/mechanisms.m4a",
+      "bytes": 123320
+    },
+    {
+      "path": "/plates/flip.png",
+      "bytes": 15597
+    },
+    {
+      "path": "/sound/line-0.m4a",
+      "bytes": 523242
+    },
+    {
+      "path": "/sound/platform-0.m4a",
+      "bytes": 126828
+    }
+  ],
+  "profile": {
+    "service": 48,
+    "occupied": "j3",
+    "burst": {
+      "samples": 64,
+      "holdMs": 0,
+      "previewP95Ms": 3.399999998509884,
+      "throwP95Ms": 6.899999998509884
+    },
+    "held": {
+      "samples": 64,
+      "holdMs": 150,
+      "previewP95Ms": 12.299999997019768,
+      "throwP95Ms": 23.099999997764826
+    }
+  }
+}
