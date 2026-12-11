@@ -136,6 +136,9 @@ export function newGame(room: Room, mode: State['mode'] = 'campaign', seed = 73)
     seed,
   };
 }
+export function exitUnlocked(s: State) {
+  return s.key && (s.mode !== 'workshop' || s.relic);
+}
 export function gateOpen(s: State) {
   const r = s.room;
   if (r.gateRule === 'none') return true;
@@ -321,6 +324,26 @@ export function undo(s: State) {
   s.undos++;
   s.log = 'The clock turns back one beat.';
   return true;
+}
+/** Presentation footprint for the actual capture rule, including crate occlusion,
+ * lamp range and the Lamplighter's ability to reveal shadow cells. The historical
+ * forecast used for combo scoring and onboarding remains part of the save contract.
+ */
+export function visibleThreatTiles(s: State): Set<number> {
+  const tiles = new Set<number>();
+  s.guards.forEach((g, index) => {
+    const kind = s.room.guards[index].kind;
+    if (kind === 'listener') return;
+    let n = g.at;
+    for (let d = 1; d <= 3; d++) {
+      n = neighbor(n, g.facing);
+      if (!walkable(s, n) || n === s.crate) break;
+      const lit = s.lamp || kind === 'lantern';
+      const range = lit ? 3 : s.room.shadows.includes(n) ? 1 : 2;
+      if (d <= range && sight(s, g.at, n)) tiles.add(n);
+    }
+  });
+  return tiles;
 }
 export function sightlineTiles(s: State): Set<number> {
   const seen = new Set(s.room.open);
