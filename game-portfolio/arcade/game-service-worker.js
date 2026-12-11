@@ -18,16 +18,26 @@ async function intact(response, path) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
+      const alreadyCached = await caches.has(CACHE);
       const cache = await caches.open(CACHE);
-      // Validate before activating: a partial deployment must not replace a working game.
-      await Promise.all(
-        ASSETS.map(async (path) => {
-          const request = new Request(scopedURL(path), { cache: 'reload' });
-          const response = await fetch(request);
-          if (!(await intact(response, path))) throw new Error('Incomplete game update');
-          await cache.put(request, response);
-        }),
-      );
+      async function store(path) {
+        const url = scopedURL(path);
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (!(await intact(response, path))) throw new Error('Incomplete game update');
+        await cache.put(url, response);
+      }
+      // Bound concurrent downloads and decoded response bodies for large offline packs.
+      const batchSize = 4;
+      try {
+        for (let i = 0; i < ASSETS.length; i += batchSize) {
+          const batch = await Promise.allSettled(ASSETS.slice(i, i + batchSize).map(store));
+          const failure = batch.find((result) => result.status === 'rejected');
+          if (failure) throw failure.reason;
+        }
+      } catch (error) {
+        if (!alreadyCached) await caches.delete(CACHE);
+        throw error;
+      }
     })(),
   );
 });
@@ -60,13 +70,16 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(request, { ignoreSearch: true });
+      // Use the installer’s key for immutable manifest assets, including module requests
+      // whose Origin or Accept headers differ from the original precache request.
+      const key = path && scopedURL(path);
+      const hit = key && (await cache.match(key));
       if (hit && (await intact(hit, path)))
         return request.mode === 'navigate' ? shellResponse(hit) : hit;
-      if (hit) await cache.delete(request, { ignoreSearch: true });
+      if (hit) await cache.delete(key);
       try {
         const response = await fetch(request);
-        if (path && (await intact(response, path))) await cache.put(request, response.clone());
+        if (key && (await intact(response, path))) await cache.put(key, response.clone());
         return response;
       } catch {
         if (request.mode === 'navigate') {

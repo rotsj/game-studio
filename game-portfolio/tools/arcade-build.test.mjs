@@ -152,6 +152,64 @@ test('aggregate finalization rehashes navigation and each offline asset without 
   );
 });
 
+test('a failed scoped install bounds downloads and removes only its new cache', async () => {
+  const worker = await fs.readFile(
+    new URL('../arcade/game-service-worker.js', import.meta.url),
+    'utf8',
+  );
+  const assets = Array.from({ length: 18 }, (_, i) => './asset-' + i);
+  const digest = createHash('sha256').update('good').digest('hex');
+  const integrity = Object.fromEntries(assets.map((asset) => [asset, digest]));
+  for (const existing of [false, true]) {
+    const stored = new Set(['demo-previous', 'other-game']);
+    if (existing) stored.add('demo-next');
+    let install;
+    let active = 0;
+    let peak = 0;
+    let downloaded = 0;
+    const cache = { put: async () => assert.ok(stored.has('demo-next')) };
+    vm.runInNewContext(worker, {
+      CACHE: 'demo-next',
+      ASSETS: assets,
+      INTEGRITY: integrity,
+      self: {
+        registration: { scope: 'https://example.test/games/demo/' },
+        addEventListener(name, handler) {
+          if (name === 'install') install = handler;
+        },
+      },
+      caches: {
+        has: async (name) => stored.has(name),
+        open: async (name) => {
+          stored.add(name);
+          return cache;
+        },
+        delete: async (name) => stored.delete(name),
+      },
+      crypto: globalThis.crypto,
+      URL,
+      Request,
+      Response,
+      fetch: async (request) => {
+        downloaded++;
+        peak = Math.max(peak, ++active);
+        await new Promise(setImmediate);
+        active--;
+        return new Response(request.url.endsWith('/asset-6') ? 'bad' : 'good');
+      },
+    });
+    let finished;
+    install({ waitUntil: (promise) => (finished = promise) });
+    await assert.rejects(finished, /Incomplete game update/);
+    assert.ok(peak >= 1 && peak <= 4);
+    assert.ok(downloaded < assets.length);
+    assert.deepEqual(
+      [...stored],
+      existing ? ['demo-previous', 'other-game', 'demo-next'] : ['demo-previous', 'other-game'],
+    );
+  }
+});
+
 test('every registered game has catalog metadata and its original shared hosting policy', async () => {
   const root = path.resolve(import.meta.dirname, '..');
   const games = JSON.parse(await fs.readFile(path.join(root, 'games.json')));
