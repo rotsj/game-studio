@@ -18,7 +18,7 @@ mkdir -p evidence
 npm run test:e2e
 ```
 
-Independent TypeScript, DOM/SVG, Web Audio and localStorage with no npm runtime dependencies or shared portfolio runtime. The turn-based kitchen clock makes sequencing legible on a phone and pauses cleanly; it avoids imposing real-time reaction speed on planning decisions. Original vector food and shop art, PNG install icons, no external fonts or runtime CDN.
+The Evening Bistro edition uses keyed native ticket and station controls, twelve illustrated recipe families and a local sampled kitchen soundscape. The saved simulation and integer service clocks continue to run through the original nullbound host. Full-resolution illustrations load in the recipe book. The entry menu and active counter use smaller cuts. [Asset recipes and inventory](../../../asset-production/saffron-shift/README.md) · [Remaster verification](../../../docs/remaster/results/28-saffron-shift.md)
 
 The PWA includes portrait/safe-area layout, exact active-kitchen saves, separate music/effects/reduced-motion settings, storage recovery, content-addressed offline caching, cache-integrity repair and waiting updates. Safari installation: load online, then Share → Add to Home Screen. Physical iPhone installation has not been tested.
 

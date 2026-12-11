@@ -47,81 +47,34 @@ export function writeStored(key: string, value: unknown): boolean {
     return false;
   }
 }
-export class Sound {
-  private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
-  private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
-  unlock() {
-    try {
-      this.context ??= new AudioContext();
-      void this.context.resume().catch(() => {});
-    } catch {
-      /* Visual feedback remains available. */
-    }
-  }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
-  }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
-  }
-  stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
-    void this.context?.suspend().catch(() => {});
-  }
-  resume() {
-    this.unlock();
-    this.start();
-  }
-  dispose() {
-    this.stop();
-    void this.context?.close().catch(() => {});
-  }
-}
 export function registerPWA() {
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
-    .then((reg) => {
-      reg.addEventListener('updatefound', () => {
-        const worker = reg.installing;
-        worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller)
-            notice('An update is ready. Close all game windows to apply it safely.');
-        });
-      });
-    })
-    .catch(() => notice('Offline installation is unavailable. Online play still works.'));
+  let started = false;
+  const install = () => {
+    if (started || !('serviceWorker' in navigator) || !import.meta.env.PROD) return;
+    started = true;
+    void navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .then((reg) =>
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          worker?.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller)
+              notice('An update is ready. Close all game windows to apply it safely.');
+            if (worker.state === 'redundant' && !navigator.serviceWorker.controller)
+              notice('Offline installation was interrupted. Reopen online to try again.');
+          });
+        }),
+      )
+      .catch(() => notice('Offline installation is unavailable. Online play still works.'));
+  };
+  // The score collection installs after the first beat, or while the cover rests.
+  if (navigator.serviceWorker?.controller) install();
+  else setTimeout(install, 6000);
+  let queued = false;
+  return () => {
+    if (queued || started) return;
+    queued = true;
+    // Leave the first committed frame and its audio cue clear of the complete score install.
+    requestAnimationFrame(() => setTimeout(install, 750));
+  };
 }

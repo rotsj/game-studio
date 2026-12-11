@@ -1,0 +1,204 @@
+{
+  "storage": {
+    "saffron-shift-save": "{\"v\":1,\"unlocked\":0,\"cleared\":[],\"best\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"owned\":[],\"equipped\":[],\"daily\":{},\"endless\":0,\"settings\":{\"music\":true,\"sfx\":true,\"reducedMotion\":false},\"recipes\":[0,0,0,0,0,0,0,0,0,0,0,0],\"active\":{\"game\":{\"shift\":1,\"seed\":1,\"mode\":\"career\",\"turn\":3,\"limit\":34,\"family\":\"normal\",\"required\":7,\"lives\":3,\"served\":0,\"failed\":0,\"loadout\":[],\"orders\":[{\"id\":0,\"recipe\":7,\"release\":0,\"deadline\":28,\"vip\":false,\"allergy\":false,\"state\":\"ready\",\"station\":\"oven\"},{\"id\":1,\"recipe\":0,\"release\":0,\"deadline\":28,\"vip\":false,\"allergy\":false,\"state\":\"waiting\"},{\"id\":2,\"recipe\":6,\"release\":0,\"deadline\":28,\"vip\":false,\"allergy\":false,\"state\":\"waiting\"},{\"id\":3,\"recipe\":11,\"release\":3,\"deadline\":31,\"vip\":false,\"allergy\":false,\"state\":\"waiting\"},{\"id\":4,\"recipe\":11,\"release\":3,\"deadline\":31,\"vip\":false,\"allergy\":false,\"state\":\"waiting\"},{\"id\":5,\"recipe\":3,\"release\":3,\"deadline\":31,\"vip\":false,\"allergy\":false,\"state\":\"waiting\"},{\"id\":6,\"recipe\":7,\"release\":6,\"deadline\":34,\"vip\":false,\"allergy\":false,\"state\":\"upcoming\"},{\"id\":7,\"recipe\":8,\"release\":6,\"deadline\":34,\"vip\":false,\"allergy\":false,\"state\":\"upcoming\"}],\"jobs\":{\"grill\":null,\"oven\":{\"order\":0,\"readyAt\":3,\"burnAt\":8},\"pot\":null},\"dirty\":{\"grill\":false,\"oven\":false,\"pot\":false},\"backupUsed\":false,\"combo\":0,\"maxCombo\":0,\"score\":0,\"lastBonus\":0,\"status\":\"playing\",\"log\":[\"Market Service 1 begins.\",\"Fired zaatar parcels.\",\"Clock +1 beat.\",\"Clock +1 beat.\"]},\"mode\":\"career\",\"day\":\"2026-12-11\",\"index\":0,\"total\":0,\"chain\":0,\"credited\":false}}",
+    "saffron-shift-kernel-v1": "{\"gameId\":\"saffron-shift\",\"gameVersion\":\"1\",\"checkpoint\":\"{\\\"version\\\":1,\\\"seed\\\":1,\\\"tick\\\":4,\\\"prngState\\\":1,\\\"snapshot\\\":{\\\"seed\\\":1,\\\"tick\\\":4,\\\"topology\\\":null,\\\"flags\\\":{},\\\"entities\\\":{\\\"shift\\\":1,\\\"seed\\\":1,\\\"mode\\\":\\\"career\\\",\\\"turn\\\":3,\\\"limit\\\":34,\\\"family\\\":\\\"normal\\\",\\\"required\\\":7,\\\"lives\\\":3,\\\"served\\\":0,\\\"failed\\\":0,\\\"loadout\\\":[],\\\"orders\\\":[{\\\"id\\\":0,\\\"recipe\\\":7,\\\"release\\\":0,\\\"deadline\\\":28,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"ready\\\",\\\"station\\\":\\\"oven\\\"},{\\\"id\\\":1,\\\"recipe\\\":0,\\\"release\\\":0,\\\"deadline\\\":28,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"waiting\\\"},{\\\"id\\\":2,\\\"recipe\\\":6,\\\"release\\\":0,\\\"deadline\\\":28,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"waiting\\\"},{\\\"id\\\":3,\\\"recipe\\\":11,\\\"release\\\":3,\\\"deadline\\\":31,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"waiting\\\"},{\\\"id\\\":4,\\\"recipe\\\":11,\\\"release\\\":3,\\\"deadline\\\":31,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"waiting\\\"},{\\\"id\\\":5,\\\"recipe\\\":3,\\\"release\\\":3,\\\"deadline\\\":31,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"waiting\\\"},{\\\"id\\\":6,\\\"recipe\\\":7,\\\"release\\\":6,\\\"deadline\\\":34,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"upcoming\\\"},{\\\"id\\\":7,\\\"recipe\\\":8,\\\"release\\\":6,\\\"deadline\\\":34,\\\"vip\\\":false,\\\"allergy\\\":false,\\\"state\\\":\\\"upcoming\\\"}],\\\"jobs\\\":{\\\"grill\\\":null,\\\"oven\\\":{\\\"order\\\":0,\\\"readyAt\\\":3,\\\"burnAt\\\":8},\\\"pot\\\":null},\\\"dirty\\\":{\\\"grill\\\":false,\\\"oven\\\":false,\\\"pot\\\":false},\\\"backupUsed\\\":false,\\\"combo\\\":0,\\\"maxCombo\\\":0,\\\"score\\\":0,\\\"lastBonus\\\":0,\\\"status\\\":\\\"playing\\\",\\\"log\\\":[\\\"Market Service 1 begins.\\\",\\\"Fired zaatar parcels.\\\",\\\"Clock +1 beat.\\\",\\\"Clock +1 beat.\\\"]}},\\\"checksum\\\":903358305}\"}"
+  },
+  "station": "oven",
+  "after": {
+    "v": 1,
+    "unlocked": 0,
+    "cleared": [],
+    "best": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "owned": [],
+    "equipped": [],
+    "daily": {},
+    "endless": 0,
+    "settings": {
+      "music": true,
+      "sfx": true,
+      "reducedMotion": false
+    },
+    "recipes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "active": {
+      "game": {
+        "shift": 1,
+        "seed": 1,
+        "mode": "career",
+        "turn": 4,
+        "limit": 34,
+        "family": "normal",
+        "required": 7,
+        "lives": 3,
+        "served": 1,
+        "failed": 0,
+        "loadout": [],
+        "orders": [
+          {
+            "id": 0,
+            "recipe": 7,
+            "release": 0,
+            "deadline": 28,
+            "vip": false,
+            "allergy": false,
+            "state": "served",
+            "station": "oven"
+          },
+          {
+            "id": 1,
+            "recipe": 0,
+            "release": 0,
+            "deadline": 28,
+            "vip": false,
+            "allergy": false,
+            "state": "waiting"
+          },
+          {
+            "id": 2,
+            "recipe": 6,
+            "release": 0,
+            "deadline": 28,
+            "vip": false,
+            "allergy": false,
+            "state": "waiting"
+          },
+          {
+            "id": 3,
+            "recipe": 11,
+            "release": 3,
+            "deadline": 31,
+            "vip": false,
+            "allergy": false,
+            "state": "waiting"
+          },
+          {
+            "id": 4,
+            "recipe": 11,
+            "release": 3,
+            "deadline": 31,
+            "vip": false,
+            "allergy": false,
+            "state": "waiting"
+          },
+          {
+            "id": 5,
+            "recipe": 3,
+            "release": 3,
+            "deadline": 31,
+            "vip": false,
+            "allergy": false,
+            "state": "waiting"
+          },
+          {
+            "id": 6,
+            "recipe": 7,
+            "release": 6,
+            "deadline": 34,
+            "vip": false,
+            "allergy": false,
+            "state": "upcoming"
+          },
+          {
+            "id": 7,
+            "recipe": 8,
+            "release": 6,
+            "deadline": 34,
+            "vip": false,
+            "allergy": false,
+            "state": "upcoming"
+          }
+        ],
+        "jobs": {
+          "grill": null,
+          "oven": null,
+          "pot": null
+        },
+        "dirty": {
+          "grill": false,
+          "oven": true,
+          "pot": false
+        },
+        "backupUsed": false,
+        "combo": 1,
+        "maxCombo": 1,
+        "score": 150,
+        "lastBonus": 150,
+        "status": "playing",
+        "log": [
+          "Market Service 1 begins.",
+          "Fired zaatar parcels.",
+          "Clock +1 beat.",
+          "Clock +1 beat.",
+          "Served zaatar parcels +150"
+        ]
+      },
+      "mode": "career",
+      "day": "2026-12-11",
+      "index": 0,
+      "total": 0,
+      "chain": 0,
+      "credited": false
+    }
+  }
+}

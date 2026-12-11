@@ -1,0 +1,33 @@
+{
+  "sampleRate": 48000,
+  "scoreSeconds": {
+    "market": 64.0,
+    "rush": 60.0,
+    "midnight": 72.0
+  },
+  "cueSeconds": {
+    "ticket": 0,
+    "grill": 1,
+    "oven": 2,
+    "pot": 3,
+    "ready": 4,
+    "scrub": 5,
+    "serve": 6,
+    "burn": 7,
+    "blackout": 8,
+    "loss": 9,
+    "wait": 10,
+    "denied": 11,
+    "open": 12,
+    "close": 13,
+    "win": 14
+  },
+  "roomSeconds": {
+    "quiet": 0,
+    "crowded": 4,
+    "grill-loop": 8,
+    "oven-loop": 12,
+    "pot-loop": 16
+  },
+  "roomLoopLength": 4
+}

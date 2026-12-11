@@ -1,0 +1,155 @@
+{
+  "profile": "Linux Playwright, 440\u00d7956 CSS px, DPR 2, muted output; 12-order late VIP kitchen; free ticket selection every fourth frame. Server counts HTTP response-body bytes with worker requests.",
+  "browsers": {
+    "chromium": {
+      "scope": {
+        "coldMenu": {
+          "ms": 285,
+          "bytes": 135631
+        },
+        "firstAction": {
+          "ms": 662,
+          "bytes": 1760118
+        },
+        "throughInstall": 6099811,
+        "cached": {
+          "files": 31,
+          "bytes": 4333030,
+          "scoped": true
+        },
+        "offlineMenuMs": 182,
+        "decoded": [
+          {
+            "name": "calls",
+            "seconds": 15,
+            "channels": 1
+          },
+          {
+            "name": "room",
+            "seconds": 20,
+            "channels": 1
+          },
+          {
+            "name": "market",
+            "seconds": 64,
+            "channels": 2
+          },
+          {
+            "name": "rush",
+            "seconds": 60,
+            "channels": 2
+          },
+          {
+            "name": "midnight",
+            "seconds": 72,
+            "channels": 2
+          }
+        ]
+      },
+      "frames": {
+        "frames": {
+          "n": 120,
+          "median": 16.699999999254942,
+          "p95": 28.199999999254942,
+          "max": 47.5
+        },
+        "ticketToNextFrame": {
+          "n": 31,
+          "median": 16.800000000745058,
+          "p95": 28.200000002980232,
+          "max": 46.19999999925494
+        },
+        "viewport": [
+          440,
+          956
+        ],
+        "dpr": 2
+      }
+    },
+    "webkit": {
+      "scope": {
+        "coldMenu": {
+          "ms": 442,
+          "bytes": 130823
+        },
+        "firstAction": {
+          "ms": 2087,
+          "bytes": 1749980
+        },
+        "throughInstall": 6089673,
+        "cached": {
+          "files": 31,
+          "bytes": 4333030,
+          "scoped": true
+        },
+        "offlineMenuMs": 218,
+        "decoded": [
+          {
+            "name": "calls",
+            "seconds": 14.997333333333334,
+            "channels": 2
+          },
+          {
+            "name": "room",
+            "seconds": 19.989333333333335,
+            "channels": 2
+          },
+          {
+            "name": "market",
+            "seconds": 63.97866666666667,
+            "channels": 2
+          },
+          {
+            "name": "rush",
+            "seconds": 59.989333333333335,
+            "channels": 2
+          },
+          {
+            "name": "midnight",
+            "seconds": 71.97866666666667,
+            "channels": 2
+          }
+        ]
+      },
+      "frames": {
+        "frames": {
+          "n": 120,
+          "median": 17,
+          "p95": 34,
+          "max": 72
+        },
+        "ticketToNextFrame": {
+          "n": 31,
+          "median": 25,
+          "p95": 70,
+          "max": 72
+        },
+        "viewport": [
+          440,
+          956
+        ],
+        "dpr": 2
+      }
+    }
+  },
+  "shapedChromium": {
+    "menu": {
+      "ms": 588.8318189999991,
+      "bytes": 130301
+    },
+    "firstBeat": {
+      "ms": 806.8945630000017,
+      "bytes": 218631
+    },
+    "installed": {
+      "ms": 5940.082276000001,
+      "bytes": 6099811
+    },
+    "offlineFirstBeatMs": 474.9814609999994
+  },
+  "assets": {
+    "standaloneFiles": 31,
+    "standaloneBytes": 4331794,
+    "allRasterRGBABytes": 22642432
+  }
+}

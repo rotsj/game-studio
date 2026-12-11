@@ -1,7 +1,7 @@
-# Saffron Shift art direction
+# Saffron Shift · The Evening Bistro
 
-Category reference: [Papa’s Freezeria To Go! on the App Store](https://apps.apple.com/us/app/papas-freezeria-to-go/id824305459), consulted 2026-11-30 for bold shop graphics, tactile station controls and readable food/ticket presentation. The resulting café, regional dishes and rules are original.
+The pass looks out over a narrow evening market. A scalloped awning, moonlit roofline, glazed green tiles and copper pendant lamps carry the same light from the opening screen to the kitchen. Tickets use warm stock and actual order numbers. A brass rim follows the selected appliance. Grill bars, an arched oven and a deep lugged pot remain visible beneath the dish.
 
-Tomato `#f6432a`, enamel blue `#2d8be6`, saffron `#ffce32`, warm white `#fff9ed` and navy `#142c4e` make an illustrated café sign and striped awning. Twelve distinct SVG dishes match the recipe book. Three illustrated appliances encode their roles by shape and name; tickets show exact patience and special handling. Selected tickets use saffron; ready stations use a blue fill.
+The rail thumbnail, working dish and recipe book share a single plated master. Traces of sumac and zaatar, a pale stack of scored halloumi, the pistachio pie's green cut face and the copper lid of a tagine distinguish dishes at thumbnail size. Kitchen labels and important numbers use live text. Ready labels, a hatch at the last safe beat and the VIP priority call remain available with sound and motion off.
 
-The game uses compact horizontal tickets and three station rows so all work controls fit 320×640. Touch targets are at least 44px. Local system fonts combine a bold serif shop sign with compact sans-serif kitchen labels. Short ready-state feedback respects reduced motion. Icons and synthesized audio are original; no reference art, recipes, levels or music are bundled.
+The score changes its arrangement by service family. Room and appliance loops follow actual occupied stations. A torn ticket, deck-oven latch, service bell and short plucked phrase respond to discrete simulation events. The full source and content mapping are in the [bistro production pack](../../../asset-production/saffron-shift/README.md).

@@ -1,0 +1,904 @@
+.service {
+  max-width: 960px;
+}
+.worktop {
+  --trim: #cf9961;
+  background: #232e2a;
+  border: 1px solid #7f7a60;
+  border-radius: 8px;
+  padding: 0 12px 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 60px #19291fc4;
+}
+.family-rush {
+  --trim: #df9271;
+}
+.family-delicate {
+  --trim: #c8a77e;
+}
+.family-allergy {
+  --trim: #becb96;
+}
+.family-blackout {
+  --trim: #adbad0;
+}
+.family-vip {
+  --trim: #deb8d3;
+}
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 68px;
+  border-bottom: 3px double var(--trim);
+  margin-bottom: 7px;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  background: #283f37;
+}
+.shift-meta {
+  text-align: center;
+}
+.shift-meta small {
+  color: var(--trim);
+  display: block;
+}
+.shift-meta h1 {
+  font-size: clamp(24px, 5vw, 44px);
+  line-height: 1.04;
+}
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 7px 0;
+  background: #172722;
+  border: 1px solid #586350;
+  border-radius: 5px;
+}
+.hud > div {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 41px;
+}
+.hud > div + div {
+  border-left: 1px solid #596453;
+}
+.hud small {
+  color: #d0c4a9;
+}
+.hud b {
+  font-size: clamp(15px, 3.6vw, 23px);
+  line-height: 1.15;
+}
+.pips {
+  display: flex;
+  gap: 3px;
+  height: 1.15em;
+  align-items: center;
+}
+.pips i {
+  width: 10px;
+  height: 13px;
+  border-radius: 1px 1px 4px 4px;
+  border: 1px solid #8c9179;
+  transform: skew(-10deg);
+}
+.pips .on {
+  background: #eeb871;
+  border-color: #ffd096;
+}
+.rail-heading,
+.bench-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 4px;
+}
+.rail-heading h2,
+.bench-heading h2 {
+  font-size: clamp(20px, 3.4vw, 29px);
+  line-height: 1.1;
+}
+.rail-heading span,
+.bench-heading span {
+  color: #d0bda1;
+}
+.tickets {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  height: 138px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 11px 5px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #967c58 #25332d;
+  background: linear-gradient(
+    to bottom,
+    transparent 7px,
+    #503e2e 7px,
+    #d5a669 9px,
+    #86664a 12px,
+    transparent 14px
+  );
+}
+.ticket {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-rows: 15px 1fr auto 13px;
+  justify-items: center;
+  align-items: center;
+  width: 104px;
+  height: 116px;
+  min-height: 0;
+  padding: 5px 6px 4px;
+  overflow: visible;
+  background: linear-gradient(140deg, #fff8e7, #ebdfc4);
+  color: #302b24;
+  border-radius: 2px;
+  border: 1px solid #b3a281;
+  box-shadow: 1px 3px 0 #101b17;
+}
+.ticket .clip {
+  position: absolute;
+  top: -7px;
+  width: 17px;
+  height: 9px;
+  border-radius: 3px 3px 1px 1px;
+  border: 1px solid #745438;
+  background: linear-gradient(90deg, #805a3d, #e3b97f 36%, #b0875f 64%, #8e6949);
+}
+.tickets,
+.pass-status {
+  contain: layout paint;
+  transform: translateZ(0);
+}
+.ticket {
+  transform: translateZ(0);
+  will-change: transform;
+}
+.ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #dd9a45;
+  border-radius: 3px;
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+.ticket.selected::after {
+  opacity: 1;
+}
+.ticket:active:not(:disabled) {
+  filter: none;
+}
+.ticket:active::after {
+  opacity: 0.65;
+}
+.ticket-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-self: start;
+  font-size: 9px;
+  font-weight: 800;
+}
+.ticket.urgent .ticket-top {
+  color: #943224;
+}
+.ticket > b {
+  text-transform: capitalize;
+  font-size: 12px;
+  line-height: 1.03;
+}
+.ticket > small {
+  font: 700 9px var(--mono);
+  color: #5e5645;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+}
+.dish {
+  display: block;
+  aspect-ratio: 1/1;
+  flex: none;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.cut-book {
+  background-size: 200% 200%;
+}
+.cut-rail {
+  background-size: 400% 100%;
+  width: 70px;
+  height: 70px;
+  margin: -12px 0 -10px;
+}
+.cut-cook,
+.cut-ready,
+.cut-scorch {
+  background-size: 400% 300%;
+}
+.no-ticket {
+  align-self: center;
+  color: #c9c4ab;
+  font-size: 14px;
+  font-style: italic;
+}
+.stations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.station {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #26322c;
+  border: 1px solid #63705b;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.station.preview-target,
+.station.ready {
+  border: 2px solid #edb46a;
+}
+.st-head {
+  height: 31px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: #243d34;
+  border-bottom: 1px solid #7f846a;
+}
+.st-head b {
+  text-transform: uppercase;
+  font: 700 12px var(--mono);
+  letter-spacing: 0.12em;
+}
+.st-head .symbol {
+  width: 19px;
+  height: 19px;
+  color: var(--gold);
+}
+.cooker {
+  position: relative;
+  overflow: hidden;
+  background-size: 100% 148%;
+  background-position: center 49%;
+  aspect-ratio: 1/0.99;
+  isolation: isolate;
+  border-bottom: 1px solid #8e8e73;
+}
+.art-grill {
+  background-image: url('/bistro/grill-bench.webp');
+}
+.art-oven {
+  background-image: url('/bistro/oven-bench.webp');
+}
+.art-pot {
+  background-image: url('/bistro/pot-bench.webp');
+}
+.cooker .dish {
+  position: absolute;
+  left: 13%;
+  top: 0%;
+  width: 74%;
+}
+.cooker .cut-ready {
+  width: 92%;
+  left: 4%;
+  top: -1%;
+  filter: drop-shadow(0 2px 1px #25271f);
+}
+.art-pot .cut-cook {
+  width: 56%;
+  left: 22%;
+  top: 0%;
+}
+.art-oven .cut-cook {
+  width: 57%;
+  left: 22%;
+  top: 10%;
+}
+.st-copy {
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  flex: 1;
+}
+.st-copy small {
+  font: 700 9px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #d8c6a5;
+}
+.st-copy strong {
+  font: 600 clamp(14px, 3.8vw, 23px)/1.04 var(--serif);
+  text-transform: capitalize;
+}
+.clock {
+  font-size: 10px;
+  line-height: 1.05;
+  color: #e7dfc9;
+}
+.st-copy .due {
+  font-size: 9px;
+  color: #c5ccb9;
+  text-transform: none;
+}
+.station-buttons {
+  padding: 2px 4px 5px;
+  display: grid;
+  gap: 3px;
+  align-items: end;
+}
+.station-buttons button {
+  width: 100%;
+  padding: 3px;
+  font-size: 12px;
+}
+.st-btn {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ready .clock {
+  color: #ffcd86;
+}
+.risk .clock {
+  background: repeating-linear-gradient(135deg, #663d31 0 3px, #552e27 3px 7px);
+  border: 1px solid #f3a184;
+  color: #ffe4bf;
+  padding: 3px;
+}
+.clean {
+  background: #d3dbc4;
+  color: #21372b;
+}
+.blackout .cooker {
+  filter: grayscale(0.9) brightness(0.63);
+}
+.dirty .cooker::after {
+  content: '';
+  position: absolute;
+  bottom: 12%;
+  left: 12%;
+  width: 37%;
+  height: 5%;
+  border-radius: 50%;
+  background: #55433096;
+  box-shadow: 15px 2px 2px #54483166;
+}
+.steam {
+  position: absolute;
+  left: 48%;
+  top: 18%;
+  width: 5%;
+  height: 17%;
+  border-left: 2px solid #f6e7c88c;
+  border-radius: 45%;
+  animation: steam 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -4px);
+  }
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fx-clean {
+  background: linear-gradient(110deg, transparent 25%, #ffedba77 45%, transparent 60%);
+  animation: wipe 0.14s steps(4) both;
+}
+.fx-serve {
+  border-top: 3px solid #ffe8ac;
+  animation: lift 0.2s steps(4) both;
+}
+.fx-start {
+  animation: fire 0.1s ease-out;
+}
+@keyframes wipe {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(85%);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(50%);
+    opacity: 0;
+  }
+}
+@keyframes fire {
+  from {
+    box-shadow: inset 0 -6px #ffd386;
+  }
+  to {
+    box-shadow: inset 0 0 transparent;
+  }
+}
+.pass-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 2px 7px;
+  min-height: 36px;
+  padding: 4px 1px;
+  font-size: 12px;
+  line-height: 1.21;
+  color: #e7d8b8;
+}
+.pass-status small {
+  font: 10px var(--mono);
+}
+.pass-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 6px;
+  border-top: 1px solid #716c53;
+  padding-top: 7px;
+}
+.pass-bar button {
+  min-height: 46px;
+}
+.pass-bar span {
+  color: #f9cc87;
+  font: 700 11px var(--mono);
+}
+.graduate {
+  width: 100%;
+  margin-top: 5px;
+}
+@media (max-width: 480px) {
+  .service {
+    padding: 6px 5px max(6px, env(safe-area-inset-bottom));
+  }
+  .worktop {
+    padding: 0 7px 8px;
+  }
+  .stations {
+    gap: 4px;
+  }
+  .top-bar {
+    min-height: 60px;
+  }
+  .cooker {
+    aspect-ratio: 1/0.98;
+  }
+}
+@media (min-width: 700px) {
+  .worktop {
+    padding: 0 22px 16px;
+  }
+  .top-bar {
+    height: 76px;
+  }
+  .cooker {
+    height: clamp(130px, 23vh, 216px);
+    aspect-ratio: auto;
+    background-size: 100% 169%;
+    background-position: 50% 49%;
+  }
+  .cooker .dish {
+    max-width: 200px;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+  }
+  .cooker .cut-cook {
+    width: 59%;
+  }
+  .cooker .cut-ready {
+    width: 74%;
+  }
+  .stations {
+    gap: 12px;
+  }
+  .st-copy {
+    min-height: 78px;
+  }
+  .st-copy strong {
+    font-size: 22px;
+  }
+  .ticket {
+    width: 130px;
+  }
+  .ticket > b {
+    font-size: 14px;
+  }
+  .station-buttons {
+    display: flex;
+  }
+  .station-buttons .clean {
+    width: 40%;
+  }
+}
+@media (max-height: 720px) {
+  .service {
+    padding-block: 4px;
+  }
+  .top-bar {
+    min-height: 47px;
+    height: auto;
+    margin-bottom: 4px;
+  }
+  .shift-meta h1 {
+    font-size: 24px;
+  }
+  .hud {
+    padding: 2px 0;
+  }
+  .hud > div {
+    min-height: 34px;
+  }
+  .rail-heading,
+  .bench-heading {
+    padding: 5px 0 2px;
+  }
+  .rail-heading h2,
+  .bench-heading h2 {
+    font-size: 18px;
+  }
+  .tickets {
+    height: 105px;
+  }
+  .ticket {
+    height: 88px;
+    grid-template-rows: 12px 1fr auto 11px;
+  }
+  .ticket .cut-rail {
+    width: 49px;
+    height: 49px;
+  }
+  .ticket > b {
+    font-size: 11px;
+  }
+  .st-head {
+    height: 24px;
+  }
+  .st-copy {
+    min-height: 0;
+  }
+  .st-copy strong {
+    font-size: 15px;
+  }
+  .pass-status {
+    min-height: 25px;
+  }
+  .pass-bar {
+    padding-top: 4px;
+  }
+}
+@media (max-height: 620px) and (max-width: 600px) {
+  .cooker {
+    height: 64px;
+    aspect-ratio: auto;
+    background-size: 100% 193%;
+  }
+  .cooker .dish {
+    width: 70%;
+    left: 15%;
+    top: -17%;
+  }
+  .st-copy {
+    gap: 1px;
+    padding: 4px 2px;
+  }
+  .ticket {
+    width: 90px;
+  }
+  .pass-bar button {
+    min-height: 44px;
+  }
+  .worktop {
+    padding-bottom: 5px;
+  }
+  .shift-meta small {
+    font-size: 8px;
+  }
+}
+
+.station {
+  border-width: 1px;
+}
+.station.preview-target,
+.station.ready {
+  border-width: 1px;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.queue-tag {
+  position: absolute;
+  top: 7px;
+  right: 5px;
+  padding: 2px 5px;
+  background: #ffe4a9;
+  color: #483925;
+  border-radius: 1px;
+  font: 750 9px var(--mono);
+  box-shadow: 0 2px 0 #59493688;
+}
+.light {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, #f5d39b20, transparent 40%, #11241e12);
+}
+.occupied .light {
+  background: radial-gradient(ellipse at 50% 59%, #f2b06045, transparent 49%);
+}
+.risk .st-head {
+  background: repeating-linear-gradient(135deg, #56372d 0 4px, #48322e 4px 9px);
+}
+@media (min-height: 750px) and (max-width: 600px) {
+  .shell.service {
+    padding-top: 10px;
+  }
+  .cooker {
+    aspect-ratio: 1/1.29;
+    background-size: 100% 122%;
+    background-position: center 49%;
+  }
+  .cooker .cut-cook {
+    top: 13%;
+  }
+  .art-pot .cut-cook {
+    top: 13%;
+  }
+  .art-oven .cut-cook {
+    top: 18%;
+  }
+  .cooker .cut-ready {
+    top: 10%;
+  }
+  .st-copy {
+    padding: 10px 5px;
+    min-height: 81px;
+  }
+  .station-buttons {
+    padding: 4px 5px 8px;
+  }
+  .worktop {
+    padding-bottom: 12px;
+  }
+  .pass-status {
+    min-height: 39px;
+  }
+}
+@media (min-width: 700px) {
+  .worktop {
+    background: linear-gradient(110deg, #293d32, #1e302a 68%, #293c31);
+  }
+  .tickets {
+    background:
+      linear-gradient(
+        to bottom,
+        transparent 7px,
+        #513c2c 7px,
+        #d5a669 9px,
+        #927250 12px,
+        transparent 14px
+      ),
+      repeating-linear-gradient(90deg, transparent 0 64px, #8c967513 65px, transparent 66px 129px);
+  }
+  .top-bar {
+    position: relative;
+  }
+  .top-bar:before,
+  .top-bar:after {
+    content: '';
+    width: 12%;
+    height: 1px;
+    background: #8b8467;
+    position: absolute;
+    left: 15%;
+    top: 58%;
+    pointer-events: none;
+  }
+  .top-bar:after {
+    left: auto;
+    right: 15%;
+  }
+  .cooker {
+    background-size: 100% 212%;
+    background-position: 50% 48%;
+  }
+}
+.tickets {
+  position: relative;
+  border-radius: 3px;
+  border: 1px solid #5b6653;
+  box-shadow: inset 0 2px 5px #16231e;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 6px,
+      #392c24 6px,
+      #d6aa6d 8px,
+      #957052 11px,
+      transparent 13px
+    ),
+    url('/bistro/order-rail.webp') right center/auto 100% no-repeat,
+    #344c41;
+}
+.ticket {
+  border-bottom: 2px dotted #b7a489;
+}
+.steam,
+.fx-serve,
+.fx-clean {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+  background-image: url('/bistro/motions.webp');
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+}
+.steam {
+  opacity: 0.5;
+  background-position: 0 0;
+  animation: vapour 1.5s steps(1) both;
+}
+.fx-serve {
+  animation: plate-out 0.2s steps(1) both;
+}
+.fx-clean {
+  animation: brush 0.14s steps(1) both;
+}
+@keyframes vapour {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: 33.333% 0;
+  }
+  50% {
+    background-position: 66.667% 0;
+  }
+  75% {
+    background-position: 100% 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes plate-out {
+  0% {
+    background-position: 0 50%;
+  }
+  25% {
+    background-position: 33.333% 50%;
+  }
+  50% {
+    background-position: 66.667% 50%;
+  }
+  75% {
+    background-position: 100% 50%;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes brush {
+  0% {
+    background-position: 0 100%;
+  }
+  25% {
+    background-position: 33.333% 100%;
+  }
+  50% {
+    background-position: 66.667% 100%;
+  }
+  75% {
+    background-position: 100% 100%;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+html[data-motion='reduced'] .steam,
+html[data-motion='reduced'] .fx {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .steam,
+  .fx {
+    display: none;
+  }
+}
+@media (max-width: 480px) and (max-height: 680px) {
+  .shell.service {
+    padding: max(3px, env(safe-area-inset-top)) 3px max(4px, env(safe-area-inset-bottom));
+  }
+  .worktop {
+    padding-inline: 5px;
+  }
+  .station-buttons {
+    padding-inline: 2px;
+  }
+  .station-buttons:has(.clean) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, 1fr));
+    gap: 1px;
+  }
+  .station-buttons:has(.clean) button {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 480px) and (max-height: 590px) {
+  .bench-heading {
+    height: 4px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .bench-heading > * {
+    visibility: hidden;
+  }
+  .pass-status {
+    font-size: 11px;
+    gap: 0 4px;
+  }
+  .tickets {
+    height: 100px;
+  }
+  .station-buttons {
+    padding-bottom: 3px;
+  }
+  .clock,
+  .st-copy small {
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 480px) and (max-height: 590px) {
+  .worktop:has(.graduate) .tickets {
+    height: 86px;
+  }
+  .worktop:has(.graduate) .ticket {
+    height: 74px;
+  }
+  .worktop:has(.graduate) .ticket .dish {
+    width: 40px;
+    height: 40px;
+  }
+  .worktop:has(.graduate) .cooker {
+    height: 59px;
+  }
+}
+.ticket small .symbol {
+  width: 11px;
+  height: 11px;
+  vertical-align: -2px;
+}
