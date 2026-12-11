@@ -59,6 +59,8 @@ PACKS = {
 }
 PREVIEW_SIZES = ((320, 568), (390, 844), (440, 956))
 MIB = 1024 * 1024
+# audio_recipe.py keeps the full game's cue ledger beside the sample cues.
+RUNTIME_AUDIO_METADATA = {"tideglass": {"runtime-cues.json"}}
 
 
 class VerificationError(Exception):
@@ -506,12 +508,12 @@ def pack_manifest(pack: str, spec: dict) -> dict:
     audio_directory = directory / "audio"
     cues_path = audio_directory / "cues.json"
     if audio_directory.exists():
+        metadata_names = {"cues.json", *RUNTIME_AUDIO_METADATA.get(pack, ())}
         unexpected = [
             entry.name
             for entry in audio_directory.iterdir()
             if not entry.is_file()
-            or entry.name != "cues.json"
-            and entry.suffix != ".ogg"
+            or (entry.name not in metadata_names and entry.suffix != ".ogg")
         ]
         if unexpected:
             fail(
@@ -633,6 +635,29 @@ def make_manifest() -> dict:
     }
 
 
+def retain_equivalent_peaks(result: dict, previous_text: str) -> None:
+    # FFmpeg decodes to float32. SIMD implementations can round the same
+    # encoded sample one float32 step apart on different CPUs.
+    try:
+        previous_peaks = {
+            (entry["id"], entry["sha256"]): entry["peak"]
+            for pack in json.loads(previous_text)["packs"]
+            for entry in pack["audio"]
+        }
+    except (ValueError, KeyError, TypeError):
+        return
+    for pack in result["packs"]:
+        for entry in pack["audio"]:
+            previous = previous_peaks.get((entry["id"], entry["sha256"]))
+            if not isinstance(previous, float) or not 0 < previous <= 1.00001:
+                continue
+            # Positive IEEE 754 bit patterns increase by one per representable value.
+            previous_bits = struct.unpack("<I", struct.pack("<f", previous))[0]
+            measured_bits = struct.unpack("<I", struct.pack("<f", entry["peak"]))[0]
+            if abs(previous_bits - measured_bits) <= 1:
+                entry["peak"] = previous
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -642,14 +667,17 @@ def main() -> None:
     )
     args = parser.parse_args()
     result = make_manifest()
+    previous_text = MANIFEST.read_text() if MANIFEST.exists() else None
+    if previous_text is not None:
+        retain_equivalent_peaks(result, previous_text)
     encoded = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.write:
         MANIFEST.write_text(encoded)
         print(f"wrote {MANIFEST.relative_to(ROOT)}")
     else:
-        if not MANIFEST.exists():
+        if previous_text is None:
             fail("manifest.json is missing; run with --write")
-        if MANIFEST.read_text() != encoded:
+        if previous_text != encoded:
             fail(
                 "manifest.json is stale; run python3 asset-production/verify.py --write"
             )
