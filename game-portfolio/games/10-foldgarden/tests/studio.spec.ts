@@ -308,10 +308,14 @@ test.describe('first playable field', () => {
       await expect(page.locator('canvas[data-ready=true]')).toBeVisible({ timeout: 45000 });
       await expect(next).toBeVisible();
       await expect(page.locator('.selected-info')).toContainText('T2');
-      if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      if (touch)
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       else await page.mouse.up();
       await expect(plan).toHaveCount(0);
-      await expect(page.locator('.dock [data-terrace="2"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.dock [data-terrace="2"]')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     } finally {
       resume();
     }

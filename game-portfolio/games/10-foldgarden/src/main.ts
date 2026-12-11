@@ -539,7 +539,8 @@ function bind() {
       if (
         event.type === 'pointerup' &&
         terrace.contains(document.elementFromPoint(event.clientX, event.clientY))
-      ) return;
+      )
+        return;
       finish();
     };
     loadingPlan.onpointerup = loadingPlan.onpointercancel = loadingPlan.onpointerleave = release;
