@@ -274,6 +274,8 @@ test.describe('first playable field', () => {
   test.use({ serviceWorkers: 'block' });
   test('a late mesh keeps the live garden plan available and preserves its selection', async ({
     page,
+    context,
+    browserName,
   }) => {
     let resume!: () => void;
     const pending = new Promise<void>((ok) => {
@@ -292,10 +294,24 @@ test.describe('first playable field', () => {
       await expect(page.locator('.selected-info')).toContainText('T2');
       await page.locator('[data-action=turn]').click();
       await expect(page.locator('.selected-info')).toContainText('West');
+      const next = plan.locator('[data-terrace="2"]');
+      const box = (await next.boundingBox())!;
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const touch = browserName === 'chromium' ? await context.newCDPSession(page) : null;
+      if (touch) {
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      } else {
+        await page.mouse.move(point.x, point.y);
+        await page.mouse.down();
+      }
       resume();
       await expect(page.locator('canvas[data-ready=true]')).toBeVisible({ timeout: 45000 });
-      await expect(plan).toHaveCount(0);
+      await expect(next).toBeVisible();
       await expect(page.locator('.selected-info')).toContainText('T2');
+      if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      else await page.mouse.up();
+      await expect(plan).toHaveCount(0);
+      await expect(page.locator('.dock [data-terrace="2"]')).toHaveAttribute('aria-pressed', 'true');
     } finally {
       resume();
     }

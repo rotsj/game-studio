@@ -463,18 +463,22 @@ export class GardenView {
       this.drawLabels();
       if (this.canvas.dataset.ready !== 'true' && this.scene.isReady()) {
         this.canvas.dataset.ready = 'true';
-        const preview = this.canvas.parentElement?.querySelector('.loading-plan');
-        const focused = preview?.contains(document.activeElement)
-          ? (document.activeElement as HTMLElement).dataset.terrace
-          : undefined;
-        preview?.remove();
-        if (focused)
-          document
-            .querySelector<HTMLElement>(`.dock [data-terrace="${focused}"]`)
-            ?.focus({ preventScroll: true });
+        this.finishLoadingPlan();
       }
       if (this.motions.length || this.canvas.dataset.ready !== 'true') this.request();
     });
+  }
+  finishLoadingPlan() {
+    const preview = this.canvas.parentElement?.querySelector<HTMLElement>('.loading-plan');
+    if (this.canvas.dataset.ready !== 'true' || !preview || preview.dataset.pressed) return;
+    const focused = preview.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement).dataset.terrace
+      : undefined;
+    preview.remove();
+    if (focused)
+      document
+        .querySelector<HTMLElement>(`.dock [data-terrace="${focused}"]`)
+        ?.focus({ preventScroll: true });
   }
   dispose() {
     cancelAnimationFrame(this.frame);

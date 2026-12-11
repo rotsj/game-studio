@@ -517,6 +517,34 @@ function render() {
 }
 
 function bind() {
+  const loadingPlan = app.querySelector<HTMLElement>('.loading-plan');
+  if (loadingPlan) {
+    const held = new Map<number, Element>();
+    loadingPlan.onpointerdown = (event) => {
+      const terrace = (event.target as Element).closest('[data-terrace]');
+      if (!terrace || !event.isPrimary || event.button !== 0) return;
+      held.set(event.pointerId, terrace);
+      loadingPlan.dataset.pressed = 'true';
+    };
+    const finish = () => {
+      if (held.size) return;
+      delete loadingPlan.dataset.pressed;
+      view?.finishLoadingPlan();
+    };
+    const release = (event: PointerEvent) => {
+      const terrace = held.get(event.pointerId);
+      if (!terrace) return;
+      held.delete(event.pointerId);
+      // Touch browsers can deliver the native click several frames after pointerup.
+      if (
+        event.type === 'pointerup' &&
+        terrace.contains(document.elementFromPoint(event.clientX, event.clientY))
+      ) return;
+      finish();
+    };
+    loadingPlan.onpointerup = loadingPlan.onpointercancel = loadingPlan.onpointerleave = release;
+    loadingPlan.onclick = finish;
+  }
   app.querySelectorAll<HTMLButtonElement>('[data-chapter]').forEach(
     (b) =>
       (b.onclick = () => {
