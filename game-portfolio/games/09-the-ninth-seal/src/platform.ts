@@ -1,7 +1,8 @@
 // This file is owned by this application; no portfolio runtime dependency.
-export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean };
+export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean; largePrint?: boolean };
 export const defaultAudio = (): AudioSettings => ({
   music: true,
+  largePrint: false,
   sfx: true,
   reducedMotion:
     typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -43,70 +44,6 @@ export function writeStored(key: string, value: unknown): boolean {
   } catch {
     notice('Progress could not be saved. Keep this game open to continue.');
     return false;
-  }
-}
-export class Sound {
-  private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
-  private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
-  unlock() {
-    try {
-      this.context ??= new AudioContext();
-      void this.context.resume().catch(() => {});
-    } catch {
-      /* Visual feedback remains available. */
-    }
-  }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
-  }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
-  }
-  stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
-    void this.context?.suspend().catch(() => {});
-  }
-  resume() {
-    this.unlock();
-    this.start();
-  }
-  dispose() {
-    this.stop();
-    void this.context?.close().catch(() => {});
   }
 }
 export function registerPWA() {

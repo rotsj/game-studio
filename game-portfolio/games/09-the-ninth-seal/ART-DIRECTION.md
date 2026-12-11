@@ -1,31 +1,20 @@
-# The Ninth Seal — art direction
+# Postal Anomalies Bureau
 
-## Oxblood & Brass Archive
+An interwar correspondence bureau keeps typewritten accessions inside tobacco folders. Indigo carbon covers the working ledger, unbleached case stock carries the evidence and oxblood ink marks a relationship or contradiction. Each dossier cover uses an engraved subject from its own file inside the bureau's circular registration instrument.
 
-The game is a mahogany tabletop archive: a brass-riveted dossier binder rests above layered vellum records, pinned evidence, red thread, and wax seals. The visual system is deliberately restricted to this five-color LUT:
+The mobile binder keeps three destinations under the thumb. Its exhibit index scrolls above a two-pin reading desk and a conclusion ledger. Every pin has a live exhibit ID. The smaller portrait keeps one transcript in front and opens the full plate from its magnifier. Above 760 pixels, two plates and their transcriptions share a reading plane beside the ledger.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| BG | `#1f1412` | deep mahogany field and recesses |
-| SURFACE | `#2f1f1b` | aged oxblood leather panels |
-| INK_PRIMARY | `#f0e4ce` | vellum, readable body copy, opened records |
-| ACCENT | `#c99b42` | burnished brass rules, tabs, and distinction |
-| ALERT | `#b83227` | wax seals, integrity, contradiction and risk |
+The folio header, source title and docket date on each plate come from the case manuscript. Hatching and accession ruling describe the object. Full transcriptions, choices, eligible conclusions and authored contradiction messages remain live text. The page highlights shared terms only after two inspected records establish an authored relationship. The credit, ink and lock labels remain legible with reduced motion or disabled sound.
 
-Transparent brass rules and the prescribed warm vignette shadow (`0 6px 18px rgba(0, 0, 0, 0.45)`) are derived treatments, not additional palette colors.
+Coarse-grained paper impressions, fine oblique etching and layered forms distinguish documents from object studies. The writing desk uses a square-on perspective. Stationary light avoids moving the text while the opening page, drawn thread, bank stamp and wager mark receive distinct short transitions.
 
-Display text uses `Garamond`, `Baskerville`, then `Georgia`; case numbers, conclusion selectors, evidence labels, and ledger telemetry use `ui-monospace`. Documents and controls use 4px clipped corners, a brass border, and the double-rule inner outline (`1px solid rgba(201, 155, 66, 0.28)` with `outline-offset: -5px`). The surfaces use a warm vignette rather than a hard offset shadow.
+## Production
 
-## Binder layout
+From this game's directory, install its locked Node dependencies. Use Python with Pillow, NumPy and CairoSVG, plus FFmpeg with libopus and the repository's asset-production tools. Run the two commands below to regenerate the complete media collection and per-asset metadata. The rendering host requires Cairo fonts for the generic serif and monospace families.
 
-The portrait game screen follows the required **Tabbed Dossier Binder + Split-Pane Evidence Inspector** pattern:
+```sh
+python scripts/production/plates.py
+python scripts/production/room.py
+```
 
-- A compact header and brass-riveted `Records` / `Compare` / `Seal` tab strip sit above the case title, integrity, banked score, and 12-file progress line.
-- The scrollable upper inspector switches among a two-column evidence pinboard, two-record comparison desk, and stage/ledger seal view.
-- The lower pinned deduction drawer holds the selected conclusion, evidence landing slots or theories, then the chain, bank, and wager controls.
-
-Records animate only as interaction feedback: a first-pair brass pulse and ghost hand appear before the first valid move, cards lift on press, and a held record previews in its supporting evidence slot. The cue disappears after first touch. Reduced-motion mode disables these effects.
-
-## Original artwork
-
-`src/art.ts` contains the local SVG source for the title tabletop, six evidence motifs, wax seal, and ghost hand. The motifs are correspondence, a register, diary, ink bottle, station clock, and witness file; they remain abstract enough to support each dossier without borrowed imagery. The application icon is an original brass-framed IX wax seal; PNG icons are rasterizations of that local SVG. No reference screenshots, external images, or downloaded fonts ship with the game.
+[Inventory and licenses](ASSET-LICENSES.md)

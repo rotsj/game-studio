@@ -1,0 +1,122 @@
+{
+  "standalone": {
+    "files": 127,
+    "bytes": 8266313
+  },
+  "decodedWorkingSetEstimate": {
+    "rgbaBytes": 41714688,
+    "mono48kFloat32Bytes": 16736640,
+    "note": "Selected image and sound allocations at 48 kHz. Browser surface and GPU residency excluded."
+  },
+  "denseChromium": {
+    "samples": 150,
+    "median": 16.69999999999891,
+    "p95": 33.30000000000109,
+    "viewport": [
+      1440,
+      900
+    ]
+  },
+  "chromium": {
+    "scope": {
+      "atControl": 1629992,
+      "atFirstAction": 9288919,
+      "offlineReady": 9290532,
+      "cached": 127,
+      "sounds": {
+        "archive-closed.ogg": 1.64,
+        "bank.ogg": 0.62,
+        "case-clear.ogg": 1.4,
+        "close-drawer.ogg": 0.34,
+        "correct-seal.ogg": 1,
+        "clock-office.ogg": 75,
+        "false-theory.ogg": 0.65,
+        "dossier-unlock.ogg": 0.93,
+        "integrity-zero.ogg": 1.18,
+        "open-drawer.ogg": 0.4,
+        "night-stacks.ogg": 75,
+        "paper-1.ogg": 0.34,
+        "paper-2.ogg": 0.4,
+        "paper-3.ogg": 0.43,
+        "record-pin.ogg": 0.26,
+        "relation-absent.ogg": 0.34,
+        "relation-found.ogg": 0.88,
+        "rain-window.ogg": 75,
+        "unavailable.ogg": 0.4,
+        "wager.ogg": 0.58,
+        "withdraw.ogg": 0.38
+      }
+    },
+    "retry": {
+      "retryMs": 32.59999999962747,
+      "viewport": [
+        440,
+        956
+      ],
+      "touch": true
+    },
+    "cadence": {
+      "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "viewport": [
+        440,
+        956
+      ],
+      "domInteractiveMs": 141.40000000037253,
+      "rafMedianMs": 16.699999999999818,
+      "rafP95Ms": 33.40000000000009,
+      "samples": 89,
+      "note": "Desktop browser emulation. RAF cadence, not physical-device GPU/frame time."
+    }
+  },
+  "webkit": {
+    "scope": {
+      "atControl": 1464890,
+      "atFirstAction": 8633435,
+      "offlineReady": 8653539,
+      "cached": 127,
+      "sounds": {
+        "archive-closed.ogg": 1.64,
+        "bank.ogg": 0.62,
+        "case-clear.ogg": 1.4,
+        "clock-office.ogg": 75,
+        "close-drawer.ogg": 0.34,
+        "correct-seal.ogg": 1,
+        "dossier-unlock.ogg": 0.93,
+        "false-theory.ogg": 0.65,
+        "integrity-zero.ogg": 1.18,
+        "open-drawer.ogg": 0.4,
+        "night-stacks.ogg": 75,
+        "paper-1.ogg": 0.34,
+        "paper-2.ogg": 0.4,
+        "paper-3.ogg": 0.43,
+        "record-pin.ogg": 0.26,
+        "relation-absent.ogg": 0.34,
+        "relation-found.ogg": 0.88,
+        "unavailable.ogg": 0.4,
+        "wager.ogg": 0.58,
+        "withdraw.ogg": 0.38,
+        "rain-window.ogg": 75
+      }
+    },
+    "retry": {
+      "retryMs": 220,
+      "viewport": [
+        440,
+        956
+      ],
+      "touch": true
+    },
+    "cadence": {
+      "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "viewport": [
+        440,
+        956
+      ],
+      "domInteractiveMs": 73,
+      "rafMedianMs": 17,
+      "rafP95Ms": 39,
+      "samples": 89,
+      "note": "Desktop browser emulation. RAF cadence, not physical-device GPU/frame time."
+    }
+  }
+}

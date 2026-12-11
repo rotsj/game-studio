@@ -114,7 +114,7 @@ main { max-width: 520px; margin: auto; }
 .clue.guided, .clue.pinned { border-color: var(--accent); }
 .clue.guided { animation: evidence-pulse 1800ms ease-in-out infinite; }
 .ghost-hand { position: absolute; right: 9px; bottom: 21px; width: 39px; height: 47px; animation: ghost-touch 1800ms ease-in-out infinite; }
-@keyframes evidence-pulse { 50% { outline-color: var(--accent); background: var(--bg); } }
+@keyframes evidence-pulse { 50% { outline-color: var(--wax); border-color: var(--wax); } }
 @keyframes ghost-touch { 0%,100% { transform: translateY(5px); opacity: .4; } 50% { transform: translateY(0); opacity: .85; } }
 .deduction-drawer { position: relative; flex-shrink: 0; padding: 11px 12px 10px; border: 1px solid var(--accent); border-radius: 4px; outline: 1px solid var(--rim); outline-offset: -5px; box-shadow: var(--vignette); background: var(--surface); }
 .drawer-handle { width: 35px; height: 2px; background: var(--accent); margin: -4px auto 8px; opacity: .6; }

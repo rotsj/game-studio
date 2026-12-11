@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { cases } from '../src/cases';
 
 test('all twelve authored dossiers support evidence, partial conclusions, stage rewards and final closure', async ({ page }) => {
+  // The full campaign drives over 200 real touch interactions across twelve dossiers.
+  test.setTimeout(480000);
   await page.goto('/');
   await page.getByTestId('new-game').tap();
   for (let i = 0; i < cases.length; i++) {
