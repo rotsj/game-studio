@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { GARDENS, chapters, createGarden, turnGarden, liftGarden, releaseSeed } from '../src/game';
 import { solveVisible } from './solver';
 it('records plain-arrow planning versus full spatial planning', () => {
@@ -30,5 +30,6 @@ it('records plain-arrow planning versus full spatial planning', () => {
       budget: start.budget,
     };
   });
+  mkdirSync('evidence', { recursive: true });
   writeFileSync('evidence/depth-policy.json', JSON.stringify(rows, null, 2));
 }, 30000);

@@ -1,0 +1,63 @@
+{
+  "axes": "X east, Y up, Z south",
+  "tilePitch": 1.26,
+  "units": "model units",
+  "anchor": "centre of foot, local Y=0",
+  "modules": [
+    "foot",
+    "course",
+    "plain",
+    "tree",
+    "seed",
+    "home",
+    "inlet",
+    "landing",
+    "rune",
+    "gate",
+    "hinge",
+    "lift",
+    "pointer",
+    "pip",
+    "bowl",
+    "water-arch",
+    "lock-arch",
+    "talisman"
+  ],
+  "variants": [
+    "plant-00",
+    "plant-01",
+    "plant-02",
+    "plant-03",
+    "plant-04",
+    "plant-05",
+    "plant-06",
+    "plant-07",
+    "plant-08",
+    "plant-09",
+    "plant-10",
+    "plant-11",
+    "plant-12",
+    "plant-13",
+    "plant-14",
+    "plant-15",
+    "plant-16",
+    "plant-17",
+    "plant-18",
+    "plant-19",
+    "plant-20",
+    "plant-21",
+    "plant-22",
+    "plant-23"
+  ],
+  "capTop": 0.127,
+  "treeAnchor": [
+    0.22,
+    0.127,
+    0.2
+  ],
+  "markAnchor": [
+    0,
+    0.13,
+    0
+  ]
+}
