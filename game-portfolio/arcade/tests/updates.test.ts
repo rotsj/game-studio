@@ -10,10 +10,10 @@ let navigatorState: {
   serviceWorker: { getRegistrations: ReturnType<typeof vi.fn>; ready: Promise<unknown> };
 };
 
-function registration(scope: string) {
+function registration(scope: string, active = true) {
   return Object.assign(new EventTarget(), {
     scope: origin + scope,
-    active: {},
+    active: active ? {} : null,
     installing: null,
     waiting: null as null | { postMessage: ReturnType<typeof vi.fn> },
     update: vi.fn(async () => {}),
@@ -47,6 +47,22 @@ afterEach(() => {
 });
 
 describe('automatic arcade updates', () => {
+  it('only announces a waiting worker when it will replace an active game', async () => {
+    const firstInstall = registration('/games/rookwake/', false);
+    const installed = registration('/games/tideglass/');
+    firstInstall.waiting = { postMessage: vi.fn() };
+    navigatorState.serviceWorker.getRegistrations.mockResolvedValue([firstInstall, installed]);
+    const onStatus = vi.fn();
+    cleanup = monitorUpdates({ currentVersion: 'v1', onStatus }).dispose;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onStatus).not.toHaveBeenCalledWith(expect.objectContaining({ pendingGames: 1 }));
+    expect(onStatus).toHaveBeenLastCalledWith(expect.objectContaining({ pendingGames: 0 }));
+
+    installed.waiting = { postMessage: vi.fn() };
+    installed.dispatchEvent(new Event('updatefound'));
+    expect(onStatus).toHaveBeenLastCalledWith(expect.objectContaining({ pendingGames: 1 }));
+  });
+
   it('compares the loaded page version and checks only installed arcade games', async () => {
     const game = registration('/games/tideglass/');
     const unrelated = registration('/another-app/');

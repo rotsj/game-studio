@@ -12,7 +12,9 @@ export function monitorUpdates({ currentVersion, gameScope, onStatus }) {
     onStatus({
       phase,
       siteUpdate,
-      pendingGames: [...registrations].filter((registration) => registration.waiting).length,
+      pendingGames: [...registrations].filter(
+        (registration) => registration.active && registration.waiting,
+      ).length,
       downloading: [...registrations].some(
         (registration) => registration.active && registration.installing,
       ),
