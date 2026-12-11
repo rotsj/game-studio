@@ -1,0 +1,793 @@
+{
+  "collection": "velvet-vault",
+  "assets": [
+    {
+      "file": "NOTICE.txt",
+      "bytes": 366,
+      "sha256": "149229e73560fd48cd09a01c06bca47f0aa707076d82575989ebc88024ca1168"
+    },
+    {
+      "file": "archive-1.webp",
+      "bytes": 13882,
+      "sha256": "7465466013cdae12199945e81cfc1fc0435153679ef9dc31e2393cde8d7714b5",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-1"
+    },
+    {
+      "file": "archive-2.webp",
+      "bytes": 7056,
+      "sha256": "f44f45e40016c3039cafe9aaae97c6b9e3154441494409fda4810ed0013b34b4",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-2"
+    },
+    {
+      "file": "archive-3.webp",
+      "bytes": 7704,
+      "sha256": "5c0c012adf0ed5eb6859d3d36f25a8d86d3ea6b4c23e8266400bfd9296b0a294",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-3"
+    },
+    {
+      "file": "archive-4.webp",
+      "bytes": 13914,
+      "sha256": "7bf6de06cf1f8edea240b874839693a978a56746cefd6bd509f88db36dd38dac",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-4"
+    },
+    {
+      "file": "archive-5.webp",
+      "bytes": 13980,
+      "sha256": "904d839406f5a9e1c11e7acb764f1b15fd82cb2a274cdfb2d01f54379e18dc09",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-5"
+    },
+    {
+      "file": "archive-6.webp",
+      "bytes": 14684,
+      "sha256": "fc4be6d7d5bf30b874869c49e96dcdd457b2cbd7a703b675d2330841cb6c89ca",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-6"
+    },
+    {
+      "file": "archive-7.webp",
+      "bytes": 7500,
+      "sha256": "4d543ee1812c82e31d2cfc6acae26adfc86195d36b4c35d9dd05325ff5dc9bf3",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-7"
+    },
+    {
+      "file": "archive-8.webp",
+      "bytes": 19352,
+      "sha256": "26ba960705b9db0357bcb64095032adb9eadb380212fa2e29c196266b68969a9",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "archive-8"
+    },
+    {
+      "file": "archive-cabinet.webp",
+      "bytes": 19232,
+      "sha256": "12b91fbf867ed58bd0b623063bde46407fa924ef81f1295ad22f8125eca51c9f",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "baize.webp",
+      "bytes": 1374,
+      "sha256": "4fc0070f1352465df0a7e3eefb9337391a1a5ca471e7076120fe1163e0e03695",
+      "pixels": [
+        512,
+        512
+      ],
+      "channels": "RGB"
+    },
+    {
+      "file": "case.webp",
+      "bytes": 50234,
+      "sha256": "77f0833133f512cdab780172c8fa622f04255651aa25dd841776eb3d8fbab0db",
+      "pixels": [
+        768,
+        1024
+      ],
+      "channels": "RGB"
+    },
+    {
+      "file": "casino-1.webp",
+      "bytes": 13942,
+      "sha256": "7540c233f39c0efc8b5b8c6c8c48b7d1a248ca6c885d0673f17e0c0ee87114ce",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-1"
+    },
+    {
+      "file": "casino-2.webp",
+      "bytes": 19120,
+      "sha256": "b107a6af889c857d81538e2eb08e3fd745c4e26715a19ec9b320d6d0b8f60f49",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-2"
+    },
+    {
+      "file": "casino-3.webp",
+      "bytes": 9462,
+      "sha256": "052e1898567d5c30a5c872b29a53bbda65ce694c296af130fa877e3be4b46185",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-3"
+    },
+    {
+      "file": "casino-4.webp",
+      "bytes": 12918,
+      "sha256": "a2fef7a645ff0c4f3c3cb189f0f7d72df4e623a19732acc176fe96012524d73c",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-4"
+    },
+    {
+      "file": "casino-5.webp",
+      "bytes": 10092,
+      "sha256": "2eb174be4bd5976cdb0160bda08276fca829f0e1c5ba580f86a026c72cb6addf",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-5"
+    },
+    {
+      "file": "casino-6.webp",
+      "bytes": 11866,
+      "sha256": "231cc67698cd9b4d13b604eb0a21948528c0f48dfbc35a4f686f422f86d66940",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-6"
+    },
+    {
+      "file": "casino-7.webp",
+      "bytes": 19432,
+      "sha256": "40689332572180d9e67ed19d8b67fb4ee68f5c053e2af164cbbe9fe9ad8a2cdb",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-7"
+    },
+    {
+      "file": "casino-8.webp",
+      "bytes": 8522,
+      "sha256": "be053e642e56ea0c5694cca26fc5f018fdee9cba48b1c0572394f0c8edfa88f8",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "casino-8"
+    },
+    {
+      "file": "casino-cabinet.webp",
+      "bytes": 21668,
+      "sha256": "84b0eddd9837f8242b8483cd316c66f3c2ab95065e14d7ccf35563933ae0f4f7",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "clamp-held.webp",
+      "bytes": 3018,
+      "sha256": "80edc47f8cd73e63c2fe5557f08f983618d5f335396b93c27185dab18a6e42b3",
+      "pixels": [
+        128,
+        32
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "clamp-open.webp",
+      "bytes": 1502,
+      "sha256": "d73c49652a96e8e46b09c5fb99ec57021900e8b3860bec3f25cfbcbbf945b678",
+      "pixels": [
+        128,
+        32
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "conservatory-1.webp",
+      "bytes": 14402,
+      "sha256": "c9455faf9b1e4a455c0fdedad74fcdd7c698508d509e9c7eb9aa4e9d789028ab",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-1"
+    },
+    {
+      "file": "conservatory-2.webp",
+      "bytes": 14004,
+      "sha256": "62b1952186221f26f31c573904204d6901c0caebd9b0e563f21a0328eedc4ebf",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-2"
+    },
+    {
+      "file": "conservatory-3.webp",
+      "bytes": 13202,
+      "sha256": "8c81a607165a324a40ae82bdf13cea40d82c94a7be1c05395a51780cfa15f1f1",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-3"
+    },
+    {
+      "file": "conservatory-4.webp",
+      "bytes": 20410,
+      "sha256": "e621aa9ab8e57bae7cdecdb916fc4fb786fa255c90b862efd44c189c08328491",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-4"
+    },
+    {
+      "file": "conservatory-5.webp",
+      "bytes": 13284,
+      "sha256": "938782d8a99a1dde0a425b9b72a1b090f0a59f1107fdaa8cd6b4688ea07616d3",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-5"
+    },
+    {
+      "file": "conservatory-6.webp",
+      "bytes": 14460,
+      "sha256": "12474dcdf8a0351885340da67b78886419d8e009a882c94130a9e7a8822077dd",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-6"
+    },
+    {
+      "file": "conservatory-7.webp",
+      "bytes": 12764,
+      "sha256": "eed36af59fb541b85709c9e16e6eeb5ea6ca00b17b23a3f8576ee5001bccef98",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-7"
+    },
+    {
+      "file": "conservatory-8.webp",
+      "bytes": 18598,
+      "sha256": "179300ed0831097734c6f732e1834fcabd010e4322f738d124efd8fbcb6ccc12",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "conservatory-8"
+    },
+    {
+      "file": "conservatory-cabinet.webp",
+      "bytes": 22082,
+      "sha256": "937bdd0e89e8dbb9fc787aa4df430eb8adf903df80d2e417a7be7c24623171d2",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-1.webp",
+      "bytes": 8998,
+      "sha256": "4c94b571d080557e29a80de92ffc2e98a98f4f508f3ad54fd3bdcaaf2c67be40",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-2.webp",
+      "bytes": 9394,
+      "sha256": "81b5b1f6523c73c8ae1c0bb0829e0a8bb6192c586a2f6f6373e696a44f04eb9f",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-3.webp",
+      "bytes": 9756,
+      "sha256": "29db689c1578a86912c66cd938f3c6d0cf9781a1509e603e73bc2bac7b78ecb7",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-4.webp",
+      "bytes": 10042,
+      "sha256": "09d5d783c4607600bfe561fc8091455f22feb36ee4f2daf4e6a82ffc805847cb",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-5.webp",
+      "bytes": 9966,
+      "sha256": "3839680cbb7a6e5f70ee23d6de33a4168f7228043cd74e8f4549871ff5817c3b",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "die-6.webp",
+      "bytes": 9998,
+      "sha256": "5f4612d3d4eb7bf8005f946f2038751fc9c24981baa2dddeffb7557b17fcb627",
+      "pixels": [
+        128,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "gallery-1.webp",
+      "bytes": 27296,
+      "sha256": "7563a50dfd2b4e23d2f6901e3a81e7f92a5164e0f2ceea6fbcbdbe6332ead763",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-1"
+    },
+    {
+      "file": "gallery-2.webp",
+      "bytes": 9560,
+      "sha256": "937fc230afca7c0ee6e5c73337a45cb5555d48b7cf311937fa4b4012da45a2da",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-2"
+    },
+    {
+      "file": "gallery-3.webp",
+      "bytes": 16492,
+      "sha256": "5dd043e7bfe80ea84101a9845b9fbbd2369a1e4f837470ac090acecd110e4fc8",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-3"
+    },
+    {
+      "file": "gallery-4.webp",
+      "bytes": 12170,
+      "sha256": "020b28802c8b5362b34dc6e9528491b9226d676488eb0e177c21284c03dab62f",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-4"
+    },
+    {
+      "file": "gallery-5.webp",
+      "bytes": 32372,
+      "sha256": "0ef509089e0d3ec6771dcb3ca93ee31bb075aa1117a94b173ead00441ac43836",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-5"
+    },
+    {
+      "file": "gallery-6.webp",
+      "bytes": 7560,
+      "sha256": "a6643f82821adfd7b1b6a284eeac1498b34436e0cfaff042a00f06d555488093",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-6"
+    },
+    {
+      "file": "gallery-7.webp",
+      "bytes": 13686,
+      "sha256": "96140c1ce4d0e54c28f97d26ccebcbb5c32da6f7a9e4bfceee03fe5f70ec067d",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-7"
+    },
+    {
+      "file": "gallery-8.webp",
+      "bytes": 12240,
+      "sha256": "42817643e73d83e1cc48a6020b994793997a056546432aef823e60e491635661",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "gallery-8"
+    },
+    {
+      "file": "gallery-cabinet.webp",
+      "bytes": 23732,
+      "sha256": "a9dbcc7f18e09d938f0f5b002c9cee9586b2bdc4cb77a50ebb7e0158ffdb7ffa",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "mechanism.m4a",
+      "bytes": 102158,
+      "sha256": "ae9575bf0f6caa00bbae442712f5948c752a56bede8ebdf744c47941504c21fb",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 1,
+      "duration": "9.400000"
+    },
+    {
+      "file": "mint-1.webp",
+      "bytes": 8372,
+      "sha256": "38a8f854117e6477b66c21defb1fc8db7586d28a2c6d781cc18c1017ce73d67b",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-1"
+    },
+    {
+      "file": "mint-2.webp",
+      "bytes": 13682,
+      "sha256": "884001be9cf3bad0212a71b9237660baae32da0e277237bb5d39da3ea66691f0",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-2"
+    },
+    {
+      "file": "mint-3.webp",
+      "bytes": 6182,
+      "sha256": "166685dc84151999a23c268bb9fd97ac4bd42f637ebc370f43dd3d61cc2536a1",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-3"
+    },
+    {
+      "file": "mint-4.webp",
+      "bytes": 8504,
+      "sha256": "db037e96d10fbabe9be577e839b89baf8ae0e24985098a321c47f96d04875d31",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-4"
+    },
+    {
+      "file": "mint-5.webp",
+      "bytes": 16536,
+      "sha256": "25667e0ccdfac879a2c8f243022c012502312338ceff0d70f6d7f759989757ab",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-5"
+    },
+    {
+      "file": "mint-6.webp",
+      "bytes": 18246,
+      "sha256": "2a3dfce310a66338f39750024cc4fce193fe54fa8db90dbf4a3059e11ed8863a",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-6"
+    },
+    {
+      "file": "mint-7.webp",
+      "bytes": 14374,
+      "sha256": "3678ac907968e584ee4e625f2228ad8da29cf77400283e9a1e7b529b6270c3e1",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-7"
+    },
+    {
+      "file": "mint-8.webp",
+      "bytes": 9032,
+      "sha256": "cdfdcc7fbc0ac52c4cc058f96b42b890c5c820cda343582f06ae60032aac0b75",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "mint-8"
+    },
+    {
+      "file": "mint-cabinet.webp",
+      "bytes": 19606,
+      "sha256": "abd26bdb2c74405ec920000a52d578a18b25066f5442b00458178715f7279e6e",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "observatory-1.webp",
+      "bytes": 14164,
+      "sha256": "c5dad7ac761cc6b790bf14aa54e33152ef1bbbc8b5bfde856d646121e01eaf57",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-1"
+    },
+    {
+      "file": "observatory-2.webp",
+      "bytes": 15408,
+      "sha256": "e03e4bcb8aabddf9c998cc57aba368d68d9883b6ad3c8b2a8874917e352ab5c4",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-2"
+    },
+    {
+      "file": "observatory-3.webp",
+      "bytes": 15314,
+      "sha256": "f5ebef688e5049947ccf39ab5fb806e16ffda9ad473cb2a2a47fd07ea3bf5ad3",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-3"
+    },
+    {
+      "file": "observatory-4.webp",
+      "bytes": 12224,
+      "sha256": "c399412f6cf9ecf1fffcf25f1c586bd51eb561acce3cb02182a4a8163dcfd593",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-4"
+    },
+    {
+      "file": "observatory-5.webp",
+      "bytes": 9638,
+      "sha256": "acb57f4ac0dff000ac75e01f576c80a90969f4274dc0ee7e607a0bad63fdcb85",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-5"
+    },
+    {
+      "file": "observatory-6.webp",
+      "bytes": 8246,
+      "sha256": "c929e8906a84af2a60492c139a94b6a31e0272cdf98805a1876ebaeee998dd0b",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-6"
+    },
+    {
+      "file": "observatory-7.webp",
+      "bytes": 13164,
+      "sha256": "f8fcec24ae27159e18486f51838461c5a4347ef51ff2ac10d8d3c8e2ece9515e",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-7"
+    },
+    {
+      "file": "observatory-8.webp",
+      "bytes": 14694,
+      "sha256": "b644667849838d4cbe6e93c7abc3ba31d659486a0719f16bda465e1e07299893",
+      "pixels": [
+        480,
+        380
+      ],
+      "channels": "RGBA",
+      "contractId": "observatory-8"
+    },
+    {
+      "file": "observatory-cabinet.webp",
+      "bytes": 20740,
+      "sha256": "962ee5aed76918e8f9b693dd0ed9ca05c84bc58ef85d22d0638434cd24a7e3f7",
+      "pixels": [
+        768,
+        96
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "projector.m4a",
+      "bytes": 207510,
+      "sha256": "17604d784b98e88730420ee645d005e46f73bc98adaa914d214bbc8537fb1de1",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 1,
+      "duration": "25.000000"
+    },
+    {
+      "file": "recast.webp",
+      "bytes": 139818,
+      "sha256": "b0f5f7afeab25ff7c3563534f563452a272d02f0ef5adbc6490d15eca609b980",
+      "pixels": [
+        768,
+        768
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "score-0.m4a",
+      "bytes": 788853,
+      "sha256": "9d07d374d0cd7ade1156e8a657a608abf889f0657ec0b31c65ac706cef34cfa4",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "48.000000"
+    },
+    {
+      "file": "score-1.m4a",
+      "bytes": 782939,
+      "sha256": "77980b4585af44cfe823c20c1d4d6ba411003eefba614aa99763d548780867d4",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "48.000000"
+    },
+    {
+      "file": "score-2.m4a",
+      "bytes": 786444,
+      "sha256": "8ef7ac4f91a415e10373f10f3a0f3b6c211d1a08848321e9dcbcc6fbb587c6c1",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "48.000000"
+    },
+    {
+      "file": "stamps.webp",
+      "bytes": 6748,
+      "sha256": "52c42cfc75083214a6664a4a6fea6811254b85c7e47589d5b49185b7a7d71960",
+      "pixels": [
+        256,
+        128
+      ],
+      "channels": "RGBA"
+    },
+    {
+      "file": "wing-0.webp",
+      "bytes": 7986,
+      "sha256": "ebd93aadb58ef2e34f4f97bcb6ae5e4a235c78d5835ec8b689a350c82a83678c",
+      "pixels": [
+        768,
+        1024
+      ],
+      "channels": "RGB"
+    },
+    {
+      "file": "wing-1.webp",
+      "bytes": 7672,
+      "sha256": "74c683040ad059b1a953c4e6e21e35a474d2c303d3b9cf94f9ebf3a0295335df",
+      "pixels": [
+        768,
+        1024
+      ],
+      "channels": "RGB"
+    },
+    {
+      "file": "wing-2.webp",
+      "bytes": 8388,
+      "sha256": "da4f0c25a7fbd978b759a8a356fd022c6afd4859840188b8f2085cda2b4ca981",
+      "pixels": [
+        768,
+        1024
+      ],
+      "channels": "RGB"
+    }
+  ]
+}
