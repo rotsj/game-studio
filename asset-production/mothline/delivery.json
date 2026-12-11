@@ -1,0 +1,990 @@
+{
+  "title": "Mothline",
+  "route": "/games/mothline/",
+  "runtime": [
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/Pixi-notices.txt",
+      "bytes": 11275,
+      "sha256": "c3f35a1e8411c28f169578b35e9d41e430d9ea72d0e04fa70acd8ead02720527",
+      "recipe": "delivery.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/Spectral-OFL.txt",
+      "bytes": 5866,
+      "sha256": "22ca006c8a0edb513ee188722d72e9f65cbb19f07abb71bd7a898bc926503609",
+      "recipe": "delivery.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/amber-0.ogg",
+      "bytes": 3817,
+      "sha256": "5c0317c18c44a1398ce29dd8c6747cc11de66260a9e5e308bc92f0ed20df296f",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/amber-1.ogg",
+      "bytes": 3834,
+      "sha256": "490afba9d12c6e2bf86d1f7c5de381e7ea4e7212cbe157303538520e58f74744",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/amber-icon.webp",
+      "bytes": 1760,
+      "sha256": "3691c5c169085a3e00ab3b7f1fe0f7bb760d797ba6deca0fd855366a9b360d1e",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/armored-mark.svg",
+      "bytes": 210,
+      "sha256": "127bfc412a1980a2ee7d1aaf594a7a09682e0d0e608b1662e6ac513c65a34165",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/cancel-0.ogg",
+      "bytes": 3325,
+      "sha256": "a1b75aaf74f4664a4bfc3dfc39d391675982b1145ea5362ff12f3980faae4467",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/cancel-1.ogg",
+      "bytes": 3342,
+      "sha256": "8ab69ea4cbefe67a53c0d7dd089b78e5c64d807f1a3bb1f3322287de73bc519d",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/crosswind-idle.ogg",
+      "bytes": 455106,
+      "sha256": "4a605b281af83e63c2f569d53da6953ab0d886f9bcd02c8e6b9c7b2f1711eff6",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/crosswind-wave.ogg",
+      "bytes": 321488,
+      "sha256": "420c47886b120696664a6ba57880d8f6beb804e225dd001a10adf20eb3284345",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/crosswind.avif",
+      "bytes": 168087,
+      "sha256": "65a09726a7b4bf0e8a2b905fd430280dc3b2ebb5c38285a0deb92754b6c4659d",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/effects.webp",
+      "bytes": 77576,
+      "sha256": "51692c4f3490e7076f645cf3e0498d40a156515f08e47eaff60f50d0228d913e",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/fast-mark.svg",
+      "bytes": 215,
+      "sha256": "7b9d22f6346a890c45932640ccfd7a87ef11c48757904b9b2ab172a177dda310",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/first-leak-0.ogg",
+      "bytes": 7168,
+      "sha256": "9c39f8b3a9c05e9e401d9d31335f02d1627e510df0d8be261282804b86be1c08",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/first-leak-1.ogg",
+      "bytes": 7116,
+      "sha256": "1bedcfd583bdc6c727be851d4a8dc5e2e14110e0495590609dbf134382d26509",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-0.webp",
+      "bytes": 23576,
+      "sha256": "e6a88e27fa39a62fbc0f2c58b521c97d2a99c2e85719e9cf2b71bc68efac49b6",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-1.webp",
+      "bytes": 23854,
+      "sha256": "b5b51f0b54652a8bb8a1e7cdc3368182712a2a863586bd8dbb8c56480f4fdddb",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-2.webp",
+      "bytes": 22110,
+      "sha256": "af6cbab12597269985fa24e39c6856fa3546b88c06e0fa45db4a9e0b66ed14a5",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-3.webp",
+      "bytes": 21926,
+      "sha256": "26415e485f00d13daf0ca07ae1993840d617c8f52b4c42280be80791bbc3c7b5",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-bloom.webp",
+      "bytes": 22552,
+      "sha256": "b406b190a4e55b4d4a176b079f59cd3bfb02e72065770ed1abd7b4e901fff228",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/foliage-canopy.webp",
+      "bytes": 22744,
+      "sha256": "81b094d43781acd2ce90469b7d57f278e3a7e4d2d481bc9bc6149235a6e7d144",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/frontispiece.avif",
+      "bytes": 106981,
+      "sha256": "b8d81e9f5dfc9d41b63802bb2f67efe1060806ace0f47664a316f33688b06706",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/kill-0.ogg",
+      "bytes": 4753,
+      "sha256": "ac4707fb607f9ccb9687560e377232b8645d4e7a952f84e2a8435fb80ffa3160",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/kill-1.ogg",
+      "bytes": 4782,
+      "sha256": "d22db1a3c1c389620c0dee8b63c3c43634e0187163cebc322d5ed74c86b4e053",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/leak-0.ogg",
+      "bytes": 6533,
+      "sha256": "bdabbcbee8dd8444833383a96e71185052332cd5908c0e088dab809dab9830a6",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/leak-1.ogg",
+      "bytes": 6548,
+      "sha256": "ebb624e60fc2a418d2ef157db097cdd732cc99750f2ef396a359c4e271a9a4f4",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/light-mask.webp",
+      "bytes": 374,
+      "sha256": "81acae9a32e0f01b245fb8497930d8d3250544d41a90a0b186e6c44040948c5a",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/loss-0.ogg",
+      "bytes": 10090,
+      "sha256": "b6e7f37e4d9b349647f5b53db1e3c09ddd26f1a5208e37c40d47924bd36470d7",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/loss-1.ogg",
+      "bytes": 10334,
+      "sha256": "dadcf2f8f40d447b4c0f1bbdcad221abc89ad8ee037726e3bde7df43db7a3d83",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/lure-0.ogg",
+      "bytes": 6539,
+      "sha256": "d83b1151acb61743b492f34bfb7477d4c1bf6f00fd7f82c31eb42118c607a918",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/lure-1.ogg",
+      "bytes": 6545,
+      "sha256": "2973817280f5f2561e8fcf1b5d998c62eb1d9c96cbb288208a69b7e3f16fad08",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/meadow-idle.ogg",
+      "bytes": 446323,
+      "sha256": "4c74735c496a04446186bff51620887a60d17b49a81595630232d3ee9d988863",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/meadow-wave.ogg",
+      "bytes": 321780,
+      "sha256": "0a7a4bb30e6ffe7e2f97c5f41cebeda451545be6557c2ce4dc7bf1526eb95df9",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/meadow.avif",
+      "bytes": 160152,
+      "sha256": "512cf6b2e75621a5dde24f367df7d0f18331dee8628b4a1ddc45f663a848efb9",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/moon-0.ogg",
+      "bytes": 5639,
+      "sha256": "90f5a053ec3d38d670ed3bce43f891780356592b005ba75bd5c3c48c4d97febf",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/moon-1.ogg",
+      "bytes": 5616,
+      "sha256": "a82c756b6440bca890026e1cc29db9b82bcf4c8a66dcccc826a04ce97c0b9c31",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/moon-icon.webp",
+      "bytes": 1658,
+      "sha256": "d9aef028e477efb5a87d0bd6e090955f834bfb7161d294255b42bb8d509aeff1",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/path-bend.svg",
+      "bytes": 211,
+      "sha256": "acd9681cc345b77be3a9658a9256bee38ca7762686fa7bcab5facbdc06cf7fb1",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/path-entry.svg",
+      "bytes": 219,
+      "sha256": "14a2f21d0d7fcecd75bfc4ac06b4384594442e5a20fbc56ce730b8d2d73cb69b",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/path-exit.svg",
+      "bytes": 212,
+      "sha256": "0ead028f759b254bb8b09a356bf4dea82bb5f25be2ac73da38083c448f456647",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/path-fork.svg",
+      "bytes": 214,
+      "sha256": "8e209a52d07f4ca4187f29d57fcecfe86834c3495d430bb24cd8e72198b03406",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/path-turn.svg",
+      "bytes": 217,
+      "sha256": "ad977d88ac5ba873311572088afb22ec72bf777a64f9287a5fde2ea8f6656dc7",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/petal-0.ogg",
+      "bytes": 8632,
+      "sha256": "75bbbbc82c19bf96d03205229b8bde6306fae6321519626145d652a10387a6c7",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/petal-1.ogg",
+      "bytes": 8669,
+      "sha256": "3cb74ccadc409ca10da30eb3174bc2f880a6a3d396d848622785a779dba23dc8",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/pickup-0.ogg",
+      "bytes": 3721,
+      "sha256": "60b8866230e3a4680a05c132fcdb7bb8d5328070643d64d6d2dd20800d92abf9",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/pickup-1.ogg",
+      "bytes": 3807,
+      "sha256": "87c2f3566ebdff2c8a28095ba564cc433e012d19ab9468840e166bd0d69cb829",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plant-0.ogg",
+      "bytes": 4778,
+      "sha256": "507fd73a09a6f2b82fdc515a952052e8faf9e119e777ef101549cd8647b03f46",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plant-1.ogg",
+      "bytes": 4912,
+      "sha256": "38db50a32dfe376e5900b1bc38ef9aa7e9412273eee8bbc8e35ae1643b2d541f",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-00.webp",
+      "bytes": 69560,
+      "sha256": "49c7a24509ad83ff58cd73739ba68c8898d08a4b43c6ee5fdf93c5f82b704122",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-01.webp",
+      "bytes": 69798,
+      "sha256": "b278c3f8e3e654ff64064e63f1a8f33e2df66d99690ba69c53c6cc68e744ce1f",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-02.webp",
+      "bytes": 69694,
+      "sha256": "b7d63cf5169f9b4bbab047d3b5f25fa89909ef74796846a766c91f11e30f4daa",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-03.webp",
+      "bytes": 69508,
+      "sha256": "4ba631fda9ce8348357c4f16698b025696feca01af8d891e56d305e66201c9ea",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-04.webp",
+      "bytes": 64620,
+      "sha256": "6cb6ea127f5ece49a93a8116cc4e3b632788101abeb724c18f69a9386d23bec1",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-05.webp",
+      "bytes": 65008,
+      "sha256": "21eea32e1d6ad06ea5ff33a5a8dbd5b4dbb7846031b2536bf052e12b23254797",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-06.webp",
+      "bytes": 64818,
+      "sha256": "3f33e9a0471ac26a11d5a1960d9862352ad7860cb826f05ff9cb3a47b7ed196c",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-07.webp",
+      "bytes": 64624,
+      "sha256": "330ca3439d37e54898dee3c43814c48131f632ed094248c700e4e902d2954ea0",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-08.webp",
+      "bytes": 71668,
+      "sha256": "ae2c912f29d72a96e21304a2cfe55112c4fa2d120d05941176878ed62f017d6d",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-09.webp",
+      "bytes": 71930,
+      "sha256": "3df34f830bee5015e94a61dba3bee717aab3fdde1c6de75ecc1cbaee8aa0cf36",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-10.webp",
+      "bytes": 71800,
+      "sha256": "fcc00c7c11c4cae5fa03985bcd2cbeb3a65fc1c94d1c63f7f4261939b7e2f4d2",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-11.webp",
+      "bytes": 71634,
+      "sha256": "05bbd0d01452b811a22d84cae814fc1740921014e8423797aa27514fd35a3b5d",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-12.webp",
+      "bytes": 65702,
+      "sha256": "69a93e87a40bbf5037d475c22487dc31cbb6b3036ea30f9052a0d3c8e42e8092",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-13.webp",
+      "bytes": 65912,
+      "sha256": "2991b37c27ecba4f841562ccdecf1454a525ceba3e28048ac1812138c8e5c4ce",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-14.webp",
+      "bytes": 65758,
+      "sha256": "8bc26297caa2f47939ac51e676d98bf37e125c2a37bfe8dbb95a39f4bac38e3c",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-15.webp",
+      "bytes": 65696,
+      "sha256": "3826c651c6f8ae9c9c3b93ea427f319f9c9a7ccf055379bd2c6c696c90e5584b",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-16.webp",
+      "bytes": 66564,
+      "sha256": "0f2dfe9ca7778391d7628c03be4224024c15147f2c4380f44425453b0705188a",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-17.webp",
+      "bytes": 66716,
+      "sha256": "4412680599daa71c1d2cd41292bcf02723cfc586a013ddd762a16c9a47a0c5a1",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-18.webp",
+      "bytes": 66590,
+      "sha256": "cd370a57ea3de0501af9c149167b7a41e6944e7fb747df63bf1a47b547cdbb37",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/plaque-19.webp",
+      "bytes": 66570,
+      "sha256": "889003243167d07c122cad377c992652352d696f327abf7ee3da843c612a2eea",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/prism-0.ogg",
+      "bytes": 6256,
+      "sha256": "7be620b6139a9a0aed05ba069413b3d8dd74e878a7aa063561ddf76c9293c4fe",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/prism-1.ogg",
+      "bytes": 6248,
+      "sha256": "d27e688fdee7025607d2210647e03e39573d5f80c07a96159b715b1df314fbcb",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/prism-icon.webp",
+      "bytes": 1688,
+      "sha256": "2eb3f4f843263b8b4bbdc66d449062df2da6ac3f60f8f9b4fa764ef16faaf0ae",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/range.svg",
+      "bytes": 212,
+      "sha256": "7372f471826c51c87549b2ea597fe52423f583e3d812763120bacf6af9d5e67d",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/release-0.ogg",
+      "bytes": 7359,
+      "sha256": "fbdefca4ec57bee2bb3a488285219c9bac7a1cf8e30a3113f5f8e26e3dc2a23d",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/release-1.ogg",
+      "bytes": 7529,
+      "sha256": "2b179bf3e7d726e8bdfc2b190a6165034c24876ebec5a10bf14602aad29013dc",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/replant-0.ogg",
+      "bytes": 4649,
+      "sha256": "220fc7bfe6d7141b95f30b334bcfb3ee8f5e2fdba3535f98cac95f846435bbc4",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/replant-1.ogg",
+      "bytes": 4602,
+      "sha256": "2577ffb368bd8bf57afe685b16ca2531dfbe197b1241272feb74823f7786a873",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/resist-0.ogg",
+      "bytes": 4038,
+      "sha256": "3c0787fc920ebb48f2a4291eb97651b5a4edb549c0d2d9373af240392ae3bdd9",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/resist-1.ogg",
+      "bytes": 4073,
+      "sha256": "f0eca5662b86ec6c8b2944ebeaba00245d9f6e09ae8dfbb136045ab70b47496a",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/resonance-0.ogg",
+      "bytes": 8923,
+      "sha256": "ef9852e406c2747f59b6abaa73827480a3ba9cbc7e9ab0ea72f5f455b486cedc",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/resonance-1.ogg",
+      "bytes": 8901,
+      "sha256": "de0f1b11e057848a895fa0e811d9b07e2e59156cf3acaa0aea1af615800ed9ef",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/reward-0.ogg",
+      "bytes": 8080,
+      "sha256": "7a754ede028967f15b5a1980da8cce7d06acd326c6148b717285d9a6b6ce4927",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/reward-1.ogg",
+      "bytes": 8183,
+      "sha256": "31003d781e3133cd0d2fa2a985f39b62c0f4f31ae4997904c8fd18d166b4a116",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/score.json",
+      "bytes": 532,
+      "sha256": "b066baf2186c65ad1cbf09272e265fa7a2611ad16177bb28128de206ec8ab9a5",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/scout-mark.svg",
+      "bytes": 225,
+      "sha256": "2d4b4cdb69df2a84ac51270a2dbf76ced07323696ba4a137d8ecb5cedbaac229",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/shade-mark.svg",
+      "bytes": 217,
+      "sha256": "6acd6e984aae97811718260a52f0b76daceba88e87e9a93d63d90fdb2470fd65",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/socket-0.ogg",
+      "bytes": 2687,
+      "sha256": "72147b07aea5e5809c941992d8f183a97eb428fae85b5f5c5075950b7020debd",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/socket-1.ogg",
+      "bytes": 2734,
+      "sha256": "51609dcb58b9eab8704d1b138dfa84db56e3d327b31c4f3bf5287a63bd1bc767",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/socket.svg",
+      "bytes": 287,
+      "sha256": "55b08b083a337bfb644712111676ebcae482439c4df7d15ba0023fa5153e619b",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/specimens-64.webp",
+      "bytes": 266518,
+      "sha256": "012e974f02680d0337aa03b4c8d622d663e199d39811649b2ba0789ea5c03a05",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/specimens.json",
+      "bytes": 28440,
+      "sha256": "c0815b5919a9acb0e5af5db5b47e4b83b48e6dd2e1381e5f52ecea5627e6e03c",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/specimens.webp",
+      "bytes": 697630,
+      "sha256": "4e780fdf5db7fd29972cd2768b98eaf16cddc3dc8f440f49ec8c524fdbbaef50",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/spectral.woff2",
+      "bytes": 21696,
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "recipe": "delivery.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/split-idle.ogg",
+      "bytes": 444742,
+      "sha256": "2d6b1b9d6b88b665cad79ce07a69435dc94d64fd6f4daeeee7f8a858181eb61e",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/split-wave.ogg",
+      "bytes": 317787,
+      "sha256": "34dbcbc41ec00c92e8c15652696709cc680dd5744400a8421dd63281bed443fe",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/split.avif",
+      "bytes": 157974,
+      "sha256": "9a29298c031678fc014419480fdc2fa26f0ce3475d3f15c422d215fd3030287f",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/switchback-idle.ogg",
+      "bytes": 429346,
+      "sha256": "9fecaf2ab34684d1b40a31780a74d0355595dd4268cfb9282a743027b797bcec",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/switchback-wave.ogg",
+      "bytes": 310148,
+      "sha256": "16a05a65d00c13656eedc5507deb065bca06e9919dfe00c581f5d81cc4e4897d",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/switchback.avif",
+      "bytes": 158821,
+      "sha256": "e59c5742e34bdd8c3b7418b16cb52df909339767e2114d1404a043318e9cd49e",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/tank-mark.svg",
+      "bytes": 206,
+      "sha256": "e1a13e6c6ee04ef67a6f9d737293995dc90e38932a9ff736295719ddcfbaf980",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/unlock-0.ogg",
+      "bytes": 8811,
+      "sha256": "bdb2f88a94bb5cdf30f352a457c917dae0e0138e2d80a4dc3a2b5256da618544",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/unlock-1.ogg",
+      "bytes": 8819,
+      "sha256": "3c70c0cbf566d4411a9a90eee66ffcf665526d907658d82f44697f0c4e9af6c6",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/upgrade-0.ogg",
+      "bytes": 6801,
+      "sha256": "c12d566068ef258ea0d30703c7662264667192de7d7f09cc6f4801335f240b47",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/upgrade-1.ogg",
+      "bytes": 6834,
+      "sha256": "a33c76061b9376ffb19ece3cf842b8b81a333c192729588b05850ee03b94c5a3",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/victory-0.ogg",
+      "bytes": 11166,
+      "sha256": "115005b3d3a7f4454688b6893ad98526d7b77460f370d9f2ffa46ada6a6fe372",
+      "recipe": "score.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/public/nocturne/victory-1.ogg",
+      "bytes": 11288,
+      "sha256": "524f5c06a6db8d73880d85c3e1a244ba0813ed3cfa16fda78fdbcbd52f171b55",
+      "recipe": "score.py"
+    }
+  ],
+  "pressMasters": [
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-amber.webp",
+      "bytes": 355626,
+      "sha256": "6c8a826904c8c60ef10e7b25749980cbe1c14538a1091e2d8f72e993a5a9a835",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-armored.webp",
+      "bytes": 334386,
+      "sha256": "e5529d2a0dd17b0b0d3b80d99438e6beb76db6ec26566f455303db3d3cc40bc3",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-beam.webp",
+      "bytes": 51948,
+      "sha256": "6684b248bd6279f7aa0425218596b547f3680521074b96cc74561c3b395909f5",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-fast.webp",
+      "bytes": 374196,
+      "sha256": "9c1d0046ab5882ffd8205d797df2fd23481ad6657820eb9ad1fbf7a681d02101",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-glow.webp",
+      "bytes": 459228,
+      "sha256": "f358c09e7f88ff220e4a7f9ad613df509414fefdb9c26181493b82b37f2c1e40",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-leak.webp",
+      "bytes": 192770,
+      "sha256": "53ca78f45a3780bad2b3f61755a9211e41baf2d83272b1b59f8f3580ddccb6af",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-moon.webp",
+      "bytes": 325828,
+      "sha256": "907490482e67f56c099125ab1adc4ea41d205f7869e9c8b848d8991cf05c57d2",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-pollen.webp",
+      "bytes": 85194,
+      "sha256": "dfb562477b7d04ea4c94060bd9d0c43fe081cff6de7437188707697ad9a792b0",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-prism.webp",
+      "bytes": 351036,
+      "sha256": "32e1cd36b1baecbbec3e8ee6764cd1b8ed4abb67e12d52bf6cb58018dc7b8522",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-scout.webp",
+      "bytes": 342780,
+      "sha256": "83caaa89354e130fc48b59479d2d7d3f633a342f31dc2c9ca012b480166812f7",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-shade.webp",
+      "bytes": 322000,
+      "sha256": "5985281154824383a581272afa07eb6df11ef29cbba13721f8b7e69556f27be7",
+      "recipe": "illustrate.py"
+    },
+    {
+      "path": "game-portfolio/games/07-mothline/../../../asset-production/mothline/masters/master-tank.webp",
+      "bytes": 306368,
+      "sha256": "2882f2f042fae84bf8ad0899d753c66f226c494ef48e2a1a43a6453fc254968d",
+      "recipe": "illustrate.py"
+    }
+  ],
+  "rights": "Original Small Worlds project material except the Spectral OFL and third-party Pixi code notices.",
+  "routes": [
+    "meadow",
+    "switchback",
+    "crosswind",
+    "split"
+  ],
+  "gardenMap": {
+    "0": {
+      "route": 0,
+      "chapterSeal": "plaque-00"
+    },
+    "1": {
+      "route": 1,
+      "chapterSeal": "plaque-01"
+    },
+    "2": {
+      "route": 2,
+      "chapterSeal": "plaque-02"
+    },
+    "3": {
+      "route": 3,
+      "chapterSeal": "plaque-03"
+    },
+    "4": {
+      "route": 0,
+      "chapterSeal": "plaque-04"
+    },
+    "5": {
+      "route": 1,
+      "chapterSeal": "plaque-05"
+    },
+    "6": {
+      "route": 2,
+      "chapterSeal": "plaque-06"
+    },
+    "7": {
+      "route": 3,
+      "chapterSeal": "plaque-07"
+    },
+    "8": {
+      "route": 0,
+      "chapterSeal": "plaque-08"
+    },
+    "9": {
+      "route": 1,
+      "chapterSeal": "plaque-09"
+    },
+    "10": {
+      "route": 2,
+      "chapterSeal": "plaque-10"
+    },
+    "11": {
+      "route": 3,
+      "chapterSeal": "plaque-11"
+    },
+    "12": {
+      "route": 0,
+      "chapterSeal": "plaque-12"
+    },
+    "13": {
+      "route": 1,
+      "chapterSeal": "plaque-13"
+    },
+    "14": {
+      "route": 2,
+      "chapterSeal": "plaque-14"
+    },
+    "15": {
+      "route": 3,
+      "chapterSeal": "plaque-15"
+    },
+    "16": {
+      "route": 0,
+      "chapterSeal": "plaque-16"
+    },
+    "17": {
+      "route": 1,
+      "chapterSeal": "plaque-17"
+    },
+    "18": {
+      "route": 2,
+      "chapterSeal": "plaque-18"
+    },
+    "19": {
+      "route": 3,
+      "chapterSeal": "plaque-19"
+    }
+  },
+  "specimens": {
+    "scout": {
+      "silhouette": "swept ivory forewing",
+      "marker": "scout-mark.svg",
+      "resistance": "ordinary",
+      "loops": [
+        "fly",
+        "elite",
+        "hit"
+      ],
+      "frames": 8
+    },
+    "tank": {
+      "silhouette": "broad scalloped ochre",
+      "marker": "tank-mark.svg",
+      "resistance": "high vitality",
+      "loops": [
+        "fly",
+        "elite",
+        "hit"
+      ],
+      "frames": 8
+    },
+    "fast": {
+      "silhouette": "long blue dart",
+      "marker": "fast-mark.svg",
+      "resistance": "fast flight",
+      "loops": [
+        "fly",
+        "elite",
+        "hit"
+      ],
+      "frames": 8
+    },
+    "shade": {
+      "silhouette": "notched violet costa",
+      "marker": "shade-mark.svg",
+      "resistance": "immune to amber",
+      "loops": [
+        "fly",
+        "elite",
+        "hit"
+      ],
+      "frames": 8
+    },
+    "armored": {
+      "silhouette": "faceted copper shell",
+      "marker": "armored-mark.svg",
+      "resistance": "18% amber damage",
+      "loops": [
+        "fly",
+        "elite",
+        "hit"
+      ],
+      "frames": 8
+    }
+  },
+  "lamps": {
+    "amber": {
+      "base": "wide",
+      "levels2and3": [
+        "wide",
+        "hot"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "litFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "moon": {
+      "base": "pull",
+      "levels2and3": [
+        "pull",
+        "slow"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "litFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "prism": {
+      "base": "beam",
+      "levels2and3": [
+        "beam",
+        "burst"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "idleFrames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "litFrames": [
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "registration": {
+    "units": {
+      "pressCell": 384,
+      "primaryCell": 128,
+      "fallbackCell": 64,
+      "lookup": "specimens.json",
+      "fallbackRectScale": 0.5
+    },
+    "effects": {
+      "pressCell": 512,
+      "displayCell": 64,
+      "columns": 8,
+      "framesEach": 32,
+      "strips": [
+        "beam",
+        "pollen",
+        "glow",
+        "leak"
+      ]
+    }
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "channels": 1,
+    "routes": [
+      "meadow",
+      "switchback",
+      "crosswind",
+      "split"
+    ],
+    "stems": [
+      "idle",
+      "wave"
+    ],
+    "loopSamples": [
+      0,
+      4320000
+    ],
+    "variants": 2,
+    "events": [
+      "socket",
+      "pickup",
+      "cancel",
+      "plant",
+      "amber",
+      "moon",
+      "prism",
+      "resist",
+      "kill",
+      "resonance",
+      "leak",
+      "first-leak",
+      "replant",
+      "release",
+      "reward",
+      "upgrade",
+      "lure",
+      "victory",
+      "loss",
+      "petal",
+      "unlock"
+    ]
+  }
+}

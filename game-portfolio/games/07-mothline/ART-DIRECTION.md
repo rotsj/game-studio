@@ -1,9 +1,7 @@
-# Mothline — art direction
+# Mothline art direction
 
-Mothline is a Moonlit Botanical Nocturne: a full-bleed nocturnal garden, floating top-left wave/life pill, top-right pause control, and a bottom safe-area tower dock. The garden remains the visual focus; the dock keeps build choices in thumb reach.
+The conservatory takes the form of a botanical specimen case. Luminous moth markings, brass fittings and crescent lenses sit on a deep green etched floor. Ferns, spotted orchids and ironwork frame the playable route. Each garden has a chapter seal. Spectral sets the garden names and lamp titles, while a system sans sets the live counters.
 
-The exact colour lookup table is `#141020` background, `#221c35` surface, `#efe8d8` primary ink, `#7ce0c3` accent, and `#f4a236` alert. `#3c345a` is the required border-only moonlit rim exception. Tower cards use 12px organic petal-arch corners, a `1px solid #3c345a` rim, and `0 0 14px rgba(124, 224, 195, 0.18)` ambient glow; there are no hard drop shadows. Display type uses Palatino/Georgia and compact HUD numerals use `ui-sans-serif`.
+Moths enter at the double chevron and travel toward the shield marked Glass. Each family combines a leading-wing silhouette, a color treatment and a resistance glyph. Amber has a faceted flame, Moon a silver crescent and Prism a split crystal. Branch foliage, lens shape and level studs identify upgraded heads. The dashed range outline uses rule coordinates. Burn veins, lure rings and prism beams follow contacts reported during the actual combat tick.
 
-The artwork, icons and canvas geometry are original local SVG or Canvas2D drawing. The garden renderer is local Canvas2D, with no remote art or rendering service. Motion is restrained and respects reduced-motion settings.
-
-The first play frame has no tutorial dialog. A ghost hand, selected socket, and amber card show the initial move; the cue disappears on the first touch. Tower selection, the flight path, and resonance bloom provide the continuing visual language.
+The portrait field expands when the build rail closes. Desktop keeps the route on the left and opens a build ledger on the right. Reduced motion holds wing poses, suppresses drifting pollen, and retains target, warning and hit feedback. [Master illustrations and registration](../../../asset-production/mothline/delivery.json)

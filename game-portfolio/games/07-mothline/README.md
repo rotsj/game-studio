@@ -22,7 +22,7 @@ npm run build
 npm run preview -- --port 4316
 ```
 
-The game uses a local Canvas2D garden renderer, local SVG artwork, local storage, WebAudio, and an offline service worker. It has no analytics, accounts, remote art, or runtime CDN dependency.
+The garden uses a locally bundled PixiJS sprite view with an atlas-backed Canvas fallback. Both views read the same 50 ms combat snapshots. A game-scoped worker installs the local artwork, Spectral font, and Ogg score. [Asset sources and visual verification](../../../asset-production/mothline/README.md)
 
 ## Mobile visual check
 

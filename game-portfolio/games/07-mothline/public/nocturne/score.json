@@ -1,0 +1,42 @@
+{
+  "sampleRate": 48000,
+  "channels": 1,
+  "routes": [
+    "meadow",
+    "switchback",
+    "crosswind",
+    "split"
+  ],
+  "stems": [
+    "idle",
+    "wave"
+  ],
+  "loopSamples": [
+    0,
+    4320000
+  ],
+  "variants": 2,
+  "events": [
+    "socket",
+    "pickup",
+    "cancel",
+    "plant",
+    "amber",
+    "moon",
+    "prism",
+    "resist",
+    "kill",
+    "resonance",
+    "leak",
+    "first-leak",
+    "replant",
+    "release",
+    "reward",
+    "upgrade",
+    "lure",
+    "victory",
+    "loss",
+    "petal",
+    "unlock"
+  ]
+}
