@@ -1,5 +1,17 @@
-import { courses, gateX, safeGateX, hazardX, type Race } from './rules';
-import { projectSteering } from './steering';
+import { courses, gateX, safeGateX, type Race } from './rules';
+import { projectSteering, type SteeringPreview } from './steering';
+import {
+  actors,
+  actorNames,
+  courseFile,
+  px,
+  py,
+  WORLD_WIDTH,
+  TILE,
+  DEPTH,
+  type Actor,
+} from './projection';
+import type { Relief } from './relief';
 
 export type RiverView = {
   target?: number | null;
@@ -9,353 +21,429 @@ export type RiverView = {
   clock?: number;
   surge?: boolean;
 };
+const loadImage = (src: string) => {
+  const image = new Image();
+  image.src = src;
+  return image;
+};
+const available = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
+let fleet: HTMLImageElement, wake: HTMLImageElement, ribbon: HTMLImageElement;
 
-/** Primary, dependency-free illustrated river renderer; physics remains in rules.ts. */
+let preferBaked = false;
 export class CanvasRiver {
   private canvas = document.createElement('canvas');
   private ctx = this.canvas.getContext('2d')!;
+  private plate: HTMLImageElement;
+  private tile = document.createElement('canvas');
+  private baked = false;
+  private bakePlate() {
+    if (!available(this.plate)) return;
+    const w = this.canvas.width,
+      h = Math.ceil((this.canvas.height * TILE) / DEPTH);
+    if (this.baked) return;
+    this.tile.width = w;
+    this.tile.height = h;
+    this.tile.getContext('2d', { alpha: false })!.drawImage(this.plate, 0, 0, w, h);
+    this.baked = true;
+    this.plate.onload = null;
+    this.plate.removeAttribute('src');
+  }
+  private relief?: Relief;
+  private disposed = false;
+  private primary = false;
+  private lastPresented = 0;
+  private displayFrame: number | null = null;
+  private slowFrames = 0;
+  private forceModel = new URLSearchParams(location.search).get('graphics') === 'three';
+  private lastRace: Race;
+  private lastView: RiverView = {};
+  private lastGates: number;
+  private lastHull: number;
+  private gateAt = -Infinity;
+  private hitAt = -Infinity;
+  private launchAt = -Infinity;
+  private surgeAt = -Infinity;
+  private forecast?: SteeringPreview;
+  private releaseAt = -Infinity;
+  private held = false;
   private width = 0;
   private height = 0;
-  private lastGates = 0;
-  private lastHull = 0;
-  private gateFlash = -Infinity;
-  private impactFlash = -Infinity;
-
   constructor(
     private host: HTMLElement,
     race: Race,
   ) {
-    this.canvas.setAttribute('aria-label', 'Illustrated river race course');
-    this.canvas.setAttribute('role', 'img');
+    this.lastRace = race;
+    this.lastGates = race.gates;
+    this.lastHull = race.hull;
+    fleet ??= loadImage('./river/regatta.webp');
+    wake ??= loadImage('./river/spray.webp');
+    ribbon ??= loadImage('./river/gate-ribbon.svg');
+    this.plate = loadImage(courseFile(race.course) + '.avif');
+    this.host.dataset.renderer = 'canvas';
+    this.canvas.setAttribute('aria-hidden', 'true');
     host.append(this.canvas);
-    this.lastGates = race.gates;
-    this.lastHull = race.hull;
-    this.draw(race);
+    this.plate.onload = () => {
+      if (!this.disposed) {
+        this.bakePlate();
+        this.draw(this.lastRace, this.lastView);
+      }
+    };
+    this.resize();
+    void this.openRelief();
   }
-
-  private resizeCanvas() {
-    const box = this.host.getBoundingClientRect();
-    const width = Math.max(1, box.width);
-    const height = Math.max(1, box.height);
-    const scale = Math.min(devicePixelRatio, 2);
-    const pixelsWide = Math.round(width * scale);
-    const pixelsHigh = Math.round(height * scale);
-    if (this.canvas.width !== pixelsWide || this.canvas.height !== pixelsHigh) {
-      this.canvas.width = pixelsWide;
-      this.canvas.height = pixelsHigh;
-      this.canvas.style.width = `${width}px`;
-      this.canvas.style.height = `${height}px`;
+  private useBake() {
+    this.primary = false;
+    this.host.dataset.renderer = 'canvas';
+    const relief = this.relief;
+    this.relief = undefined;
+    relief?.dispose();
+  }
+  private async openRelief() {
+    if (preferBaked && !this.forceModel) return;
+    try {
+      const { Relief } = await import('./relief');
+      if (this.disposed) return;
+      const renderer = new Relief(this.host, this.lastRace.course, () => {
+        if (this.disposed || !this.relief) return;
+        preferBaked = true;
+        this.useBake();
+        this.draw(this.lastRace, this.lastView);
+      });
+      this.relief = renderer;
+      await renderer.load();
+      if (this.disposed) return;
+      this.primary = true;
+      this.host.dataset.renderer = 'three';
+      this.draw(this.lastRace, this.lastView);
+    } catch {
+      if (!this.disposed) {
+        this.relief?.dispose();
+        this.relief = undefined;
+      }
     }
-    this.width = width;
-    this.height = height;
   }
-
-  draw(race: Race, view: RiverView = {}) {
-    this.resizeCanvas();
-    const { width: w, height: h } = this;
+  resize() {
+    const box = this.host.getBoundingClientRect();
+    this.width = Math.max(1, box.width);
+    this.height = Math.max(1, box.height);
+    const dpr = Math.min(devicePixelRatio, 1.5);
+    this.canvas.width = Math.round(this.width * dpr);
+    this.canvas.height = Math.round(this.height * dpr);
+  }
+  private drawPlate(r: Race, w: number, h: number) {
+    const c = this.ctx,
+      height = (TILE / DEPTH) * h;
+    if (!this.baked) this.bakePlate();
+    if (!this.baked) {
+      c.fillStyle = '#275c83';
+      c.fillRect(0, 0, w, h);
+      return;
+    }
+    const offset = py(0, r, h) % height;
+    // The projected course repeats along model Z, including when a tile straddles the camera.
+    for (let y = offset - height; y < h; y += height)
+      c.drawImage(this.tile, 0, y, w, height + 0.35);
+  }
+  private drawActors(items: Actor[], race: Race, w: number, h: number) {
     const c = this.ctx;
-    const course = courses[race.course];
-    const now = view.clock ?? performance.now() / 1000;
-    const phase = view.reducedMotion ? 0 : now;
-    if (race.gates > this.lastGates) this.gateFlash = now;
-    if (race.hull < this.lastHull) this.impactFlash = now;
+    if (!available(fleet)) return;
+    for (const a of items) {
+      const sizeX = ((1.8 * a.scale) / WORLD_WIDTH) * w,
+        sizeY = ((1.8 * a.scale) / DEPTH) * h;
+      const x = px(a.x, w),
+        y = py(a.z, race, h);
+      const row = actorNames.indexOf(a.name);
+      c.drawImage(
+        fleet,
+        (row < 3 ? a.pose : row - 3) * 256,
+        Math.min(row, 3) * 256,
+        256,
+        256,
+        x - sizeX / 2,
+        y - sizeY / 2,
+        sizeX,
+        sizeY,
+      );
+    }
+  }
+  draw(race: Race, view: RiverView = {}) {
+    const c = this.ctx,
+      w = this.width,
+      h = this.height,
+      now = view.clock ?? performance.now() / 1000;
+    // Several fixed steps or input samples can arrive before the display presents.
+    // Avoid resubmitting identical controls to the same compositor frame. Keep the
+    // latest snapshot for immediate context loss and always draw a discrete event.
+    const stamp = document.timeline.currentTime;
+    const previous = this.lastRace;
+    if (
+      typeof stamp === 'number' &&
+      stamp === this.displayFrame &&
+      race.time > previous.time &&
+      view.pressed === this.lastView.pressed &&
+      view.target === this.lastView.target &&
+      race.nextGate === previous.nextGate &&
+      race.hull === previous.hull &&
+      race.boosting === previous.boosting &&
+      race.status === previous.status
+    ) {
+      this.lastRace = race;
+      this.lastView = view;
+      return;
+    }
+    if (typeof stamp === 'number') this.displayFrame = stamp;
+    const reduced = !!view.reducedMotion;
+    if (this.primary && !this.forceModel && race.time > this.lastRace.time) {
+      // Base the quality change on delivered frames. Step cadence and steering
+      // remain exclusively with the host, including during this handover.
+      const interval = now - this.lastPresented;
+      if (this.lastPresented > 0)
+        this.slowFrames = interval > 0.043 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 2);
+      this.lastPresented = now;
+      if ((this.slowFrames >= 10 || this.relief!.gpuBackedUp()) && this.baked) {
+        preferBaked = true;
+        this.useBake();
+      }
+    }
+    if (this.lastView.ready && !view.ready) this.launchAt = now;
+    if (!this.lastRace.boosting && race.boosting) this.surgeAt = now;
+    if (race.gates > this.lastGates) this.gateAt = now;
+    if (race.hull < this.lastHull) this.hitAt = now;
     this.lastGates = race.gates;
     this.lastHull = race.hull;
-    const boatY = h * 0.79;
-    const horizon = h * 0.055;
-    const span = 112;
-    // The physics uses a bank collision at ±1.74 (±1.64 while boosting). Project
-    // those world co-ordinates directly so the painted cliff never lies inside it.
-    const worldScale = (y: number) => w * (0.12 + (y / h) * 0.07);
-    const px = (x: number, y = boatY) => w / 2 + x * worldScale(y);
-    const py = (z: number) => boatY - ((z - race.z) / span) * (boatY - horizon);
-    const scaleAt = (y: number) =>
-      0.36 + 0.64 * Math.max(0, Math.min(1, (y - horizon) / (boatY - horizon)));
-    const riverEdge = (y: number) => 1.91 * worldScale(y);
-
+    this.lastRace = race;
+    this.lastView = view;
+    const items = actors(race);
     c.setTransform(this.canvas.width / w, 0, 0, this.canvas.height / h, 0, 0);
     c.clearRect(0, 0, w, h);
-    const sky = c.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#405d52');
-    sky.addColorStop(0.1, '#31564d');
-    sky.addColorStop(0.26, '#244b46');
-    sky.addColorStop(1, '#082f31');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, w, h);
-
-    for (const side of [-1, 1]) {
-      c.beginPath();
-      c.moveTo(side < 0 ? 0 : w, 0);
-      for (let y = 0; y <= h + 20; y += 18) {
-        const edge = riverEdge(y);
-        // Only move outward: the visual bank cannot steal playable water.
-        const outward = 4 + Math.abs(Math.sin(y * 0.07 + side * 3) * 9 + Math.sin(y * 0.2) * 3);
-        c.lineTo(w / 2 + side * (edge + outward), y);
-      }
-      c.lineTo(side < 0 ? 0 : w, h);
-      c.closePath();
-      c.fillStyle = '#163833';
-      c.fill();
-      c.strokeStyle = '#c4c6a9';
-      c.lineWidth = 2;
-      c.stroke();
-      // Broken strata and stone facets sit entirely outside the physics boundary.
-      for (let y = 18; y < h; y += 33) {
-        const edge = w / 2 + side * (riverEdge(y) + 7);
-        const depth = 18 + ((y * 7) % 22);
-        c.fillStyle = y % 2 ? '#244b40' : '#305b4e';
-        c.beginPath();
-        c.moveTo(edge, y - 15);
-        c.lineTo(edge + side * depth, y - 7);
-        c.lineTo(edge + side * (depth + 12), y + 13);
-        c.lineTo(edge + side * 5, y + 17);
-        c.closePath();
-        c.fill();
-        c.strokeStyle = 'rgba(242,239,219,.35)';
-        c.lineWidth = 1;
-        c.beginPath();
-        c.moveTo(edge + side * 3, y - 10);
-        c.lineTo(edge + side * (depth - 2), y - 3);
-        c.stroke();
-      }
-      c.globalAlpha = 1;
-    }
-
-    c.save();
+    if (this.primary) this.relief!.draw(race, items, w, h, reduced ? 0 : now);
+    else this.drawPlate(race, w, h);
+    const pos = (x: number, z: number) => [px(x, w), py(z, race, h)] as const;
+    const boatX = px(race.x, w),
+      boatY = 0.79 * h,
+      course = courses[race.course];
+    // Thin paired stitches mark the simulation's speed seam. Keep hazard signs and
+    // the brighter proposed helm path above this moving water.
+    c.lineWidth = 1.5;
+    c.strokeStyle = '#b9dbcfb3';
+    c.setLineDash([6, 12]);
+    c.lineDashOffset = reduced ? 0 : race.z * 0.12;
     c.beginPath();
-    c.moveTo(w / 2 - riverEdge(0), 0);
-    c.lineTo(w / 2 + riverEdge(0), 0);
-    c.lineTo(w / 2 + riverEdge(h), h);
-    c.lineTo(w / 2 - riverEdge(h), h);
-    c.closePath();
-    c.clip();
-    for (let i = -5; i <= 5; i++) {
-      c.strokeStyle = i === 0 ? '#dce7c8' : 'rgba(202,224,199,.25)';
-      c.lineWidth = i === 0 ? 2.5 : 1;
-      c.setLineDash(i === 0 ? [12, 16] : [8, 18]);
-      c.lineDashOffset = phase * (i === 0 ? 30 : 16);
+    for (let y = 0; y <= h + 8; y += 8) {
+      const z = race.z + (0.79 - y / h) * DEPTH * 11;
+      const x = px(Math.sin(z * 0.035 + race.course * 0.7) * 0.65, w);
+      if (y === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.setLineDash([]);
+    // A broken wash demarcates the exact bank collision margin. The graphite lip
+    // remains outside that line; under Surge the safe width contracts with physics.
+    const bank = race.boosting ? 1.64 : 1.74;
+    c.lineWidth = 1;
+    c.strokeStyle = '#c8e3d39c';
+    c.setLineDash([2, 4, 8, 7]);
+    c.lineDashOffset = reduced ? 0 : race.z * 0.26;
+    for (const side of [-1, 1]) {
+      const x = px(side * bank, w);
       c.beginPath();
-      for (let y = horizon; y <= h; y += 8) {
-        const along = race.z + ((boatY - y) / (boatY - horizon)) * span;
-        const seam = Math.sin(along * 0.035 + race.course * 0.7) * 0.65;
-        const decoration = i === 0 ? 0 : i * 0.29 + Math.sin(along * 0.035 + i) * 0.16;
-        const x = px(seam + decoration, y);
-        y === horizon ? c.moveTo(x, y) : c.lineTo(x, y);
-      }
+      c.moveTo(x, 0);
+      c.lineTo(x, h);
       c.stroke();
     }
     c.setLineDash([]);
-    if (view.pressed && view.target !== null && view.target !== undefined) {
-      const preview = projectSteering(race, view.target, view.surge);
-      const end = preview.points.at(-1)!,
-        aimY = py(end.z),
-        tx = px(end.x, aimY);
-      this.canvas.dataset.preview = preview.outcome;
-      c.strokeStyle = '#f3ebc9';
-      c.lineWidth = 2;
-      c.setLineDash([4, 5]);
+    for (const item of items) {
+      if (!['rock', 'breaker', 'barge', 'buoy'].includes(item.name)) continue;
+      const radius = item.name === 'rock' ? 0.32 : item.name === 'barge' ? 0.42 : 0.3;
+      const x = px(item.x, w),
+        y = py(item.z, race, h);
+      c.strokeStyle = '#d5e7dbb8';
+      c.lineWidth = 1.5;
       c.beginPath();
-      c.moveTo(px(race.x), boatY - 12);
-      for (const point of preview.points.slice(1)) c.lineTo(px(point.x, py(point.z)), py(point.z));
-      c.stroke();
-      c.setLineDash([]);
-      const danger = preview.outcome === 'miss' || preview.outcome === 'hit';
-      c.strokeStyle = danger ? '#f06442' : '#f3ebc9';
-      c.lineWidth = 2;
-      c.beginPath();
-      if (preview.outcome === 'clear') {
-        c.moveTo(tx, aimY - 7);
-        c.lineTo(tx + 7, aimY);
-        c.lineTo(tx, aimY + 7);
-        c.lineTo(tx - 7, aimY);
-        c.closePath();
-      } else if (danger) {
-        c.moveTo(tx - 5, aimY - 5);
-        c.lineTo(tx + 5, aimY + 5);
-        c.moveTo(tx + 5, aimY - 5);
-        c.lineTo(tx - 5, aimY + 5);
-      } else c.arc(tx, aimY, 5, 0, Math.PI * 2);
-      c.stroke();
-    } else delete this.canvas.dataset.preview;
-    for (const rock of course.rocks) {
-      const y = py(rock.z);
-      if (y < horizon - 12 || y > h + 18) continue;
-      const s = scaleAt(y),
-        x = px(rock.x, y);
-      c.fillStyle = '#17352f';
-      c.beginPath();
-      c.ellipse(x, y, 12 * s, 8 * s, 0.3, 0, Math.PI * 2);
-      c.fill();
-      c.strokeStyle = '#c4c6a9';
-      c.lineWidth = Math.max(1, s * 1.5);
+      c.ellipse(x, y, (radius * w) / WORLD_WIDTH, 4, 0, 0.1, Math.PI - 0.1);
       c.stroke();
     }
-    for (const hazard of course.hazards) {
-      const y = py(hazard.z);
-      if (y < horizon - 20 || y > h + 24) continue;
-      const s = scaleAt(y),
-        x = px(hazardX(race, hazard), y);
-      c.save();
-      c.translate(x, y);
-      if (hazard.kind === 'barge') {
-        c.fillStyle = '#273e38';
-        c.fillRect(-17 * s, -5 * s, 34 * s, 10 * s);
-        c.fillStyle = '#f06442';
-        c.fillRect(-12 * s, -10 * s, 24 * s, 6 * s);
-      } else {
-        c.fillStyle = hazard.kind === 'breaker' ? '#ecdfac' : '#f06442';
+    for (let i = 0; i < course.gates.length; i++) {
+      const g = course.gates[i],
+        y = py(g.z, race, h);
+      if (y < -20 || y > h + 20) continue;
+      const active = i === race.nextGate;
+      const lane = (x: number, half: number, fast: boolean) => {
+        const mid = px(x, w),
+          span = (half * w) / WORLD_WIDTH;
+        c.fillStyle = fast ? 'rgba(246,175,89,.13)' : 'rgba(224,241,222,.10)';
+        c.fillRect(mid - span, y - 3, span * 2, 7);
+        c.strokeStyle = fast ? '#ffd19d' : '#e3f2df';
+        c.lineWidth = active ? 2 : 1.5;
+        c.setLineDash(fast ? [5, 4] : [2, 5]);
         c.beginPath();
-        c.arc(0, 0, (hazard.kind === 'breaker' ? 10 : 5) * s, 0, Math.PI * 2);
-        c.fill();
-        c.strokeStyle = '#17352f';
-        c.lineWidth = Math.max(1, s * 1.4);
+        c.moveTo(mid - span, y);
+        c.lineTo(mid + span, y);
         c.stroke();
-      }
-      c.restore();
-    }
-    const next = course.gates[race.nextGate];
-    for (const gate of course.gates) {
-      const y = py(gate.z);
-      if (y < horizon - 20 || y > h + 30) continue;
-      const s = scaleAt(y);
-      const drawLane = (center: number, half: number, fast: boolean) => {
-        const x = px(center, y),
-          width = half * worldScale(y),
-          active = gate === next,
-          pulse = active && !view.reducedMotion ? 1 + Math.sin(phase * 6) * 0.12 : 1;
-        c.strokeStyle = fast ? '#f06442' : '#eee7bd';
-        c.lineWidth = Math.max(2, 3 * s * pulse);
+        c.setLineDash([]);
+        c.save();
+        c.translate(mid, y - 8);
+        c.fillStyle = fast ? '#ffcd87' : '#e9eedb';
+        c.strokeStyle = '#294858';
+        c.lineWidth = 1.5;
         c.beginPath();
-        c.moveTo(x - width, y + 13 * s);
-        c.lineTo(x - width, y - 14 * s);
-        c.moveTo(x + width, y + 13 * s);
-        c.lineTo(x + width, y - 14 * s);
-        c.stroke();
-        c.fillStyle = fast ? '#f06442' : '#eee7bd';
-        if (fast && gate.route) {
-          c.beginPath();
-          c.moveTo(x + 2 * s, y - 23 * s);
-          c.lineTo(x - 7 * s, y - 9 * s);
-          c.lineTo(x - s, y - 9 * s);
-          c.lineTo(x - 2 * s, y + 2 * s);
-          c.lineTo(x + 7 * s, y - 13 * s);
-          c.lineTo(x + s, y - 13 * s);
+        if (g.route && fast) {
+          c.moveTo(2, -7);
+          c.lineTo(-5, 1);
+          c.lineTo(-1, 1);
+          c.lineTo(-2, 6);
+          c.lineTo(5, -2);
+          c.lineTo(1, -2);
           c.closePath();
-          c.fill();
         } else if (fast) {
-          c.beginPath();
-          c.moveTo(x, y - 21 * s);
-          c.lineTo(x + 7 * s, y - 10 * s);
-          c.lineTo(x, y + 1 * s);
-          c.lineTo(x - 7 * s, y - 10 * s);
+          c.moveTo(0, -5);
+          c.lineTo(4, 0);
+          c.lineTo(0, 5);
+          c.lineTo(-4, 0);
           c.closePath();
-          c.fill();
-        } else {
-          c.beginPath();
-          c.arc(x, y - 10 * s, 5 * s, 0, Math.PI * 2);
-          c.fill();
-        }
-        if (active) {
-          c.globalAlpha = 0.25;
-          c.beginPath();
-          c.ellipse(x, y, width * 1.3, 18 * s * pulse, 0, 0, Math.PI * 2);
-          c.fill();
-          c.globalAlpha = 1;
+        } else c.arc(0, 0, 3.8, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+        c.restore();
+        if (active && fast) {
+          c.fillStyle = '#ffae70';
+          c.strokeStyle = '#344551';
+          c.lineWidth = 1;
+          for (const side of [-1, 1]) {
+            const flag = mid + side * span;
+            c.beginPath();
+            c.moveTo(flag, y - 12);
+            c.lineTo(flag - side * 9, y - 12);
+            c.lineTo(flag, y - 7);
+            c.closePath();
+            c.fill();
+            c.stroke();
+          }
+          c.fillStyle = '#14364e';
+          c.fillRect(mid - 11, y + 4, 22, 12);
+          c.fillStyle = '#fff0ce';
+          c.font = 'bold 9px monospace';
+          c.textAlign = 'center';
+          c.fillText(String(i + 1).padStart(2, '0'), mid, y + 13);
         }
       };
-      if (gate.route) {
-        drawLane(gateX(race, gate), gate.width, true);
-        drawLane(safeGateX(race, gate), gate.safeWidth ?? 0.78, false);
-      } else drawLane(gateX(race, gate), gate.width, true);
+      lane(gateX(race, g), g.width, true);
+      if (g.route) lane(safeGateX(race, g), g.safeWidth ?? 0.4, false);
     }
-    const finishY = py(course.length);
-    if (finishY > horizon - 12 && finishY < h + 12) {
-      const left = px(-1.72, finishY),
-        right = px(1.72, finishY),
-        tile = Math.max(4, (right - left) / 12);
-      for (let row = 0; row < 2; row++)
-        for (let column = 0; column < 12; column++) {
-          c.fillStyle = (row + column) % 2 ? '#123b36' : '#f2efdb';
-          c.fillRect(left + column * tile, finishY + row * tile, tile + 0.5, tile + 0.5);
+    if (!reduced && !view.ready && available(wake)) {
+      const frame = Math.floor(race.time * 18) % 24;
+      const sx = (race.boosting ? 0.39 : 0.3) * w,
+        sy = (race.boosting ? 0.21 : 0.14) * h;
+      c.drawImage(
+        wake,
+        (frame % 6) * 512,
+        Math.floor(frame / 6) * 512,
+        512,
+        512,
+        boatX - sx / 2,
+        boatY + 0.022 * h,
+        sx,
+        sy,
+      );
+    }
+    const fY = py(course.length, race, h);
+    if (fY > -20 && fY < h + 20) {
+      const x = px(-1.74, w),
+        s = (px(1.74, w) - x) / 24;
+      for (let j = 0; j < 2; j++)
+        for (let k = 0; k < 24; k++) {
+          c.fillStyle = (k + j) % 2 ? '#203c4b' : '#f1e9ce';
+          c.fillRect(x + k * s, fY + (j - 1) * s * 0.55, s + 0.2, s * 0.55 + 0.2);
         }
     }
-    const gateRippleAge = now - this.gateFlash;
-    if (!view.reducedMotion && gateRippleAge >= 0 && gateRippleAge < 0.42 && race.gates > 0) {
-      const cleared = course.gates[race.nextGate - 1],
-        y = py(cleared.z);
-      if (y > horizon && y < h) {
-        const x = px(gateX(race, cleared), y),
-          radius = 10 + gateRippleAge * 68;
-        c.strokeStyle = `rgba(242,239,219,${1 - gateRippleAge / 0.42})`;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.ellipse(x, y, radius, radius * 0.26, 0, 0, Math.PI * 2);
-        c.stroke();
-        c.fillStyle = `rgba(242,239,219,${0.65 - gateRippleAge})`;
-        for (const offset of [-1, 1]) {
-          c.beginPath();
-          c.arc(x + offset * radius * 0.35, y - 7 - gateRippleAge * 22, 2, 0, Math.PI * 2);
-          c.fill();
-        }
-      }
+    if (!this.primary) {
+      c.fillStyle = '#15394b66';
+      c.beginPath();
+      c.ellipse(boatX + 0.013 * w, boatY + 0.012 * h, 0.042 * w, 0.032 * h, -0.03, 0, Math.PI * 2);
+      c.fill();
+      this.drawActors(items, race, w, h);
     }
-    const boatX = px(race.x, boatY),
-      lift = view.pressed ? 1.06 : 1;
-    c.save();
-    c.translate(boatX, boatY - (view.pressed ? 4 : 0));
-    c.rotate(-race.velocity * 0.055);
-    c.scale(lift, lift);
-    c.fillStyle = 'rgba(2,20,20,.4)';
-    c.beginPath();
-    c.ellipse(0, 12, 25, 8, 0, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#dce7c8';
-    c.lineWidth = race.boosting ? 4 : 2;
-    c.beginPath();
-    c.moveTo(-27, 8);
-    c.quadraticCurveTo(-43, 16, -53, race.boosting ? 49 : 25);
-    c.moveTo(24, 9);
-    c.quadraticCurveTo(36, 15, 44, race.boosting ? 48 : 24);
-    c.stroke();
-    c.fillStyle = '#eee7bd';
-    c.fillRect(-23, 2, 46, 5);
-    c.fillStyle = '#f06442';
-    c.beginPath();
-    c.moveTo(0, -30);
-    c.lineTo(-13, 16);
-    c.lineTo(0, 22);
-    c.lineTo(13, 16);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = '#17352f';
-    c.lineWidth = 2;
-    c.stroke();
-    c.strokeStyle = '#ffd7a1';
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.moveTo(0, -25);
-    c.lineTo(0, 14);
-    c.moveTo(-8, 5);
-    c.lineTo(8, 5);
-    c.stroke();
-    c.fillStyle = '#17352f';
-    c.beginPath();
-    c.ellipse(0, -6, 5, 8, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#f2efdb';
-    c.fillRect(-3, -2, 6, 3);
-    c.restore();
-    const impactAge = now - this.impactFlash;
-    if (!view.reducedMotion && impactAge >= 0 && impactAge < 0.18) {
-      c.fillStyle = `rgba(240,100,66,${0.28 * (1 - impactAge / 0.18)})`;
-      c.fillRect(0, 0, w, h);
+    const pressed = !!view.pressed && view.target != null;
+    if (pressed) {
+      this.forecast = projectSteering(race, view.target!, view.surge);
+      this.canvas.dataset.preview = this.forecast.outcome;
+    } else {
+      delete this.canvas.dataset.preview;
+      if (this.held) this.releaseAt = now;
     }
-    c.restore();
-  }
-  resize() {
-    this.resizeCanvas();
+    this.held = pressed;
+    if (this.forecast && (pressed || now - this.releaseAt < 0.1)) {
+      const p = this.forecast,
+        end = p.points[p.points.length - 1],
+        [ex, ey] = pos(end.x, end.z);
+      c.save();
+      c.globalAlpha = pressed ? 1 : Math.max(0, 1 - (now - this.releaseAt) * 10);
+      c.beginPath();
+      c.moveTo(boatX, boatY - 0.035 * h);
+      for (const pt of p.points.slice(1)) c.lineTo(...pos(pt.x, pt.z));
+      c.strokeStyle = '#163a52';
+      c.lineWidth = 4;
+      c.stroke();
+      c.setLineDash([5, 4]);
+      c.strokeStyle = '#fff5d5';
+      c.lineWidth = 2;
+      c.stroke();
+      c.setLineDash([]);
+      c.beginPath();
+      c.lineWidth = 2.5;
+      if (p.outcome === 'hit' || p.outcome === 'miss') {
+        c.strokeStyle = '#ffae74';
+        c.moveTo(ex - 6, ey - 6);
+        c.lineTo(ex + 6, ey + 6);
+        c.moveTo(ex + 6, ey - 6);
+        c.lineTo(ex - 6, ey + 6);
+      } else if (p.outcome === 'clear') {
+        c.moveTo(ex, ey - 7);
+        c.lineTo(ex + 7, ey);
+        c.lineTo(ex, ey + 7);
+        c.lineTo(ex - 7, ey);
+        c.closePath();
+      } else c.arc(ex, ey, 5, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+    const age = now - this.gateAt;
+    if (age < 0.16 && !reduced && race.nextGate > 0 && available(ribbon)) {
+      const g = course.gates[race.nextGate - 1],
+        x = px(gateX(race, g), w),
+        y = py(g.z, race, h),
+        sw = (g.width * w * 2) / WORLD_WIDTH;
+      c.save();
+      c.globalAlpha = 1 - age / 0.16;
+      c.drawImage(ribbon, x - sw / 2, y - age * 80, sw, 12);
+      c.restore();
+    }
+    const impact = now - this.hitAt,
+      launch = now - this.launchAt,
+      surge = now - this.surgeAt;
+    if (impact < 0.23 || (!reduced && (launch < 0.09 || surge < 0.06))) {
+      c.save();
+      c.strokeStyle = impact < 0.23 ? '#ffc194' : '#d9f6ec';
+      c.lineWidth = 2.5;
+      const radius = impact < 0.23 ? 8 + (reduced ? 0 : impact * 60) : 8;
+      c.beginPath();
+      c.ellipse(
+        boatX + (impact < 0.23 ? Math.sign(race.x) * 12 : 0),
+        boatY,
+        radius,
+        radius * 0.65,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      c.stroke();
+      c.restore();
+    }
   }
   dispose() {
+    this.disposed = true;
+    this.plate.onload = null;
+    this.relief?.dispose();
     this.canvas.remove();
   }
 }

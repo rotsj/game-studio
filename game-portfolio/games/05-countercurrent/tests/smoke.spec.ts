@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './muted-browser';
 async function begin(page: Page) {
   await page.getByTestId('new-game').tap();
   await expect(page.getByTestId('game-board')).toBeVisible();

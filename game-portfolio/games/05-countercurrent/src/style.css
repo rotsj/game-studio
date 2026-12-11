@@ -1250,3 +1250,655 @@ h1 {
     right: 22px;
   }
 }
+
+/* Regatta programme. Paper instruments stay fixed outside the painted water. */
+@font-face {
+  font-family: Barlow;
+  src: url('/type/barlow.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url('/type/plex.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --ink: #163e55;
+  --paper: #f5edda;
+  --orange: #f39959;
+  --muted: #c0d0cc;
+  --line: #c3d6d239;
+  background: #d6d5bd;
+  color: #f6edda;
+}
+body {
+  background: repeating-linear-gradient(99deg, #dbd7c6 0 1px, #dedbcb 1px 5px);
+}
+.eyebrow,
+header > .eyebrow,
+.race-top small,
+.chain-row,
+#score,
+.helm-caption,
+.river-coordinates,
+.speed-badge span,
+.post,
+.route-goal,
+.route-button span,
+.dock-links,
+.rail-key,
+.race-rail dt {
+  font-family: Plex, monospace;
+}
+h1,
+h2,
+.headline h1,
+.gate-stat b,
+.timer-stat b,
+.stage-label b,
+.chain b,
+.speed-badge b,
+.primary,
+.secondary,
+.boost-button > span,
+.result-stats b,
+.fleet-item b {
+  font-family: Barlow, 'Arial Narrow', sans-serif;
+  font-weight: 700;
+}
+.cover {
+  background: #eee9d9;
+  color: #203e4c;
+  min-height: 0;
+  height: 100svh;
+  max-height: none;
+  padding: 0 20px max(5px, env(safe-area-inset-bottom));
+}
+.cover header {
+  border-bottom: 1px solid #536a6f5c;
+  min-height: 49px;
+}
+.cover header .icon-button {
+  border-color: #677a7c77;
+}
+.cover .brand-mark i {
+  background: #25526b;
+}
+.cover .brand-mark span {
+  color: #bd5a35;
+}
+.cover .headline {
+  padding: 14px 0 9px;
+}
+.cover .headline > .eyebrow {
+  color: #3f626f;
+  letter-spacing: 2.1px;
+  font-size: 10px;
+}
+.cover .headline h1 {
+  font-size: clamp(48px, 15.2vw, 77px);
+  line-height: 0.83;
+  letter-spacing: -0.043em;
+  font-style: normal;
+  margin: 6px 0 0;
+}
+.cover .headline h1 span {
+  color: #bf5233;
+}
+.cover .poster {
+  margin: 4px -20px 0;
+  min-height: 78px;
+  border-block: 1px solid #54778380;
+}
+.cover .poster svg {
+  min-height: 0;
+}
+.cover .launch-deck {
+  background: none;
+  color: #203e4c;
+  padding: 12px 0 0;
+  flex: none;
+}
+.cover .heat-row h2 {
+  font-size: 31px;
+  letter-spacing: -0.02em;
+  color: #173c52;
+}
+.cover .heat-row .eyebrow,
+.cover .route-button,
+.cover .dock-links button {
+  color: #405e68;
+}
+.cover .route-button {
+  border-color: #74878a;
+}
+.cover .route-dots {
+  margin: 8px 0 12px;
+}
+.cover .route-dots i {
+  background: #bec4b9;
+}
+.cover .route-dots i.current,
+.cover .route-dots i.done {
+  background: #b65031;
+}
+.cover .continue {
+  color: #1f5169;
+}
+.cover .primary,
+.dialog .primary,
+.subpage .primary {
+  background: #f2995c;
+  color: #182f3d;
+  box-shadow: none;
+  border: 1px solid #905b40;
+  border-radius: 4px;
+  min-height: 52px;
+  font-size: 23px;
+}
+.cover .dock-links button {
+  font-size: 10px;
+}
+.cover .dock-links {
+  margin-top: 0;
+}
+.subpage {
+  background: #163e55;
+}
+.subpage > h1,
+.dialog h2 {
+  letter-spacing: -0.04em;
+}
+.race {
+  position: relative;
+  background: #173f55;
+  max-width: 500px;
+  min-height: 0;
+  padding: env(safe-area-inset-top) 14px max(6px, env(safe-area-inset-bottom));
+  box-shadow: 0 4px 34px #2c444d40;
+}
+.race header {
+  min-height: 44px;
+  height: 44px;
+  color: #294c5b;
+  background: #efe9d9;
+  margin-inline: -14px;
+  padding-inline: 14px;
+  border-bottom: 1px solid #b0b9ad;
+}
+.race header .icon-button {
+  border: 0;
+}
+.race header .brand-mark {
+  height: 36px;
+  width: 36px;
+}
+.race header .brand-mark i {
+  background: #315669;
+  bottom: 2px;
+}
+.race header .brand-mark span {
+  color: #c85e37;
+}
+.race-top {
+  padding: 5px 0 6px;
+  min-height: 48px;
+}
+.gate-stat b,
+.timer-stat b {
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.race-top small {
+  font-size: 9px;
+  color: #d0dfd6;
+  letter-spacing: 0.08em;
+  margin-top: 1px;
+}
+.timer-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.timer-stat small {
+  max-width: 49px;
+}
+.gate-stat {
+  gap: 4px;
+}
+.gate-stat > svg {
+  width: 21px;
+  height: 23px;
+}
+.gate-stat em {
+  font-family: Plex, monospace;
+  letter-spacing: -0.07em;
+  font-size: 15px;
+  color: #ccdad4;
+}
+#hull {
+  height: 20px;
+}
+#hull i {
+  width: 8px;
+  height: 14px;
+}
+.water-stage {
+  margin-inline: -14px;
+  border-color: #102c3b;
+  background: #275c83;
+}
+.relief {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stage-label {
+  left: 50%;
+  right: auto;
+  top: 10px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 12px 7px;
+  background: #183c50ed;
+  border-top: 2px solid #f4af6c;
+  transform: translate(-50%, -6px);
+  width: max-content;
+  max-width: 90%;
+  text-shadow: none;
+}
+.ready .stage-label {
+  transform: translate(-50%, 0);
+}
+.stage-label b {
+  margin-top: 1px;
+  line-height: 1;
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+.stage-label .eyebrow {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: #e3ddbd;
+}
+.world-callout {
+  padding: 5px 10px;
+  background: #1a3e52ee;
+  border-bottom: 2px solid #f4ab6e;
+  font-family: Barlow, sans-serif;
+}
+.river-coordinates,
+.speed-badge {
+  background: #15394edd;
+  opacity: 1;
+  padding: 4px 7px;
+  text-shadow: none;
+}
+.river-coordinates {
+  left: 8px;
+  bottom: 9px;
+  letter-spacing: 0.08em;
+  font-size: 8px;
+}
+.speed-badge {
+  bottom: 9px;
+  right: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.speed-badge b {
+  font-size: 23px;
+}
+.speed-badge span {
+  font-size: 8px;
+}
+.helm-deck {
+  padding: 4px 0 0;
+}
+.chain-row {
+  margin-bottom: 3px;
+  line-height: 1;
+}
+.chain b {
+  font-size: 18px;
+}
+.chain {
+  gap: 6px;
+  font-size: 9px;
+}
+#score {
+  font-size: 10px;
+}
+.control-row {
+  gap: 9px;
+}
+.helm-caption {
+  padding-top: 2px;
+  width: calc(100% - 77px);
+  font-size: 8px;
+  color: #c5d5d3;
+}
+#rudder {
+  height: 56px;
+  background: #254e63;
+  border-color: #809ca2;
+  border-radius: 9px;
+}
+.rudder-ticks {
+  inset: 14px 20px;
+  height: 25px;
+}
+.rudder-end {
+  top: 12px;
+}
+.rudder-grip {
+  top: 5px;
+  width: 42px;
+  height: 42px;
+  background: #ebe3cc;
+  color: #23475d;
+  box-shadow: 0 3px 0 #92a4a1;
+}
+#rudder.held {
+  background: #29576e;
+}
+.boost-button {
+  width: 68px;
+  min-height: 56px;
+  border-radius: 9px;
+  border-color: #7f9da3;
+  background: #22495e;
+}
+.boost-button > svg {
+  width: 15px;
+  height: 15px;
+}
+.boost-button span {
+  font-size: 12px;
+}
+.boost-button small {
+  font:
+    9px Plex,
+    monospace;
+}
+.route-goal {
+  padding: 4px 9px;
+}
+.ready .route-goal {
+  top: 63px;
+}
+.race-rail {
+  display: none;
+}
+.dialog {
+  max-height: calc(100svh - 22px);
+  overflow-y: auto;
+}
+@media (min-width: 850px) {
+  .cover {
+    max-width: 1090px;
+    display: grid;
+    grid-template-columns: 42% 58%;
+    grid-template-rows: 66px 1fr auto;
+    column-gap: 0;
+    padding: 0 0 0 34px;
+    min-height: 520px;
+    max-height: 980px;
+    box-shadow: 0 4px 32px #253e4a38;
+  }
+  .cover header {
+    grid-area: 1/1/2/3;
+    padding-right: 24px;
+    margin-right: 0;
+  }
+  .cover .headline {
+    align-self: end;
+    padding: 20px 0 38px;
+  }
+  .cover .headline h1 {
+    font-size: clamp(76px, 7vw, 107px);
+  }
+  .cover .poster {
+    grid-area: 2/2/4/3;
+    margin: 0;
+    align-self: stretch;
+    border: 0;
+    border-left: 1px solid #869a9b;
+  }
+  .cover .poster svg {
+    object-fit: cover;
+  }
+  .cover .launch-deck {
+    max-width: none;
+    padding: 0 34px 32px 0;
+  }
+  .race {
+    max-width: 860px;
+    display: grid;
+    height: 100svh;
+    grid-template-columns: minmax(0, 480px) minmax(210px, 1fr);
+    grid-template-rows: 50px 52px minmax(100px, 1fr) 92px;
+    padding: 0;
+    background: #eee8d7;
+    column-gap: 0;
+  }
+  .race header {
+    grid-area: 1/1/2/3;
+    margin: 0;
+    padding-inline: 20px;
+    height: 50px;
+  }
+  .race-top {
+    grid-area: 2/1/3/2;
+    background: #173f55;
+    padding-inline: 17px;
+  }
+  .water-stage {
+    grid-area: 3/1/4/2;
+    margin: 0;
+    min-height: 0;
+  }
+  .helm-deck {
+    grid-area: 4/1/5/2;
+    background: #173f55;
+    padding: 5px 13px;
+  }
+  .race-rail {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    grid-area: 2/2/5/3;
+    color: #264855;
+    padding: clamp(20px, 3vw, 40px);
+    border-left: 1px solid #728b8a;
+    background: linear-gradient(158deg, #f4efdf, #e4dfcd);
+  }
+  .race-rail > .eyebrow {
+    font-size: 10px;
+    color: #426674;
+  }
+  .race-rail h2 {
+    margin: 14px 0 9px;
+    font-size: clamp(39px, 4vw, 60px);
+    letter-spacing: -0.045em;
+    line-height: 0.93;
+  }
+  .race-rail > p:not(.eyebrow) {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .course-chart {
+    width: 100%;
+    height: auto;
+    margin: 27px 0 15px;
+  }
+  .race-rail dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 6px;
+    border-block: 1px solid #aeb8ac;
+    padding-block: 18px;
+    font-size: 13px;
+  }
+  .race-rail dt {
+    font-size: 10px;
+    align-self: center;
+  }
+  .race-rail dd {
+    margin: 0;
+    text-align: right;
+    font-family: Barlow;
+    font-size: 18px;
+  }
+  .rail-key {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 10px;
+    color: #406274;
+  }
+}
+@media (max-height: 640px) and (max-width: 849px) {
+  .cover .headline {
+    padding: 5px 0;
+  }
+  .cover .headline h1 {
+    font-size: 48px;
+  }
+  .cover .launch-deck {
+    padding-top: 7px;
+  }
+  .cover .heat-row h2 {
+    font-size: 24px;
+  }
+  .cover .route-dots {
+    margin: 4px 0 6px;
+  }
+  .race header {
+    height: 44px;
+  }
+  .race-top {
+    min-height: 43px;
+    padding-block: 2px;
+  }
+  .race-top small {
+    font-size: 8px;
+  }
+}
+
+.deck-charge {
+  min-width: 42px;
+  text-align: center;
+}
+.deck-charge b {
+  font:
+    700 19px/1 Barlow,
+    sans-serif;
+  color: #ffd2a1;
+}
+@media (min-width: 850px) {
+  .cover .headline {
+    align-self: center;
+    padding: 20px 0;
+  }
+  .cover .headline h1 {
+    font-size: clamp(86px, 8.5vw, 120px);
+  }
+}
+
+.veil {
+  background: #102e43ce;
+  backdrop-filter: blur(4px);
+}
+.dialog {
+  background: #f3ecdb;
+  color: #183e53;
+  border: 1px solid #d5ccba;
+  border-top: 5px solid #d87244;
+  border-radius: 4px;
+}
+.dialog h2 {
+  font-family: Barlow, sans-serif;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.dialog .result-reason,
+.dialog > .eyebrow,
+.dialog .result-stats small,
+.dialog .finish-bonus,
+.dialog .result-links button {
+  color: #425a60;
+}
+.dialog .result-stamp {
+  border-color: #adac97;
+}
+.dialog .result-stamp svg {
+  color: #496d76;
+}
+.dialog .medal-row .earned {
+  background: #f5bc7b;
+  border-color: #ac643d;
+  color: #844724;
+}
+.dialog .result-stats b {
+  font:
+    700 29px Barlow,
+    sans-serif;
+}
+.dialog .secondary {
+  color: #21485b;
+  border-color: #74878a;
+}
+.dialog .result-links,
+.dialog .text-button {
+  color: #244e60;
+}
+.navigator {
+  border-bottom: 1px solid #b1b8ab;
+  padding-bottom: 19px;
+  margin: 12px 0 20px;
+}
+.navigator .eyebrow {
+  font-size: 10px;
+  color: #496675;
+}
+.navigator b {
+  display: block;
+  font:
+    700 26px/1.3 Barlow,
+    sans-serif;
+}
+.navigator span {
+  font-size: 14px;
+}
+
+.fleet-model {
+  width: 82px;
+  height: 90px;
+  display: block;
+  flex: none;
+  background-image: url('/river/fleet.webp');
+  background-size: 300% 100%;
+  background-position: 0 0;
+}
+.fleet-model.drifter {
+  background-position-x: 50%;
+}
+.fleet-model.bulwark {
+  background-position-x: 100%;
+}
+.subpage:has(.course-list) > h1 {
+  padding: 18px 16px;
+  margin-block: 8px 0;
+  background:
+    linear-gradient(90deg, #173e54ec, #173e5444),
+    url('/river/harbor-print.webp') center 40% / cover;
+}
