@@ -6,6 +6,9 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
   page,
   context,
 }) => {
+  // The browser may defer a second update check after registration. Exercise
+  // both complete installs, including its own update backoff.
+  test.setTimeout(120000);
   const dist = resolve('dist');
   let revision = false;
   const mime: Record<string, string> = {

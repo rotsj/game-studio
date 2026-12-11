@@ -1,0 +1,102 @@
+{
+  "build": {
+    "game": "corebound",
+    "version": "944b469742d48a78",
+    "assets": 114
+  },
+  "platform": "Linux x86_64, headless, local unthrottled HTTP, shared software rendering",
+  "standalone": {
+    "files": 116,
+    "bytes": 4954352
+  },
+  "assembled": {
+    "files": 117,
+    "bytes": 4964916,
+    "version": "64540f0611c4ada6"
+  },
+  "browsers": {
+    "chromium": {
+      "delivery": {
+        "firstControlMs": 899,
+        "firstActionMs": 1546,
+        "offlineReadyMs": 1733,
+        "warmResumeMs": 926,
+        "repeatedBodyBytesToInstall": 1056879,
+        "coldBodyBytes": 6022811,
+        "offlineReadyBodyBytes": 6022811,
+        "cache": {
+          "files": 116,
+          "bytes": 4948504,
+          "scopeOnly": true
+        },
+        "decodedFiles": 58
+      },
+      "volley": {
+        "viewport": [
+          390,
+          844
+        ],
+        "dpr": 1,
+        "world": 19,
+        "blocks": 36,
+        "browser": "156.0.8078.79",
+        "samples": 174,
+        "median": 16.699999999999818,
+        "p95": 16.799999999999955,
+        "p99": 33.40000000000009,
+        "longest": 66.70000000000027
+      },
+      "retryMs": 151.5,
+      "throttled": {
+        "firstControlMs": 1061,
+        "firstActionMs": 1863,
+        "firstActionBytes": 1169929,
+        "offlineReadyMs": 9209,
+        "offlineReadyBytes": 6024109,
+        "warmMs": 1090
+      }
+    },
+    "webkit": {
+      "delivery": {
+        "firstControlMs": 685,
+        "firstActionMs": 1554,
+        "offlineReadyMs": 1733,
+        "warmResumeMs": 1049,
+        "repeatedBodyBytesToInstall": 1072515,
+        "coldBodyBytes": 6022035,
+        "offlineReadyBodyBytes": 6038447,
+        "cache": {
+          "files": 116,
+          "bytes": 4948504,
+          "scopeOnly": true
+        },
+        "decodedFiles": 58
+      },
+      "volley": {
+        "viewport": [
+          390,
+          844
+        ],
+        "dpr": 1,
+        "world": 19,
+        "blocks": 36,
+        "browser": "27.2",
+        "samples": 170,
+        "median": 16,
+        "p95": 24,
+        "p99": 41,
+        "longest": 71
+      },
+      "retryMs": 123,
+      "throttled": {
+        "firstControlMs": 1376,
+        "firstActionMs": 3011,
+        "firstActionBytes": 2390758,
+        "offlineReadyMs": 6988,
+        "offlineReadyBytes": 5828252,
+        "warmMs": 1586
+      }
+    }
+  },
+  "throttledTransport": "Shared token bucket across page and worker, 10 Mbit/s, 100 ms response delay, no body compression; first action enters Daily, warm resume uses an offline reload."
+}

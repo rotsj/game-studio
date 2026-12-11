@@ -55,35 +55,38 @@ async function dragAngle(page: Page, angle: number) {
   if (!box) throw Error('game board is not visible');
   const startX = box.x + (210 / 420) * box.width;
   const startY = box.y + (648 / 700) * box.height;
-  // Use the launcher's 8x slingshot pullback (y > 656) when aiming upward so
-  // the pointer stays inside the canvas and viewport on narrow screens / WebKit.
-  const sin = Math.sin(angle);
-  const cos = Math.cos(angle);
-  let endX = box.x + ((210 + cos * 416) / 420) * box.width;
-  let endY = box.y + ((648 + sin * 416) / 700) * box.height;
-  if (sin <= -0.05) {
-    const maxPullRadius = Math.min(205 / Math.max(0.01, Math.abs(cos)), 130 / -sin);
-    let bestErr = Infinity;
-    for (let r = 56; r <= Math.max(56, Math.floor(maxPullRadius)); r++) {
-      const cx0 = Math.round(box.x + ((210 - cos * r) / 420) * box.width);
-      const cy0 = Math.round(box.y + ((648 - sin * r) / 700) * box.height);
-      for (let dx = -1; dx <= 1; dx++) {
+  // Find an actual CSS pixel that delivers the planner's full-power angle.
+  // WebKit rounds mouse coordinates; steep shots fit on the forward lane and
+  // shallow shots use the existing 8x captured pullback below the muzzle.
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle);
+  let best: { x: number; y: number; error: number } | undefined;
+  for (const [first, last, direction] of [
+    [416, 690, 1],
+    [52, 210, -1],
+  ]) {
+    for (let distance = first; distance <= last; distance++) {
+      const px = Math.round(box.x + ((210 + direction * cos * distance) * box.width) / 420);
+      const py = Math.round(box.y + ((648 + direction * sin * distance) * box.height) / 700);
+      for (let dx = -1; dx <= 1; dx++)
         for (let dy = -1; dy <= 1; dy++) {
-          const cx = cx0 + dx;
-          const cy = cy0 + dy;
-          const ax = 210 - (((cx - box.x) * 420) / box.width - 210);
-          const ay = 648 - (((cy - box.y) * 700) / box.height - 648);
-          if (ay >= 640 || Math.hypot(ax - 210, ay - 648) < 416) continue;
-          const err = Math.abs(Math.atan2(ay - 648, ax - 210) - angle);
-          if (err < bestErr) {
-            bestErr = err;
-            endX = cx;
-            endY = cy;
-          }
+          const x = px + dx,
+            y = py + dy;
+          const localX = ((x - box.x) * 420) / box.width,
+            localY = ((y - box.y) * 700) / box.height;
+          if (localX < 1 || localX >= 419 || localY < 1 || localY >= 699) continue;
+          const scale = localY > 656 ? -8 : 1;
+          const vx = (localX - 210) * scale,
+            vy = (localY - 648) * scale;
+          if (vy >= -8 || Math.hypot(vx, vy) < 416) continue;
+          const error = Math.abs(Math.atan2(vy, vx) - angle);
+          if (!best || error < best.error) best = { x, y, error };
         }
-      }
     }
   }
+  if (!best) throw Error('No full-power release pixel on the board');
+  const endX = best.x,
+    endY = best.y;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   await page.mouse.move(endX, endY);
