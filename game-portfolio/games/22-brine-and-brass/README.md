@@ -19,6 +19,6 @@ The first dive opens directly on the sea with a pulsing target and ghost gesture
 
 Saves and settings stay on the device. Pause/background stops animation and sound. Updates wait until all game windows close; no active voyage is reloaded. Older version 2 saves migrate their missing combo counters safely; incompatible drafts reset with a visible notice.
 
-Cloudflare project: `small-worlds-brine-and-brass`. The game-specific workflow runs lint, types, unit tests, production build and Chromium/WebKit. Deployment is manual on main with `deploy=true` and requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No deployment was performed. The four mobile overhaul captures live in `screenshots/01-title.png` through `04-gameover.png`. Generated output stays ignored; CI uploads no artifacts.
+Cloudflare project: `small-worlds-brine-and-brass`. The game-specific workflow runs lint, types, unit tests, production build and Chromium/WebKit. Deployment is manual on main with `deploy=true` and requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No deployment was performed. The Phase 3 visual proofs live locally under `evidence/remaster/`. The regional sea uses PixiJS WebGL when available and shares its plates, poses and visibility rules with its Canvas fallback. See the [remaster report](../../../docs/remaster/results/22-brine-and-brass.md) for verification.
 
 [Design](GAME-DESIGN.md) · [Art](ART-DIRECTION.md) · [Tests](TEST-REPORT.md) · [Licenses](LICENSES.md)

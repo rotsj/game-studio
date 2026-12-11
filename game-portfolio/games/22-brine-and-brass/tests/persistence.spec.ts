@@ -36,7 +36,7 @@ for (const kind of ['legacy', 'checkpoint', 'corrupt', 'stale'] as const) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     const time = new Date('2026-12-04T12:00:00Z');
-    await page.clock.install({ time });
+    await page.clock.install({ time: new Date(time.getTime() - 5_000) });
     await page.clock.pauseAt(time);
     await page.goto('/');
     expect(await state(page)).toEqual(expected);

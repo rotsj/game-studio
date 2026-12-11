@@ -17,13 +17,14 @@
     "deploy": "wrangler pages deploy dist"
   },
   "devDependencies": {
-    "vite": "8.4.0",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2",
     "@playwright/test": "1.65.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
     "wrangler": "4.169.1"
   },
   "dependencies": {
-    "@nullbound/core": "file:../../../vendor/nullbound-core-0.1.1.tgz"
+    "@nullbound/core": "file:../../../vendor/nullbound-core-0.1.1.tgz",
+    "pixi.js": "8.23.0"
   }
 }

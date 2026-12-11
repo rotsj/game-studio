@@ -38,6 +38,9 @@ async function loadRun(page: Page, region = 5) {
 }
 
 async function drive(page: Page, fail = false) {
+  const box = await page.getByTestId('game-board').boundingBox();
+  const reel = await page.getByTestId('reel').boundingBox();
+  if (!box || !reel) throw Error('Missing dive controls');
   let down = false;
   for (let n = 0; n < 1600; n++) {
     const run = (await state(page)).run!;
@@ -45,15 +48,11 @@ async function drive(page: Page, fail = false) {
     const d = decision(run);
     if (d.drop) await page.getByTestId('release').tap();
     if (run.phase === 'descent') {
-      const box = await page.getByTestId('game-board').boundingBox();
-      if (!box) throw Error('Abyss board was not measurable');
       await page.mouse.move(
         box.x + Math.max(0.04, Math.min(0.96, d.target)) * box.width,
         box.y + box.height * 0.55,
       );
     } else {
-      const reel = await page.getByTestId('reel').boundingBox();
-      if (!reel) throw Error('Winch pedal was not measurable');
       if ((fail || d.hold) && !down) {
         await page.mouse.move(reel.x + reel.width / 2, reel.y + reel.height / 2);
         await page.mouse.down();
@@ -63,7 +62,7 @@ async function drive(page: Page, fail = false) {
         down = false;
       }
     }
-    await page.clock.runFor(100);
+    await page.clock.fastForward(100);
   }
   if (down) await page.mouse.up();
   return (await state(page)).run!;
@@ -73,6 +72,8 @@ test('mobile art direction, first-move affordance, combo route and instant retry
   page,
 }, info) => {
   test.setTimeout(180000);
+  await page.clock.install({ time: new Date('2026-12-03T11:59:55Z') });
+  await page.clock.pauseAt(new Date('2026-12-03T12:00:00Z'));
   const screenshots = 'screenshots';
   if (info.project.name === 'chromium' && !existsSync(screenshots)) mkdirSync(screenshots, { recursive: true });
   const errors: string[] = [];
@@ -87,7 +88,7 @@ test('mobile art direction, first-move affordance, combo route and instant retry
   await expect(page.getByTestId('first-move')).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/lesson|field notes/i);
   const before = await state(page);
-  await page.waitForTimeout(160);
+  await page.clock.runFor(160);
   expect((await state(page)).run?.tick).toBe(before.run?.tick);
   if (info.project.name === 'chromium') await page.screenshot({ path: `${screenshots}/02-onboarding.png` });
 
@@ -99,7 +100,7 @@ test('mobile art direction, first-move affordance, combo route and instant retry
     const box = await page.getByTestId('game-board').boundingBox();
     if (!box) throw Error('Abyss board was not measurable');
     await page.mouse.move(box.x + Math.max(0.04, Math.min(0.96, next)) * box.width, box.y + box.height * 0.55);
-    await page.waitForTimeout(100);
+    await page.clock.runFor(100);
   }
   await expect.poll(async () => (await state(page)).run?.bestCatchCombo ?? 0).toBeGreaterThanOrEqual(2);
   if (info.project.name === 'chromium') await page.screenshot({ path: `${screenshots}/03-gameplay.png` });
@@ -108,8 +109,6 @@ test('mobile art direction, first-move affordance, combo route and instant retry
   await loadRun(page);
   await page.goto('/');
   await page.getByTestId('continue').tap();
-  await page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
-  await page.clock.pauseAt(new Date('2026-12-03T12:00:00Z'));
   const lost = await drive(page, true);
   expect(lost.phase).toBe('lost');
   await expect(page.getByTestId('retry')).toBeVisible();
@@ -187,7 +186,7 @@ test('440x956 touch screen uses the locked five-color system and keeps the contr
 });
 
 test('the first highlighted target is catchable with a real touch tap', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
+  await page.clock.install({ time: new Date('2026-12-03T11:59:55Z') });
   await page.clock.pauseAt(new Date('2026-12-03T12:00:00Z'));
   await page.goto('/');
   await page.getByTestId('new-game').tap();
@@ -206,6 +205,14 @@ test('the first highlighted target is catchable with a real touch tap', async ({
   expect((await state(page)).run?.target).toBe(before.run?.target);
   if (page.context().browser()?.browserType().name() === 'chromium')
     await page.screenshot({ path: 'screenshots/05-preview.png' });
+  // A second finger can release or cancel without owning the guide.
+  const projected = await page.locator('#preview').getAttribute('data-target');
+  await board.dispatchEvent('pointermove', { pointerId: 17, isPrimary: false, clientX: 0 });
+  await board.dispatchEvent('pointerup', { pointerId: 17, isPrimary: false });
+  await board.dispatchEvent('pointercancel', { pointerId: 17, isPrimary: false });
+  expect(await page.locator('#preview').getAttribute('data-target')).toBe(projected);
+  expect(await page.locator('#app').getAttribute('data-pressed')).toBe('true');
+  expect((await state(page)).run).toEqual(before.run);
   await board.dispatchEvent('pointercancel', { pointerId: 1 });
   await page.mouse.up();
   await expect(guide).toBeVisible();
