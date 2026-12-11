@@ -33,7 +33,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See [TEST-REPORT.md](TEST-REPORT.md) for actual evidence and limitations.
+Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Tests run portrait touch viewports and produce screenshots, a JSON report and timing measurements in `evidence/`. See the [remaster verification](../../../docs/remaster/results/08-cairnfall.md) for checks, captures and device limits.
 
 ## Play and progress
 
@@ -47,7 +47,7 @@ v4 trials retain valid unlocks and medals from earlier saves, resetting incompat
 
 Matter.js supplies meaningful dynamic collision and angular motion. Canvas paints body vertices at capped high DPI. Persisted original dimensions and angular velocity support honest restoration.
 
-Fixed 60 Hz physics with capped catch-up; bounded bodies. Simulation/RAF/audio stop while paused or hidden. Matter worlds are cleared when replaced. Low sine wind intervals and stone contact/drop notes. Music and effects have independent switches; reduced motion defaults to the system preference. Assets and sound are local/original; there are no analytics, accounts or runtime CDNs.
+Fixed 60 Hz physics with capped catch-up; bounded bodies. Simulation/RAF/audio stop while paused or hidden. Matter worlds are cleared when replaced. Streamed alpine wind, water and bowed-metal ambience accompanies local, material-specific stone Foley. Music and effects have independent switches; reduced motion defaults to the system preference. All game content, fonts and sounds load from the local scope.
 
 `src/` contains the game-specific model and views. `src/platform.ts` is a locally owned persistence/audio/PWA helper, not a shared runtime import. `public/` contains the manifest, icons and hosting headers. `scripts/finalize.mjs` emits the content-hashed, integrity-checked service worker into `dist/sw.js` during build.
 

@@ -1,6 +1,14 @@
 // This file is owned by this application; no portfolio runtime dependency.
-export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean };
+export type AudioSettings = {
+  music: boolean;
+  sfx: boolean;
+  reducedMotion: boolean;
+  captions?: boolean;
+  contrast?: boolean;
+};
 export const defaultAudio = (): AudioSettings => ({
+  captions: true,
+  contrast: false,
   music: true,
   sfx: true,
   reducedMotion:
@@ -49,71 +57,98 @@ export function writeStored(key: string, value: unknown): boolean {
 }
 export class Sound {
   private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
+  private ambience?: HTMLAudioElement;
+  private chapter = -1;
+  private loaded = new Map<string, Promise<AudioBuffer | undefined>>();
+  private counters = new Map<string, number>();
+  private voices = new Set<AudioBufferSourceNode>();
   private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
+  private session = 0;
+  constructor(public settings: AudioSettings) {}
   unlock() {
     try {
       this.context ??= new AudioContext();
-      void this.context.resume().catch(() => {});
+      if (this.context.state !== 'running') void this.context.resume().catch(() => {});
     } catch {
-      /* Visual feedback remains available. */
+      /* Captions also identify each cue. */
     }
   }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
+  cue(kind: string, variants = 1, offset = 0, gain = 0.56) {
+    if (!this.settings.sfx || !this.active || !this.context || this.voices.size >= 7) return;
+    const variant = this.counters.get(kind) ?? 0;
+    this.counters.set(kind, variant + 1);
+    const id = kind + '-' + (offset + (variant % variants));
+    const ctx = this.context,
+      session = this.session;
+    if (!this.loaded.has(id)) {
+      this.loaded.set(
+        id,
+        fetch('./audio/' + id + '.ogg')
+          .then((r) => {
+            if (!r.ok) throw Error(r.statusText);
+            return r.arrayBuffer();
+          })
+          .then((raw) => ctx.decodeAudioData(raw))
+          .catch(() => {
+            this.loaded.delete(id);
+            return undefined;
+          }),
+      );
+    }
+    void this.loaded.get(id)!.then((buffer) => {
+      if (!buffer || !this.active || this.session !== session || this.voices.size >= 7) return;
+      const voice = ctx.createBufferSource(),
+        level = ctx.createGain();
+      level.gain.value = gain;
+      voice.buffer = buffer;
+      voice.connect(level).connect(ctx.destination);
+      this.voices.add(voice);
+      voice.onended = () => {
+        this.voices.delete(voice);
+        voice.disconnect();
+        level.disconnect();
+        if (this.ambience && this.voices.size === 0) this.ambience.volume = 0.28;
+      };
+      if (this.ambience) this.ambience.volume = 0.14;
+      voice.start();
+    });
   }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
+  quiet() {
+    this.ambience?.pause();
   }
   stop() {
     this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
+    this.session++;
+    this.quiet();
+    for (const voice of this.voices) {
+      try {
+        voice.stop();
+      } catch {
+        /* Already ended. */
+      }
+    }
+    this.voices.clear();
     void this.context?.suspend().catch(() => {});
   }
-  resume() {
+  resume(trial: number) {
+    this.active = true;
     this.unlock();
-    this.start();
-  }
-  dispose() {
-    this.stop();
-    void this.context?.close().catch(() => {});
+    const chapter = Math.floor((trial - 1) / 8);
+    if (!this.settings.music) return;
+    if (chapter !== this.chapter || !this.ambience) {
+      this.quiet();
+      this.chapter = chapter;
+      this.ambience = new Audio('./audio/ridge-' + chapter + '.ogg');
+      this.ambience.loop = true;
+      this.ambience.volume = 0.28;
+    }
+    void this.ambience.play().catch(() => {});
   }
 }
 export function registerPWA() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+  void navigator.serviceWorker
+    .register('./sw.js', { scope: './' })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
