@@ -1,0 +1,42 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.6",
+  "profile": "loopback",
+  "usableMenuMs": 484,
+  "usableMenuBytes": 228227,
+  "firstActionMs": 854,
+  "firstActionBytes": 1383709,
+  "offlineReadyMs": 4135,
+  "offlineReadyBytes": 5095717,
+  "cache": {
+    "entries": 38,
+    "bytes": 3697102
+  },
+  "offlineLateMs": 585,
+  "gatePreview": {
+    "samples": 75,
+    "median": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 33.4
+  },
+  "rolling": {
+    "samples": 60,
+    "median": 16.7,
+    "p95": 33.3,
+    "p99": 33.4,
+    "max": 33.4
+  },
+  "emptyPage": {
+    "samples": 75,
+    "median": 16.7,
+    "p95": 33.4,
+    "p99": 50,
+    "max": 50
+  },
+  "assembled": {
+    "fileCount": 39,
+    "totalBytes": 3704555
+  },
+  "violations": []
+}

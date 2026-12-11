@@ -1,8 +1,8 @@
+import { freezeAt } from './freeze';
 import { test, expect } from '@playwright/test';
 test('onboarding, held-shot controls, pause and retry are touch-operable', async ({ page }) => {
   const time = new Date('2026-11-30T12:00:00Z');
-  await page.clock.install({ time });
-  await page.clock.pauseAt(time);
+  await freezeAt(page, time);
   await page.goto('/');
   await page.locator('[data-a=new]').tap();
   const c = page.getByTestId('course'),

@@ -1,7 +1,9 @@
-# A printed course poster
+# The groundskeeper’s plan
 
-Reference: [Golf Peaks on the App Store](https://apps.apple.com/us/app/golf-peaks/id1419542293), official listing/screenshots inspected on 2026-11-30. Its compact portrait composition and confident turf/scorecard colors informed the research. No reference artwork or layouts are bundled.
+The six landscapes share a timber clubhouse, alpine ridges and a vermilion pin. The phone cover uses a horizontal engraving. A taller print opens the desktop register. The course moves from the same cream stock into a plan view with ruled margins, mower tracks, yard scale and white dimpled ball. The regional plates carry dunes, still water, ice, stonework and a windmill.
 
-Cream `#eee6bb`, olive `#a6ad57`, cobalt `#173b76`, clay `#d9854d` and tangerine `#ef703d` distinguish this game from the other portfolio entries. An original terraced landscape and flag illustration establishes the clubhouse. Canvas draws actual terrain zones with contour lines, sand specks, ice/water ripples, wind arrows and contrasting moving bars. The blue ball has a cream highlight; its shadow separates it from the green. The pull guide shows both the pull and projected launch direction.
+Clipped material tiles follow the authoritative zone rectangles. Combed curves indicate sand, parallel contours indicate water, facets indicate ice, a dark stone face indicates a bank, and vanes indicate wind direction. The cup lip centers on the capture point. The two gate sprites share the physical 32 × 18 footprint. The moving highlight and flag flutter stop under reduced motion. True ball and bar movement continue on the rule clock.
 
-The original SVG app icon shares the terraced course motif. All assets and system fonts are local. Stable stroke/terrain labels, at least 44-pixel controls, a three-club strip and a clear cup/bank result fit portrait layouts. Course rendering uses a fixed logical 320×430 surface with 2× rasterization; input coordinates use that same aspect ratio. Decorative scenery does not hide collision geometry.
+The contact bank separates strike weight, rail variants, sand, ice, water skip, failed splash and the cup rattle. Each pair of landscapes shares one brushed and plucked score. Effects and music have independent controls in the clubhouse.
+
+The local recipes, original vector equipment, generated texture sheets, and sampled audio are recorded in the [asset inventory](scripts/production/inventory.json). All type uses Georgia and system monospace. The portrait framing research used the official [Golf Peaks listing](https://apps.apple.com/us/app/golf-peaks/id1419542293). The illustrations and course layouts are original.
