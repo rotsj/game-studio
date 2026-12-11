@@ -1,0 +1,49 @@
+{
+  "weapons": [
+    "burst",
+    "arc",
+    "pierce",
+    "scatter",
+    "siphon",
+    "coil",
+    "flare",
+    "rail",
+    "shred",
+    "nova",
+    "hook",
+    "pulse"
+  ],
+  "modules": [
+    "reserve",
+    "magnet",
+    "stabilizer",
+    "interest",
+    "overclock",
+    "plating",
+    "saver",
+    "fracture",
+    "anchor",
+    "vault",
+    "shock",
+    "scavenge",
+    "echo",
+    "tension",
+    "cascade",
+    "focus",
+    "afterburn",
+    "repair",
+    "lucky",
+    "coolant",
+    "lure",
+    "ledger",
+    "recycler",
+    "spike"
+  ],
+  "suits": [
+    "brake",
+    "scout",
+    "drill"
+  ],
+  "cell": 96,
+  "cols": 6
+}
