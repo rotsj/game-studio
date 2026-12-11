@@ -1,0 +1,208 @@
+{
+  "game": "21-ricochet-radio",
+  "units": "360 by 570 logical coordinates",
+  "records": [
+    {
+      "path": "public/cabinet/Instrument-Sans-OFL.txt",
+      "bytes": 4538,
+      "sha256": "c27a3c53c3beed7f5c26853afa15991478ff7145d3754a36b0382f84e10c0d03"
+    },
+    {
+      "path": "public/cabinet/bed-0.webp",
+      "bytes": 29168,
+      "sha256": "2ff3fc551701b92a2992994ff0568b0c590922caf904ab17bc859d7c28ab9512",
+      "pixels": [
+        720,
+        1140
+      ],
+      "layout": 0
+    },
+    {
+      "path": "public/cabinet/bed-1.webp",
+      "bytes": 29174,
+      "sha256": "98b081b76011cf0562abf89b0c4c668be2de72b1014bef892a3928cfd887abf2",
+      "pixels": [
+        720,
+        1140
+      ],
+      "layout": 1
+    },
+    {
+      "path": "public/cabinet/bed-2.webp",
+      "bytes": 29190,
+      "sha256": "b08a691be1c8a2ff6bba699ea0dbab66c221ca7e328b90a0e3ee597d9197a185",
+      "pixels": [
+        720,
+        1140
+      ],
+      "layout": 2
+    },
+    {
+      "path": "public/cabinet/bed-3.webp",
+      "bytes": 27314,
+      "sha256": "8eedb231facc297d173eb145b9a91c10a02f17f95abd5eb3357b3aaf232f2602",
+      "pixels": [
+        720,
+        1140
+      ],
+      "layout": 3
+    },
+    {
+      "path": "public/cabinet/circuits.svg",
+      "bytes": 609,
+      "sha256": "6d8ce6db5ec7f1f66ec51eceee0f38a8c85822a8ceeb49b0b78409cbedcf368b"
+    },
+    {
+      "path": "public/cabinet/hardware.webp",
+      "bytes": 59408,
+      "sha256": "5c4b3350b5ba5caab5c1a24eacdac968310f3fe2e6177664ce3115793e823c47",
+      "pixels": [
+        512,
+        448
+      ]
+    },
+    {
+      "path": "public/cabinet/ident-0.m4a",
+      "bytes": 242647,
+      "sha256": "5a0fe5d616cb5f01f02145964d138d8552548d6ba95c686c3aa0a8968f59329e",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "relay"
+    },
+    {
+      "path": "public/cabinet/ident-1.m4a",
+      "bytes": 246691,
+      "sha256": "544addbd3cc1328f1611b4f3148fbad33ee26c9bac17d25d2d3ca1f70222f870",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "gates"
+    },
+    {
+      "path": "public/cabinet/ident-2.m4a",
+      "bytes": 238702,
+      "sha256": "e1d2ff6139c26170e7a4d73ddcfe5c3b5b5ea00a26b130f3208a1ba213161799",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "storm"
+    },
+    {
+      "path": "public/cabinet/ident-3.m4a",
+      "bytes": 242826,
+      "sha256": "f5afb15f4d06b3e9e026fe75da8f4d5888108cf39fd5c180725c7fb17bba58cf",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "echo"
+    },
+    {
+      "path": "public/cabinet/ident-4.m4a",
+      "bytes": 240810,
+      "sha256": "6acefeb99a1dc9f5f9d39bf709056aacc357082dcae3c9c2acf69b09eaad1174",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "choice"
+    },
+    {
+      "path": "public/cabinet/ident-5.m4a",
+      "bytes": 236600,
+      "sha256": "1a9f4b9e0b706325738aa280c6c52744a301c78ccc853602422d279edca83ab3",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "12.800000",
+      "family": "multiball"
+    },
+    {
+      "path": "public/cabinet/mechanics.m4a",
+      "bytes": 130805,
+      "sha256": "2146af95991c69b544a2c1adf55992eb557315d929eedd72136a3b3534283829",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 1,
+      "duration": "10.535000"
+    },
+    {
+      "path": "public/cabinet/receiver.webp",
+      "bytes": 37202,
+      "sha256": "3536e0a512466028a9a6aff7221d96a3f5dcbbf34a424c0e469bd4bbfe9739ba",
+      "pixels": [
+        1024,
+        439
+      ]
+    },
+    {
+      "path": "public/cabinet/room-0.m4a",
+      "bytes": 37694,
+      "sha256": "66030a76678cffc43aac1fb14bbfedc1ece2fe9d229fad387fa6e1b2395439c2",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "2.000000"
+    },
+    {
+      "path": "public/cabinet/room-1.m4a",
+      "bytes": 37866,
+      "sha256": "8cc14c648c125b216952c90acd70e1879d8b2382cf576d8b68641594ead596a3",
+      "codec_name": "aac",
+      "sample_rate": "48000",
+      "channels": 2,
+      "duration": "2.000000"
+    },
+    {
+      "path": "public/icon-192.png",
+      "bytes": 24952,
+      "sha256": "c8d416462a749e5ca28dc38e3d706a7c920e1f7dcd290289579830f9cda24fae",
+      "pixels": [
+        192,
+        192
+      ]
+    },
+    {
+      "path": "public/icon-512.png",
+      "bytes": 103844,
+      "sha256": "2b668436ce8c1afb10bbae7220cbf63ae14a5daa49c8be47b05b637bd1653776",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "bytes": 23846,
+      "sha256": "0ef4091a298a96e0a58e7da9b3d65401d2c8c7e5a1999af2f2bd2f01c221cff0",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 18199,
+      "sha256": "d9770ee5db18fbd029c9640ebf81195e073d51e9df41216ac9396c18c0f0d847"
+    },
+    {
+      "path": "src/instrument.woff2",
+      "bytes": 30092,
+      "sha256": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971"
+    },
+    {
+      "path": "src/hardware.json",
+      "bytes": 4856,
+      "sha256": "ec2b60d9846acfb871fce88703a6ef0f0845ae30b9bf37b8d1b492849766a1d1"
+    },
+    {
+      "path": "src/cues.json",
+      "bytes": 792,
+      "sha256": "d66734bf50fbca09781f67b4d7025b4883b8fad21127df81c31da619427255b1"
+    }
+  ]
+}

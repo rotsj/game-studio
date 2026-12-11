@@ -20,7 +20,7 @@ test('capture 440x956 mobile overhaul screenshots (title, onboarding, gameplay, 
 }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 440, height: 956 });
-  await page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
+  await page.clock.install({ time: new Date('2026-12-03T11:59:00Z') });
   await page.clock.pauseAt(new Date('2026-12-03T12:00:00Z'));
 
   // 1. Title screen

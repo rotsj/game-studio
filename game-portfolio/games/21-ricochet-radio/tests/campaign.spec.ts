@@ -7,19 +7,21 @@ const state = (p: Page) =>
   p.evaluate(() => (window as unknown as { __radio: { state: () => Save } }).__radio.state());
 async function freeze(p: Page) {
   const time = new Date('2026-11-30T12:00:00Z');
-  await p.clock.install({ time });
+  await p.clock.install({ time: new Date(time.getTime() - 60000) });
   await p.clock.pauseAt(time);
 }
 async function tutorial(_p: Page) {
   // Zero-text frame-1 onboarding: new-game enters the live playfield directly.
 }
+const earnedStations = [fresh()];
 async function prepared(p: Page, id: number) {
-  let prior = fresh();
-  for (let station = 0; station < id; station++) {
-    const trace = runStationPolicy(station, prior);
+  while (earnedStations.length <= id) {
+    const previous = earnedStations.at(-1)!;
+    const trace = runStationPolicy(earnedStations.length - 1, previous);
     if (trace.outcome !== 'won') throw Error('Prior station was not earned');
-    prior = trace.save;
+    earnedStations.push(trace.save);
   }
+  const prior = earnedStations[id];
   const s = {
     ...fresh(id),
     active: true,
@@ -182,4 +184,39 @@ test('physical snapshots are predictions only; browser has no win mutation hook'
   const copy = new Table(s);
   advance(copy);
   expect(await state(page)).toEqual(s);
+});
+
+test('Open Channel carries an earned chain and Daily launches on stock equipment', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await freeze(page);
+  const old = fresh();
+  old.circuits = ['amber limiter'];
+  old.tuned = 8;
+  old.unlocked = 8;
+  await page.addInitScript(
+    (save) => localStorage.setItem('ricochet-radio-save', JSON.stringify(save)),
+    old,
+  );
+  await page.goto('/');
+  await page.locator('[data-action=endless]').tap();
+  const won = await win(page);
+  expect(won.bestChain).toBe(1);
+  await page.getByTestId('resume').tap();
+  const next = await state(page);
+  expect([next.mode, next.station, next.chain, next.bestChain]).toEqual(['endless', 1, 1, 1]);
+  await page.getByTestId('pause').tap();
+  await page.getByTestId('back').tap();
+  await page.locator('[data-action=daily]').tap();
+  const daily = await state(page);
+  expect(daily.mode).toBe('daily');
+  expect(daily.circuits).toContain('amber limiter');
+  await page.getByRole('button', { name: 'Launch carrier' }).tap();
+  const shot = await state(page);
+  for (const b of shot.physics!.balls) {
+    expect(b.vx).toBeCloseTo(daily.physics!.launch.x, 9);
+    expect(b.vy).toBeCloseTo(daily.physics!.launch.y, 9);
+  }
+  expect(shot.unlocked).toBe(old.unlocked);
 });
