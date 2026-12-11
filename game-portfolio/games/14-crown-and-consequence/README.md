@@ -23,4 +23,4 @@ Production/PWA: `npm run build` then `npm run preview -- --port 4323`.
 
 Cloudflare Pages project: `small-worlds-crown-and-consequence`. Static output: `dist`. It is deployed at [small-worlds-crown-and-consequence.pages.dev](https://small-worlds-crown-and-consequence.pages.dev). For normal installation, load it online in Safari, then choose Share → Add to Home Screen.
 
-See GAME-DESIGN.md, ART-DIRECTION.md and TEST-REPORT.md for current scope and evidence.
+See [game design](GAME-DESIGN.md), [art and audio recipes](ART-DIRECTION.md), [asset licenses](ASSET-LICENSES.md) and the [remaster verification report](../../../docs/remaster/results/14-crown-and-consequence.md).

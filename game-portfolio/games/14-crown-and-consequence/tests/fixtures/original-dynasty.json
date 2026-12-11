@@ -1,0 +1,399 @@
+{
+  "save": {
+    "version": 1,
+    "run": {
+      "version": 1,
+      "mode": "campaign",
+      "seed": 236146,
+      "era": 0,
+      "cycle": 0,
+      "year": 4,
+      "reignYear": 3,
+      "ruler": 1,
+      "trait": "listener",
+      "resources": [
+        56,
+        42.6,
+        53.6,
+        63.6
+      ],
+      "steps": {
+        "canal": 1,
+        "bells": 2,
+        "fever": 0,
+        "border": 0,
+        "press": 0,
+        "clock": 0,
+        "sea": 0,
+        "roots": 0,
+        "mirror": 0,
+        "winter": 0,
+        "heir": 0,
+        "last": 0
+      },
+      "flags": [
+        "old-bell",
+        "easement",
+        "printer-fined"
+      ],
+      "memory": {
+        "mara": -1,
+        "orrin": 0,
+        "sister": -1,
+        "sable": 0,
+        "niko": 0,
+        "hal": 0,
+        "ves": 0,
+        "iva": 0,
+        "tamsin": -1,
+        "rowan": 0,
+        "kest": 0,
+        "noor": 0
+      },
+      "queue": [
+        {
+          "year": 6,
+          "delta": [
+            0,
+            -5,
+            0,
+            -3
+          ],
+          "text": "The fined printer’s apprentices print the ruling from memory.",
+          "source": "bells-2"
+        }
+      ],
+      "card": "canal-2",
+      "status": "court",
+      "cause": "",
+      "ending": null,
+      "history": [
+        {
+          "year": 1,
+          "card": "bells-1",
+          "choice": "right",
+          "text": "Keep it with the oldest rite."
+        },
+        {
+          "year": 2,
+          "card": "canal-1",
+          "choice": "right",
+          "text": "Claim a public easement."
+        },
+        {
+          "year": 3,
+          "card": "bells-2",
+          "choice": "right",
+          "text": "Fine the printer."
+        }
+      ],
+      "announcements": [
+        "A consequence from Tamsin Reed is due in 3 years."
+      ],
+      "choices": 3,
+      "promises": 1,
+      "fulfilled": 0,
+      "deaths": 0,
+      "rescues": 0,
+      "peak": [
+        57,
+        57,
+        54.4,
+        63.6
+      ],
+      "trough": [
+        48,
+        42.6,
+        51,
+        53
+      ]
+    },
+    "dynasty": {
+      "version": 1,
+      "unlockedEra": 0,
+      "unlockedTraits": [
+        "listener",
+        "steward"
+      ],
+      "endings": [],
+      "bestYears": 3,
+      "completed": 0,
+      "reigns": 1,
+      "chronicle": [],
+      "records": {
+        "236146:campaign:1:2:court": 1,
+        "236146:campaign:1:3:court": 2,
+        "236146:campaign:1:4:court": 3
+      }
+    },
+    "tutorial": true,
+    "kernel": "{\"gameId\":\"crown-and-consequence\",\"gameVersion\":\"1\",\"checkpoint\":\"{\\\"version\\\":1,\\\"seed\\\":236146,\\\"tick\\\":4,\\\"prngState\\\":504189422,\\\"snapshot\\\":{\\\"seed\\\":236146,\\\"tick\\\":4,\\\"topology\\\":null,\\\"flags\\\":{\\\"old-bell\\\":true,\\\"easement\\\":true,\\\"printer-fined\\\":true},\\\"entities\\\":{\\\"reign\\\":{\\\"version\\\":1,\\\"mode\\\":\\\"campaign\\\",\\\"seed\\\":236146,\\\"era\\\":0,\\\"cycle\\\":0,\\\"year\\\":4,\\\"reignYear\\\":3,\\\"ruler\\\":1,\\\"trait\\\":\\\"listener\\\",\\\"resources\\\":[56,42.6,53.6,63.6],\\\"steps\\\":{\\\"canal\\\":1,\\\"bells\\\":2,\\\"fever\\\":0,\\\"border\\\":0,\\\"press\\\":0,\\\"clock\\\":0,\\\"sea\\\":0,\\\"roots\\\":0,\\\"mirror\\\":0,\\\"winter\\\":0,\\\"heir\\\":0,\\\"last\\\":0},\\\"flags\\\":[\\\"old-bell\\\",\\\"easement\\\",\\\"printer-fined\\\"],\\\"memory\\\":{\\\"mara\\\":-1,\\\"orrin\\\":0,\\\"sister\\\":-1,\\\"sable\\\":0,\\\"niko\\\":0,\\\"hal\\\":0,\\\"ves\\\":0,\\\"iva\\\":0,\\\"tamsin\\\":-1,\\\"rowan\\\":0,\\\"kest\\\":0,\\\"noor\\\":0},\\\"queue\\\":[{\\\"year\\\":6,\\\"delta\\\":[0,-5,0,-3],\\\"text\\\":\\\"The fined printer’s apprentices print the ruling from memory.\\\",\\\"flag\\\":{\\\"$engineValue\\\":\\\"undefined\\\"},\\\"source\\\":\\\"bells-2\\\"}],\\\"card\\\":\\\"canal-2\\\",\\\"status\\\":\\\"court\\\",\\\"cause\\\":\\\"\\\",\\\"ending\\\":null,\\\"history\\\":[{\\\"year\\\":1,\\\"card\\\":\\\"bells-1\\\",\\\"choice\\\":\\\"right\\\",\\\"text\\\":\\\"Keep it with the oldest rite.\\\"},{\\\"year\\\":2,\\\"card\\\":\\\"canal-1\\\",\\\"choice\\\":\\\"right\\\",\\\"text\\\":\\\"Claim a public easement.\\\"},{\\\"year\\\":3,\\\"card\\\":\\\"bells-2\\\",\\\"choice\\\":\\\"right\\\",\\\"text\\\":\\\"Fine the printer.\\\"}],\\\"announcements\\\":[\\\"A consequence from Tamsin Reed is due in 3 years.\\\"],\\\"choices\\\":3,\\\"promises\\\":1,\\\"fulfilled\\\":0,\\\"deaths\\\":0,\\\"rescues\\\":0,\\\"peak\\\":[57,57,54.4,63.6],\\\"trough\\\":[48,42.6,51,53]},\\\"dynasty\\\":{\\\"version\\\":1,\\\"unlockedEra\\\":0,\\\"unlockedTraits\\\":[\\\"listener\\\",\\\"steward\\\"],\\\"endings\\\":[],\\\"bestYears\\\":3,\\\"completed\\\":0,\\\"reigns\\\":1,\\\"chronicle\\\":[],\\\"records\\\":{\\\"236146:campaign:1:2:court\\\":1,\\\"236146:campaign:1:3:court\\\":2,\\\"236146:campaign:1:4:court\\\":3}}}},\\\"checksum\\\":1293588903}\"}"
+  },
+  "powers": [
+    56,
+    42.6,
+    53.6,
+    63.6
+  ],
+  "fall": {
+    "version": 1,
+    "mode": "campaign",
+    "seed": 236146,
+    "era": 0,
+    "cycle": 0,
+    "year": 9,
+    "reignYear": 8,
+    "ruler": 1,
+    "trait": "listener",
+    "resources": [
+      52,
+      -3.4,
+      55.6,
+      76.6
+    ],
+    "steps": {
+      "canal": 4,
+      "bells": 4,
+      "fever": 0,
+      "border": 0,
+      "press": 0,
+      "clock": 0,
+      "sea": 0,
+      "roots": 0,
+      "mirror": 0,
+      "winter": 0,
+      "heir": 0,
+      "last": 0
+    },
+    "flags": [
+      "old-bell",
+      "easement",
+      "printer-fined",
+      "toll-promise",
+      "cleared-candles",
+      "forced-dig",
+      "merchant-water",
+      "corrected-hymn"
+    ],
+    "memory": {
+      "mara": -1,
+      "orrin": -2,
+      "sister": -2,
+      "sable": -1,
+      "niko": 0,
+      "hal": 0,
+      "ves": 0,
+      "iva": -1,
+      "tamsin": -1,
+      "rowan": 0,
+      "kest": 0,
+      "noor": 0
+    },
+    "queue": [],
+    "card": "bells-4",
+    "status": "dead",
+    "cause": "The wards rise. The crowd carries the gates away.",
+    "ending": "crown-of-ash",
+    "history": [
+      {
+        "year": 1,
+        "card": "bells-1",
+        "choice": "right",
+        "text": "Keep it with the oldest rite."
+      },
+      {
+        "year": 2,
+        "card": "canal-1",
+        "choice": "right",
+        "text": "Claim a public easement."
+      },
+      {
+        "year": 3,
+        "card": "bells-2",
+        "choice": "right",
+        "text": "Fine the printer."
+      },
+      {
+        "year": 4,
+        "card": "canal-2",
+        "choice": "right",
+        "text": "Pay them from tolls later."
+      },
+      {
+        "year": 5,
+        "card": "bells-3",
+        "choice": "right",
+        "text": "Clear the road before sunrise."
+      },
+      {
+        "year": 6,
+        "card": "canal-3",
+        "choice": "right",
+        "text": "Post guards and keep digging."
+      },
+      {
+        "year": 7,
+        "card": "canal-4",
+        "choice": "right",
+        "text": "Grant their priority."
+      },
+      {
+        "year": 8,
+        "card": "bells-4",
+        "choice": "right",
+        "text": "Require a corrected verse."
+      }
+    ],
+    "announcements": [
+      "A night crew emerges carrying a broken lamp and no foreman.",
+      "The cleared road becomes a story retold at every supper."
+    ],
+    "choices": 8,
+    "promises": 4,
+    "fulfilled": 4,
+    "deaths": 1,
+    "rescues": 0,
+    "peak": [
+      57,
+      57,
+      62,
+      83.4
+    ],
+    "trough": [
+      48,
+      -3.4,
+      51,
+      53
+    ]
+  },
+  "successor": {
+    "version": 1,
+    "mode": "campaign",
+    "seed": 236146,
+    "era": 0,
+    "cycle": 0,
+    "year": 10,
+    "reignYear": 0,
+    "ruler": 2,
+    "trait": "listener",
+    "resources": [
+      48,
+      48,
+      48,
+      52
+    ],
+    "steps": {
+      "canal": 4,
+      "bells": 4,
+      "fever": 0,
+      "border": 0,
+      "press": 0,
+      "clock": 0,
+      "sea": 0,
+      "roots": 0,
+      "mirror": 0,
+      "winter": 0,
+      "heir": 0,
+      "last": 0
+    },
+    "flags": [
+      "old-bell",
+      "easement",
+      "printer-fined",
+      "toll-promise",
+      "cleared-candles",
+      "forced-dig",
+      "merchant-water",
+      "corrected-hymn"
+    ],
+    "memory": {
+      "mara": -1,
+      "orrin": -2,
+      "sister": -2,
+      "sable": -1,
+      "niko": 0,
+      "hal": 0,
+      "ves": 0,
+      "iva": -1,
+      "tamsin": -1,
+      "rowan": 0,
+      "kest": 0,
+      "noor": 0
+    },
+    "queue": [],
+    "card": "canal-5",
+    "status": "court",
+    "cause": "",
+    "ending": null,
+    "history": [
+      {
+        "year": 1,
+        "card": "bells-1",
+        "choice": "right",
+        "text": "Keep it with the oldest rite."
+      },
+      {
+        "year": 2,
+        "card": "canal-1",
+        "choice": "right",
+        "text": "Claim a public easement."
+      },
+      {
+        "year": 3,
+        "card": "bells-2",
+        "choice": "right",
+        "text": "Fine the printer."
+      },
+      {
+        "year": 4,
+        "card": "canal-2",
+        "choice": "right",
+        "text": "Pay them from tolls later."
+      },
+      {
+        "year": 5,
+        "card": "bells-3",
+        "choice": "right",
+        "text": "Clear the road before sunrise."
+      },
+      {
+        "year": 6,
+        "card": "canal-3",
+        "choice": "right",
+        "text": "Post guards and keep digging."
+      },
+      {
+        "year": 7,
+        "card": "canal-4",
+        "choice": "right",
+        "text": "Grant their priority."
+      },
+      {
+        "year": 8,
+        "card": "bells-4",
+        "choice": "right",
+        "text": "Require a corrected verse."
+      }
+    ],
+    "announcements": [
+      "An heir takes the chair. Promises, relationships and unfinished petitions survive the funeral."
+    ],
+    "choices": 8,
+    "promises": 4,
+    "fulfilled": 4,
+    "deaths": 1,
+    "rescues": 1,
+    "peak": [
+      57,
+      57,
+      62,
+      83.4
+    ],
+    "trough": [
+      48,
+      -3.4,
+      51,
+      53
+    ]
+  }
+}

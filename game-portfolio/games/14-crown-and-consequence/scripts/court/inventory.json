@@ -1,0 +1,1271 @@
+{
+  "source": "See ASSET-LICENSES.md for original artwork, score and OFL font records.",
+  "imageGeometry": {
+    "portrait": [
+      768,
+      819
+    ],
+    "court": [
+      1920,
+      1080
+    ],
+    "waxRegister": [
+      2560,
+      1280
+    ],
+    "waxCell": [
+      256,
+      256
+    ]
+  },
+  "waxOrder": [
+    "listener",
+    "steward",
+    "devout",
+    "veteran",
+    "curious",
+    "merciful",
+    "resolute",
+    "gardener",
+    "garden-republic",
+    "water-crown",
+    "mercy-ledger",
+    "fortress-spring",
+    "paper-constellation",
+    "brass-compact",
+    "salt-league",
+    "candle-law",
+    "heir-of-questions",
+    "council-dawn",
+    "quiet-harbour",
+    "many-voices",
+    "iron-calendar",
+    "open-table",
+    "crown-of-ash",
+    "unfinished-city",
+    "canal-2",
+    "canal-3",
+    "canal-8",
+    "bells-2",
+    "bells-3",
+    "fever-1",
+    "fever-9",
+    "border-1",
+    "border-8",
+    "press-2",
+    "press-7",
+    "clock-1",
+    "clock-3",
+    "clock-8",
+    "sea-1",
+    "sea-9",
+    "roots-1",
+    "roots-9",
+    "mirror-1",
+    "mirror-3",
+    "winter-1",
+    "winter-8",
+    "heir-2",
+    "heir-9",
+    "last-1",
+    "last-10"
+  ],
+  "cards": [
+    {
+      "id": "canal-1",
+      "speaker": "mara",
+      "court": 0
+    },
+    {
+      "id": "canal-2",
+      "speaker": "iva",
+      "court": 0,
+      "promiseSeal": "canal-2"
+    },
+    {
+      "id": "canal-3",
+      "speaker": "orrin",
+      "court": 0,
+      "favour": "variant-canal-3",
+      "revealedBy": "orchard-route",
+      "promiseSeal": "canal-3"
+    },
+    {
+      "id": "canal-4",
+      "speaker": "sable",
+      "court": 0
+    },
+    {
+      "id": "canal-5",
+      "speaker": "sister",
+      "court": 0
+    },
+    {
+      "id": "canal-6",
+      "speaker": "mara",
+      "court": 0
+    },
+    {
+      "id": "canal-7",
+      "speaker": "kest",
+      "court": 0
+    },
+    {
+      "id": "canal-8",
+      "speaker": "mara",
+      "court": 0,
+      "favour": "variant-canal-8",
+      "revealedBy": "fair-water",
+      "promiseSeal": "canal-8"
+    },
+    {
+      "id": "canal-9",
+      "speaker": "sable",
+      "court": 0
+    },
+    {
+      "id": "canal-10",
+      "speaker": "mara",
+      "court": 0
+    },
+    {
+      "id": "bells-1",
+      "speaker": "sister",
+      "court": 0
+    },
+    {
+      "id": "bells-2",
+      "speaker": "tamsin",
+      "court": 0,
+      "promiseSeal": "bells-2"
+    },
+    {
+      "id": "bells-3",
+      "speaker": "orrin",
+      "court": 0,
+      "promiseSeal": "bells-3"
+    },
+    {
+      "id": "bells-4",
+      "speaker": "sister",
+      "court": 0,
+      "favour": "variant-bells-4",
+      "revealedBy": "midnight-hearing"
+    },
+    {
+      "id": "bells-5",
+      "speaker": "noor",
+      "court": 0
+    },
+    {
+      "id": "bells-6",
+      "speaker": "sable",
+      "court": 0
+    },
+    {
+      "id": "bells-7",
+      "speaker": "sister",
+      "court": 0,
+      "favour": "variant-bells-7",
+      "revealedBy": "shared-bells"
+    },
+    {
+      "id": "bells-8",
+      "speaker": "orrin",
+      "court": 0
+    },
+    {
+      "id": "bells-9",
+      "speaker": "tamsin",
+      "court": 0
+    },
+    {
+      "id": "bells-10",
+      "speaker": "sister",
+      "court": 0
+    },
+    {
+      "id": "fever-1",
+      "speaker": "niko",
+      "court": 1,
+      "promiseSeal": "fever-1"
+    },
+    {
+      "id": "fever-2",
+      "speaker": "kest",
+      "court": 1,
+      "favour": "variant-fever-2",
+      "revealedBy": "fair-water"
+    },
+    {
+      "id": "fever-3",
+      "speaker": "niko",
+      "court": 1
+    },
+    {
+      "id": "fever-4",
+      "speaker": "sister",
+      "court": 1
+    },
+    {
+      "id": "fever-5",
+      "speaker": "orrin",
+      "court": 1
+    },
+    {
+      "id": "fever-6",
+      "speaker": "niko",
+      "court": 1
+    },
+    {
+      "id": "fever-7",
+      "speaker": "sable",
+      "court": 1
+    },
+    {
+      "id": "fever-8",
+      "speaker": "niko",
+      "court": 1,
+      "favour": "variant-fever-8",
+      "revealedBy": "care-hall"
+    },
+    {
+      "id": "fever-9",
+      "speaker": "orrin",
+      "court": 1,
+      "promiseSeal": "fever-9"
+    },
+    {
+      "id": "fever-10",
+      "speaker": "niko",
+      "court": 1
+    },
+    {
+      "id": "border-1",
+      "speaker": "hal",
+      "court": 1,
+      "promiseSeal": "border-1"
+    },
+    {
+      "id": "border-2",
+      "speaker": "iva",
+      "court": 1
+    },
+    {
+      "id": "border-3",
+      "speaker": "hal",
+      "court": 1,
+      "favour": "variant-border-3",
+      "revealedBy": "open-bells"
+    },
+    {
+      "id": "border-4",
+      "speaker": "orrin",
+      "court": 1
+    },
+    {
+      "id": "border-5",
+      "speaker": "iva",
+      "court": 1
+    },
+    {
+      "id": "border-6",
+      "speaker": "hal",
+      "court": 1
+    },
+    {
+      "id": "border-7",
+      "speaker": "sister",
+      "court": 1
+    },
+    {
+      "id": "border-8",
+      "speaker": "hal",
+      "court": 1,
+      "favour": "variant-border-8",
+      "revealedBy": "shared-hives",
+      "promiseSeal": "border-8"
+    },
+    {
+      "id": "border-9",
+      "speaker": "orrin",
+      "court": 1
+    },
+    {
+      "id": "border-10",
+      "speaker": "hal",
+      "court": 1
+    },
+    {
+      "id": "press-1",
+      "speaker": "tamsin",
+      "court": 2
+    },
+    {
+      "id": "press-2",
+      "speaker": "sable",
+      "court": 2,
+      "promiseSeal": "press-2"
+    },
+    {
+      "id": "press-3",
+      "speaker": "tamsin",
+      "court": 2
+    },
+    {
+      "id": "press-4",
+      "speaker": "sister",
+      "court": 2,
+      "favour": "variant-press-4",
+      "revealedBy": "open-bells"
+    },
+    {
+      "id": "press-5",
+      "speaker": "rowan",
+      "court": 2
+    },
+    {
+      "id": "press-6",
+      "speaker": "tamsin",
+      "court": 2
+    },
+    {
+      "id": "press-7",
+      "speaker": "sable",
+      "court": 2,
+      "favour": "variant-press-7",
+      "revealedBy": "free-press",
+      "promiseSeal": "press-7"
+    },
+    {
+      "id": "press-8",
+      "speaker": "tamsin",
+      "court": 2
+    },
+    {
+      "id": "press-9",
+      "speaker": "rowan",
+      "court": 2
+    },
+    {
+      "id": "press-10",
+      "speaker": "tamsin",
+      "court": 2
+    },
+    {
+      "id": "clock-1",
+      "speaker": "ves",
+      "court": 2,
+      "promiseSeal": "clock-1"
+    },
+    {
+      "id": "clock-2",
+      "speaker": "iva",
+      "court": 2
+    },
+    {
+      "id": "clock-3",
+      "speaker": "ves",
+      "court": 2,
+      "favour": "variant-clock-3",
+      "revealedBy": "back-pay",
+      "promiseSeal": "clock-3"
+    },
+    {
+      "id": "clock-4",
+      "speaker": "sable",
+      "court": 2
+    },
+    {
+      "id": "clock-5",
+      "speaker": "ves",
+      "court": 2
+    },
+    {
+      "id": "clock-6",
+      "speaker": "rowan",
+      "court": 2
+    },
+    {
+      "id": "clock-7",
+      "speaker": "ves",
+      "court": 2
+    },
+    {
+      "id": "clock-8",
+      "speaker": "sable",
+      "court": 2,
+      "favour": "variant-clock-8",
+      "revealedBy": "shared-looms",
+      "promiseSeal": "clock-8"
+    },
+    {
+      "id": "clock-9",
+      "speaker": "ves",
+      "court": 2
+    },
+    {
+      "id": "clock-10",
+      "speaker": "ves",
+      "court": 2
+    },
+    {
+      "id": "sea-1",
+      "speaker": "kest",
+      "court": 3,
+      "promiseSeal": "sea-1"
+    },
+    {
+      "id": "sea-2",
+      "speaker": "hal",
+      "court": 3,
+      "favour": "variant-sea-2",
+      "revealedBy": "border-peace"
+    },
+    {
+      "id": "sea-3",
+      "speaker": "kest",
+      "court": 3
+    },
+    {
+      "id": "sea-4",
+      "speaker": "orrin",
+      "court": 3
+    },
+    {
+      "id": "sea-5",
+      "speaker": "sister",
+      "court": 3
+    },
+    {
+      "id": "sea-6",
+      "speaker": "kest",
+      "court": 3
+    },
+    {
+      "id": "sea-7",
+      "speaker": "hal",
+      "court": 3
+    },
+    {
+      "id": "sea-8",
+      "speaker": "kest",
+      "court": 3,
+      "favour": "variant-sea-8",
+      "revealedBy": "pardon-pilot"
+    },
+    {
+      "id": "sea-9",
+      "speaker": "orrin",
+      "court": 3,
+      "promiseSeal": "sea-9"
+    },
+    {
+      "id": "sea-10",
+      "speaker": "kest",
+      "court": 3
+    },
+    {
+      "id": "roots-1",
+      "speaker": "noor",
+      "court": 3,
+      "promiseSeal": "roots-1"
+    },
+    {
+      "id": "roots-2",
+      "speaker": "iva",
+      "court": 3,
+      "favour": "variant-roots-2",
+      "revealedBy": "named-builders"
+    },
+    {
+      "id": "roots-3",
+      "speaker": "noor",
+      "court": 3
+    },
+    {
+      "id": "roots-4",
+      "speaker": "sister",
+      "court": 3
+    },
+    {
+      "id": "roots-5",
+      "speaker": "rowan",
+      "court": 3
+    },
+    {
+      "id": "roots-6",
+      "speaker": "noor",
+      "court": 3
+    },
+    {
+      "id": "roots-7",
+      "speaker": "iva",
+      "court": 3
+    },
+    {
+      "id": "roots-8",
+      "speaker": "sable",
+      "court": 3,
+      "favour": "variant-roots-8",
+      "revealedBy": "restored-name"
+    },
+    {
+      "id": "roots-9",
+      "speaker": "noor",
+      "court": 3,
+      "promiseSeal": "roots-9"
+    },
+    {
+      "id": "roots-10",
+      "speaker": "iva",
+      "court": 3
+    },
+    {
+      "id": "mirror-1",
+      "speaker": "sable",
+      "court": 4,
+      "promiseSeal": "mirror-1"
+    },
+    {
+      "id": "mirror-2",
+      "speaker": "tamsin",
+      "court": 4,
+      "favour": "variant-mirror-2",
+      "revealedBy": "free-press"
+    },
+    {
+      "id": "mirror-3",
+      "speaker": "orrin",
+      "court": 4,
+      "promiseSeal": "mirror-3"
+    },
+    {
+      "id": "mirror-4",
+      "speaker": "rowan",
+      "court": 4
+    },
+    {
+      "id": "mirror-5",
+      "speaker": "sable",
+      "court": 4
+    },
+    {
+      "id": "mirror-6",
+      "speaker": "hal",
+      "court": 4
+    },
+    {
+      "id": "mirror-7",
+      "speaker": "sister",
+      "court": 4
+    },
+    {
+      "id": "mirror-8",
+      "speaker": "tamsin",
+      "court": 4
+    },
+    {
+      "id": "mirror-9",
+      "speaker": "orrin",
+      "court": 4,
+      "favour": "variant-mirror-9",
+      "revealedBy": "open-debates"
+    },
+    {
+      "id": "mirror-10",
+      "speaker": "sable",
+      "court": 4
+    },
+    {
+      "id": "winter-1",
+      "speaker": "iva",
+      "court": 4,
+      "promiseSeal": "winter-1"
+    },
+    {
+      "id": "winter-2",
+      "speaker": "sable",
+      "court": 4,
+      "favour": "variant-winter-2",
+      "revealedBy": "ward-budget"
+    },
+    {
+      "id": "winter-3",
+      "speaker": "noor",
+      "court": 4
+    },
+    {
+      "id": "winter-4",
+      "speaker": "orrin",
+      "court": 4
+    },
+    {
+      "id": "winter-5",
+      "speaker": "sister",
+      "court": 4
+    },
+    {
+      "id": "winter-6",
+      "speaker": "kest",
+      "court": 4
+    },
+    {
+      "id": "winter-7",
+      "speaker": "rowan",
+      "court": 4
+    },
+    {
+      "id": "winter-8",
+      "speaker": "iva",
+      "court": 4,
+      "favour": "variant-winter-8",
+      "revealedBy": "shared-reserves",
+      "promiseSeal": "winter-8"
+    },
+    {
+      "id": "winter-9",
+      "speaker": "sable",
+      "court": 4
+    },
+    {
+      "id": "winter-10",
+      "speaker": "iva",
+      "court": 4
+    },
+    {
+      "id": "heir-1",
+      "speaker": "rowan",
+      "court": 5
+    },
+    {
+      "id": "heir-2",
+      "speaker": "sable",
+      "court": 5,
+      "promiseSeal": "heir-2"
+    },
+    {
+      "id": "heir-3",
+      "speaker": "orrin",
+      "court": 5
+    },
+    {
+      "id": "heir-4",
+      "speaker": "sister",
+      "court": 5
+    },
+    {
+      "id": "heir-5",
+      "speaker": "tamsin",
+      "court": 5,
+      "favour": "variant-heir-5",
+      "revealedBy": "free-press"
+    },
+    {
+      "id": "heir-6",
+      "speaker": "hal",
+      "court": 5
+    },
+    {
+      "id": "heir-7",
+      "speaker": "rowan",
+      "court": 5
+    },
+    {
+      "id": "heir-8",
+      "speaker": "sable",
+      "court": 5,
+      "favour": "variant-heir-8",
+      "revealedBy": "rowan-column"
+    },
+    {
+      "id": "heir-9",
+      "speaker": "orrin",
+      "court": 5,
+      "promiseSeal": "heir-9"
+    },
+    {
+      "id": "heir-10",
+      "speaker": "rowan",
+      "court": 5
+    },
+    {
+      "id": "last-1",
+      "speaker": "tamsin",
+      "court": 5,
+      "promiseSeal": "last-1"
+    },
+    {
+      "id": "last-2",
+      "speaker": "noor",
+      "court": 5
+    },
+    {
+      "id": "last-3",
+      "speaker": "ves",
+      "court": 5
+    },
+    {
+      "id": "last-4",
+      "speaker": "sister",
+      "court": 5,
+      "favour": "variant-last-4",
+      "revealedBy": "open-bells"
+    },
+    {
+      "id": "last-5",
+      "speaker": "iva",
+      "court": 5
+    },
+    {
+      "id": "last-6",
+      "speaker": "orrin",
+      "court": 5
+    },
+    {
+      "id": "last-7",
+      "speaker": "sable",
+      "court": 5
+    },
+    {
+      "id": "last-8",
+      "speaker": "hal",
+      "court": 5
+    },
+    {
+      "id": "last-9",
+      "speaker": "rowan",
+      "court": 5,
+      "favour": "variant-last-9",
+      "revealedBy": "assembly-compact"
+    },
+    {
+      "id": "last-10",
+      "speaker": "tamsin",
+      "court": 5,
+      "promiseSeal": "last-10"
+    }
+  ],
+  "assets": [
+    {
+      "path": "public/court/court-0.webp",
+      "bytes": 137806,
+      "sha256": "de6bffc92b5323e6a6b7b6d6d2b31d47206684c1b55321527d930dae82a2bedb"
+    },
+    {
+      "path": "public/court/court-1.webp",
+      "bytes": 174998,
+      "sha256": "9373dc496ab8832a15a2aad555590d3831fc77e1ed246266d28d249472841af9"
+    },
+    {
+      "path": "public/court/court-2.webp",
+      "bytes": 144702,
+      "sha256": "9f39a039d4655710c5c0604ced27cb9bf53c59ecce4fb32a0e55546f7f735f8e"
+    },
+    {
+      "path": "public/court/court-3.webp",
+      "bytes": 140910,
+      "sha256": "fbfa9197da1f65692929a553c618a29dc32709e204ab61631bdc34e999c0a4f8"
+    },
+    {
+      "path": "public/court/court-4.webp",
+      "bytes": 149498,
+      "sha256": "3acf15f505e0392122b43045044e5504f090edcf143c8ac28680154b6d01d0d8"
+    },
+    {
+      "path": "public/court/court-5.webp",
+      "bytes": 154190,
+      "sha256": "2cc2ae01eff44f54d1e7f66578a5603aed2e7462c818c4bd988b417549a3dc18"
+    },
+    {
+      "path": "public/court/crest-0.svg",
+      "bytes": 505,
+      "sha256": "55b8985d8c5eaa847f6bed9106dcee4a594a3cf28d44facd33e1b44d2b5d0650"
+    },
+    {
+      "path": "public/court/crest-1.svg",
+      "bytes": 486,
+      "sha256": "30149978f970a8a098bd98fcb49c83374ea2dd1a4d02726fb01e45d1afee371c"
+    },
+    {
+      "path": "public/court/crest-2.svg",
+      "bytes": 409,
+      "sha256": "bc76772e49322dfa32f96af7c3dc40f3c60945c40024de9e51446ccc58168cc8"
+    },
+    {
+      "path": "public/court/crest-3.svg",
+      "bytes": 798,
+      "sha256": "6916aec02563128fc6edfe323e23e603a2f5e3d0ab2766623a62f37ecdf90def"
+    },
+    {
+      "path": "public/court/crown.svg",
+      "bytes": 2269,
+      "sha256": "fc77af01051d356664c106ff23afffb466f76452caa87a5d43f8b013cbea15f6"
+    },
+    {
+      "path": "public/court/frontispiece-short.webp",
+      "bytes": 38840,
+      "sha256": "38947cfac7c76d6087b546b0ba851ee636d176e0a0e59f8f99d79438a8a0b9e5"
+    },
+    {
+      "path": "public/court/frontispiece.webp",
+      "bytes": 55996,
+      "sha256": "ed6799f73f730b6dc36781fa2b18539d7036754d671e7c15d3a25ce9ecc12d1f"
+    },
+    {
+      "path": "public/court/initial-0.svg",
+      "bytes": 915,
+      "sha256": "67ff4d096fd6fc281a52a0edbe57db94c06a7127397f064162d8fd96cd85fe71"
+    },
+    {
+      "path": "public/court/initial-1.svg",
+      "bytes": 915,
+      "sha256": "337d548f175de9e1f61174403c53131e27268ee5642859475186da0440dd7e73"
+    },
+    {
+      "path": "public/court/initial-2.svg",
+      "bytes": 953,
+      "sha256": "f2834b1859569d47a4afc2cb97513afb4114bdd418dd935acc3f7ce3c3386202"
+    },
+    {
+      "path": "public/court/initial-3.svg",
+      "bytes": 968,
+      "sha256": "bed2227b7f1738696993415d1ec7c5cee059524584f1e4ce14db5e032a556d49"
+    },
+    {
+      "path": "public/court/initial-4.svg",
+      "bytes": 916,
+      "sha256": "0060ffb1a03e1a29fd3414034c4c7167c52a43af71e70e4ea652c21f20e5e8cd"
+    },
+    {
+      "path": "public/court/initial-5.svg",
+      "bytes": 968,
+      "sha256": "219b786eb665bc687569f423ea9cbf190bda674bb7106acceef635202cfcd179"
+    },
+    {
+      "path": "public/court/ledger.svg",
+      "bytes": 104049,
+      "sha256": "e66d59a144912a6e8ce04143c52e56e2000150b473816cfd99cd17774c5364f0"
+    },
+    {
+      "path": "public/court/paper-border.svg",
+      "bytes": 919,
+      "sha256": "784977fdfbb22786cce847bb128419a3503291199862736f63f7c05815513bea"
+    },
+    {
+      "path": "public/court/wax-register.webp",
+      "bytes": 400506,
+      "sha256": "f23a65514acf0423d6e0501161d65bab698fad75c324f5d1d7eb78446f29cc2f"
+    },
+    {
+      "path": "public/court/cast/expressions.svg",
+      "bytes": 26024,
+      "sha256": "789bbf3de11de338f3f201e14cefe857db77cf499e8bd7492ffe8d8e7901f7dd"
+    },
+    {
+      "path": "public/court/cast/hal.svg",
+      "bytes": 11838,
+      "sha256": "a2b60bbbab7586b6440a78ac4c1223f8de353c6a18eb55684b100286e07c2247"
+    },
+    {
+      "path": "public/court/cast/iva.svg",
+      "bytes": 11708,
+      "sha256": "8f03d9f06af38a780373072806d54dbc21b1f9bb31e91f14b224c8f8c896ed97"
+    },
+    {
+      "path": "public/court/cast/kest.svg",
+      "bytes": 12144,
+      "sha256": "071090603525497df41acff218c9eddd59dd9354f0d799c61a24cac41c54de50"
+    },
+    {
+      "path": "public/court/cast/mara.svg",
+      "bytes": 10156,
+      "sha256": "1959ca3721205ba42bb42ad4c53eb55b56fa149ca30644c7106fd7adf209bc06"
+    },
+    {
+      "path": "public/court/cast/niko.svg",
+      "bytes": 10247,
+      "sha256": "12682d408b45a2cea8ab5847ad9b0a5dbc7b1ea9d321294ce18a03a956bd0585"
+    },
+    {
+      "path": "public/court/cast/noor.svg",
+      "bytes": 11707,
+      "sha256": "19302cdd275d0ef6ff7dcbae593c27a26eaeb71d5898800d7b545c23b36056cf"
+    },
+    {
+      "path": "public/court/cast/orrin.svg",
+      "bytes": 11772,
+      "sha256": "98a3872d95a2df36ce03a153c102ba2d50f78c43b5a88862c22b79dbdfbe30f5"
+    },
+    {
+      "path": "public/court/cast/rowan.svg",
+      "bytes": 14996,
+      "sha256": "072894db8f1025e0497ba955ca009e9b168fdde3ab5b823208239aecac97f094"
+    },
+    {
+      "path": "public/court/cast/sable.svg",
+      "bytes": 10179,
+      "sha256": "326bfee21a258d45a6e0fde729dabe44fcadb125e0a376fa3e0c837c643c4944"
+    },
+    {
+      "path": "public/court/cast/sister.svg",
+      "bytes": 8673,
+      "sha256": "f326125087769402c69fe86c9bfb9c29fdbd4bf3674dd70b6a3fa3379dcc37c6"
+    },
+    {
+      "path": "public/court/cast/tamsin.svg",
+      "bytes": 10019,
+      "sha256": "35df5fca29f8507962388f2b3bd919c4868cf8af78d7a950bc707ea9fe16a8be"
+    },
+    {
+      "path": "public/court/cast/ves.svg",
+      "bytes": 12295,
+      "sha256": "f5c82a957df579be0a0f419ff0c093794e78161fedec58b0d540cb1c2ab850f3"
+    },
+    {
+      "path": "public/sound/arrive-0.ogg",
+      "bytes": 3497,
+      "sha256": "43e19007d7fbcfd8e70460df9eda55198893ef8db67b3dc267215274638b3b4e"
+    },
+    {
+      "path": "public/sound/arrive-1.ogg",
+      "bytes": 3900,
+      "sha256": "28e26fc94c28f7f138a9a13cb4e0edbea685be62c021a25004931c0beef8e5a5"
+    },
+    {
+      "path": "public/sound/arrive-2.ogg",
+      "bytes": 3843,
+      "sha256": "9ab0d7c85017609e5056681ace1d4c71786cbed7e456bc21ce50e15f1ceab425"
+    },
+    {
+      "path": "public/sound/arrive-3.ogg",
+      "bytes": 3671,
+      "sha256": "6ee2f8bb0d25fa51821ebb604d7a4f29c1cef56ecb2eb03fb452739ef9e2e89f"
+    },
+    {
+      "path": "public/sound/arrive-4.ogg",
+      "bytes": 3628,
+      "sha256": "14027757ee2d04e7b9bb0b531415714407b5938d7e17bd28d950db87f97bf740"
+    },
+    {
+      "path": "public/sound/arrive-5.ogg",
+      "bytes": 3480,
+      "sha256": "2dab8cfdd129af37911a929b2c5cd57097b34a23cfbe7d857be3b1ff697dae35"
+    },
+    {
+      "path": "public/sound/choice-0.ogg",
+      "bytes": 5242,
+      "sha256": "6f6ee874cc6e44fd7e27ef08dde2c01c776a0384bb701039eecff7fb866208a6"
+    },
+    {
+      "path": "public/sound/choice-1.ogg",
+      "bytes": 5335,
+      "sha256": "96b73f1abfae3d8db960db8c3173f2c92347b88a93ace6b4cd16927aa0fc2acc"
+    },
+    {
+      "path": "public/sound/choice-2.ogg",
+      "bytes": 4288,
+      "sha256": "004cdbc0548039e06ac9c158fed200246df27b8149883152c66d1e86480926e3"
+    },
+    {
+      "path": "public/sound/choice-3.ogg",
+      "bytes": 4498,
+      "sha256": "66214e1caadf9bff078297a39e5b4c6504227f4b84970813b2e3780f01fa64ec"
+    },
+    {
+      "path": "public/sound/choice-4.ogg",
+      "bytes": 5291,
+      "sha256": "94fa23536399a6dd83631a6f0780546eda862b9d877e75b9b02166dd02ca28e2"
+    },
+    {
+      "path": "public/sound/choice-5.ogg",
+      "bytes": 4200,
+      "sha256": "85379052f087c34de2ae4b7580e8cb5d63494dc121f2c6bbf79ef53476a01c24"
+    },
+    {
+      "path": "public/sound/crest-0.ogg",
+      "bytes": 16362,
+      "sha256": "79365824990ecde38e3f4ffc8fd5cc8d1c15996aa52252f32a6eb8dafcf2b24e"
+    },
+    {
+      "path": "public/sound/crest-1.ogg",
+      "bytes": 15828,
+      "sha256": "e520cf5f08dc79291372dd05cb7e678a9ba11468c88dbd37071cb645a681072d"
+    },
+    {
+      "path": "public/sound/crest-2.ogg",
+      "bytes": 13167,
+      "sha256": "fc4221f8294847c803fd9c5f93264ece81f0223700e7cdf98a5005e2772df71c"
+    },
+    {
+      "path": "public/sound/crest-3.ogg",
+      "bytes": 15109,
+      "sha256": "58acbab8ee8cb452c8722ca0276d3201c950c1989669bb06e27e7b7fbee277e6"
+    },
+    {
+      "path": "public/sound/crest-4.ogg",
+      "bytes": 17031,
+      "sha256": "9580dce8581d6a3a0b9b28b95fff0d95a9e639b4b58ef95cf7f0a430fbcaf771"
+    },
+    {
+      "path": "public/sound/crest-5.ogg",
+      "bytes": 14711,
+      "sha256": "06f463a04d2016564cdee50f33fee4bce8f9b30d560e24e498eb27d756cc8962"
+    },
+    {
+      "path": "public/sound/quill-0.ogg",
+      "bytes": 3723,
+      "sha256": "435345c4971f13075baf0439635f0d8fd40c39bb673fa5a36bd1654f18161fb4"
+    },
+    {
+      "path": "public/sound/quill-1.ogg",
+      "bytes": 3837,
+      "sha256": "045f7d8d28efed56e73d2c51945e161abb293b14e8ca69bab3ba7a80d314d26e"
+    },
+    {
+      "path": "public/sound/quill-2.ogg",
+      "bytes": 3667,
+      "sha256": "46d2ff08f56d9f6fe4cc207998b3d9b50cf83206a7a5ae4625596427bc7c5d9c"
+    },
+    {
+      "path": "public/sound/quill-3.ogg",
+      "bytes": 3796,
+      "sha256": "67826f332638ce3319598ce6d9b4fafc0eb0aa85e4810d7b34e5c6e24ced5998"
+    },
+    {
+      "path": "public/sound/quill-4.ogg",
+      "bytes": 3884,
+      "sha256": "91b7f82005373417661b9434b25945d9ce2fe9cdbde99e0a447a15ef83cf2fe4"
+    },
+    {
+      "path": "public/sound/quill-5.ogg",
+      "bytes": 3878,
+      "sha256": "4e62aa9b832dcc5499608212668618f7198a7466aa6bd63aa17b3cbf1dee61b9"
+    },
+    {
+      "path": "public/sound/room-0.ogg",
+      "bytes": 147586,
+      "sha256": "e25ba96e3d499d0bd9406a59dcbf3c84f2dc65e679893bf1d33007f2091d9846"
+    },
+    {
+      "path": "public/sound/room-1.ogg",
+      "bytes": 146123,
+      "sha256": "f30664f9eb3d2948268a235ef2290170a21731ddbc4a87bf975e63007a92753a"
+    },
+    {
+      "path": "public/sound/room-2.ogg",
+      "bytes": 145015,
+      "sha256": "5deac13e9b153fa0f1f85f3960000676cd6d07aacc57e7015833d58431509002"
+    },
+    {
+      "path": "public/sound/room-3.ogg",
+      "bytes": 145277,
+      "sha256": "f2639cb8b4f0c112d31fadea25cbff9bcb0ac2ffa701520a7d51c261a1e9c5b5"
+    },
+    {
+      "path": "public/sound/room-4.ogg",
+      "bytes": 147963,
+      "sha256": "168848691bc26f525d7ca8019f068f25010a401b7ae4415fa75b3f1b0c84e7b6"
+    },
+    {
+      "path": "public/sound/room-5.ogg",
+      "bytes": 149816,
+      "sha256": "001b1d42eb0aa6bc6646662273f010d3766e0f86c21bb387359f44731bc2d8db"
+    },
+    {
+      "path": "public/sound/seal-0.ogg",
+      "bytes": 3914,
+      "sha256": "545d6d29ade697d8214716cca6e68f314dd097fc0fdd97144f6fbd89ad40ba64"
+    },
+    {
+      "path": "public/sound/seal-1.ogg",
+      "bytes": 3809,
+      "sha256": "dfee7b663fa9b5d8526e529898106705404b674f26bc7b77b9f476a6d1825e2e"
+    },
+    {
+      "path": "public/sound/seal-2.ogg",
+      "bytes": 4097,
+      "sha256": "12145666db515a0c029e1726814508b5be438ca9f4567057f8dfaea5513bd4c2"
+    },
+    {
+      "path": "public/sound/seal-3.ogg",
+      "bytes": 3962,
+      "sha256": "d54e9af30e5147271cd5107408e4f016b7c891770ec3124d9438342f832a96d4"
+    },
+    {
+      "path": "public/sound/seal-4.ogg",
+      "bytes": 3845,
+      "sha256": "f00335d41900f4e9b4a9c24852041a26803139c90608969f3ae0af31c1213b7d"
+    },
+    {
+      "path": "public/sound/seal-5.ogg",
+      "bytes": 3979,
+      "sha256": "07412a5bc36202de5a300faeea9c364bbb821f75c05c31283f9edec945d57a33"
+    },
+    {
+      "path": "public/sound/theme-0.ogg",
+      "bytes": 478722,
+      "sha256": "10ffa19892a2df44a62923523ded622463cb8d417025e2f996a7453bb45bc990"
+    },
+    {
+      "path": "public/sound/theme-1.ogg",
+      "bytes": 519501,
+      "sha256": "ab3e4c50c559dc7a5e5962701c8f5c4bd82b7c74e057076b0d72d00686322f18"
+    },
+    {
+      "path": "public/sound/theme-2.ogg",
+      "bytes": 417836,
+      "sha256": "077c6452b49205ab129c1f8c2ccab4724ea95bcf2210af4a72c659744ef04c27"
+    },
+    {
+      "path": "public/sound/theme-3.ogg",
+      "bytes": 382487,
+      "sha256": "de64c7c7be0cfef6e51341fee50314c9be77b4288e8455e3fd08516b57fa2bb5"
+    },
+    {
+      "path": "public/sound/theme-4.ogg",
+      "bytes": 428904,
+      "sha256": "40e4bfa74deb77d7772f9e6757be8602fc2a5b34186920800ed54d5464885a1f"
+    },
+    {
+      "path": "public/sound/theme-5.ogg",
+      "bytes": 376512,
+      "sha256": "6dc9b1e5e9e8c3a3b6e15d0178251efb6ceab2167e28548395b4b4712d38fb89"
+    },
+    {
+      "path": "public/sound/wax-0.ogg",
+      "bytes": 6174,
+      "sha256": "1223f8083f8776a2a21aed26d949a04d5a697c0cdb73ed5dc553dd01eb47576b"
+    },
+    {
+      "path": "public/sound/wax-1.ogg",
+      "bytes": 6259,
+      "sha256": "8ec62da556753a37cd44649bb1581e16f4e2baf6c5c7272e309273a2384a7a45"
+    },
+    {
+      "path": "public/sound/wax-2.ogg",
+      "bytes": 6803,
+      "sha256": "55c4600f07f45997feba08976c337fe704410445311d5253afff41ce30bf93e1"
+    },
+    {
+      "path": "public/sound/wax-3.ogg",
+      "bytes": 5470,
+      "sha256": "b9c1efa062a6e40a58ca45f1b7016f2af309aef8f10586b0a0e130010e9d357c"
+    },
+    {
+      "path": "public/sound/wax-4.ogg",
+      "bytes": 6306,
+      "sha256": "667d7add5f6e829c3310f807934c2ee249e4c283afce1e56345201bf4c826556"
+    },
+    {
+      "path": "public/sound/wax-5.ogg",
+      "bytes": 5527,
+      "sha256": "2d5b6ef95743accbd753476485aa12d76d7815a24c8a0de69ee58cfa73353794"
+    },
+    {
+      "path": "public/type/crimson-text-latin-400-normal.woff2",
+      "bytes": 25184,
+      "sha256": "538c7067580f457dd3dd98ebaabeb19405c12bdd01674d3db8fd9948ee73c862"
+    },
+    {
+      "path": "public/type/crimson-text-latin-600-normal.woff2",
+      "bytes": 26012,
+      "sha256": "e2ca4f57a77f4db70d61c4d16e748545ce2000e0252be1f67fa1c964040f9b9b"
+    },
+    {
+      "path": "public/type/fontsource-crimson-text-OFL.txt",
+      "bytes": 4968,
+      "sha256": "b00e2c48903dfe35fed22f2049285c36c22cf5e6e8727f17968af3dbb5c4f966"
+    },
+    {
+      "path": "public/type/fontsource-unifrakturmaguntia-OFL.txt",
+      "bytes": 4539,
+      "sha256": "e8605adc7f5c2ff7feada3b0920156ced20a96f7e65e6f65bcc077f2af106ea5"
+    },
+    {
+      "path": "public/type/unifrakturmaguntia-latin-400-normal.woff2",
+      "bytes": 26512,
+      "sha256": "a467466874b50cd9ffbe10e5caccd9b261f2bc2252bcfa7d160c744ed9da6f15"
+    },
+    {
+      "path": "src/plates/hal.svg",
+      "bytes": 12788,
+      "sha256": "b04de4222b550c8beed59bcc91a0d0d5869141a141f6e76383826ad8f0062e40"
+    },
+    {
+      "path": "src/plates/iva.svg",
+      "bytes": 12664,
+      "sha256": "26c1260e8d94fb392a225d5e9b4c3e60a193cd8033f1fbc12a091295499e16c5"
+    },
+    {
+      "path": "src/plates/kest.svg",
+      "bytes": 13091,
+      "sha256": "5f841b806f5b442a22670e4bef90a900fbfce1fac427568648daca67f5ecc347"
+    },
+    {
+      "path": "src/plates/mara.svg",
+      "bytes": 11118,
+      "sha256": "a8ebb0dc14e5d6d5d223ac0ee1f953e11afd3a2c48fa2604ec3e50d79d3878cb"
+    },
+    {
+      "path": "src/plates/niko.svg",
+      "bytes": 11208,
+      "sha256": "3ff2d7888ffd6d143b15c90c332cf93547d2ecce0282a15a7d1f3018c229c331"
+    },
+    {
+      "path": "src/plates/noor.svg",
+      "bytes": 12663,
+      "sha256": "742671c7bd826ccbf3bd183efc367ed116972033634708abf646164081692c0b"
+    },
+    {
+      "path": "src/plates/orrin.svg",
+      "bytes": 12722,
+      "sha256": "f44cde126a9b32d40f301ec00185d531bdb68528393bf266828d78a01414360d"
+    },
+    {
+      "path": "src/plates/rowan.svg",
+      "bytes": 15931,
+      "sha256": "2e8f132316dbb6b775a83fe29672bd683a69d1ef0d9ba3a2ba3bd4bf41001e88"
+    },
+    {
+      "path": "src/plates/sable.svg",
+      "bytes": 11141,
+      "sha256": "8d62908190c009fd24fb3906b35f929f8fb1df64de916c494328cc5910e72b48"
+    },
+    {
+      "path": "src/plates/sister.svg",
+      "bytes": 9647,
+      "sha256": "b58c3cdab60ecb8ec20dcc1956c4bb1ba2321902a5036375ff407eb99a758d90"
+    },
+    {
+      "path": "src/plates/tamsin.svg",
+      "bytes": 10983,
+      "sha256": "ae1537efe0c48bbd5cd3110df6ad758e7969a6ef664ea37cceef40a3586a4859"
+    },
+    {
+      "path": "src/plates/ves.svg",
+      "bytes": 13242,
+      "sha256": "88ae58879457f6b42716682e58c217fdc642a4cb2a3d79634c8782450e9aa486"
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "bytes": 8589,
+      "sha256": "7761adff991331e82855b6ca6592e09fb1023ba0625e3fa6a7189130eb48b392"
+    },
+    {
+      "path": "public/icon-192.png",
+      "bytes": 9251,
+      "sha256": "6b1d47955c657d9787055f8d7d13a360677bc82bb7320973d41fb12234423f67"
+    },
+    {
+      "path": "public/icon-512.png",
+      "bytes": 28896,
+      "sha256": "0fd173863284c4fcd485569fe89aa077823c96d360616f13ea4ba6065a4bae5d"
+    },
+    {
+      "path": "public/icon.svg",
+      "bytes": 2893,
+      "sha256": "e7dde29b82b7dcc413aeddeda84d22dd9afd3b90c389d4b2b68386787806a760"
+    }
+  ]
+}
