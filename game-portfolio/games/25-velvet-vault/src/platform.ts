@@ -1,10 +1,15 @@
 // This file is owned by this application; no portfolio runtime dependency.
-export type AudioSettings = { music: boolean; sfx: boolean; reducedMotion: boolean };
+export type AudioSettings = {
+  music: boolean;
+  sfx: boolean;
+  reducedMotion: boolean;
+};
 export const defaultAudio = (): AudioSettings => ({
   music: true,
   sfx: true,
   reducedMotion:
-    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
 export function notice(message: string) {
   if (typeof document === 'undefined') return;
@@ -45,81 +50,55 @@ export function writeStored(key: string, value: unknown): boolean {
     return false;
   }
 }
-export class Sound {
-  private context?: AudioContext;
-  private timer?: ReturnType<typeof setInterval>;
-  private note = 0;
-  private active = false;
-  constructor(
-    public settings: AudioSettings,
-    private notes = [130.81, 164.81, 196, 261.63],
-    private wave: OscillatorType = 'sine',
-  ) {}
-  unlock() {
-    try {
-      this.context ??= new AudioContext();
-      void this.context.resume().catch(() => {});
-    } catch {
-      /* Visual feedback remains available. */
-    }
-  }
-  tone(frequency = 440, duration = 0.12, volume = 0.07, music = false) {
-    if (
-      !(music ? this.settings.music : this.settings.sfx) ||
-      !this.context ||
-      this.context.state !== 'running'
-    )
-      return;
-    const c = this.context;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
-    osc.type = this.wave;
-    osc.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + duration + 0.02);
-    osc.onended = () => {
-      osc.disconnect();
-      gain.disconnect();
-    };
-  }
-  start() {
-    this.active = true;
-    if (this.timer) return;
-    this.timer = setInterval(() => {
-      if (this.active) this.tone(this.notes[this.note++ % this.notes.length], 0.8, 0.025, true);
-    }, 900);
-  }
-  stop() {
-    this.active = false;
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
-    void this.context?.suspend().catch(() => {});
-  }
-  resume() {
-    this.unlock();
-    this.start();
-  }
-  dispose() {
-    this.stop();
-    void this.context?.close().catch(() => {});
-  }
-}
-export function registerPWA() {
-  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
-  void navigator.serviceWorker.register('./sw.js', { scope: './' })
+function installWorker() {
+  void navigator.serviceWorker
+    .register('./sw.js', { scope: './' })
     .then((reg) => {
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing;
         worker?.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller)
-            notice('An update is ready. Close all game windows to apply it safely.');
+          if (
+            worker.state === 'installed' &&
+            navigator.serviceWorker.controller
+          )
+            notice(
+              'An update is ready. Close all game windows to apply it safely.',
+            );
         });
       });
     })
-    .catch(() => notice('Offline installation is unavailable. Online play still works.'));
+    .catch(() =>
+      notice('Offline installation is unavailable. Online play still works.'),
+    );
+}
+
+// A cold all-assets install includes three complete scores. Let the case and its
+// first interaction render before competing for that bandwidth. A quiet menu
+// also installs offline, and established registrations check immediately.
+export function registerPWA() {
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
+  if (navigator.serviceWorker.controller) {
+    installWorker();
+    return;
+  }
+  let scheduled = false;
+  const install = () => {
+    if (scheduled) return;
+    scheduled = true;
+    window.clearTimeout(deadline);
+    document.removeEventListener('click', afterFirstDecision);
+    installWorker();
+  };
+  const afterFirstDecision = (e: MouseEvent) => {
+    if (
+      (e.target as Element)?.closest(
+        '.die,[data-action=cash],[data-action=reroll]',
+      )
+    ) {
+      document.removeEventListener('click', afterFirstDecision);
+      requestAnimationFrame(() => window.setTimeout(install, 500));
+    }
+  };
+  const deadline = window.setTimeout(install, 5000);
+  document.addEventListener('click', afterFirstDecision);
 }

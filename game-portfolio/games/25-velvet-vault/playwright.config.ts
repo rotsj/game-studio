@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+const port = process.env.VELVET_PORT ?? '4334';
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
@@ -6,20 +7,32 @@ export default defineConfig({
   fullyParallel: false,
   timeout: 45000,
   expect: { timeout: 8000 },
-  reporter: [['list'], ['json', { outputFile: 'evidence/browser-results.json' }]],
+  reporter: [
+    ['list'],
+    ['json', { outputFile: 'evidence/browser-results.json' }],
+  ],
   use: {
-    baseURL: 'http://127.0.0.1:4334',
+    baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 440, height: 956 },
     hasTouch: true,
     deviceScaleFactor: 2,
   },
   projects: [
-    { name: 'chromium', use: { browserName: 'chromium' } },
+    {
+      name: 'chromium',
+      use: {
+        browserName: 'chromium',
+        launchOptions: {
+          args: ['--mute-audio'],
+          executablePath: process.env.CHROMIUM_PATH,
+        },
+      },
+    },
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4334 --strictPort',
-    url: 'http://127.0.0.1:4334',
+    command: `npm run preview -- --port ${port} --strictPort`,
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },
