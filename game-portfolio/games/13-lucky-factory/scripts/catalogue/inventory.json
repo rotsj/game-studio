@@ -1,0 +1,1676 @@
+{
+  "objects": [
+    {
+      "id": "coin-0",
+      "source": "workshop/catalogue.svg#coin-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "coin-1",
+      "source": "workshop/catalogue.svg#coin-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "coin-2",
+      "source": "workshop/catalogue.svg#coin-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "coin-3",
+      "source": "workshop/catalogue.svg#coin-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "coin-4",
+      "source": "workshop/catalogue.svg#coin-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "coin-5",
+      "source": "workshop/catalogue.svg#coin-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-0",
+      "source": "workshop/catalogue.svg#fruit-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-1",
+      "source": "workshop/catalogue.svg#fruit-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-2",
+      "source": "workshop/catalogue.svg#fruit-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-3",
+      "source": "workshop/catalogue.svg#fruit-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-4",
+      "source": "workshop/catalogue.svg#fruit-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "fruit-5",
+      "source": "workshop/catalogue.svg#fruit-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-0",
+      "source": "workshop/catalogue.svg#gear-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-1",
+      "source": "workshop/catalogue.svg#gear-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-2",
+      "source": "workshop/catalogue.svg#gear-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-3",
+      "source": "workshop/catalogue.svg#gear-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-4",
+      "source": "workshop/catalogue.svg#gear-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "gear-5",
+      "source": "workshop/catalogue.svg#gear-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-0",
+      "source": "workshop/catalogue.svg#power-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-1",
+      "source": "workshop/catalogue.svg#power-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-2",
+      "source": "workshop/catalogue.svg#power-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-3",
+      "source": "workshop/catalogue.svg#power-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-4",
+      "source": "workshop/catalogue.svg#power-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "power-5",
+      "source": "workshop/catalogue.svg#power-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-0",
+      "source": "workshop/catalogue.svg#wild-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-1",
+      "source": "workshop/catalogue.svg#wild-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-2",
+      "source": "workshop/catalogue.svg#wild-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-3",
+      "source": "workshop/catalogue.svg#wild-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-4",
+      "source": "workshop/catalogue.svg#wild-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "wild-5",
+      "source": "workshop/catalogue.svg#wild-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-0",
+      "source": "workshop/catalogue.svg#worker-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-1",
+      "source": "workshop/catalogue.svg#worker-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-2",
+      "source": "workshop/catalogue.svg#worker-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-3",
+      "source": "workshop/catalogue.svg#worker-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-4",
+      "source": "workshop/catalogue.svg#worker-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "worker-5",
+      "source": "workshop/catalogue.svg#worker-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-0",
+      "source": "workshop/catalogue.svg#seed-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-1",
+      "source": "workshop/catalogue.svg#seed-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-2",
+      "source": "workshop/catalogue.svg#seed-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-3",
+      "source": "workshop/catalogue.svg#seed-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-4",
+      "source": "workshop/catalogue.svg#seed-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "seed-5",
+      "source": "workshop/catalogue.svg#seed-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-0",
+      "source": "workshop/catalogue.svg#ore-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-1",
+      "source": "workshop/catalogue.svg#ore-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-2",
+      "source": "workshop/catalogue.svg#ore-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-3",
+      "source": "workshop/catalogue.svg#ore-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-4",
+      "source": "workshop/catalogue.svg#ore-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "ore-5",
+      "source": "workshop/catalogue.svg#ore-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-0",
+      "source": "workshop/catalogue.svg#animal-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-1",
+      "source": "workshop/catalogue.svg#animal-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-2",
+      "source": "workshop/catalogue.svg#animal-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-3",
+      "source": "workshop/catalogue.svg#animal-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-4",
+      "source": "workshop/catalogue.svg#animal-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "animal-5",
+      "source": "workshop/catalogue.svg#animal-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-0",
+      "source": "workshop/catalogue.svg#tool-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-1",
+      "source": "workshop/catalogue.svg#tool-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-2",
+      "source": "workshop/catalogue.svg#tool-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-3",
+      "source": "workshop/catalogue.svg#tool-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-4",
+      "source": "workshop/catalogue.svg#tool-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "tool-5",
+      "source": "workshop/catalogue.svg#tool-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-0",
+      "source": "workshop/catalogue.svg#crate-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-1",
+      "source": "workshop/catalogue.svg#crate-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-2",
+      "source": "workshop/catalogue.svg#crate-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-3",
+      "source": "workshop/catalogue.svg#crate-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-4",
+      "source": "workshop/catalogue.svg#crate-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "crate-5",
+      "source": "workshop/catalogue.svg#crate-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-0",
+      "source": "workshop/catalogue.svg#star-0",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-1",
+      "source": "workshop/catalogue.svg#star-1",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-2",
+      "source": "workshop/catalogue.svg#star-2",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-3",
+      "source": "workshop/catalogue.svg#star-3",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-4",
+      "source": "workshop/catalogue.svg#star-4",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "star-5",
+      "source": "workshop/catalogue.svg#star-5",
+      "nominalPixels": 128,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "press-0",
+      "source": "workshop/catalogue.svg#press-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "press-1",
+      "source": "workshop/catalogue.svg#press-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "press-2",
+      "source": "workshop/catalogue.svg#press-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "press-3",
+      "source": "workshop/catalogue.svg#press-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "belt-0",
+      "source": "workshop/catalogue.svg#belt-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "belt-1",
+      "source": "workshop/catalogue.svg#belt-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "belt-2",
+      "source": "workshop/catalogue.svg#belt-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "belt-3",
+      "source": "workshop/catalogue.svg#belt-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "furnace-0",
+      "source": "workshop/catalogue.svg#furnace-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "furnace-1",
+      "source": "workshop/catalogue.svg#furnace-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "furnace-2",
+      "source": "workshop/catalogue.svg#furnace-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "furnace-3",
+      "source": "workshop/catalogue.svg#furnace-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dyno-0",
+      "source": "workshop/catalogue.svg#dyno-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dyno-1",
+      "source": "workshop/catalogue.svg#dyno-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dyno-2",
+      "source": "workshop/catalogue.svg#dyno-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "dyno-3",
+      "source": "workshop/catalogue.svg#dyno-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sorter-0",
+      "source": "workshop/catalogue.svg#sorter-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sorter-1",
+      "source": "workshop/catalogue.svg#sorter-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sorter-2",
+      "source": "workshop/catalogue.svg#sorter-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "sorter-3",
+      "source": "workshop/catalogue.svg#sorter-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "harvester-0",
+      "source": "workshop/catalogue.svg#harvester-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "harvester-1",
+      "source": "workshop/catalogue.svg#harvester-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "harvester-2",
+      "source": "workshop/catalogue.svg#harvester-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "harvester-3",
+      "source": "workshop/catalogue.svg#harvester-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foundry-0",
+      "source": "workshop/catalogue.svg#foundry-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foundry-1",
+      "source": "workshop/catalogue.svg#foundry-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foundry-2",
+      "source": "workshop/catalogue.svg#foundry-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "foundry-3",
+      "source": "workshop/catalogue.svg#foundry-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "canteen-0",
+      "source": "workshop/catalogue.svg#canteen-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "canteen-1",
+      "source": "workshop/catalogue.svg#canteen-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "canteen-2",
+      "source": "workshop/catalogue.svg#canteen-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "canteen-3",
+      "source": "workshop/catalogue.svg#canteen-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "accelerator-0",
+      "source": "workshop/catalogue.svg#accelerator-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "accelerator-1",
+      "source": "workshop/catalogue.svg#accelerator-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "accelerator-2",
+      "source": "workshop/catalogue.svg#accelerator-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "accelerator-3",
+      "source": "workshop/catalogue.svg#accelerator-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "recycler-0",
+      "source": "workshop/catalogue.svg#recycler-0",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "recycler-1",
+      "source": "workshop/catalogue.svg#recycler-1",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "recycler-2",
+      "source": "workshop/catalogue.svg#recycler-2",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "recycler-3",
+      "source": "workshop/catalogue.svg#recycler-3",
+      "nominalPixels": 256,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-0",
+      "source": "workshop/catalogue.svg#starter-0",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-1",
+      "source": "workshop/catalogue.svg#starter-1",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-2",
+      "source": "workshop/catalogue.svg#starter-2",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-3",
+      "source": "workshop/catalogue.svg#starter-3",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-4",
+      "source": "workshop/catalogue.svg#starter-4",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "starter-5",
+      "source": "workshop/catalogue.svg#starter-5",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-0",
+      "source": "workshop/catalogue.svg#charter-0",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-1",
+      "source": "workshop/catalogue.svg#charter-1",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-2",
+      "source": "workshop/catalogue.svg#charter-2",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-3",
+      "source": "workshop/catalogue.svg#charter-3",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-4",
+      "source": "workshop/catalogue.svg#charter-4",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-5",
+      "source": "workshop/catalogue.svg#charter-5",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-6",
+      "source": "workshop/catalogue.svg#charter-6",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-7",
+      "source": "workshop/catalogue.svg#charter-7",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-8",
+      "source": "workshop/catalogue.svg#charter-8",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-9",
+      "source": "workshop/catalogue.svg#charter-9",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-10",
+      "source": "workshop/catalogue.svg#charter-10",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "charter-11",
+      "source": "workshop/catalogue.svg#charter-11",
+      "nominalPixels": 48,
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "files": [
+    {
+      "file": "apple-touch-icon.png",
+      "bytes": 11191,
+      "sha256": "67b387f6b82fd980552cc4f0ce285e80c463d1e6fd8858605b3aa0119a2868f6",
+      "rights": "Original project material",
+      "dimensions": [
+        180,
+        180
+      ]
+    },
+    {
+      "file": "audio/belt-0.ogg",
+      "bytes": 1581,
+      "sha256": "3503151b7ece3014ef279e265c273578a21d0ca36178b22449308020a41dfeae",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/belt-1.ogg",
+      "bytes": 1560,
+      "sha256": "6c17480deac1afc65e0a1287805c0c7204bf5120b2af4a8c5be0e4833308d840",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/belt-2.ogg",
+      "bytes": 1589,
+      "sha256": "b1ef2a961151f19dc76694284432c809b25228ce4001acd8921268e8a2b029e4",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/belt-3.ogg",
+      "bytes": 1597,
+      "sha256": "23e6cb65beb05b759aeea52867c3f4ea01431858f501962341bfbcb3cb486e6b",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/coin-0.ogg",
+      "bytes": 3159,
+      "sha256": "473ffe60c43676bf6ecb3b2c2d94be683c6ce59b3837a82fc436ac9787fc09de",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/coin-1.ogg",
+      "bytes": 3351,
+      "sha256": "cd843aa2436f5b0b627e55edabfdfaa22d347900dfc964da46fb7a336bc3e730",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/coin-2.ogg",
+      "bytes": 3068,
+      "sha256": "ecd180f6040c26676340633a868c93935c3c3efb0568881632c74b88ad46f60d",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/coin-3.ogg",
+      "bytes": 3118,
+      "sha256": "15cf93e89e8cdabde9eda6d97e449de350d5ab848445ca7c74a63423a115696f",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/fail-0.ogg",
+      "bytes": 4243,
+      "sha256": "578dda706b1502009fb20dba7a3e91551d178bf0a630874f11e3a382190c1907",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/fail-1.ogg",
+      "bytes": 4204,
+      "sha256": "133f3ba08ad02546f2c86cc357c5cce27452150fc49d64604f3c950a51e7da7f",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/fail-2.ogg",
+      "bytes": 4298,
+      "sha256": "00dd3a82ec35878124576f08ff6a4452a31697d7b135a41f1c5c86c57932cb34",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/fail-3.ogg",
+      "bytes": 4353,
+      "sha256": "90ad9c55e921bb6919f17bae60211d92eb0a64a572650954def6419e389dea8b",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/latch-0.ogg",
+      "bytes": 1712,
+      "sha256": "a494dd0d01d7955f08e4561aec4bac184528e45cf383e189ffea28b735d93934",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/latch-1.ogg",
+      "bytes": 1742,
+      "sha256": "1389c5604ec16d2090dcc6e7e9c252c4e03d9b6b1483ea898a3be4ee9140c565",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/latch-2.ogg",
+      "bytes": 1814,
+      "sha256": "e29f0a77991632bb6a0981b7287104e3c6c51635a45b0cd8cb7e1f7e1e7a06e9",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/latch-3.ogg",
+      "bytes": 1817,
+      "sha256": "f44c34491ef4c910316f9c9d231a320561852bd92e2619ee2f241152b4c76e01",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/motor-0.ogg",
+      "bytes": 2543,
+      "sha256": "c4685a4370e461c67681be15bbf1cd1a21a438e8048901e1c4bbf153f0b42b69",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/motor-1.ogg",
+      "bytes": 2556,
+      "sha256": "6660b1bf82be5857ebbaeec14fcd1b90ecfde9da810bd73aa5d93ece010a4009",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/motor-2.ogg",
+      "bytes": 2552,
+      "sha256": "3decc23803532497ecf4e4646597fbcc67c5b68fe2d5349763a67abffc3ad3b2",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/motor-3.ogg",
+      "bytes": 2589,
+      "sha256": "77c6d378c6b149e0c36bdec94c3ea6d653aac38f4df94e06b5893326b07bca1a",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/rent-0.ogg",
+      "bytes": 3673,
+      "sha256": "4d02f072d6ecd09d138876aedcfe9cbbac9d66bc7e1e66278a21f86741da3e39",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/rent-1.ogg",
+      "bytes": 3675,
+      "sha256": "420651242e6f610dc66ce9c91abce212063d1e192d38d4d12a44da231af820a6",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/rent-2.ogg",
+      "bytes": 3486,
+      "sha256": "4564a7798a010ad79f2f6bf30db811473ffd97790f7d8f1cd832192bb6a1cc20",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/rent-3.ogg",
+      "bytes": 3641,
+      "sha256": "8c7629f98e089078b8b24519a5540a9c1e073835872212ab02cc10eb5377af0e",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/room.ogg",
+      "bytes": 188397,
+      "sha256": "bce359a717e07417429300c91a0be47495b8c5dfefd01075b89f0c9e19d2b093",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/shift-0.ogg",
+      "bytes": 204526,
+      "sha256": "79ee41a54b5f23fa2f132273380579508828cd30acf3fe226668ac195d519bd0",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/shift-1.ogg",
+      "bytes": 208288,
+      "sha256": "bfc2d58fe958a52abb08f5cfbf054aa5f644e254ee7b8ce58c78be52e6c89317",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/shift-2.ogg",
+      "bytes": 212910,
+      "sha256": "cc0576b15a94ac7f62d2be01442422c1b4e97d8d0b7e23c40bd4451a7f8e3929",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/shift-3.ogg",
+      "bytes": 209099,
+      "sha256": "112d4f5d914c368531080d24479e82cc16a5b0e13f9e68a794bfc66eb879a76c",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/stamp-0.ogg",
+      "bytes": 1533,
+      "sha256": "a6de0e2cc03034e8e5c5133edb9f10de176e7631814017f7481244f8a57c18f1",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/stamp-1.ogg",
+      "bytes": 1521,
+      "sha256": "bb855e1421151691272f04ee6fd27eb75c31f0f0465ef7f89979886d32cc6dab",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/stamp-2.ogg",
+      "bytes": 1524,
+      "sha256": "16f5aa0d39c234fa396cac68f17e74d90eeee1c999e8c8cf326ecd4b94fb9efc",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/stamp-3.ogg",
+      "bytes": 1542,
+      "sha256": "ba07e6deae9ddd2bd91cc488214525844ec796248de105a8bd2be2ee6b6d191b",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/switch-0.ogg",
+      "bytes": 1687,
+      "sha256": "962cc907044e4a13e9e9215c38ad326331ed72d459670befbc0a27517bccf8a9",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/switch-1.ogg",
+      "bytes": 1599,
+      "sha256": "c7f8b9ac195887d2fd859f2b3e424e621cd4a2e00c9c42d57f22b91fc8a554d4",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/switch-2.ogg",
+      "bytes": 1594,
+      "sha256": "f8678d5cdd84572d8cfea90cd0de9e1596cff550408a09df90ba202ac16dc2c0",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/switch-3.ogg",
+      "bytes": 1170,
+      "sha256": "0252e138a097d78d96554a6cb03b4f25a547482e36e4e514747c3251509c1e92",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/tear-0.ogg",
+      "bytes": 1897,
+      "sha256": "1fe7c87bd22b4c99061569b13e64719054feb5482dfc94e938ffcf80651cddf2",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/tear-1.ogg",
+      "bytes": 1901,
+      "sha256": "f187daf4e9bf1d69232b68c4066bc96babcdf7ed7f7b971816686af2a6a717db",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/tear-2.ogg",
+      "bytes": 1904,
+      "sha256": "1a7c0134b00ca3c4edfa7ed6c9dfc0f0766d9212b86ee32a91e67aed46de7e2e",
+      "rights": "Original project material"
+    },
+    {
+      "file": "audio/tear-3.ogg",
+      "bytes": 1888,
+      "sha256": "d42924b8a5d9c7c3f854be6906f0913c08c47884863364876ffae8d23753fae3",
+      "rights": "Original project material"
+    },
+    {
+      "file": "icon-192.png",
+      "bytes": 11639,
+      "sha256": "c36a2e549c1bf264585f72c3be709423874af924eeb9eee1cc294e9610405778",
+      "rights": "Original project material",
+      "dimensions": [
+        192,
+        192
+      ]
+    },
+    {
+      "file": "icon-512.png",
+      "bytes": 29689,
+      "sha256": "185b91f2ef2e3f815485e4ba13e2a921f31c5ef6aeed33203b5f219c0499766c",
+      "rights": "Original project material",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "icon.svg",
+      "bytes": 1940,
+      "sha256": "45c56617389f5b840673d61324218183a6475453c224863370aab0a170ef4e82",
+      "rights": "Original project material"
+    },
+    {
+      "file": "type/archivo-black-OFL.txt",
+      "bytes": 4398,
+      "sha256": "4cafdbbd100af37a23805af09b7068e4daafb4516dc3d6d52436f4a9d7b4c0d3",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "type/archivo-black-latin-400-normal.woff2",
+      "bytes": 18604,
+      "sha256": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "type/archivo-narrow-OFL.txt",
+      "bytes": 4530,
+      "sha256": "d75534d749c6421b070453af6a3fcbfbcb4bb2b9186392dfbe5a567535e806d5",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "type/archivo-narrow-latin-600-normal.woff2",
+      "bytes": 12096,
+      "sha256": "9bfc794b14b5e62a09e9734d943c1f6d79d48e4ea7b601074968d90af9f4b66f",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "type/ibm-plex-mono-OFL.txt",
+      "bytes": 5299,
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "type/ibm-plex-mono-latin-500-normal.woff2",
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "file": "workshop/actuator-accelerator.webp",
+      "bytes": 14640,
+      "sha256": "10585df528907bf3c0c7987379e7315ba73312d10a28ef585cae17601a9aee99",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-belt.webp",
+      "bytes": 13742,
+      "sha256": "094357f956565d846d04d1e40ca58d42fa6d7319941e20cc5985b79f64ae99df",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-canteen.webp",
+      "bytes": 12036,
+      "sha256": "1e49b87d588186893e243a7ebd6b75f52bd00d97be824dc7c7ab9ab66674d7e7",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-dyno.webp",
+      "bytes": 12668,
+      "sha256": "092187aa0f5f639b041788effc791a14b81d65bef82817ce3fb76b27b02a294e",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-foundry.webp",
+      "bytes": 12792,
+      "sha256": "4904fe0db98c20d1385ae211f81b85a751d5e0b06868b86381ed18408a5a7a0f",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-furnace.webp",
+      "bytes": 12450,
+      "sha256": "62d1b37ba84310b2d9dd0243f5e1be8c00842045be4f592fc3f156b8782aed02",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-harvester.webp",
+      "bytes": 14074,
+      "sha256": "afec042e87630c0d8d2105b53ced0e55ae3fba480220d97e0740055b57554f6d",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-press.webp",
+      "bytes": 13470,
+      "sha256": "ce358c5d0619f7ff6d6d58b4cb8a4703b95241de2804890e6a9af9d57cb6ac86",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-recycler.webp",
+      "bytes": 13166,
+      "sha256": "61430cf767e781236b4f181aaa9685629507a953e0e15d6956881bea0a8181f7",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/actuator-sorter.webp",
+      "bytes": 13430,
+      "sha256": "9357d420064b535c5ac53879fee9faac99034e1a7c5b253d9596fbd9adc4fb13",
+      "rights": "Original project material",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "file": "workshop/catalogue.svg",
+      "bytes": 215442,
+      "sha256": "9c851bd189d2d825d62789af34f829c92c02b0dc3632d4e1a7c92ea0dcd8ae10",
+      "rights": "Original project material"
+    },
+    {
+      "file": "workshop/dispatch.webp",
+      "bytes": 65228,
+      "sha256": "00a41a45c2360e548754c4c562ac4807fb5cc89fd6e5b764871698e9a229c4fb",
+      "rights": "Original project material",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "workshop/flow.svg",
+      "bytes": 192,
+      "sha256": "96b0cde403f95e603735aab1d2aef2c0b18a609782aefbd7c745f7b39f47b4c3",
+      "rights": "Original project material"
+    },
+    {
+      "file": "workshop/flywheel.webp",
+      "bytes": 66390,
+      "sha256": "96c9de46bdeab23ad47cb855c13745e6c9d587ef5cddfcd8584d16a5e94400ac",
+      "rights": "Original project material",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "file": "workshop/line-faces.webp",
+      "bytes": 104168,
+      "sha256": "31922c16e81dc43d5e8047425bb6abc0ea37ab6ac9655d1cb704b37904cf70c3",
+      "rights": "Original project material",
+      "dimensions": [
+        1024,
+        448
+      ]
+    },
+    {
+      "file": "workshop/paper.svg",
+      "bytes": 331,
+      "sha256": "d2c86dc5101eba688df884415cee3b4f085bd1e5a67e55d73d775acdd554b926",
+      "rights": "Original project material"
+    },
+    {
+      "file": "workshop/press.svg",
+      "bytes": 16577,
+      "sha256": "02754e26a97cf8903ea2023459a7444a41fa65c03fcb1f2f85074c69e99bc3b5",
+      "rights": "Original project material"
+    },
+    {
+      "file": "workshop/pressroom.webp",
+      "bytes": 68000,
+      "sha256": "0b25c015b7194358360734cee01a84f5b8406bac01e3dd261553f10b0cf30dcc",
+      "rights": "Original project material",
+      "dimensions": [
+        2048,
+        1024
+      ]
+    }
+  ],
+  "liveFaces": {
+    "file": "workshop/line-faces.webp",
+    "rows": 7,
+    "columns": 16,
+    "framePixels": 64,
+    "order": "parts then machines in objects order"
+  },
+  "actuators": {
+    "pattern": "workshop/actuator-{effect}.webp",
+    "rows": "Standard, Left Lane, Outer Ring, Specialist",
+    "columns": 4,
+    "framePixels": 64
+  },
+  "states": {
+    "selected": "enamel rim",
+    "disabled": "desaturated ink",
+    "output": "receipt cursor, slot rim and value tab"
+  }
+}

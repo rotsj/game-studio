@@ -1,0 +1,448 @@
+{
+  "belt-0": {
+    "seconds": 0.25,
+    "seed": 13000,
+    "recipe": {
+      "family": "belt",
+      "pitchHz": 138.0,
+      "variant": 0
+    },
+    "masterHash": "29cd317f1bdac87d80610ef4e4014de5ce764d8ed83a979f5386dab8cefbbd3e",
+    "loop": false
+  },
+  "belt-1": {
+    "seconds": 0.25,
+    "seed": 13001,
+    "recipe": {
+      "family": "belt",
+      "pitchHz": 144.486,
+      "variant": 1
+    },
+    "masterHash": "d94b59b97650a6d29ec9a95280bc41411be9af390c745f6e33b71ab73740251e",
+    "loop": false
+  },
+  "belt-2": {
+    "seconds": 0.25,
+    "seed": 13002,
+    "recipe": {
+      "family": "belt",
+      "pitchHz": 150.972,
+      "variant": 2
+    },
+    "masterHash": "d74f892500c197def68cea80ad6d92500c59c2df8ae94fbb6f425ef3d8387b0c",
+    "loop": false
+  },
+  "belt-3": {
+    "seconds": 0.25,
+    "seed": 13003,
+    "recipe": {
+      "family": "belt",
+      "pitchHz": 157.458,
+      "variant": 3
+    },
+    "masterHash": "7625f9b9dee4a1a230f8bc954669a6bdac62590f2c1d20bc2e31c475d905af88",
+    "loop": false
+  },
+  "stamp-0": {
+    "seconds": 0.25,
+    "seed": 13010,
+    "recipe": {
+      "family": "stamp",
+      "pitchHz": 91.0,
+      "variant": 0
+    },
+    "masterHash": "1ff44193b957fe75f31bc3f5f5ff02effad622b83146d71aed58d29123f289a9",
+    "loop": false
+  },
+  "stamp-1": {
+    "seconds": 0.25,
+    "seed": 13011,
+    "recipe": {
+      "family": "stamp",
+      "pitchHz": 95.27699999999999,
+      "variant": 1
+    },
+    "masterHash": "1d4be13597274e63c843951885c1d2fcf2e3e7ec163b136394d9c3c5f39f656e",
+    "loop": false
+  },
+  "stamp-2": {
+    "seconds": 0.25,
+    "seed": 13012,
+    "recipe": {
+      "family": "stamp",
+      "pitchHz": 99.554,
+      "variant": 2
+    },
+    "masterHash": "b89d0638581504f5bf8fd6c3839aeaac7ca64680a823945be80381b6ba8cfd5d",
+    "loop": false
+  },
+  "stamp-3": {
+    "seconds": 0.25,
+    "seed": 13013,
+    "recipe": {
+      "family": "stamp",
+      "pitchHz": 103.831,
+      "variant": 3
+    },
+    "masterHash": "f906fc41f9663de2c91651b70e628dbb83af768bf8f4c9367344ddf7bc6cd8f2",
+    "loop": false
+  },
+  "coin-0": {
+    "seconds": 0.42,
+    "seed": 13020,
+    "recipe": {
+      "family": "coin",
+      "pitchHz": 860.0,
+      "variant": 0
+    },
+    "masterHash": "5ed2e95edb6ea0143a1a32d88d761b1e5c3e4194b253ff1622226712868bbc96",
+    "loop": false
+  },
+  "coin-1": {
+    "seconds": 0.42,
+    "seed": 13021,
+    "recipe": {
+      "family": "coin",
+      "pitchHz": 900.42,
+      "variant": 1
+    },
+    "masterHash": "d45ae977f669f74c1238f14075f1dbb523a8267bdbf35cb00f2b8dca166b9b69",
+    "loop": false
+  },
+  "coin-2": {
+    "seconds": 0.42,
+    "seed": 13022,
+    "recipe": {
+      "family": "coin",
+      "pitchHz": 940.84,
+      "variant": 2
+    },
+    "masterHash": "854ed16b203612087ad498de01d6f4c7db3748f18f6b93af5b0c45f862ba8817",
+    "loop": false
+  },
+  "coin-3": {
+    "seconds": 0.42,
+    "seed": 13023,
+    "recipe": {
+      "family": "coin",
+      "pitchHz": 981.26,
+      "variant": 3
+    },
+    "masterHash": "32fe513ae63987832be268ce93e4ce9fbb38f2a8fd904ec67aec068ab174d9bb",
+    "loop": false
+  },
+  "motor-0": {
+    "seconds": 0.42,
+    "seed": 13030,
+    "recipe": {
+      "family": "motor",
+      "pitchHz": 71.0,
+      "variant": 0
+    },
+    "masterHash": "4551846611594b778d4948a0c9ca4098f96276ce3acce988fadd6699e8490ba4",
+    "loop": false
+  },
+  "motor-1": {
+    "seconds": 0.42,
+    "seed": 13031,
+    "recipe": {
+      "family": "motor",
+      "pitchHz": 74.33699999999999,
+      "variant": 1
+    },
+    "masterHash": "2db7048ce24b8a989c9b17a15523bb94056ff83e5aa1c38496422c6c2e515333",
+    "loop": false
+  },
+  "motor-2": {
+    "seconds": 0.42,
+    "seed": 13032,
+    "recipe": {
+      "family": "motor",
+      "pitchHz": 77.674,
+      "variant": 2
+    },
+    "masterHash": "275bd0a4df7040546728201282657b7134fc75cff5cd64afc6ec7c9c627190aa",
+    "loop": false
+  },
+  "motor-3": {
+    "seconds": 0.42,
+    "seed": 13033,
+    "recipe": {
+      "family": "motor",
+      "pitchHz": 81.011,
+      "variant": 3
+    },
+    "masterHash": "fecabce9e506e62af665f965b5a9f707ad6076fe3b03a3a4f39ef835ba6e83ca",
+    "loop": false
+  },
+  "latch-0": {
+    "seconds": 0.22,
+    "seed": 13040,
+    "recipe": {
+      "family": "latch",
+      "pitchHz": 440.0,
+      "variant": 0
+    },
+    "masterHash": "354a5914af66ed394e69104a7217909b17bd2f532d13ab03c434eb63e837bfbd",
+    "loop": false
+  },
+  "latch-1": {
+    "seconds": 0.22,
+    "seed": 13041,
+    "recipe": {
+      "family": "latch",
+      "pitchHz": 460.67999999999995,
+      "variant": 1
+    },
+    "masterHash": "b29f15b1c4ed62cd1e51bdcc7eb0e90a3f7bf237f5a03e860865103a422d004e",
+    "loop": false
+  },
+  "latch-2": {
+    "seconds": 0.22,
+    "seed": 13042,
+    "recipe": {
+      "family": "latch",
+      "pitchHz": 481.36,
+      "variant": 2
+    },
+    "masterHash": "ae973591379d6c4279772fa47d32fdc17033590ed87a39cdf1dec7df9b54d6ab",
+    "loop": false
+  },
+  "latch-3": {
+    "seconds": 0.22,
+    "seed": 13043,
+    "recipe": {
+      "family": "latch",
+      "pitchHz": 502.04,
+      "variant": 3
+    },
+    "masterHash": "e40c9109402651f26bac557d766c7773165497f41002e61506e4859f91522d08",
+    "loop": false
+  },
+  "tear-0": {
+    "seconds": 0.28,
+    "seed": 13050,
+    "recipe": {
+      "family": "tear",
+      "pitchHz": 290.0,
+      "variant": 0
+    },
+    "masterHash": "cfc655e9e734ddd6f60e557b8ec7f61d02234bf38947b0aa710a301e25899c01",
+    "loop": false
+  },
+  "tear-1": {
+    "seconds": 0.28,
+    "seed": 13051,
+    "recipe": {
+      "family": "tear",
+      "pitchHz": 303.63,
+      "variant": 1
+    },
+    "masterHash": "7c180730ea09d56d27d1979ccdbed02b441fa017b9051e42a127f53f5bdf43d6",
+    "loop": false
+  },
+  "tear-2": {
+    "seconds": 0.28,
+    "seed": 13052,
+    "recipe": {
+      "family": "tear",
+      "pitchHz": 317.26000000000005,
+      "variant": 2
+    },
+    "masterHash": "3245c43a54d442d312d8212d118771b7aa6b14a6ddd29676e3e14e5ca8ca852f",
+    "loop": false
+  },
+  "tear-3": {
+    "seconds": 0.28,
+    "seed": 13053,
+    "recipe": {
+      "family": "tear",
+      "pitchHz": 330.89,
+      "variant": 3
+    },
+    "masterHash": "f6fc32bca55a1f6eeaa0cb9df72f718ce344e0b35acb9f19603598c3c5d17b4e",
+    "loop": false
+  },
+  "rent-0": {
+    "seconds": 0.59,
+    "seed": 13060,
+    "recipe": {
+      "family": "rent",
+      "pitchHz": 158.0,
+      "variant": 0
+    },
+    "masterHash": "ad84d54a4c19d953df451bc0e86b81314f76b9c23104afb30d95d2597b2c200f",
+    "loop": false
+  },
+  "rent-1": {
+    "seconds": 0.59,
+    "seed": 13061,
+    "recipe": {
+      "family": "rent",
+      "pitchHz": 165.426,
+      "variant": 1
+    },
+    "masterHash": "e5e82c3dfd49a4040369b65a0652b817b511974c8d62adb698d497d0b52683c6",
+    "loop": false
+  },
+  "rent-2": {
+    "seconds": 0.59,
+    "seed": 13062,
+    "recipe": {
+      "family": "rent",
+      "pitchHz": 172.852,
+      "variant": 2
+    },
+    "masterHash": "035cc2ea56da29bd149765adc9b23dde75a7521a4915033552c89f86f431629b",
+    "loop": false
+  },
+  "rent-3": {
+    "seconds": 0.59,
+    "seed": 13063,
+    "recipe": {
+      "family": "rent",
+      "pitchHz": 180.278,
+      "variant": 3
+    },
+    "masterHash": "3cf5b0320399fb9e43684b0264c19f750e0c5e6999d599300853ee8b033c90c4",
+    "loop": false
+  },
+  "fail-0": {
+    "seconds": 0.78,
+    "seed": 13070,
+    "recipe": {
+      "family": "fail",
+      "pitchHz": 87.0,
+      "variant": 0
+    },
+    "masterHash": "9e1b49fee0defb43501cb39a166449df47471257a7d3d61023cca72c22ad1d11",
+    "loop": false
+  },
+  "fail-1": {
+    "seconds": 0.78,
+    "seed": 13071,
+    "recipe": {
+      "family": "fail",
+      "pitchHz": 91.089,
+      "variant": 1
+    },
+    "masterHash": "e06e23e3fac18dd4d6de6328ed9b96291fe89606b393961b95dde127e932b110",
+    "loop": false
+  },
+  "fail-2": {
+    "seconds": 0.78,
+    "seed": 13072,
+    "recipe": {
+      "family": "fail",
+      "pitchHz": 95.17800000000001,
+      "variant": 2
+    },
+    "masterHash": "797fd323d1d06112e25c494638a9ac01059ca1cb0ad0fb15052a35088876eb51",
+    "loop": false
+  },
+  "fail-3": {
+    "seconds": 0.78,
+    "seed": 13073,
+    "recipe": {
+      "family": "fail",
+      "pitchHz": 99.267,
+      "variant": 3
+    },
+    "masterHash": "97eb8464b6e3abe85f82b85dfa602aea4e944e8962770d30d10d4b613300583a",
+    "loop": false
+  },
+  "switch-0": {
+    "seconds": 0.16,
+    "seed": 13080,
+    "recipe": {
+      "family": "switch",
+      "pitchHz": 640.0,
+      "variant": 0
+    },
+    "masterHash": "7da88684a6e6ebd8f5145b882fe54072fbd6446612d0dec1ddbd7bc1e6b4c63c",
+    "loop": false
+  },
+  "switch-1": {
+    "seconds": 0.16,
+    "seed": 13081,
+    "recipe": {
+      "family": "switch",
+      "pitchHz": 670.0799999999999,
+      "variant": 1
+    },
+    "masterHash": "0293509afdac5268b96c8de839f22e644996284d137c37c1dbbcb00390095a47",
+    "loop": false
+  },
+  "switch-2": {
+    "seconds": 0.16,
+    "seed": 13082,
+    "recipe": {
+      "family": "switch",
+      "pitchHz": 700.1600000000001,
+      "variant": 2
+    },
+    "masterHash": "127c030204e8a2e0afd55174147aeeac3ee904a692f0a94282945686c81c06b1",
+    "loop": false
+  },
+  "switch-3": {
+    "seconds": 0.16,
+    "seed": 13083,
+    "recipe": {
+      "family": "switch",
+      "pitchHz": 730.24,
+      "variant": 3
+    },
+    "masterHash": "efad96cdd1c859ad597a7931acf14272321d9065ae52b4ccd3ba13c48893686d",
+    "loop": false
+  },
+  "shift-0": {
+    "seconds": 45.0,
+    "seed": 13100,
+    "recipe": {
+      "beats": 80,
+      "timbre": "flywheel"
+    },
+    "masterHash": "b2f5fcb1a69b23e1d16ffcd720a1f071c19dc1bbfbab5c37c3be7b65726b88ce",
+    "loop": true
+  },
+  "shift-1": {
+    "seconds": 45.0,
+    "seed": 13101,
+    "recipe": {
+      "beats": 80,
+      "timbre": "stamp press"
+    },
+    "masterHash": "4c44c399d1c46095781d09ebf16ab6298a3cbc289367f1665e6e9ee554654224",
+    "loop": true
+  },
+  "shift-2": {
+    "seconds": 45.0,
+    "seed": 13102,
+    "recipe": {
+      "beats": 80,
+      "timbre": "conveyor"
+    },
+    "masterHash": "80d8415c78403be8f7c97df23d5ecf4775b1d19c933e71e8f3202420a41c362e",
+    "loop": true
+  },
+  "shift-3": {
+    "seconds": 45.0,
+    "seed": 13103,
+    "recipe": {
+      "beats": 80,
+      "timbre": "cash drawer"
+    },
+    "masterHash": "ab2a606ea3e71a158b2d4c4cf9445ae5a2cb2b9e258699959db0a41c2a4f3abc",
+    "loop": true
+  },
+  "room": {
+    "seconds": 60.0,
+    "seed": 13200,
+    "recipe": {
+      "mainsHz": 55,
+      "airFilterSamples": 27
+    },
+    "masterHash": "e11f850c5cfb764cd2fda5619570d929e686d4f676c9abbe8fe0ab589907f74c",
+    "loop": true
+  }
+}

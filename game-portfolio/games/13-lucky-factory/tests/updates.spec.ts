@@ -7,7 +7,7 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
   context,
 }) => {
   const dist = resolve('dist');
-  let revision = false;
+  let revision: 'original' | 'incomplete' | 'next' = 'original';
   const mime: Record<string, string> = {
     '.html': 'text/html',
     '.js': 'application/javascript',
@@ -30,11 +30,21 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
         return;
       }
       let data = await readFile(file);
-      if (path === '/sw.js' && revision)
+      if (path === '/icon-192.png' && revision === 'incomplete')
+        data = Buffer.from('truncated');
+      if (path === '/sw.js' && revision !== 'original')
         data = Buffer.from(
-          data.toString().replace(/CACHE=PREFIX\+"[^"]+"/, 'CACHE=PREFIX+"qa-next"'),
+          data
+            .toString()
+            .replace(
+              /CACHE=PREFIX\+"[^"]+"/,
+              'CACHE=PREFIX+"qa-' + revision + '"',
+            ),
         );
-      res.setHeader('Content-Type', mime[extname(file)] ?? 'application/octet-stream');
+      res.setHeader(
+        'Content-Type',
+        mime[extname(file)] ?? 'application/octet-stream',
+      );
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader(
         'Content-Security-Policy',
@@ -57,12 +67,16 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
       await navigator.serviceWorker.ready;
     });
     await page.reload();
-    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+      .toBe(true);
     await page.getByTestId('new-game').click();
     const lesson = page.getByTestId('tutorial-start');
     if (await lesson.count()) {
       if (await lesson.isDisabled()) {
-        for (const item of await page.locator('[data-action=lesson],[data-try]').all())
+        for (const item of await page
+          .locator('[data-action=lesson],[data-try]')
+          .all())
           await item.click();
       }
       await lesson.click();
@@ -70,23 +84,65 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
     await expect(page.getByTestId('game-board')).toBeVisible();
     await page.evaluate(() => {
       localStorage.setItem('qa-update-sentinel', 'still here');
-      (window as unknown as Record<string, unknown>).qaMarker = 'active session';
+      (window as unknown as Record<string, unknown>).qaMarker =
+        'active session';
     });
-    revision = true;
+    await page.evaluate(async () => {
+      const other = await caches.open('neighbor-test');
+      await other.put('./neighbor-entry', new Response('intact'));
+    });
+    revision = 'incomplete';
+    const rejected = await page.evaluate(async () => {
+      const reg = (await navigator.serviceWorker.getRegistration())!;
+      const done = new Promise<string>((resolve) => {
+        reg.addEventListener(
+          'updatefound',
+          () => {
+            const candidate = reg.installing!;
+            candidate.addEventListener('statechange', () => {
+              if (
+                candidate.state === 'redundant' ||
+                candidate.state === 'installed'
+              )
+                resolve(candidate.state);
+            });
+          },
+          { once: true },
+        );
+      });
+      await reg.update();
+      return await done;
+    });
+    expect(rejected).toBe('redundant');
+    expect(
+      await page.evaluate(() => !!navigator.serviceWorker.controller),
+    ).toBe(true);
+    revision = 'next';
     await page.evaluate(async () => {
       const r = await navigator.serviceWorker.getRegistration();
       await r!.update();
     });
     await expect
       .poll(() =>
-        page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting),
+        page.evaluate(
+          async () =>
+            !!(await navigator.serviceWorker.getRegistration())?.waiting,
+        ),
       )
       .toBe(true);
-    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).qaMarker)).toBe(
-      'active session',
-    );
+    expect(
+      await page.evaluate(
+        () => (window as unknown as Record<string, unknown>).qaMarker,
+      ),
+    ).toBe('active session');
     const oldCaches = await page.evaluate(() =>
-      caches.keys().then((keys) => keys.filter((k) => !k.endsWith('qa-next'))),
+      caches
+        .keys()
+        .then((keys) =>
+          keys.filter(
+            (k) => k.startsWith('lucky-factory-') && !k.endsWith('qa-next'),
+          ),
+        ),
     );
     await page.goto('about:blank');
     const after = await context.newPage();
@@ -96,36 +152,51 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
     });
     await expect
       .poll(() =>
-        after.evaluate(() => caches.keys().then((keys) => keys.some((k) => k.endsWith('qa-next')))),
+        after.evaluate(() =>
+          caches.keys().then((keys) => keys.some((k) => k.endsWith('qa-next'))),
+        ),
       )
       .toBe(true);
     await expect
       .poll(() =>
         after.evaluate(
-          (old) => caches.keys().then((keys) => keys.every((k) => !old.includes(k))),
+          (old) =>
+            caches.keys().then((keys) => keys.every((k) => !old.includes(k))),
           oldCaches,
         ),
       )
       .toBe(true);
-    expect(await after.evaluate(() => localStorage.getItem('qa-update-sentinel'))).toBe(
-      'still here',
-    );
+    expect(
+      await after.evaluate(() => localStorage.getItem('qa-update-sentinel')),
+    ).toBe('still here');
     const repaired = await after.evaluate(async () => {
       const name = (await caches.keys()).find((k) => k.endsWith('qa-next'))!;
       const cache = await caches.open(name);
-      const req = (await cache.keys()).find((r) => r.url.includes('icon-192.png'))!;
+      const req = (await cache.keys()).find((r) =>
+        r.url.includes('icon-192.png'),
+      )!;
       await cache.delete(req);
       const response = await fetch(req.url);
       return response.ok && !!(await cache.match(req));
     });
     expect(repaired).toBe(true);
+    expect(
+      await after.evaluate(async () => {
+        const other = await caches.open('neighbor-test');
+        return (await other.match('./neighbor-entry'))?.text();
+      }),
+    ).toBe('intact');
     const recoveredCorruption = await after.evaluate(async () => {
       const name = (await caches.keys()).find((k) => k.endsWith('qa-next'))!;
       const cache = await caches.open(name);
-      const req = (await cache.keys()).find((r) => r.url.includes('icon-192.png'))!;
+      const req = (await cache.keys()).find((r) =>
+        r.url.includes('icon-192.png'),
+      )!;
       await cache.put(
         req,
-        new Response('broken icon', { headers: { 'Content-Type': 'image/png' } }),
+        new Response('broken icon', {
+          headers: { 'Content-Type': 'image/png' },
+        }),
       );
       const repaired = await fetch(req.url);
       return repaired.ok && (await repaired.arrayBuffer()).byteLength > 100;
