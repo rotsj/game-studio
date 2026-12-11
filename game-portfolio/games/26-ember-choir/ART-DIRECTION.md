@@ -1,7 +1,7 @@
-# Ember Choir art direction
+# Ember Choir
 
-Research reference: [Grindstone on the App Store](https://apps.apple.com/us/app/grindstone/id1357426636), consulted 2026-11-30 for vivid creature-chain readability. The resulting cathedral, flame creatures, interface and puzzles are original.
+The player looks east from a dark choir loft into a lit chapel window. Blackened lead divides the 42 panes. Rose, sage and honey glass distinguish the flame tongue, split leaf and bell roof. A pale blue four-point star bridges hues. The window's outer plate carries the objective emblem and remaining layers, independently of the voice. A still white channel, pale frame and numbered endpoint mark a selected phrase.
 
-Deep violet `#160b27` supports hot pink `#ff3c9e`, acid lime `#d7ff32`, marigold `#ffc548` and cream `#fff4d6`. Each colour also has a distinct creature silhouette; specialist cells carry an objective letter and layer count. Selected chains gain a pale outline. Gold and lime frame the pink primary action.
+The sanctuary, settings, relic inventory and closing inscriptions use the same rose, chalk type, carved brass line and warm stone. Georgia sets verse names and inscriptions. System sans sets quantities and action labels. Portrait players keep the tracery window, all balances, fitted slots and the action dock in view. Desktop places the instructions and relic descriptions beside the window. Reduced motion keeps the resulting glass and a change outline.
 
-The six-column board, counters and commit/backtrack controls fit a 320×640 portrait viewport with at least 44px targets. Original cathedral/flame vectors unify the menu and app icon. No remote fonts, raster reference art or paid-game assets are bundled.
+The generated installation icons, window cartoons, atlas geometry, acoustic cues and score are documented with their sources in [production](production/README.md).

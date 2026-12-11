@@ -26,13 +26,22 @@ const urls = files.map((p) => './' + p.slice(5));
 const prefix = pkg.name + '-';
 const sw = `const PREFIX=${JSON.stringify(prefix)}, CACHE=PREFIX+${JSON.stringify(version)}, ASSETS=${JSON.stringify(urls)}, INTEGRITY=${JSON.stringify(integrity)};
 async function intact(response,url){const path=ASSETS.find(path=>new URL(path,self.registration.scope).pathname===new URL(url).pathname);if(!path)return false;const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')===INTEGRITY[path];}
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  for (const path of ASSETS) {
+    const request = new Request(new URL(path, self.registration.scope), {cache:'reload'});
+    const response = await fetch(request);
+    if (!response.ok || !await intact(response, request.url)) throw new Error('Incomplete choir window');
+    await cache.put(request, response);
+  }
+})()));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(PREFIX)&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()])));
 self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
+ const url = new URL(event.request.url), scope = new URL(self.registration.scope);
+ if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE); const hit=await cache.match(event.request,{ignoreSearch:true}); if(hit&&await intact(hit,event.request.url))return event.request.mode==='navigate'?new Response(hit.body,{status:hit.status,statusText:hit.statusText,headers:hit.headers}):hit; if(hit)await cache.delete(event.request,{ignoreSearch:true});
-  try { const response=await fetch(event.request); if(response.ok && ASSETS.some(path=>new URL(path,self.registration.scope).pathname===new URL(event.request.url).pathname))await cache.put(event.request,response.clone()); return response; }
+  try { const response=await fetch(event.request); if(response.ok && await intact(response,event.request.url))await cache.put(event.request,response.clone()); return response; }
   catch { if(event.request.mode==='navigate'){const shell=await cache.match(new URL('./index.html',self.registration.scope)); if(shell&&await intact(shell,new URL('./index.html',self.registration.scope)))return new Response(shell.body,{status:shell.status,statusText:shell.statusText,headers:shell.headers});} return new Response('Offline asset unavailable. Reconnect once to repair the installation.',{status:503,headers:{'Content-Type':'text/plain'}}); }
  })());
 });

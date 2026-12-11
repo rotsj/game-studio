@@ -4,7 +4,6 @@ import {
   H,
   STAGES,
   resolve,
-  goalText,
   validChain,
   neighbors,
   objectiveKey,
@@ -12,13 +11,12 @@ import {
   type Kind,
 } from './rules';
 import { fresh, valid, type Save, type Active } from './session';
-import {
-  createEmberChoirHost,
-  crownsFor,
-  turnLimit,
-  verseStatus,
-} from './sim/kernel';
-import { readStored, writeStored, registerPWA, Sound, defaultAudio } from './platform';
+import { createEmberChoirHost, crownsFor, turnLimit, verseStatus } from './sim/kernel';
+import { readStored, writeStored, registerPWA, defaultAudio } from './platform';
+
+import { Instrument } from './instrument';
+import { cacheWindow } from './glass-plate';
+import { cellButton, chapter, instructions, symbol, updateGlass } from './window';
 
 const KEY = 'ember-choir-save';
 const KERNEL_KEY = 'ember-choir-kernel-v1';
@@ -53,18 +51,34 @@ const host = createEmberChoirHost();
 
 const entities = () => host.getState().entities;
 const getSave = () => entities().save;
-const sound = new Sound(
-  { music: getSave().music, sfx: getSave().audio, reducedMotion: getSave().reduced },
-  [164.81, 220, 261.63, 329.63],
-  'triangle',
-);
-
+const sound = new Instrument({
+  music: getSave().music,
+  sfx: getSave().audio,
+  reducedMotion: getSave().reduced,
+});
 let onboardDismissed = false;
-let dragging = false;
-let dragMoved = false;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let announcement = '';
+let focusedCell = 0;
+let installStarted = false;
+let installTimer: ReturnType<typeof setTimeout>;
+function scheduleInstall(delay: number) {
+  if (installStarted) return;
+  clearTimeout(installTimer);
+  installTimer = setTimeout(() => {
+    installStarted = true;
+    registerPWA();
+  }, delay);
+}
+let gesture: { id: number; start: number; last: number; moved: boolean } | undefined;
+let suppressClick = false;
+let selected: number[] = [];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => getSave().reduced || reducedMotion.matches;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const persist = () => {
+  clearTimeout(saveTimer);
   writeStored(KEY, getSave());
   try {
     localStorage.setItem(KERNEL_KEY, host.save());
@@ -80,12 +94,6 @@ const limit = () => turnLimit(run());
 const status = () => verseStatus(run());
 
 const relics = ['chorister', 'spark', 'candle', 'ward'] as const;
-const relicLetter: Record<string, string> = {
-  chorister: 'C',
-  spark: 'S',
-  candle: 'K',
-  ward: 'W',
-};
 const relicText: Record<string, string> = {
   chorister: 'Chains of 4+ break an extra layer of armor or seal.',
   spark: 'Cleared embers relieve additional furnace pressure.',
@@ -96,6 +104,8 @@ const relicText: Record<string, string> = {
 function begin(mode: Active['mode'], id = 0) {
   host.dispatch({ type: 'START_RUN', payload: { mode, stageId: id, day: today() } });
   onboardDismissed = false;
+  announcement = '';
+  focusedCell = 0;
   persist();
   render();
 }
@@ -128,63 +138,24 @@ function findGuideChain(cells: (Cell | null)[], family: Kind): number[] {
 }
 
 function art() {
-  return `<svg class="art" viewBox="0 0 360 190" aria-hidden="true">
-    <rect width="360" height="190" fill="#171219"/>
-    <circle cx="180" cy="95" r="76" fill="#261e29" stroke="#0e0a10" stroke-width="4"/>
-    <circle cx="180" cy="95" r="64" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.5"/>
-    <path d="M24 176V84l28-26 28 26v92M280 176V84l28-26 28 26v92" fill="#261e29" stroke="#0e0a10" stroke-width="3"/>
-    <path d="M78 176V92l48-52 48 52v84M186 176V92l48-52 48 52v84" fill="#261e29" stroke="#38bdf8" stroke-width="2" opacity="0.65"/>
-    <path d="M132 172c-28-40 24-56 8-88 42 20 22 38 40 48 10-34 40-48 30-88 70 64 44 106 22 128Z" fill="#f43f5e" stroke="#0e0a10" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M162 168c-16-22 14-36 16-56 20 16 10 34 26 38 4-16 12-26 20-32 10 28-6 44-10 50Z" fill="#38bdf8" stroke="#0e0a10" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M180 42L190 62L180 82L170 62Z" fill="#f7f0e6" stroke="#0e0a10" stroke-width="2.5"/>
-    <g fill="#171219">
-      <ellipse cx="168" cy="134" rx="4" ry="7"/>
-      <ellipse cx="195" cy="134" rx="4" ry="7"/>
-    </g>
-  </svg>`;
+  return '<img class="rose" src="./glass/rose.webp" alt="" width="384" height="384">';
 }
-
-function face(c: Cell) {
-  if (c.hue === 'wild') {
-    return `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M32 6L56 32L32 58L8 32Z" fill="#261e29" stroke="#0e0a10" stroke-width="3"/>
-      <path d="M32 6L56 32L32 32Z" fill="#38bdf8"/>
-      <path d="M32 6L8 32L32 32Z" fill="#f43f5e"/>
-      <path d="M32 58L56 32L32 32Z" fill="#f7f0e6"/>
-      <path d="M32 58L8 32L32 32Z" fill="#38bdf8" opacity="0.7"/>
-      <circle cx="32" cy="32" r="7" fill="#171219" stroke="#f7f0e6" stroke-width="2"/>
-    </svg>`;
-  }
-  const shapes: Record<'pink' | 'lime' | 'gold', string> = {
-    pink: 'M12 44C10 28 20 14 32 7C44 14 54 28 52 44Q48 58 32 58Q16 58 12 44Z',
-    lime: 'M32 7L54 26L46 56L18 56L10 26Z',
-    gold: 'M32 6L40 20L56 22L46 36L50 54L32 47L14 54L18 36L8 22L24 20Z',
-  };
-  return `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">
-    <path d="${shapes[c.hue]}" fill="currentColor" stroke="#0e0a10" stroke-width="3" stroke-linejoin="round"/>
-    <g fill="#171219">
-      <ellipse cx="24" cy="34" rx="3" ry="5"/>
-      <ellipse cx="40" cy="34" rx="3" ry="5"/>
-      <path d="M26 45Q32 50 38 45" fill="none" stroke="#171219" stroke-width="2.5" stroke-linecap="round"/>
-    </g>
-  </svg>`;
-}
-
 function chainPreviewText(a: Active): string {
-  if (a.path.length === 0) return 'DRAG OR TAP ADJACENT';
-  if (a.path.length === 1) return 'LINK 1+ MORE VOICE';
+  if (a.path.length === 0) return 'Trace adjacent voices of one hue';
+  if (a.path.length === 1) return 'Link one more voice';
   const s = stage();
   const hasArmorOrBoss = a.path.some(
-    (i) => a.cells[i]?.kind === 'armor' || a.cells[i]?.kind === 'rescue' || a.cells[i]?.kind === 'boss',
+    (i) =>
+      a.cells[i]?.kind === 'armor' || a.cells[i]?.kind === 'rescue' || a.cells[i]?.kind === 'boss',
   );
-  if (hasArmorOrBoss && a.path.length < 3) return '3+ NEEDED FOR TARGET';
+  if (hasArmorOrBoss && a.path.length < 3) return 'Target needs 3 voices';
   const sim = resolve(s, a.cells, a.path, a.loadout);
   const key = objectiveKey(s);
   const gained = sim.gain[key];
   if (gained > 0) return `+${gained} ${key.toUpperCase()}`;
-  if (a.path.length >= 4) return 'CRESCENDO (+2 RES)';
-  if (a.path.length === 3) return 'HARMONY (+1 RES)';
-  return 'COMMIT HARMONY';
+  if (a.path.length >= 4) return 'Crescendo · +2 resonance';
+  if (a.path.length === 3) return 'Harmony · +1 resonance';
+  return 'Ready to sing';
 }
 
 function cellCenterPct(idx: number) {
@@ -206,8 +177,8 @@ function chainSvg(path: number[]) {
     })
     .join(' ');
   return `<svg class="chain-overlay" viewBox="0 0 ${W * 100} ${H * 100}" preserveAspectRatio="none" aria-hidden="true">
-    <polyline points="${pts}" fill="none" stroke="#0e0a10" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-    <polyline points="${pts}" fill="none" stroke="#f7f0e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${pts}" fill="none" stroke="#0e0a10" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${pts}" fill="none" stroke="#f7f0e6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
 }
 
@@ -218,7 +189,7 @@ function ghostHandHtml(guide: number[]) {
   const p2 = cellCenterPct(guide[2] ?? guide[1]);
   const style = `--gx0:${p0.x}%;--gy0:${p0.y}%;--gx1:${p1.x}%;--gy1:${p1.y}%;--gx2:${p2.x}%;--gy2:${p2.y}%;`;
   return `<svg class="ghost-hand" style="${style}" viewBox="0 0 36 36" aria-hidden="true">
-    <circle cx="15" cy="11" r="7" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+    <circle cx="15" cy="11" r="7" fill="none" stroke="#e8c48e" stroke-width="2" opacity="0.7"/>
     <path d="M13 10v13l-3-3a2 2 0 0 0-3 3l7 8h11l2-10a2 2 0 0 0-2-2h-7V10a2.5 2.5 0 0 0-5 0Z" fill="#f7f0e6" stroke="#0e0a10" stroke-width="2" stroke-linejoin="round"/>
   </svg>`;
 }
@@ -227,30 +198,31 @@ function nearMissReason(a: Active, s: ReturnType<typeof stage>, maxTurns: number
   const key = objectiveKey(s);
   const remaining = Math.max(0, s.goal - a.objectives[key]);
   if (a.objectives.pressure >= 12) return 'Furnace pressure reached 12/12.';
-  if (remaining === 1) return `Just 1 ${key.replace(/s$/, '')} short at ${maxTurns}/${maxTurns} turns.`;
+  if (remaining === 1)
+    return `Just 1 ${key.replace(/s$/, '')} short at ${maxTurns}/${maxTurns} turns.`;
   return `${remaining} ${key} remaining at ${maxTurns}/${maxTurns} turns.`;
 }
 
 const homeBtn = '<button data-a="home">← SANCTUARY</button>';
 
 function card(html: string) {
-  app.innerHTML = `<main class="shell">${html}</main>`;
-  bind();
+  gesture = undefined;
+  app.innerHTML = `<main class="shell" data-view="${entities().view}">${html}</main>`;
+  if (entities().view !== 'play')
+    app.querySelector<HTMLElement>('h1,h2')?.setAttribute('tabindex', '-1');
 }
 
 function render() {
-  const { save, view, paused, result } = entities();
-  document.documentElement.dataset.motion = save.reduced ? 'reduced' : 'full';
-  if (view !== 'play' || paused || status() !== 'playing') sound.stop();
-  else sound.resume();
+  const { save, view, result } = entities();
+  document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
+  if (view !== 'play') sound.silence();
 
   if (view === 'home') {
     return card(
       `<section class="cover">
-        <p class="eyebrow">STAINED GLASS &amp; CINDER CATHEDRAL</p>
-        <h1>EMBER<br><i>CHOIR</i></h1>
-        ${art()}
-        <div class="cover-actions">
+        <div class="cover-plate">${art()}<p class="eyebrow">THE CINDER CATHEDRAL</p>
+        <h1>Ember <i>Choir</i></h1><p class="intro">Trace one hue. Sing a chain.</p></div>
+        <div class="cover-book">        <div class="cover-actions">
           <button class="primary ready-accent" data-a="new">ENTER CATHEDRAL</button>
           ${save.active ? `<button data-a="continue">CONTINUE VERSE · ${save.active.mode === 'daily' ? save.active.day : 'VERSE ' + (save.active.stage + 1)}</button>` : ''}
         </div>
@@ -263,7 +235,7 @@ function render() {
           <button data-a="settings">SETTINGS</button>
           <button data-a="credits">CREDITS</button>
         </nav>
-        <small>${save.stars.length}/72 verses · best vigil ${save.bestChain}</small>
+        <small>${save.stars.length} / 72 verses restored · Vigil best ${save.bestChain}</small></div>
       </section>`,
     );
   }
@@ -285,7 +257,7 @@ function render() {
       ${relics
         .map(
           (r, i) => `<article class="relic">
-            <h3>${r.toUpperCase()}</h3>
+            <h3>${symbol(r)} ${r}</h3>
             <p>${relicText[r]}</p>
             <button data-r="${r}" ${!save.relics.includes(r) ? 'disabled' : ''}>${
               save.equipped.includes(r)
@@ -317,7 +289,7 @@ function render() {
       <div class="settings">${(
         [
           ['audio', 'Sound effects'],
-          ['music', 'Choir tones'],
+          ['music', 'Organ and choir'],
           ['reduced', 'Reduced motion'],
         ] as const
       )
@@ -333,7 +305,7 @@ function render() {
   if (view === 'credits') {
     return card(
       `${homeBtn}${art()}<h2>EMBER CHOIR</h2>
-      <p>Stained Glass &amp; Cinder Cathedral puzzle. Original vectors, leaded-glass tiles, and synthesized WebAudio choir.</p>
+      <p>Stained Glass &amp; Cinder Cathedral puzzle. Original stained-glass cartoons, engraved mounts and a six-part organ and vowel score.</p>
       <p>Game 26 · Offline PWA · No ads or purchases.</p>`,
     );
   }
@@ -355,370 +327,384 @@ function render() {
     );
   }
 
-  const a = run();
-  const s = stage();
-  const state = status();
-  const maxTurns = limit();
-  const turnsLeft = Math.max(0, maxTurns - a.turns);
-  const res = a.resonance ?? 0;
-  const showGuide =
-    !onboardDismissed && a.stage === 0 && a.turns === 0 && a.path.length === 0 && state === 'playing' && !paused;
-  const guide = showGuide ? findGuideChain(a.cells, s.family) : [];
-  const crowns = state === 'won' ? crownsFor(a.turns, maxTurns) : 0;
-  const bonusScore = state === 'won' ? turnsLeft * 120 + a.objectives.score * 25 : 0;
-
-  card(
-    `<section class="play">
-      <div class="crest-top">
-        <header class="crest-header">
-          <button class="icon-btn" data-a="pause" aria-label="Pause">Ⅱ</button>
-          <div class="crest-title">
-            <b>${s.title}</b>
-            <small>${
-              a.mode === 'daily'
-                ? `DAILY ${a.index + 1}/4`
-                : a.mode === 'endless'
-                  ? `VIGIL ${a.chain + 1}`
-                  : `VERSE ${a.stage + 1}/72`
-            } · ${s.family.toUpperCase()}</small>
-          </div>
-          <button class="icon-btn" data-a="home" aria-label="Sanctuary">⌂</button>
-        </header>
-        <section class="crest-hud" aria-label="Objective and relics">
-          <div class="crest-metrics">
-            <span class="metric-goal">${goalText(s, a.objectives)}</span>
-            <span class="metric-turns ${turnsLeft <= 3 ? 'danger' : ''}">${a.turns}/${maxTurns} TURNS</span>
-            ${s.family === 'ember' ? `<span class="metric-heat">HEAT ${a.objectives.pressure}/12</span>` : ''}
-          </div>
-          <div class="crest-right">
-            <div class="resonance-pips" aria-label="Resonance ${res} of 3" title="Resonance">
-              ${[0, 1, 2]
-                .map((p) => `<span class="res-pip ${p < res ? (res >= 3 ? 'surge' : 'lit') : ''}"></span>`)
-                .join('')}
-            </div>
-            <div class="relic-medallions" aria-label="Equipped relics">
-              ${[0, 1, 2]
-                .map((idx) => {
-                  const r = a.loadout[idx];
-                  return `<span class="medallion ${r ? 'active' : ''}">${r ? relicLetter[r] : '·'}</span>`;
-                })
-                .join('')}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="board-wrap">
-        <div class="board" aria-label="Choir board">
-          ${a.cells
-            .map((c, i) => {
-              const stepIdx = a.path.indexOf(i);
-              const isGuide = guide.includes(i);
-              return `<button data-cell="${i}" aria-label="${c ? c.hue + ' ' + c.kind : 'Empty'} ${i + 1}" class="${
-                c ? c.hue + ' ' + c.kind : 'void'
-              } ${stepIdx !== -1 ? 'picked' : ''} ${isGuide ? 'guide-cell' : ''}" ${
-                !c || state !== 'playing' || paused ? 'disabled' : ''
-              }>${c ? face(c) : ''}${
-                stepIdx !== -1 ? `<small class="step-badge">${stepIdx + 1}</small>` : ''
-              }${
-                c && c.kind !== 'choir'
-                  ? `<small class="spec">${
-                      c.kind === 'seal'
-                        ? 'S'
-                        : c.kind === 'armor'
-                          ? 'A'
-                          : c.kind === 'rescue'
-                            ? 'R'
-                            : c.kind === 'ember'
-                              ? 'E'
-                              : c.kind === 'boss'
-                                ? 'B'
-                                : '↯'
-                    }${c.hp && c.hp > 1 ? c.hp : ''}</small>`
-                  : ''
-              }</button>`;
-            })
-            .join('')}
-        </div>
-        ${chainSvg(a.path)}
-        ${showGuide ? ghostHandHtml(guide) : ''}
-      </div>
-
-      <div class="commit-dock ${a.path.length ? '' : 'solo'}">
-        ${
-          a.path.length
-            ? `<button data-a="undo" ${paused || state !== 'playing' ? 'disabled' : ''}>BACKTRACK</button>`
-            : ''
-        }
-        <button data-a="commit" class="commit-pill ${
-          a.path.length >= 2 ? 'primary ready-accent' : ''
-        }" ${a.path.length < 2 || paused || state !== 'playing' ? 'disabled' : ''}>
-          <span class="chain-count">${a.path.length >= 2 ? `COMMIT ${a.path.length}` : a.path.length === 1 ? '1 SELECTED' : 'EMBER CHOIR'}</span>
-          <span class="chain-preview">${entities().lastMessage && a.path.length === 0 ? entities().lastMessage : chainPreviewText(a)}</span>
-        </button>
-      </div>
-
-      ${
-        state !== 'playing' || paused
-          ? `<section class="sheet" role="dialog" aria-modal="true">
-              <p class="eyebrow">${
-                paused ? 'VERSE PAUSED' : state === 'won' ? 'HARMONY RESTORED' : 'THE FLAME FADES'
-              }</p>
-              <h2>${paused ? 'Hold the note.' : state === 'won' ? 'The verse rises.' : 'Just out of reach.'}</h2>
-              ${
-                state === 'won'
-                  ? `<div class="crown-row" aria-label="${crowns} of 3 crowns">${[1, 2, 3]
-                      .map((n) => `<span class="crown ${n <= crowns ? 'earned' : 'empty'}">★</span>`)
-                      .join('')}</div>`
-                  : ''
-              }
-              <p>${
-                paused
-                  ? 'Your board, chain, and relics are saved.'
-                  : state === 'won'
-                    ? `${a.turns}/${maxTurns} turns · +${bonusScore} leftover bonus`
-                    : nearMissReason(a, s, maxTurns)
-              }</p>
-              <button class="primary ready-accent" data-a="${
-                paused ? 'resume' : state === 'won' ? 'claim' : 'retry'
-              }">${paused ? 'RESUME' : state === 'won' ? 'CLAIM & CONTINUE' : 'SING AGAIN'}</button>
-              <button data-a="retry">RESTART VERSE</button>
-              <button data-a="home">SANCTUARY</button>
-            </section>`
-          : ''
-      }
-    </section>`,
-  );
+  openWindow();
+}
+function openWindow() {
+  scheduleInstall(8000);
+  selected = [];
+  const a = run(),
+    s = stage();
+  const mode =
+    a.mode === 'daily'
+      ? `Daily Refrain · ${a.index + 1}/4`
+      : a.mode === 'endless'
+        ? `Endless Vigil · ${a.chain + 1}`
+        : `Verse ${a.stage + 1} of 72`;
+  card(`<section class="play">
+    <header class="mast"><button class="navigation" data-a="home" aria-label="Sanctuary">‹ <span>Sanctuary</span></button>
+      <span class="wordmark">Ember Choir</span><button class="pause" data-a="pause" aria-label="Pause"><i aria-hidden="true"></i></button></header>
+    <div class="spread">
+      <aside class="folio"><div class="engraving">${art()}</div><p class="eyebrow">${mode}</p>
+        <h2 class="verse-title">${s.title}</h2><p class="rubric">${instructions[s.family]}</p>
+        <div class="chapter-cut"><span>✦</span></div>
+        <div class="voice-key"><p class="eyebrow">Voices</p>${['pink', 'lime', 'gold', 'wild'].map((h, i) => `<span><i class="key-pane ${h}"><i class="voice"></i></i>${['Flame', 'Leaf', 'Bell', 'Wild'][i]}</span>`).join('')}</div>
+      </aside>
+      <div class="window-column"><div class="mobile-title"><p class="eyebrow">${mode}</p><h2 class="verse-title">${s.title}</h2></div>
+        <div class="balance" aria-label="Verse counters"></div>
+        <section class="window-frame" style="--tracery:url('./glass/tracery-${s.family}.svg')"><div class="board-wrap">
+          <div class="board" aria-label="Choir board">${a.cells.map(cellButton).join('')}</div>
+        </div></section>
+        <div class="commit-dock"><button data-a="undo" disabled>↶ <span>Backtrack</span></button>
+          <button data-a="commit" disabled><b class="chain-count"></b><span class="chain-preview" role="status"></span></button></div>
+      <p class="move-hint">${symbol(s.family)} ${instructions[s.family]}</p></div>
+      <aside class="page-notes"><div class="chapel-head">${symbol(s.family)}<p class="eyebrow">East window</p><h2>${chapter[Math.floor(a.stage / 12)]}</h2></div>
+        <section class="relics-note"><p class="eyebrow">Fitted relics</p><div class="relic-strip">${relicsHtml(a)}</div></section>
+        <section class="guide-note"><p class="eyebrow">How to sing</p><p>Trace matching voices up, down or across. A star joins any hue. Commit two or more voices to sing.</p></section></aside>
+    </div></section>`);
+  cacheWindow(app.querySelector<HTMLElement>('.board')!, a.cells);
+  updateCounters();
+  syncPath();
+  if (!onboardDismissed && a.stage === 0 && a.turns === 0 && !a.path.length) {
+    const guide = findGuideChain(a.cells, s.family);
+    guide.forEach((i) => cell(i)?.classList.add('guide-cell'));
+    app.querySelector('.board-wrap')!.insertAdjacentHTML('beforeend', ghostHandHtml(guide));
+  }
+  syncDialog();
 }
 
-function syncSelectionUI() {
-  const { paused, lastMessage } = entities();
-  const a = run();
-  const state = status();
-  app.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach((btn) => {
-    const idx = Number(btn.dataset.cell);
-    const stepIdx = a.path.indexOf(idx);
-    btn.classList.remove('guide-cell');
-    btn.classList.toggle('picked', stepIdx !== -1);
-    const existingBadge = btn.querySelector('.step-badge');
-    if (stepIdx !== -1) {
-      if (existingBadge) existingBadge.textContent = String(stepIdx + 1);
-      else {
-        const badge = document.createElement('small');
-        badge.className = 'step-badge';
-        badge.textContent = String(stepIdx + 1);
-        btn.appendChild(badge);
-      }
-    } else if (existingBadge) {
-      existingBadge.remove();
-    }
-  });
+function relicsHtml(a: Active) {
+  return [0, 1, 2]
+    .map((i) => {
+      const r = a.loadout[i];
+      return r
+        ? `<span class="relic-slot" title="${r}: ${relicText[r]}">${symbol(r)}<span>${r}<small>${relicText[r]}</small></span></span>`
+        : '<span class="empty-slot" aria-label="Open relic slot">◇<span>Open slot</span></span>';
+    })
+    .join('');
+}
 
-  const wrap = app.querySelector<HTMLElement>('.board-wrap');
-  if (wrap) {
-    wrap.querySelectorAll('.chain-overlay, .ghost-hand').forEach((n) => n.remove());
-    if (a.path.length >= 2) wrap.insertAdjacentHTML('beforeend', chainSvg(a.path));
-  }
+function updateCounters() {
+  const a = run(),
+    s = stage(),
+    key = objectiveKey(s);
+  const label = {
+    seals: 'Seals',
+    armor: 'Armor',
+    rescued: 'Rescues',
+    embers: 'Embers',
+    boss: 'Boss hits',
+    switches: 'Switches',
+    pressure: 'Pressure',
+    score: 'Score',
+  }[key];
+  app.querySelector('.balance')!.innerHTML =
+    `<div class="counter">${symbol(s.family)}<span>${label}<b>${a.objectives[key]}<small> / ${s.goal}</small></b></span></div>
+    <div class="counter ${limit() - a.turns <= 3 ? 'danger' : ''}">${symbol('turn')}<span>Turns left<b>${Math.max(0, limit() - a.turns)}</b></span></div>
+    <div class="counter ${a.objectives.pressure >= 9 ? 'danger' : ''}">${symbol('pressure')}<span>Pressure<b>${a.objectives.pressure}<small> / 12</small></b></span></div>
+    <div class="resonance" aria-label="Resonance ${a.resonance ?? 0} of 3"><span>Resonance</span><b>${[0, 1, 2].map((n) => `<i class="${n < (a.resonance ?? 0) ? 'lit' : ''}"></i>`).join('')}</b></div>`;
+}
 
-  const dock = app.querySelector<HTMLElement>('.commit-dock');
-  if (dock) {
-    dock.className = `commit-dock ${a.path.length ? '' : 'solo'}`;
-    dock.innerHTML = `${
-      a.path.length
-        ? `<button data-a="undo" ${paused || state !== 'playing' ? 'disabled' : ''}>BACKTRACK</button>`
-        : ''
-    }<button data-a="commit" class="commit-pill ${
-      a.path.length >= 2 ? 'primary ready-accent' : ''
-    }" ${a.path.length < 2 || paused || state !== 'playing' ? 'disabled' : ''}>
-      <span class="chain-count">${a.path.length >= 2 ? `COMMIT ${a.path.length}` : a.path.length === 1 ? '1 SELECTED' : 'EMBER CHOIR'}</span>
-      <span class="chain-preview">${lastMessage && a.path.length === 0 ? lastMessage : chainPreviewText(a)}</span>
-    </button>`;
-    const undoBtn = dock.querySelector<HTMLButtonElement>('[data-a="undo"]');
-    if (undoBtn) {
-      undoBtn.onclick = () => {
-        sound.unlock();
-        host.dispatch({ type: 'UNDO_PATH', payload: {} });
-        persist();
-        render();
-      };
+const cell = (i: number) => app.querySelector<HTMLButtonElement>(`[data-cell="${i}"]`);
+function syncPath() {
+  const a = run(),
+    path = a.path,
+    wrap = app.querySelector('.board-wrap')!;
+  for (const i of new Set([...selected, ...path])) {
+    const btn = cell(i)!,
+      picked = path.includes(i);
+    if (picked !== selected.includes(i)) {
+      btn.classList.toggle('picked', picked);
+      btn.setAttribute('aria-pressed', String(picked));
     }
-    const commitBtn = dock.querySelector<HTMLButtonElement>('[data-a="commit"]');
-    if (commitBtn) {
-      commitBtn.onclick = () => {
-        sound.unlock();
-        commit();
-      };
-    }
+    btn.classList.toggle('endpoint', path.at(-1) === i);
   }
+  selected = [...path];
+  wrap.querySelectorAll('.guide-cell').forEach((btn) => btn.classList.remove('guide-cell'));
+  wrap.querySelectorAll('.ghost-hand,.chain-overlay,.endpoint-count').forEach((n) => n.remove());
+  wrap.insertAdjacentHTML('beforeend', chainSvg(path));
+  if (path.length) {
+    const p = cellCenterPct(path.at(-1)!);
+    wrap.insertAdjacentHTML(
+      'beforeend',
+      `<span class="endpoint-count" style="left:${p.x - 30 / W}%;top:${p.y - 31 / H}%">${path.length}</span>`,
+    );
+  }
+  const commit = app.querySelector<HTMLButtonElement>('[data-a=commit]')!;
+  commit.disabled = path.length < 2;
+  app.querySelector<HTMLButtonElement>('[data-a=undo]')!.disabled = !path.length;
+  commit.querySelector('b')!.textContent =
+    path.length >= 2
+      ? `Commit ${path.length} voices`
+      : path.length
+        ? '1 voice selected'
+        : 'Trace a chain';
+  commit.querySelector('span')!.textContent = announcement || chainPreviewText(a);
+}
+
+function syncDialog() {
+  const { paused, save } = entities(),
+    state = status(),
+    a = run();
+  const dialog = app.querySelector<HTMLElement>('.sheet');
+  const show = paused || state !== 'playing';
+  for (const n of app.querySelectorAll<HTMLElement>('.mast,.spread')) n.inert = show;
+  if (!show) {
+    dialog?.remove();
+    sound.scene(stage().family);
+    return;
+  }
+  if (paused) {
+    app.querySelector('.pressing')?.classList.remove('pressing');
+    sound.silence();
+  } else sound.scene();
+  dialog?.remove();
+  const won = state === 'won',
+    crowns = crownsFor(a.turns, limit());
+  const best = save.bestTurns[a.stage];
+  const text = paused
+    ? 'Your board, chain and relics are saved.'
+    : won
+      ? `${a.turns} turns · ${a.mode === 'career' ? 'Best ' + (best ? Math.min(best, a.turns) : a.turns) + ' turns · ' : ''}+${Math.max(0, limit() - a.turns) * 120 + a.objectives.score * 25} points`
+      : nearMissReason(a, stage(), limit()) +
+        (a.mode === 'endless' ? ' Your next Vigil begins at verse one.' : '');
+  app.querySelector('.play')!.insertAdjacentHTML(
+    'beforeend',
+    `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="inscription">
+    <div class="inscription">${art()}<p class="eyebrow">${paused ? 'Verse paused' : won ? 'Harmony restored' : 'The flame fades'}</p>
+    <h2 id="inscription">${paused ? 'Hold the note.' : won ? 'The verse rises.' : 'The glass falls silent.'}</h2>
+    ${won && !paused ? `<div class="crown-row" aria-label="${crowns} of 3 crowns">${[1, 2, 3].map((i) => symbol('boss', i <= crowns ? 'earned' : 'empty')).join('')}</div>` : ''}
+    <p>${text}</p><button class="primary" data-a="${paused ? 'resume' : won ? 'claim' : 'retry'}">${paused ? 'Resume' : won ? 'Claim &amp; continue' : 'Sing again'}</button>
+    ${paused || won ? '<button data-a="retry">Restart verse</button>' : ''}<button data-a="home">Sanctuary</button></div></div>`,
+  );
+  app.querySelector<HTMLButtonElement>('.sheet button')!.focus({ preventScroll: true });
+}
+
+function deferSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 180);
 }
 
 function choose(i: number, fromDrag = false) {
-  const { paused } = entities();
-  if (paused || status() !== 'playing' || !run().cells[i]) return;
+  if (entities().paused || status() !== 'playing') return;
   onboardDismissed = true;
+  const a = run(),
+    before = a.path.length;
   const res = host.dispatch({ type: 'CHOOSE_CELL', payload: { index: i, fromDrag } });
-  if (!res.events.length) return;
-  sound.unlock();
-  const semitone = Math.max(0, run().path.length - 1);
-  sound.tone(261.63 * Math.pow(2, semitone / 12), 0.09, 0.065);
-  persist();
-  syncSelectionUI();
+  const length = run().path.length;
+  if (!res.events.length || (before === length && a.path.at(-1) !== i)) {
+    announcement = 'Link adjacent voices of the same hue';
+    sound.cue('denied');
+    if (!reduced())
+      cell(i)?.animate(
+        [
+          { outline: '2px solid #efc4a5', outlineOffset: '-4px' },
+          { outline: '2px solid transparent', outlineOffset: '-4px' },
+        ],
+        190,
+      );
+  } else {
+    announcement = '';
+    if (length < before) sound.backtrack();
+    else {
+      sound.cue(a.cells[i]!.hue, length);
+      focusedCell = i;
+    }
+    deferSave();
+    if (!before && length === 1) scheduleInstall(800);
+  }
+  syncPath();
 }
 
 function commit() {
-  const res = host.dispatch({ type: 'COMMIT_CHAIN', payload: {} });
-  if (!res.events.length) return;
+  const before = run();
+  const focusOnCommit = document.activeElement?.getAttribute('data-a') === 'commit';
+  const result = host.dispatch({ type: 'COMMIT_CHAIN', payload: {} });
+  if (!result.events.length) return;
+  const after = run(),
+    event = (name: string) => result.events.some((e) => e.type === name);
+  const key = objectiveKey(stage()),
+    gain = after.objectives[key] - before.objectives[key];
+  const pressure = after.objectives.pressure - before.objectives.pressure;
+  const damage = before.path.some(
+    (i) => before.cells[i]?.hp && (before.cells[i]!.kind === 'seal' || before.path.length >= 3),
+  );
+  announcement = event('SURGE_TRIGGERED')
+    ? 'Surge · +1 turn'
+    : gain
+      ? `+${gain} ${key}`
+      : damage
+        ? 'Glass layer broken'
+        : `${before.path.length} voices sung`;
+  if (pressure) announcement += ` · ${pressure > 0 ? '+' : ''}${pressure} pressure`;
+  const board = app.querySelector<HTMLElement>('.board')!;
+  updateGlass(board, before, after, reduced());
+  cacheWindow(board, after.cells, reduced() ? 0 : 205);
+  updateCounters();
+  syncPath();
+  persist();
+  syncDialog();
+  sound.cue(
+    event('VERSE_WON')
+      ? 'cadence'
+      : event('VERSE_LOST')
+        ? 'loss'
+        : event('SURGE_TRIGGERED')
+          ? 'surge'
+          : after.objectives.rescued > before.objectives.rescued
+            ? 'release'
+            : damage
+              ? 'knock'
+              : 'ring',
+  );
+  if (status() === 'playing' && focusOnCommit) cell(focusedCell)?.focus({ preventScroll: true });
+}
 
-  if (res.events.some((e) => e.type === 'SURGE_TRIGGERED')) {
-    sound.chord([329.63, 440, 523.25, 659.25], 0.28, 0.05);
-  } else {
-    sound.chord([261.63, 329.63, 392.0], 0.18, 0.045);
+function doAction(a: string) {
+  sound.unlock();
+  switch (a) {
+    case 'new':
+      return begin('career');
+    case 'daily':
+    case 'endless':
+      return begin(a);
+    case 'commit':
+      return commit();
+    case 'undo':
+      host.dispatch({ type: 'UNDO_PATH', payload: {} });
+      sound.backtrack();
+      announcement = '';
+      syncPath();
+      deferSave();
+      return;
+    case 'pause':
+    case 'resume':
+      host.dispatch({ type: a === 'pause' ? 'PAUSE' : 'RESUME', payload: {} });
+      gesture = undefined;
+      persist();
+      syncDialog();
+      if (a === 'resume') cell(focusedCell)?.focus({ preventScroll: true });
+      return;
+    case 'continue':
+      host.dispatch({ type: 'SET_VIEW', payload: { view: 'play' } });
+      break;
+    case 'claim':
+      host.dispatch({ type: 'CLAIM_VERSE', payload: {} });
+      announcement = '';
+      break;
+    case 'retry':
+      host.dispatch({ type: 'RETRY_VERSE', payload: { day: today() } });
+      announcement = '';
+      break;
+    case 'home':
+      host.dispatch({ type: 'RESUME', payload: {} });
+      host.dispatch({ type: 'SET_VIEW', payload: { view: 'home' } });
+      break;
+    default:
+      host.dispatch({ type: 'SET_VIEW', payload: { view: a } });
   }
-
-  if (res.events.some((e) => e.type === 'VERSE_WON')) {
-    sound.chord([261.63, 329.63, 392.0, 523.25], 0.3, 0.055);
-  } else if (res.events.some((e) => e.type === 'VERSE_LOST')) {
-    sound.chord([220, 196, 164.81], 0.32, 0.05);
-  }
-
   persist();
   render();
 }
 
-function claim() {
-  const res = host.dispatch({ type: 'CLAIM_VERSE', payload: {} });
-  if (!res.events.length) return;
-  persist();
-  render();
-}
-
-function bind() {
-  app.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => {
-    b.onclick = () => {
+app.addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('button');
+  if (!b || b.disabled || b.closest('[inert]')) return;
+  if (b.dataset.cell !== undefined) {
+    if (!e.detail || !suppressClick) {
       sound.unlock();
-      const a = b.dataset.a;
-      if (a === 'new') {
-        begin('career');
-        return;
-      } else if (a === 'continue' && getSave().active) {
-        host.dispatch({ type: 'SET_VIEW', payload: { view: 'play' } });
-      } else if (a === 'daily') {
-        begin('daily');
-        return;
-      } else if (a === 'endless') {
-        begin('endless');
-        return;
-      } else if (a === 'pause') {
-        host.dispatch({ type: 'PAUSE', payload: {} });
-        persist();
-      } else if (a === 'resume') {
-        host.dispatch({ type: 'RESUME', payload: {} });
-      } else if (a === 'commit') {
-        commit();
-        return;
-      } else if (a === 'undo') {
-        host.dispatch({ type: 'UNDO_PATH', payload: {} });
-        persist();
-      } else if (a === 'retry') {
-        host.dispatch({ type: 'RETRY_VERSE', payload: { day: today() } });
-        persist();
-      } else if (a === 'claim') {
-        claim();
-        return;
-      } else if (a === 'home') {
-        host.dispatch({ type: 'RESUME', payload: {} });
-        host.dispatch({ type: 'SET_VIEW', payload: { view: 'home' } });
-        persist();
-      } else {
-        host.dispatch({ type: 'SET_VIEW', payload: { view: a! } });
-      }
-      render();
-    };
-  });
-
-  const board = app.querySelector<HTMLElement>('.board');
-  if (board) {
-    board.onpointerdown = (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cell]');
-      if (!btn || btn.disabled) return;
-      onboardDismissed = true;
-      app.querySelectorAll('.ghost-hand').forEach((n) => n.remove());
-      app.querySelectorAll('.guide-cell').forEach((n) => n.classList.remove('guide-cell'));
-      btn.classList.add('pressing');
-      dragging = true;
-      dragMoved = false;
-    };
-    board.onpointermove = (e) => {
-      if (!dragging) return;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const btn = el?.closest<HTMLButtonElement>('[data-cell]');
-      if (!btn || btn.disabled) return;
-      const idx = Number(btn.dataset.cell);
-      if (run().path.at(-1) !== idx) {
-        dragMoved = true;
-        choose(idx, true);
-      }
-    };
-    const endDrag = () => {
-      dragging = false;
-      app.querySelectorAll('.pressing').forEach((n) => n.classList.remove('pressing'));
-    };
-    board.onpointerup = endDrag;
-    board.onpointercancel = endDrag;
-  }
-
-  app.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach((b) => {
-    b.onclick = () => {
-      if (dragMoved) {
-        dragMoved = false;
-        return;
-      }
       choose(Number(b.dataset.cell));
+    }
+    suppressClick = false;
+    return;
+  }
+  if (b.dataset.a) {
+    doAction(b.dataset.a);
+    return;
+  }
+  sound.unlock();
+  if (b.dataset.stage !== undefined) {
+    begin('career', Number(b.dataset.stage));
+    return;
+  }
+  if (b.dataset.t) {
+    const key = b.dataset.t as 'audio' | 'music' | 'reduced';
+    host.dispatch({ type: 'TOGGLE_SETTING', payload: { key } });
+    sound.settings = {
+      music: getSave().music,
+      sfx: getSave().audio,
+      reducedMotion: getSave().reduced,
     };
-  });
+  }
+  if (b.dataset.r) {
+    host.dispatch({ type: 'TOGGLE_RELIC', payload: { relic: b.dataset.r } });
+  }
+  persist();
+  render();
+  if (b.dataset.r) {
+    const btn = app.querySelector<HTMLButtonElement>(`[data-r="${b.dataset.r}"]`)!;
+    sound.cue('clasp');
+    btn.focus({ preventScroll: true });
+    if (!reduced()) btn.animate([{ filter: 'brightness(1.45)' }, { filter: 'none' }], 90);
+  }
+  if (b.dataset.t) app.querySelector<HTMLButtonElement>(`[data-t="${b.dataset.t}"]`)?.focus();
+});
 
-  app.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach((b) => {
-    b.onclick = () => {
-      const id = Number(b.dataset.stage);
-      if (id <= getSave().unlocked) begin('career', id);
-    };
-  });
-
-  app.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((b) => {
-    b.onclick = () => {
-      const k = b.dataset.t as 'audio' | 'music' | 'reduced';
-      host.dispatch({ type: 'TOGGLE_SETTING', payload: { key: k } });
-      const s = getSave();
-      sound.settings = { music: s.music, sfx: s.audio, reducedMotion: s.reduced };
-      persist();
-      render();
-    };
-  });
-
-  app.querySelectorAll<HTMLButtonElement>('[data-r]').forEach((b) => {
-    b.onclick = () => {
-      const r = b.dataset.r!;
-      host.dispatch({ type: 'TOGGLE_RELIC', payload: { relic: r } });
-      persist();
-      render();
-    };
-  });
+app.addEventListener('pointerdown', (e) => {
+  const b = (e.target as Element).closest<HTMLButtonElement>('[data-cell]');
+  if (!b || b.disabled || !e.isPrimary || e.button !== 0 || gesture || b.closest('[inert]')) return;
+  sound.unlock();
+  const i = Number(b.dataset.cell);
+  suppressClick = false;
+  gesture = { id: e.pointerId, start: i, last: i, moved: false };
+  b.setPointerCapture(e.pointerId);
+  b.classList.add('pressing');
+});
+app.addEventListener('pointermove', (e) => {
+  if (!gesture || gesture.id !== e.pointerId) return;
+  const b = document
+    .elementFromPoint(e.clientX, e.clientY)
+    ?.closest<HTMLButtonElement>('[data-cell]');
+  if (!b) return;
+  const i = Number(b.dataset.cell);
+  if (i === gesture.last) return;
+  if (!gesture.moved && run().path.at(-1) !== gesture.start) choose(gesture.start, true);
+  gesture.moved = true;
+  gesture.last = i;
+  choose(i, true);
+});
+function lift(e: PointerEvent) {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  suppressClick = gesture.moved || e.type === 'pointercancel';
+  const start = cell(gesture.start);
+  if (e.type === 'pointerup' && !start?.contains(document.elementFromPoint(e.clientX, e.clientY)))
+    suppressClick = true;
+  start?.classList.remove('pressing');
+  gesture = undefined;
+  if (suppressClick) persist();
 }
-
+app.addEventListener('pointerup', lift);
+app.addEventListener('pointercancel', lift);
+app.addEventListener('lostpointercapture', lift);
+app.addEventListener('focusin', (e) => {
+  const i = (e.target as HTMLElement).dataset.cell;
+  if (i !== undefined) focusedCell = Number(i);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && entities().view === 'play') {
+    gesture = undefined;
     host.dispatch({ type: 'PAUSE', payload: {} });
     persist();
-    render();
+    syncDialog();
   }
 });
-
+reducedMotion.addEventListener('change', () => {
+  document.documentElement.dataset.motion = reduced() ? 'reduced' : 'full';
+});
 addEventListener('pagehide', () => {
   persist();
-  sound.stop();
+  sound.silence();
 });
-
-Object.assign(window as unknown as Record<string, unknown>, {
+Object.assign(window, {
   __choir: {
     state: () => {
       const e = entities();
@@ -731,6 +717,5 @@ Object.assign(window as unknown as Record<string, unknown>, {
     },
   },
 });
-
-registerPWA();
 render();
+requestAnimationFrame(() => requestAnimationFrame(() => scheduleInstall(8000)));
