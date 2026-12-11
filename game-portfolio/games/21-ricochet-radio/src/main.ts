@@ -1,20 +1,23 @@
 import { Table, fresh, valid, stationFor, stations, type Save } from './rules';
 import { createRicochetHost, pickDailyStation } from './sim/kernel';
-import { readStored, writeStored, Sound, registerPWA } from './platform';
+import { readStored, writeStored, registerPWA } from './platform';
+import { Cabinet } from './cabinet';
+import { CabinetAudio, type Cue } from './audio';
+import { attachControls, type Aim } from './input';
 import './style.css';
-
-const LUT = {
-  bg: '#e6e2d8',
-  surface: '#d4cfc2',
-  ink: '#1a1917',
-  accent: '#e85d1a',
-  alert: '#25855a',
-} as const;
 
 const KERNEL_KEY = 'ricochet-radio-kernel';
 const host = createRicochetHost();
 const app = document.querySelector<HTMLDivElement>('#app')!;
-let save = readStored<Save>('ricochet-radio-save', fresh, valid);
+let save = readStored<Save>(
+  'ricochet-radio-save',
+  () => {
+    const first = fresh();
+    first.settings.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return first;
+  },
+  valid,
+);
 try {
   const rawKernel = localStorage.getItem(KERNEL_KEY);
   if (rawKernel) {
@@ -46,16 +49,24 @@ let table = new Table(save),
   accumulated = 0,
   selected = save.station,
   hasInteracted = false,
-  leftFlipTimer = 0,
-  rightFlipTimer = 0,
-  aimDrag: { dx: number; dy: number } | null = null;
-
-type FloatText = { x: number; y: number; text: string; color: string; life: number };
-let trails: { x: number; y: number }[][] = [];
-let callouts: FloatText[] = [];
-
-const sound = new Sound(save.settings, [130.81, 196, 146.83, 220], 'triangle');
-
+  aimDrag: Aim | null = null;
+let cancelAim = () => {};
+let award = '';
+let hudKey = '';
+const sound = new CabinetAudio(save.settings);
+const cabinet = new Cabinet(draw);
+const circuits = [
+  ['vector coil', '+32% flipper impulse'],
+  ['amber limiter', '+15% launch power'],
+  ['echo valve', '20-second echo window'],
+  ['storm lens', '4-second double score'],
+];
+function mount() {
+  cabinet.mount(table, (speed, x) =>
+    sound.play(('rail' + (speed > 9 ? 2 : speed > 4 ? 1 : 0)) as Cue, x, 0.38),
+  );
+}
+mount();
 const freqFor = (id: number) => (88.1 + id * 0.47).toFixed(1);
 
 function persist() {
@@ -91,36 +102,14 @@ function begin(station = selected, mode: Save['mode'] = 'campaign') {
   });
   save = host.getState().entities;
   table = new Table(save);
-  trails = [];
-  callouts = [];
+  mount();
+  award = '';
   aimDrag = null;
   paused = false;
   hasInteracted = false;
   screen = 'play';
-  sound.resume();
   persist();
   render();
-}
-
-function radioArt() {
-  const dots: string[] = [];
-  for (let row = 0; row < 5; row++) {
-    for (let col = 0; col < 9; col++) {
-      dots.push(`<circle cx="${52 + col * 14}" cy="${44 + row * 14}" r="2.2" fill="${LUT.ink}" opacity="0.55"/>`);
-    }
-  }
-  return `<svg viewBox="0 0 360 176" aria-hidden="true">
-    <rect x="8" y="8" width="344" height="160" rx="14" fill="${LUT.bg}" stroke="${LUT.ink}" stroke-width="2"/>
-    <rect x="26" y="24" width="160" height="96" rx="8" fill="${LUT.surface}" stroke="rgba(26,25,23,0.18)" stroke-width="1"/>
-    ${dots.join('')}
-    <circle cx="268" cy="74" r="44" fill="${LUT.surface}" stroke="${LUT.ink}" stroke-width="2"/>
-    <circle cx="268" cy="74" r="32" fill="${LUT.bg}" stroke="${LUT.accent}" stroke-width="3" stroke-dasharray="14 6"/>
-    <circle cx="268" cy="74" r="7" fill="${LUT.accent}"/>
-    <rect x="26" y="134" width="308" height="18" rx="6" fill="${LUT.surface}" stroke="rgba(26,25,23,0.18)" stroke-width="1"/>
-    <path d="M46 143h268" stroke="${LUT.ink}" stroke-width="1.5" stroke-dasharray="2 8" opacity="0.5"/>
-    <rect x="${60 + (selected / 41) * 230}" y="137" width="4" height="12" rx="2" fill="${LUT.accent}"/>
-    <circle cx="322" cy="30" r="4" fill="${LUT.alert}"/>
-  </svg>`;
 }
 
 function nearMissCopy(s: Save) {
@@ -134,60 +123,49 @@ function nearMissCopy(s: Save) {
 }
 
 function familyStatusText(st = stationFor(save)) {
-  if (st.family === 'gates') return `GATES ${save.gate}/2`;
+  if (st.family === 'gates') return `KEYS ${save.gate}/2`;
   if (st.family === 'echo') return `ECHO ${save.echo ? Math.ceil(save.echo / 60) + 's' : 'WAIT'}`;
   if (st.family === 'storm') return `STORM ${save.combo ? '2X' : 'ARM'}`;
   if (st.family === 'choice') return `BAND ${(save.branch ?? 'FORK').toUpperCase()}`;
   if (st.family === 'multiball') return `CARRIERS ${save.carrierHits.length}/2`;
-  return `TARGET ${st.target}`;
+  return save.mission >= st.relay.length
+    ? 'PHRASE LOCKED'
+    : `NEXT RELAY ${st.relay[save.mission] + 1}`;
 }
 
-function render() {
+function render(previousStation?: number) {
   cancelAnimationFrame(raf);
+  cancelAim();
+  hudKey = '';
   app.className = save.settings.reducedMotion ? 'quiet' : '';
   const st = screen === 'menu' ? stations[selected] : stationFor(save);
 
   if (screen === 'menu') {
-    sound.stop();
+    if (previousStation === undefined) sound.stop();
     const bestScore = save.best[selected] || 0;
     const dailyBest = Object.values(save.daily).length ? Math.max(...Object.values(save.daily)) : 0;
     app.innerHTML = `<main class="cover">
-      <div class="chassis-head">
-        <p class="micro">BRAUN T21 · SIGNAL PINBALL</p>
-        <span class="led-pill"><i class="led-dot"></i>${save.unlocked + 1}/42</span>
+      <div class="brand"><span class="mark" aria-hidden="true">≋</span> BROADCAST INSTRUMENTS <span>FM / RR–21</span></div>
+      <div class="title-panel cover-art"><div class="title-lockup"><h1>Ricochet<br><em>Radio.</em></h1>
+        <p class="subtitle">Signal pinball</p></div>
+        <img class="receiver" src="./cabinet/receiver.webp" alt="Brushed aluminium receiver with a slotted loudspeaker, frequency dial and two tuning knobs">
       </div>
-      <div>
-        <h1>RICOCHET<span>RADIO</span></h1>
+      <section class="selection" aria-label="Station selection">
+        <div class="panel-top"><span>STATION SELECT</span><span>${String(selected + 1).padStart(2, '0')} / 42</span></div>
+        <div class="dial"><button data-action="prev" aria-label="Previous station" ${selected === 0 ? 'disabled' : ''}>‹</button>
+          <div><b>${st.title}</b><small>${freqFor(selected)} MHz · ${st.family.toUpperCase()}</small></div>
+          <button data-action="next" aria-label="Next station" ${selected >= save.unlocked ? 'disabled' : ''}>›</button></div>
+        <div class="freq"><i style="left:${4 + (selected / 41) * 90}%"></i></div>
+        <div class="scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+        <p class="mission">${st.note}</p>
+        <div class="panel-top"><span>TARGET ${st.target}</span><span>${bestScore ? 'BEST ' + bestScore : save.unlocked + 1 + ' UNLOCKED'}</span></div>
+      </section>
+      <div class="cta-stack"><button data-testid="new-game" class="primary">Tune Station <span class="arrow-icon" aria-hidden="true"></span></button>
+        ${save.active ? '<button data-testid="continue">Continue Signal</button>' : ''}
+        <div class="mode"><button data-action="daily">Daily Signal</button><button data-action="endless">Open Channel</button></div>
+        <nav><button data-testid="settings">Settings</button><button data-testid="credits">Station Notes</button></nav>
       </div>
-      <div class="radio-chassis">${radioArt()}</div>
-      <div class="dial">
-        <button data-action="prev" aria-label="Previous station">‹</button>
-        <p>
-          <b>${st.title} · ${freqFor(selected)} MHz</b>
-          <small>${st.family.toUpperCase()} BAND · TARGET ${st.target}${bestScore ? ` · BEST ${bestScore}` : ''}</small>
-        </p>
-        <button data-action="next" aria-label="Next station">›</button>
-      </div>
-      <div class="tuner-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108 MHz</span></div>
-      <p class="mission">${st.note}</p>
-      <div class="cta-stack">
-        <button data-testid="new-game" class="primary">Tune Station</button>
-        ${save.active ? '<button data-testid="continue" class="secondary-cta">Continue Signal</button>' : ''}
-        <div class="mode">
-          <button data-action="daily">DAILY SIGNAL</button>
-          <button data-action="endless">OPEN CHANNEL</button>
-        </div>
-        <nav>
-          <button data-testid="settings">Settings</button>
-          <button data-testid="credits">Station Notes</button>
-        </nav>
-      </div>
-      <div class="stats-foot">
-        <span>TUNED ${save.tuned}</span>
-        <span>CIRCUITS ${save.circuits.length}/4</span>
-        <span>DAILY ${dailyBest}</span>
-      </div>
-    </main>`;
+      <div class="stats-foot"><span>TUNED ${save.tuned}</span><span>CIRCUITS ${save.circuits.length}/4</span><span>DAILY BEST ${dailyBest}</span></div></main>`;
   } else if (screen === 'settings') {
     app.innerHTML = `<main class="page">
       <p class="micro">ENGINEER'S PANEL</p>
@@ -205,32 +183,48 @@ function render() {
   } else if (screen === 'credits') {
     app.innerHTML = `<main class="page">
       <p class="micro">STATION NOTES · T21</p>
-      <h2>Signals are<br>made, not found.</h2>
+      <h2>Station notes.</h2>
       <p>Forty-two broadcast stations across six signal bands: ordered relays, dual gates, moving storm lenses, timed echoes, frequency forks, and dual-carrier multiball.</p>
-      <p>Earned hardware circuits (${save.circuits.length ? save.circuits.join(', ') : 'none fitted yet — tune 4 stations'}): Vector Coil (+32% flipper force), Amber Limiter (+15% launch), Echo Valve (20s echo), Storm Lens (4s 2x window).</p>
+      <p>Every fourth successful broadcast can fit a circuit. Daily uses standard equipment. Longest Open Channel run: ${save.bestChain}.</p><div class="circuit-list">${circuits.map(([name, rule], i) => `<div><svg aria-hidden="true"><use href="./cabinet/circuits.svg#c${i}"/></svg><span><b>${name}</b><small>${rule}</small></span><i>${save.circuits.includes(name) ? 'FITTED' : 'STOCK'}</i></div>`).join('')}</div><p>Drag the center to set a launch, or press Launch. The side controls send every carrier below the impulse line up and toward that side.</p>
       <button data-testid="back" class="primary">Return to Radio</button>
     </main>`;
   } else {
     const mult = Math.max(1, save.streak);
     const needlePct = ((st.id / 41) * 88 + 6).toFixed(1);
-    const livesPips = Array.from({ length: 3 }, (_, i) => `<span class="pip ${i >= save.lives ? 'used' : ''}"></span>`).join('');
+    const livesPips = Array.from(
+      { length: 3 },
+      (_, i) => `<span class="pip ${i >= save.lives ? 'used' : ''}"></span>`,
+    ).join('');
     app.innerHTML = `<main class="game" data-testid="game-board">
+      <aside class="rack-info"><div class="brand"><span class="mark">≋</span> RR–21</div>
+        <h2>Ricochet<br><em>Radio.</em></h2><p class="subtitle">Signal pinball</p>
+        <div class="panel-top"><span>STATION ${String(st.id + 1).padStart(2, '0')}</span><span>${freqFor(st.id)} MHz</span></div>
+        <h3>${st.title}</h3><p>${st.note}</p>
+        </aside><aside class="rack-info rack-guide"><div class="brand">OPERATOR GUIDE</div><span class="info-label">EQUIPMENT</span><p>${
+          save.mode === 'daily'
+            ? 'Standard circuit · Daily Signal'
+            : circuits
+                .filter(([n]) => save.circuits.includes(n))
+                .map(([n, r]) => n + ' · ' + r)
+                .join('<br>') || 'Standard circuit'
+        }</p>
+        <span class="info-label">CONTROLS</span><p>Drag the center to aim. Release to launch. Flip below the marked line.</p></aside>
       <header>
-        <button data-testid="pause" aria-label="Pause">Ⅱ</button>
+        <button data-testid="pause" aria-label="Pause"><span class="pause-icon" aria-hidden="true"></span></button>
         <div class="tuner-readout">
           <div class="tuner-top">
-            <span class="tuner-title">${st.title} · ${st.family.toUpperCase()}</span>
+            <span class="tuner-title">${st.title}</span>
             <span class="tuner-freq">${freqFor(st.id)} MHz</span>
           </div>
           <div class="tuner-ticks"><div class="tuner-needle" style="left:${needlePct}%"></div></div>
         </div>
         <div class="score-box">
-          <b id="score">${save.score}</b>
-          <small id="mult" class="${mult > 1 ? 'hot' : ''}">${mult}X · ${save.score >= st.target ? 'LOCK' : st.target}</small>
+          <span class="score-label">SCORE</span><b id="score">${save.score}</b>
+          <small id="mult" class="${mult > 1 ? 'hot' : ''}">GOAL ${st.target}</small>
         </div>
       </header>
       <div class="strip">
-        <div class="relay-leds">
+        <div class="relay-leds" aria-label="Relay sequence">
           ${st.relay
             .map((r, i) => {
               const cls = i < save.mission ? 'live' : i === save.mission ? 'next' : '';
@@ -239,19 +233,20 @@ function render() {
             .join('')}
         </div>
         <b id="family-status">${familyStatusText(st)}</b>
-        <div class="lives-pips" aria-label="${save.lives} carriers left">${livesPips}</div>
+        <div class="lives-pips" aria-label="${save.lives} lives left"><small>LIVES</small>${livesPips}</div>
       </div>
       <div class="playfield-well">
-        <canvas id="table" width="720" height="1140" aria-label="Signal-routing pinball table"></canvas>
+        <canvas class="plate" width="720" height="1140" aria-hidden="true"></canvas>
+        <canvas id="table" width="720" height="1140" aria-label="Signal pinball table"></canvas>
       </div>
       <div class="flippers">
-        <button data-action="flip-left" aria-label="Left flipper">LEFT<small>FLIP</small></button>
-        <button data-action="plunger" aria-label="Launch carrier">LAUNCH<div class="power-bar"><div class="power-fill" id="power-fill"></div></div></button>
-        <button data-action="flip-right" aria-label="Right flipper">RIGHT<small>FLIP</small></button>
+        <button data-action="flip-left" aria-label="Left flipper"><span class="arrow-icon left" aria-hidden="true"></span> Left</button>
+        <button data-action="plunger" aria-label="Launch carrier">Launch<div class="power-bar"><div class="power-fill" id="power-fill"></div></div></button>
+        <button data-action="flip-right" aria-label="Right flipper"><span class="arrow-icon" aria-hidden="true"></span> Right</button>
       </div>
       ${
         paused || save.ended
-          ? `<section class="overlay" role="dialog">
+          ? `<section class="overlay" role="dialog" aria-modal="true" aria-labelledby="outcome"><div class="panel-top"><span>${st.title.toUpperCase()}</span><span>${freqFor(st.id)} MHz</span></div>
               <p class="micro ${save.ended === 'won' ? 'won-tag' : ''}">${
                 save.ended === 'won'
                   ? 'BROADCAST RECEIVED'
@@ -259,7 +254,7 @@ function render() {
                     ? 'CARRIER LOST'
                     : 'AIR HELD'
               }</p>
-              <h2>${
+              <h2 id="outcome">${
                 save.ended === 'won'
                   ? 'Signal carried.'
                   : save.ended === 'lost'
@@ -273,7 +268,8 @@ function render() {
                     ? `<p class="near-miss won-tag">+${save.lives * 150} CARRIER RESERVE BONUS</p>`
                     : ''
               }
-              <div class="overlay-stats">
+              ${award ? `<p class="near-miss won-tag">FITTED · ${award.toUpperCase()} · ${circuits.find(([n]) => n === award)?.[1]}</p>` : ''}
+              <div class="overlay-stats"><div class="stat-cell"><small>LIVES</small><b>${save.lives}</b></div>
                 <div class="stat-cell"><small>SCORE</small><b>${save.score}</b></div>
                 <div class="stat-cell"><small>TARGET</small><b>${st.target}</b></div>
               </div>
@@ -299,321 +295,43 @@ function render() {
 
     draw();
     if (!paused && !save.ended) {
-      sound.resume();
+      sound.tune(Math.floor(st.id / 7));
       run();
     } else {
-      sound.stop();
+      sound.stop(!save.ended);
     }
   }
   bind();
+  if (previousStation !== undefined && !save.settings.reducedMotion) {
+    app
+      .querySelector('.freq i')
+      ?.animate(
+        [{ left: 4 + (previousStation / 41) * 90 + '%' }, { left: 4 + (selected / 41) * 90 + '%' }],
+        { duration: 120, easing: 'ease-out' },
+      );
+  }
+  if (screen === 'play' && (paused || save.ended)) {
+    app.querySelectorAll<HTMLElement>('.game > :not(.overlay)').forEach((el) => {
+      el.inert = true;
+    });
+    app.querySelector<HTMLButtonElement>('[data-testid=resume]')?.focus({ preventScroll: true });
+  }
   window.scrollTo(0, 0);
 }
 
 function draw() {
-  const c = document.querySelector<HTMLCanvasElement>('#table');
-  if (!c) return;
-  const x = c.getContext('2d')!,
-    s = 2,
-    st = stationFor(save),
-    pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
-
-  x.save();
-  x.scale(s, s);
-  x.clearRect(0, 0, 360, 570);
-
-  // Recessed warm ABS playfield
-  x.fillStyle = LUT.bg;
-  x.fillRect(0, 0, 360, 570);
-
-  // Braun speaker-grille dot matrix in center-top
-  x.fillStyle = 'rgba(26, 25, 23, 0.1)';
-  for (let row = 0; row < 6; row++) {
-    for (let col = 0; col < 11; col++) {
-      x.beginPath();
-      x.arc(90 + col * 18, 175 + row * 18, 2, 0, Math.PI * 2);
-      x.fill();
-    }
-  }
-
-  // Concentric tuning arcs
-  x.strokeStyle = 'rgba(26, 25, 23, 0.12)';
-  x.lineWidth = 1;
-  for (let i = 0; i < 6; i++) {
-    x.beginPath();
-    x.arc(180, 310, 70 + i * 26, Math.PI * 0.15, Math.PI * 0.85);
-    x.stroke();
-  }
-
-  // Subtle station frequency watermark
-  x.fillStyle = 'rgba(26, 25, 23, 0.18)';
-  x.font = '800 22px "Helvetica Neue", system-ui, sans-serif';
-  x.textAlign = 'center';
-  x.fillText(`CH ${String(st.id + 1).padStart(2, '0')}`, 180, 344);
-  x.font = '700 10px ui-monospace, monospace';
-  x.fillText(`${freqFor(st.id)} MHz · ${st.family.toUpperCase()}`, 180, 360);
-
-  // Outer cabinet frame seam
-  x.strokeStyle = LUT.ink;
-  x.lineWidth = 4;
-  x.beginPath();
-  x.moveTo(140, 558);
-  x.lineTo(10, 558);
-  x.lineTo(10, 10);
-  x.lineTo(350, 10);
-  x.lineTo(350, 558);
-  x.lineTo(220, 558);
-  x.stroke();
-
-  // Drain indicator
-  x.fillStyle = LUT.accent;
-  x.font = '700 9px ui-monospace, monospace';
-  x.fillText('DRAIN ↓', 180, 564);
-  x.textAlign = 'left';
-
-  // Top Braun orange acoustic bar
-  x.fillStyle = LUT.accent;
-  x.fillRect(20, 18, 320, 14);
-  x.fillStyle = LUT.ink;
-  x.fillRect(164, 36, 32, 10);
-
-  // Motion trails
-  if (!save.settings.reducedMotion) {
-    for (const [i, b] of table.balls.entries()) {
-      const path = (trails[i] ??= []);
-      if (
-        !paused &&
-        (!path.length || path.at(-1)!.x !== b.position.x || path.at(-1)!.y !== b.position.y)
-      )
-        path.push({ x: b.position.x, y: b.position.y });
-      if (path.length > 26) path.shift();
-      for (let n = 1; n < path.length; n++) {
-        x.strokeStyle = i ? LUT.alert : LUT.accent;
-        x.globalAlpha = (n / path.length) * 0.45;
-        x.lineWidth = 2.5;
-        x.beginPath();
-        x.moveTo(path[n - 1].x, path[n - 1].y);
-        x.lineTo(path[n].x, path[n].y);
-        x.stroke();
-      }
-      trails[i] = path;
-    }
-    x.globalAlpha = 1;
-  }
-
-  // Static walls & bumpers
-  for (const body of table.world.bodies.filter(
-    (b) => b.isStatic && !b.isSensor && b.collisionFilter.mask !== 0,
-  )) {
-    x.beginPath();
-    body.vertices.forEach((v, i) => (i ? x.lineTo(v.x, v.y) : x.moveTo(v.x, v.y)));
-    x.closePath();
-    x.fillStyle = table.gates.includes(body) ? LUT.accent : LUT.ink;
-    x.fill();
-    x.strokeStyle = LUT.surface;
-    x.lineWidth = 1;
-    x.stroke();
-  }
-
-  // Relays with pulsing diegetic target highlight on the next ordered relay
-  table.relays.forEach((r) => {
-    const id = Number(r.label.slice(6));
-    const isNext = id === st.relay[save.mission];
-    const isDone = save.relay.includes(id);
-
-    if (isNext) {
-      x.strokeStyle = LUT.accent;
-      x.globalAlpha = 0.28 + pulse * 0.45;
-      x.lineWidth = 3;
-      x.beginPath();
-      x.arc(r.position.x, r.position.y, 24 + pulse * 5, 0, Math.PI * 2);
-      x.stroke();
-      x.globalAlpha = 1;
-    }
-
-    x.strokeStyle = isDone ? LUT.alert : isNext ? LUT.accent : 'rgba(26, 25, 23, 0.25)';
-    x.lineWidth = 2;
-    x.beginPath();
-    x.arc(r.position.x, r.position.y, 22, 0, Math.PI * 2);
-    x.stroke();
-
-    x.beginPath();
-    x.arc(r.position.x, r.position.y, 15, 0, Math.PI * 2);
-    x.fillStyle = isNext ? LUT.accent : isDone ? LUT.alert : LUT.surface;
-    x.fill();
-    x.strokeStyle = LUT.ink;
-    x.lineWidth = 1.5;
-    x.stroke();
-
-    x.fillStyle = isNext || isDone ? LUT.bg : LUT.ink;
-    x.font = '800 13px "Helvetica Neue", system-ui, sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(String(id + 1), r.position.x, r.position.y + 1);
-  });
-
-  // Closed gates
-  table.gates.forEach((g, i) => {
-    if (!save.gateKeys.includes(i)) {
-      x.fillStyle = LUT.accent;
-      x.fillRect(g.position.x - 5, g.position.y - 55, 10, 110);
-    }
-  });
-
-  // Special sensors (gates, storm, choice)
-  for (const p of table.sensors.filter((q) => !q.label.startsWith('relay:'))) {
-    x.beginPath();
-    x.arc(p.position.x, p.position.y, 18, 0, Math.PI * 2);
-    x.fillStyle =
-      p.label === 'amber'
-        ? LUT.accent
-        : p.label === 'teal'
-          ? LUT.alert
-          : p.label === 'storm'
-            ? LUT.accent
-            : LUT.surface;
-    x.fill();
-    x.strokeStyle = LUT.ink;
-    x.lineWidth = 1.5;
-    x.stroke();
-
-    x.fillStyle = p.label === 'amber' || p.label === 'teal' || p.label === 'storm' ? LUT.bg : LUT.ink;
-    x.font = '700 8px ui-monospace, monospace';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(p.label.replace('gate:', 'KEY ').toUpperCase(), p.position.x, p.position.y);
-  }
-  x.textAlign = 'left';
-  x.textBaseline = 'alphabetic';
-
-  // Live aim trajectory preview when dragging
-  if (aimDrag) {
-    const ball = table.balls.find((b) => b.position.y > 420) ?? table.balls[0];
-    if (ball) {
-      const v = table.getLaunch();
-      x.fillStyle = LUT.accent;
-      let px = ball.position.x,
-        py = ball.position.y,
-        vx = v.x,
-        vy = v.y;
-      for (let step = 0; step < 18; step++) {
-        px += vx * 2.2;
-        py += vy * 2.2;
-        vy += 0.35;
-        if (px < 22 || px > 338) vx = -vx;
-        x.globalAlpha = 1 - step / 20;
-        x.beginPath();
-        x.arc(px, py, 3, 0, Math.PI * 2);
-        x.fill();
-      }
-      x.globalAlpha = 1;
-    }
-  }
-
-  // Zero-Text Frame-1 Onboarding: Ghost-hand drag-up cue before first interaction
-  if (!hasInteracted && !save.ended) {
-    const waitingBall = table.balls.find((b) => b.position.y > 420);
-    if (waitingBall) {
-      x.strokeStyle = LUT.accent;
-      x.lineWidth = 2;
-      x.globalAlpha = 0.35 + pulse * 0.5;
-      x.beginPath();
-      x.arc(waitingBall.position.x, waitingBall.position.y, 16 + pulse * 6, 0, Math.PI * 2);
-      x.stroke();
-
-      // Animated upward drag chevron + ghost ring in lower-center launch zone
-      const gy = 475 - pulse * 36;
-      x.strokeStyle = LUT.ink;
-      x.lineWidth = 2.5;
-      x.setLineDash([4, 4]);
-      x.beginPath();
-      x.moveTo(180, 500);
-      x.lineTo(180, 425);
-      x.stroke();
-      x.setLineDash([]);
-
-      x.fillStyle = LUT.accent;
-      x.beginPath();
-      x.arc(180, gy, 11, 0, Math.PI * 2);
-      x.fill();
-      x.strokeStyle = LUT.bg;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.moveTo(175, gy + 2);
-      x.lineTo(180, gy - 4);
-      x.lineTo(185, gy + 2);
-      x.stroke();
-      x.globalAlpha = 1;
-    }
-  }
-
-  // Carrier balls
-  for (const [i, b] of table.balls.entries()) {
-    x.beginPath();
-    x.arc(b.position.x, b.position.y, 10, 0, Math.PI * 2);
-    x.fillStyle = i ? LUT.alert : LUT.ink;
-    x.fill();
-    x.strokeStyle = LUT.accent;
-    x.lineWidth = 2;
-    x.stroke();
-    x.beginPath();
-    x.arc(b.position.x - 3, b.position.y - 3, 2.5, 0, Math.PI * 2);
-    x.fillStyle = LUT.bg;
-    x.fill();
-  }
-
-  // Animated mechanical Braun flippers
-  const lAngle = leftFlipTimer > 0 ? -0.45 : 0.48;
-  const rAngle = rightFlipTimer > 0 ? 0.45 : -0.48;
-  const drawFlipper = (px: number, py: number, len: number, angle: number, active: boolean) => {
-    const ex = px + Math.cos(angle) * len;
-    const ey = py + Math.sin(angle) * len;
-    x.strokeStyle = active ? LUT.accent : LUT.ink;
-    x.lineCap = 'round';
-    x.lineWidth = 10;
-    x.beginPath();
-    x.moveTo(px, py);
-    x.lineTo(ex, ey);
-    x.stroke();
-    x.fillStyle = LUT.bg;
-    x.beginPath();
-    x.arc(px, py, 3, 0, Math.PI * 2);
-    x.fill();
-  };
-  drawFlipper(48, 495, 102, lAngle, leftFlipTimer > 0);
-  drawFlipper(312, 495, -102, rAngle, rightFlipTimer > 0);
-  x.lineCap = 'butt';
-
-  // Floating score/combo callouts
-  for (const ft of callouts) {
-    x.globalAlpha = Math.max(0, ft.life / 45);
-    x.fillStyle = ft.color;
-    x.font = '800 13px ui-monospace, monospace';
-    x.textAlign = 'center';
-    x.fillText(ft.text, ft.x, ft.y);
-  }
-  x.globalAlpha = 1;
-  x.textAlign = 'left';
-
-  x.restore();
+  const canvas = app.querySelector<HTMLCanvasElement>('#table');
+  if (canvas) cabinet.draw(canvas, !!aimDrag, !hasInteracted, save.settings.reducedMotion);
 }
-
 function tick(t: number) {
   if (paused || screen !== 'play' || save.ended) return;
   const d = Math.min(50, t - last);
   last = t;
   accumulated += d;
 
-  if (leftFlipTimer > 0) leftFlipTimer--;
-  if (rightFlipTimer > 0) rightFlipTimer--;
-  callouts.forEach((c) => {
-    c.y -= 0.7;
-    c.life--;
-  });
-  callouts = callouts.filter((c) => c.life > 0);
-
+  cabinet.advance(d);
   while (accumulated >= 1000 / 60 && !save.ended) {
-    const prevMission = save.mission;
-    const prevScore = save.score;
+    const previous = save;
     const { events, drainedCount } = table.stepPhysics();
     const dayKey = new Date().toISOString().slice(0, 10);
     host.dispatch({
@@ -629,28 +347,44 @@ function tick(t: number) {
     table.save = save;
     table.sync();
     accumulated -= 1000 / 60;
+    if (drainedCount) {
+      cabinet.drain();
+      sound.play('drain');
+    }
+    if (previous.echo === 1 && previous.mission > save.mission) sound.play('echo');
+    const ordered = save.relay.slice(previous.relay.length);
+    let logged = 0;
     for (const e of events) {
       if (e.type === 'relay') {
-        sound.chime(save.mission + save.streak);
-        const gained = save.score - prevScore;
-        const b = table.balls[e.carrier] ?? table.balls[0];
-        if (b && gained > 0) {
-          callouts.push({
-            x: b.position.x,
-            y: b.position.y - 16,
-            text: save.mission > prevMission && save.cleanChain >= 2 ? `PURE +${gained}` : `+${gained}`,
-            color: save.mission > prevMission ? LUT.alert : LUT.accent,
-            life: 45,
-          });
+        const ball = table.balls[e.carrier],
+          pos = ball.position;
+        const advances = ordered[logged] === e.relay;
+        sound.play(advances ? (('note' + e.relay) as Cue) : 'rail1', pos.x, advances ? 0.68 : 0.36);
+        if (advances) {
+          logged++;
+          cabinet.hit(pos.x, pos.y, '✓ ' + (e.relay + 1));
         }
       } else {
-        sound.tone(e.type === 'storm' ? 520 : 340, 0.08);
+        const label = e.type === 'gate' ? 'gate:' + e.key : e.type;
+        const p = table.sensors.find((b) => b.label === label)!.position;
+        const changed =
+          e.type === 'gate'
+            ? !previous.gateKeys.includes(e.key)
+            : e.type === 'storm' || !previous.branch;
+        sound.play(
+          changed ? (e.type === 'gate' ? 'gate' : e.type === 'storm' ? 'storm' : 'fork') : 'rail1',
+          p.x,
+        );
+        cabinet.hit(p.x, p.y);
       }
     }
+    if (logged && save.cleanChain >= 2) sound.play('chain', 180, 0.24);
+    if (save.carrierHits.length === 2 && previous.carrierHits.length < 2) sound.play('dual');
+    if (save.circuits.length > previous.circuits.length) award = save.circuits.at(-1)!;
   }
 
   if (save.ended) {
-    sound.fanfare(save.ended === 'won');
+    sound.play(save.ended === 'won' ? 'won' : 'lost');
     persist();
     render();
     return;
@@ -659,24 +393,29 @@ function tick(t: number) {
   draw();
   const st = stationFor(save);
   const mult = Math.max(1, save.streak);
-  const scoreEl = document.querySelector('#score');
-  const multEl = document.querySelector('#mult');
-  if (scoreEl) scoreEl.textContent = String(save.score);
-  if (multEl) {
-    multEl.textContent = `${mult}X · ${save.score >= st.target ? 'LOCK' : st.target}`;
-    multEl.className = mult > 1 ? 'hot' : '';
+  const newHud = [save.score, save.mission, mult, save.lives, familyStatusText(st)].join('|');
+  if (newHud !== hudKey) {
+    hudKey = newHud;
+    const scoreEl = document.querySelector('#score');
+    const multEl = document.querySelector('#mult');
+    if (scoreEl) scoreEl.textContent = String(save.score);
+    if (multEl) {
+      multEl.textContent = `GOAL ${st.target}`;
+      multEl.className = mult > 1 ? 'hot' : '';
+    }
+    const famEl = document.querySelector('#family-status');
+    if (famEl) famEl.textContent = familyStatusText(st);
+
+    document.querySelectorAll('.strip i').forEach((el, i) => {
+      el.classList.toggle('live', i < save.mission);
+      el.classList.toggle('next', i === save.mission);
+    });
+    document.querySelectorAll('.lives-pips .pip').forEach((el, i) => {
+      el.classList.toggle('used', i >= save.lives);
+    });
+
+    app.querySelector('.lives-pips')?.setAttribute('aria-label', save.lives + ' lives left');
   }
-  const famEl = document.querySelector('#family-status');
-  if (famEl) famEl.textContent = familyStatusText(st);
-
-  document.querySelectorAll('.strip i').forEach((el, i) => {
-    el.classList.toggle('live', i < save.mission);
-    el.classList.toggle('next', i === save.mission);
-  });
-  document.querySelectorAll('.lives-pips .pip').forEach((el, i) => {
-    el.classList.toggle('used', i >= save.lives);
-  });
-
   raf = requestAnimationFrame(tick);
 }
 
@@ -689,19 +428,7 @@ function run() {
 function bind() {
   app.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     const a = b.dataset.testid ?? b.dataset.action;
-    if (a === 'flip-left' || a === 'flip-right') {
-      b.onpointerdown = (e) => {
-        e.preventDefault();
-        hasInteracted = true;
-        sound.unlock();
-        b.classList.add('pressed');
-        table.flip(a === 'flip-left');
-        if (a === 'flip-left') leftFlipTimer = 10;
-        else rightFlipTimer = 10;
-        sound.click(a === 'flip-left' ? 190 : 220);
-      };
-      b.onpointerup = b.onpointercancel = b.onpointerleave = () => b.classList.remove('pressed');
-    }
+    if (a === 'flip-left' || a === 'flip-right') return;
     b.onclick = () => {
       sound.unlock();
       if (a === 'new-game') begin(selected, 'campaign');
@@ -714,9 +441,14 @@ function bind() {
         begin(pickDailyStation(day), 'daily');
       } else if (a === 'endless') begin(selected, 'endless');
       else if (a === 'prev' || a === 'next') {
+        const previous = selected;
         selected = Math.max(0, Math.min(save.unlocked, selected + (a === 'next' ? 1 : -1)));
-        sound.click(260);
-        render();
+        sound.play('gate', 180, 0.42);
+        render(previous);
+        (
+          app.querySelector<HTMLButtonElement>('[data-action="' + a + '"]:enabled') ??
+          app.querySelector<HTMLButtonElement>('.dial button:enabled')
+        )?.focus({ preventScroll: true });
       } else if (a === 'settings' || a === 'credits') {
         screen = a;
         render();
@@ -728,6 +460,7 @@ function bind() {
         render();
       } else if (a === 'pause') {
         paused = true;
+        cancelAim();
         persist();
         render();
       } else if (a === 'resume') {
@@ -745,18 +478,12 @@ function bind() {
         } else {
           paused = false;
           render();
+          app
+            .querySelector<HTMLButtonElement>('[data-testid=pause]')
+            ?.focus({ preventScroll: true });
         }
       } else if (a === 'restart') begin(save.station, save.mode);
-      else if (a === 'flip-left' || a === 'flip-right') {
-        if (!hasInteracted) hasInteracted = true;
-        table.flip(a === 'flip-left');
-        if (a === 'flip-left') leftFlipTimer = 10;
-        else rightFlipTimer = 10;
-      } else if (a === 'plunger') {
-        hasInteracted = true;
-        table.plunger();
-        sound.tone(360, 0.08);
-      }
+      else if (a === 'plunger' && !paused && !save.ended) launch();
     };
   });
 
@@ -775,60 +502,44 @@ function bind() {
       }),
   );
 
-  const c = document.querySelector<HTMLCanvasElement>('#table');
-  let launchStart: { x: number; y: number } | undefined;
-  c?.addEventListener('pointerdown', (e) => {
-    if (paused || save.ended) return;
-    hasInteracted = true;
-    sound.unlock();
-    c.setPointerCapture(e.pointerId);
-    const p = e.offsetX / (c.clientWidth / 360);
-    if (p < 110) {
-      table.flip(true);
-      leftFlipTimer = 10;
-      sound.click(190);
-    } else if (p > 250) {
-      table.flip(false);
-      rightFlipTimer = 10;
-      sound.click(220);
-    } else {
-      launchStart = { x: p, y: e.offsetY / (c.clientHeight / 570) };
-      aimDrag = { dx: 0, dy: -120 };
-      table.aimLaunch(0, -120);
-    }
-  });
-  c?.addEventListener('pointermove', (e) => {
-    if (!launchStart || paused || save.ended) return;
-    const dx = e.offsetX / (c.clientWidth / 360) - launchStart.x;
-    const dy = e.offsetY / (c.clientHeight / 570) - launchStart.y;
-    aimDrag = { dx, dy };
-    table.aimLaunch(dx, dy);
-    const fill = document.querySelector<HTMLDivElement>('#power-fill');
-    if (fill) {
-      const pct = Math.min(100, Math.max(20, Math.round((Math.abs(dy) / 216) * 100)));
-      fill.style.width = `${pct}%`;
-    }
-  });
-  c?.addEventListener('pointercancel', () => {
-    launchStart = undefined;
-    aimDrag = null;
-  });
-  c?.addEventListener('pointerup', (e) => {
-    if (!launchStart || paused || save.ended) return;
-    table.aimLaunch(
-      e.offsetX / (c.clientWidth / 360) - launchStart.x,
-      e.offsetY / (c.clientHeight / 570) - launchStart.y,
-    );
-    table.plunger();
-    launchStart = undefined;
-    aimDrag = null;
-    sound.tone(360, 0.08);
-  });
+  if (screen === 'play')
+    cancelAim = attachControls(app, table, {
+      active: () => !paused && !save.ended,
+      touch: () => {
+        sound.unlock();
+        hasInteracted = true;
+      },
+      flip: (left) => {
+        table.flip(left);
+        cabinet.flip(left);
+        sound.play(left ? 'coil0' : 'coil1', left ? 50 : 310);
+        const b = app.querySelector('[data-action="flip-' + (left ? 'left' : 'right') + '"]')!;
+        b.classList.add('pressed');
+        setTimeout(() => b.classList.remove('pressed'), 70);
+        draw();
+      },
+      launch,
+      preview: (aim) => {
+        aimDrag = aim;
+        const button = app.querySelector<HTMLButtonElement>('[data-action=plunger]');
+        button?.classList.toggle('pressed', !!aim);
+        const power = app.querySelector<HTMLElement>('#power-fill');
+        if (power) power.style.width = Math.min(100, (-table.getLaunch().y / 18) * 100) + '%';
+        draw();
+      },
+    });
+}
+function launch() {
+  hasInteracted = true;
+  const eligible = table.balls.some((b) => b.position.y > 420);
+  table.plunger();
+  if (eligible) sound.play('spring');
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && screen === 'play' && !save.ended) {
     paused = true;
+    cancelAim();
     persist();
     render();
   }
@@ -839,6 +550,7 @@ document.addEventListener('visibilitychange', () => {
 };
 
 window.addEventListener('pagehide', () => {
+  cancelAim();
   persist();
   sound.stop();
   cancelAnimationFrame(raf);

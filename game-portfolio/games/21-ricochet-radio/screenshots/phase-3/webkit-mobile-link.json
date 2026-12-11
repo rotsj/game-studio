@@ -1,0 +1,18 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "cold": {
+    "menuMs": 2076,
+    "menuBytes": 523040,
+    "launchMs": 4007,
+    "launchBytes": 2723173,
+    "readyMs": 4363,
+    "readyBytes": 2970794,
+    "duplicateRequests": 13
+  },
+  "offlineResumeMs": 1676,
+  "cache": {
+    "entries": 29,
+    "bytes": 2231582
+  }
+}
