@@ -1,3 +1,4 @@
+import { freezeAt } from './freeze';
 import { test, expect, type Page } from '@playwright/test';
 import type { Ball } from '../src/rules';
 type Snap = {
@@ -12,8 +13,7 @@ const snap = (p: Page) =>
   );
 async function freeze(p: Page) {
   const time = new Date('2026-11-30T12:00:00Z');
-  await p.clock.install({ time });
-  await p.clock.pauseAt(time);
+  await freezeAt(p, time);
 }
 async function enter(p: Page) {
   await p.goto('/');

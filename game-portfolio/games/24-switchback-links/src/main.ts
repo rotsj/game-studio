@@ -3,6 +3,7 @@ import {
   HOLES,
   TECHNIQUES,
   TECH_COST,
+  medal,
   gatePos,
   terrainAt,
   maxStrokes,
@@ -12,14 +13,14 @@ import {
   type Ball,
   type Technique,
 } from './rules';
-import {
-  freshSession,
-  validSession,
-  type SessionSave,
-  type Mode,
-} from './session';
+import { freshSession, validSession, type SessionSave, type Mode } from './session';
 import { createSwitchbackHost } from './sim/kernel';
-import { readStored, writeStored, registerPWA, Sound, defaultAudio } from './platform';
+import { readStored, writeStored, registerPWA, defaultAudio } from './platform';
+
+import { Sound } from './sound';
+import { landscapes, loadArt, drawGround, markers, sprite, type Patch } from './course';
+import { bindPull, type Pull } from './pull';
+import type frames from './frames.json';
 
 const KEY = 'switchback-links-save';
 const KERNEL_KEY = 'switchback-links-kernel';
@@ -71,13 +72,11 @@ let raf = 0;
 let lastFrame = 0;
 let accumulator = 0;
 let onboardingDismissed = false;
-let drag: { x: number; y: number; endX: number; endY: number } | undefined;
-
-const sound = new Sound(
-  { music: save.music, sfx: save.audio, reducedMotion: save.reduced },
-  [130.81, 164.81, 196, 261.63],
-  'triangle',
-);
+let drag: Pull | undefined;
+let effect:
+  { x: number; y: number; kind: 'wet' | 'skip' | 'rail' | 'pass'; at: number } | undefined;
+let rollPhase = 0;
+const sound = new Sound({ music: save.music, sfx: save.audio, reducedMotion: save.reduced });
 
 const utc = () => new Date().toISOString().slice(0, 10);
 const current = () => HOLES[hole];
@@ -144,6 +143,7 @@ function begin(m: Mode, h = 0) {
   });
   syncFromHost();
   idleClock = 0;
+  effect = undefined;
   paused = false;
   onboardingDismissed = h > 0 || save.stats.shots > 0;
   view = 'play';
@@ -156,6 +156,7 @@ function resumeSaved() {
   if (!active) return;
   syncFromHost();
   idleClock = 0;
+  effect = undefined;
   paused = false;
   onboardingDismissed = (ball?.strokes ?? 0) > 0 || save.stats.shots > 0;
   view = 'play';
@@ -163,20 +164,7 @@ function resumeSaved() {
 }
 
 function coverArt() {
-  return `<svg class="landscape" viewBox="0 0 360 176" aria-hidden="true">
-    <rect width="360" height="176" fill="#e6e2d3"/>
-    <path d="M0 108 Q90 74 180 96 T360 88 V176 H0 Z" fill="#2d7a47" opacity="0.22"/>
-    <path d="M0 124 Q95 96 190 118 T360 110 V176 H0 Z" fill="#2d7a47"/>
-    <ellipse cx="268" cy="128" rx="46" ry="14" fill="#f7f5ee" opacity="0.22"/>
-    <ellipse cx="145" cy="146" rx="34" ry="10" fill="#e6e2d3" stroke="#183024" stroke-width="1"/>
-    <path d="M58 148 C108 86 184 96 266 124" fill="none" stroke="#f7f5ee" stroke-width="2.5" stroke-dasharray="5 5"/>
-    <circle cx="58" cy="148" r="6" fill="#f7f5ee" stroke="#183024" stroke-width="2"/>
-    <ellipse cx="268" cy="126" rx="9" ry="4.5" fill="#183024"/>
-    <line x1="268" y1="126" x2="268" y2="54" stroke="#183024" stroke-width="2.5"/>
-    <path d="M268 54 L306 67 L268 80 Z" fill="#d44d27" stroke="#183024" stroke-width="1.5"/>
-    <line x1="16" y1="16" x2="344" y2="16" stroke="#183024" stroke-opacity="0.2" stroke-width="1"/>
-    <text x="16" y="32" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="#183024" letter-spacing="1.5">AUGUSTA SCORECARD · 48 HOLES</text>
-  </svg>`;
+  return '<picture><source media="(max-width:799px)" srcset="./grounds/clubhouse-wide.webp"><img class="landscape" src="./grounds/clubhouse.webp" alt="An engraved mountain links, timber pavilion and vermilion pin"></picture>';
 }
 
 const homeButton = '<button data-a="home">← CLUBHOUSE</button>';
@@ -194,21 +182,33 @@ function windText(w: number) {
   return `${dir} ${spd}`;
 }
 
+function strokePips(strokes: number, limit: number) {
+  return Array.from({ length: limit }, (_, i) => {
+    const cls = i < strokes ? (strokes >= limit - 1 ? 'pip warn' : 'pip used') : 'pip';
+    return `<i class="${cls}"></i>`;
+  }).join('');
+}
+
 function render() {
+  courseSize.disconnect();
   stop();
   drag = undefined;
   app.className = save.reduced ? 'quiet' : '';
-  if (view !== 'play' || paused) sound.stop();
+  if (paused && view === 'play') sound.stop();
+  else if (view !== 'play') sound.stopBeds();
+  const priorFocus = (document.activeElement as HTMLElement | null)?.dataset.a;
 
   if (view === 'home') {
     const streak = save.streak ?? 0;
     return card(
-      `<section class="cover">
+      `<section class="cover"><div class="cover-front">
         <div class="cover-mast">
           <p class="kicker">THE POCKET GOLF SOCIETY</p>
-          <h1>SWITCHBACK<span>LINKS</span></h1>
+          <h1>Switchback <i>Links</i></h1>
         </div>
         ${coverArt()}
+        <div class="cover-caption"><span>THE CLUBHOUSE</span><span>PLATE I</span></div>
+        </div><div class="cover-actions"><p class="kicker">Round register</p><h2>Play the links.</h2>
         <div class="cover-ledger">
           <div><small>MEDALS</small><b>${save.medals.length}/48</b></div>
           <div><small>TOKENS</small><b>${save.coins}</b></div>
@@ -223,23 +223,25 @@ function render() {
           <button data-a="stats">SCORECARD</button>
           <button data-a="settings">SETTINGS</button>
           <button data-a="credits">CLUBHOUSE NOTES</button>
-        </nav>
+        </nav></div>
       </section>`,
     );
   }
 
   if (view === 'map') {
     return card(
-      `${homeButton}<p class="kicker">SIX LANDSCAPES · FORTY-EIGHT LINES</p><h2>COURSE MAP</h2><p>${save.alt ? 'Alternate' : 'Standard'} tees · best stroke counts below.</p><div class="map">${HOLES.map((h, i) => {
-        const sc = (save.alt ? save.altScores : save.scores)[i];
-        return `<button data-hole="${i}" class="${sc ? 'cleared' : ''}" ${save.holes.includes(i) ? '' : 'disabled'}><b>${i + 1}</b><small>${h.terrain}</small><i>${sc || '—'}</i></button>`;
-      }).join('')}</div>`,
+      `${homeButton}<p class="kicker">SIX LANDSCAPES · FORTY-EIGHT LINES</p><h2>COURSE MAP</h2><p>${save.alt ? 'Alternate' : 'Standard'} tees · best stroke counts below.</p><div class="map">${HOLES.map(
+        (h, i) => {
+          const sc = (save.alt ? save.altScores : save.scores)[i];
+          return `<button data-hole="${i}" class="${sc ? 'cleared' : ''}" ${save.holes.includes(i) ? '' : 'disabled'}><b>${i + 1}</b><small>${h.terrain}</small><i>${sc || '—'}</i></button>`;
+        },
+      ).join('')}</div>`,
     );
   }
 
   if (view === 'bag') {
     return card(
-      `${homeButton}<p class="kicker">MAKE EACH CLUB COUNT</p><h2>THREE-CLUB BAG <em>${save.coins} tokens</em></h2><p>Choose a slot, then fit an owned club. Your active round keeps its starting bag.</p><div class="slots">${save.bag.map((t, i) => `<button data-slot="${i}" class="${save.equipped === i ? 'on' : ''}">${i + 1} · ${t.toUpperCase()}</button>`).join('')}</div><div class="gear">${TECHNIQUES.map((t) => `<article><h3>${t.toUpperCase()}</h3><p>${descriptions[t]}</p><button ${save.unlocked.includes(t) ? `data-fit="${t}"` : `data-buy="${t}" ${save.coins < TECH_COST[t] ? 'disabled' : ''}`}>${save.unlocked.includes(t) ? (save.bag[save.equipped] === t ? 'FITTED' : save.bag.includes(t) ? 'IN ANOTHER SLOT' : 'FIT THIS SLOT') : `BUY · ${TECH_COST[t]} TOKENS`}</button></article>`).join('')}</div><p>Earn 1/2/3 tokens for clay/silver/gold, plus +1 token on Par streaks (×2+).</p>`,
+      `${homeButton}<p class="kicker">MAKE EACH CLUB COUNT</p><h2>THREE-CLUB BAG <em>${save.coins} tokens</em></h2><p>Choose a slot, then fit an owned club. Your active round keeps its starting bag.</p><div class="slots">${save.bag.map((t, i) => `<button data-slot="${i}" class="${save.equipped === i ? 'on' : ''}">${i + 1} · ${t.toUpperCase()}</button>`).join('')}</div><div class="gear">${TECHNIQUES.map((t) => `<article><img class="bag-icon" alt="" src="./grounds/${t}.svg"><h3>${t.toUpperCase()}</h3><p>${descriptions[t]}</p><button ${save.unlocked.includes(t) ? `data-fit="${t}"` : `data-buy="${t}" ${save.coins < TECH_COST[t] ? 'disabled' : ''}`}>${save.unlocked.includes(t) ? (save.bag[save.equipped] === t ? 'FITTED' : save.bag.includes(t) ? 'IN ANOTHER SLOT' : 'FIT THIS SLOT') : `BUY · ${TECH_COST[t]} TOKENS`}</button></article>`).join('')}</div><p>Clay, silver and gold pay 1, 2 and 3 tokens. A better medal pays the difference.</p>`,
     );
   }
 
@@ -260,13 +262,15 @@ function render() {
           ([k, n]) =>
             `<button data-toggle="${k}" aria-pressed="${save[k as 'audio' | 'music' | 'reduced']}">${n} · ${save[k as 'audio' | 'music' | 'reduced'] ? 'ON' : 'OFF'}</button>`,
         )
-        .join('')}</div><p>Hidden windows pause the round and suspend audio. Your saved ball keeps its exact lie and motion.</p>`,
+        .join(
+          '',
+        )}</div><p>Hidden windows pause the round and suspend audio. Your saved ball keeps its exact lie and motion.</p>`,
     );
   }
 
   if (view === 'credits') {
     return card(
-      `${homeButton}<p class="kicker">SMALL WORLDS · 24</p><h2>SWITCHBACK LINKS</h2>${coverArt()}<p>Original course geometry, vector landscape, canvas materials and triangle-wave score. Forty-eight holes, six terrain families, alternate tees, six club techniques and a six-hole UTC daily.</p>`,
+      `${homeButton}<p class="kicker">SMALL WORLDS · 24</p><h2>SWITCHBACK LINKS</h2>${coverArt()}<p>Original engraved grounds plates, plan textures, club profiles, contact recordings synthesized from resonators, and three brushed-bass themes. Artwork, music and sound design by Small Worlds Arcade. Forty-eight holes, six terrain families, alternate tees, six club techniques and a six-hole UTC daily.</p>`,
     );
   }
 
@@ -291,11 +295,9 @@ function render() {
   const dist = distanceToCup(activeBall, h);
   const streak = save.streak ?? 0;
   const inMotion = !!ball && !ball.resting && !ball.holed && !ball.wet;
-  const pips = Array.from({ length: limit }, (_, i) => {
-    const cls = i < strokes ? (strokes >= limit - 1 ? 'pip warn' : 'pip used') : 'pip';
-    return `<i class="${cls}"></i>`;
-  }).join('');
+  const pips = strokePips(strokes, limit);
 
+  const remaining = limit - strokes;
   const statusText = ball?.holed
     ? scoreLabel(ball.strokes, h.par)
     : ball?.wet
@@ -306,6 +308,15 @@ function render() {
 
   const fourthButton = `<button data-a="retry" class="${ball?.wet ? 'alert' : ''}">RETRY<small>HOLE</small></button>`;
 
+  const family = landscapes[h.terrain];
+  const grade = ball?.holed ? medal(h, ball.strokes) : undefined;
+  const rank = grade === 'gold' ? 3 : grade === 'silver' ? 2 : 1;
+  const delta = Math.max(0, rank - (runAlt ? save.altMedalGrades : save.medalGrades)[hole]);
+  const keptGrade = ['clay', 'silver', 'gold'][
+    Math.max(rank, (runAlt ? save.altMedalGrades : save.medalGrades)[hole]) - 1
+  ];
+  const teeLabel = runAlt ? 'Alternate tee' : 'Standard tee';
+  const runLabel = mode === 'daily' ? 'UTC daily' : 'Career';
   let modal = '';
   if (paused) {
     modal = `<section class="sheet" role="dialog" aria-label="Round Paused">
@@ -318,16 +329,16 @@ function render() {
       <button data-a="home">CLUBHOUSE</button>
     </section>`;
   } else if (busted && ball) {
-    const nearMiss = dist <= 32 ? 'Just 1 stroke short.' : 'Over the stroke limit.';
+    const nearMiss = dist <= 32 ? 'The cup was close.' : 'Stroke limit reached.';
     modal = `<section class="sheet" role="dialog" aria-label="Hole Failed">
-      <p class="kicker">HOLE ${hole + 1} · CARDED +${ball.strokes - h.par}</p>
+      <p class="kicker">${runLabel} · ${teeLabel} · Hole ${hole + 1}</p>
       <h2>${nearMiss}</h2>
       <div class="sheet-stats">
         <div><small>STROKES</small><b>${ball.strokes}/${limit}</b></div>
         <div><small>PAR</small><b>${h.par}</b></div>
         <div><small>TO PIN</small><b>${dist} YD</b></div>
       </div>
-      <p>Resetting keeps your round flow intact. Try a tighter line or switch clubs.</p>
+      <p>All ${limit} strokes are used. Retry from the tee.</p>
       <button data-a="retry" class="alert">RETRY HOLE</button>
       <button data-a="home">CLUBHOUSE</button>
     </section>`;
@@ -335,29 +346,35 @@ function render() {
     const call = scoreLabel(ball.strokes, h.par);
     const nextStreak = ball.strokes <= h.par ? streak + 1 : 0;
     modal = `<section class="sheet success" role="dialog" aria-label="Hole Complete">
-      <p class="kicker">HOLE ${hole + 1} · ${h.terrain.toUpperCase()}</p>
+      <p class="kicker">${runLabel} · ${teeLabel} · Hole ${hole + 1}</p>
       <h2>${call}!</h2>
       <div class="sheet-stats">
         <div><small>STROKES</small><b>${ball.strokes}</b></div>
         <div><small>PAR</small><b>${h.par}</b></div>
         <div><small>STREAK</small><b>${nextStreak > 0 ? `×${nextStreak}` : '—'}</b></div>
       </div>
+      <p class="award">${mode === 'career' ? `<img src="./grounds/${keptGrade}.svg" alt=""> ${keptGrade.toUpperCase()} · ${delta ? '+' + delta + (delta === 1 ? ' token' : ' tokens') : 'Record retained'}` : `Round total · ${dailyTotal + ball.strokes} strokes`}</p>
       <button data-a="bank" class="primary">${mode === 'daily' && dailyIndex === 5 ? 'FINISH DAILY' : 'NEXT HOLE'}</button>
       <button data-a="retry">REPLAY FOR BETTER</button>
     </section>`;
   }
 
   app.innerHTML = `<main class="play">
+    <aside class="field-guide"><p class="kicker">Switchback Links</p><h2>${family.title}</h2>
+      <figure><img src="./grounds/${h.terrain}-plate.webp" alt="Illustrated grounds of ${family.title}"><figcaption>${h.terrain.toUpperCase()} &nbsp; / &nbsp; PLATE ${['I', 'II', 'III', 'IV', 'V', 'VI'][Math.floor(hole / 8)]}</figcaption></figure>
+      <p>${family.note}</p><div class="record-row"><span>${teeLabel} best</span><b>${(runAlt ? save.altScores : save.scores)[hole] || '—'}</b></div>
+      <a href="#course-map" data-a="map">Course map ↗</a><a href="#scorecard" data-a="stats">Scorecard ↗</a></aside>
+    <div class="play-column"><div class="pocket-plate" aria-hidden="true"><img src="./grounds/${h.terrain}-plate.webp" alt=""><span>Switchback <i>Links</i></span></div>
     <header class="topbar">
-      <button class="icon-btn" data-a="pause" aria-label="Pause">Ⅱ</button>
+      <button class="icon-btn" data-a="pause" aria-label="Pause"><i class="pause-bars" aria-hidden="true"></i></button>
       <div class="topbar-title">
-        <b>${label}</b>
-        <small>${h.terrain.toUpperCase()}${runAlt ? ' · ALT TEE' : ''}${mode === 'daily' ? ' · ' + day : ''}</small>
+        <b>${family.title}</b>
+        <small>${label} · ${h.terrain.toUpperCase()}${runAlt ? ' · ALT TEE' : ''}${mode === 'daily' ? ' · ' + day : ''}</small>
       </div>
       <button class="icon-btn" data-a="home" aria-label="Clubhouse">⌂</button>
     </header>
     <section class="scorecard-strip">
-      <div class="sc-cell hud"><small>CARD</small><b>STROKES ${strokes}/${limit}</b><div class="pips" aria-hidden="true">${pips}</div></div>
+      <div class="sc-cell hud"><small>SCORECARD</small><b>STROKES ${strokes}/${limit}</b><div class="pips" aria-hidden="true">${pips}</div></div>
       <div class="sc-cell"><small>PAR</small><b>${h.par}</b></div>
       <div class="sc-cell ${streak > 0 ? 'accent' : ''}"><small>STREAK</small><b>${streak > 0 ? `×${streak}` : '×1'}</b></div>
       <div class="sc-cell ${Math.abs(h.wind) >= 0.07 ? 'alert' : ''}"><small>WIND</small><b>${windText(h.wind)}</b></div>
@@ -367,23 +384,34 @@ function render() {
     </div>
     <div class="dock">
       <div class="lie-bar">
-        <span>LIE: <b>${currentLie}</b></span>
+        <span>LIE · <b data-lie>${currentLie}</b></span><span data-remaining>${remaining} LEFT</span>
         <span class="status-tag ${ball?.wet ? 'warn' : ''}">${statusText}</span>
       </div>
       <div class="club-dock">
-        ${runBag.map((t) => `<button data-tech="${t}" class="${tech === t ? 'on' : ''}" ${inMotion ? 'disabled' : ''}>${t.toUpperCase()}<small>${clubTag[t]}</small></button>`).join('')}
+        ${runBag.map((t) => `<button data-tech="${t}" aria-pressed="${tech === t}" class="${tech === t ? 'on' : ''}" ${inMotion ? 'disabled' : ''}><img src="./grounds/${t}.svg" alt="">${t.toUpperCase()}<small>${clubTag[t]}</small></button>`).join('')}
         ${fourthButton}
       </div>
     </div>
-    ${modal}
+    </div>${modal}
   </main>`;
 
   bind();
+  if (modal) {
+    const dialog = app.querySelector<HTMLElement>('.sheet')!;
+    for (const el of app.querySelectorAll<HTMLElement>('.play-column,.field-guide'))
+      el.inert = true;
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.querySelector('button')?.focus({ preventScroll: true });
+  } else if (priorFocus === 'resume')
+    app.querySelector<HTMLButtonElement>('[data-a=pause]')?.focus({ preventScroll: true });
+  const surface = app.querySelector<HTMLCanvasElement>('canvas')!;
+  sizeCourse(surface);
+  courseSize.observe(surface);
   draw();
   if (!paused && !busted) {
-    sound.resume();
+    sound.resume(Math.floor(hole / 8));
     if (inMotion) loop();
-    else if (!save.reduced && (!onboardingDismissed || h.gates.length > 0 || h.terrain === 'wind')) {
+    else if (!save.reduced && !ball?.holed) {
       idleAnimLoop();
     }
   }
@@ -391,6 +419,7 @@ function render() {
 
 function bank() {
   if (!ball?.holed) return;
+  effect = undefined;
   const result = host.dispatch({ type: 'BANK_HOLE', payload: {} });
   syncFromHost();
   const completed = result.snapshot.entities.lastCompleted;
@@ -406,9 +435,10 @@ function bank() {
 }
 
 function bind() {
-  app.querySelectorAll<HTMLButtonElement>('button').forEach(
+  app.querySelectorAll<HTMLElement>('button, .field-guide a').forEach(
     (b) =>
-      (b.onclick = () => {
+      (b.onclick = (event) => {
+        event.preventDefault();
         sound.unlock();
         sound.click();
         const a = b.dataset.a;
@@ -427,13 +457,16 @@ function bind() {
         } else if (a === 'home') {
           persist();
           view = 'home';
-        } else if (['map', 'bag', 'stats', 'settings', 'credits'].includes(a ?? '')) view = a!;
-        else if (a === 'pause') {
+        } else if (['map', 'bag', 'stats', 'settings', 'credits'].includes(a ?? '')) {
+          persist();
+          view = a!;
+        } else if (a === 'pause') {
           paused = true;
           persist();
         } else if (a === 'resume') {
           paused = false;
         } else if (a === 'retry') {
+          effect = undefined;
           host.dispatch({ type: 'RETRY_HOLE', payload: {} });
           paused = false;
           persist();
@@ -451,6 +484,13 @@ function bind() {
           if (!ball || ball.resting) {
             host.dispatch({ type: 'SELECT_TECH', payload: { tech: b.dataset.tech as Technique } });
             persist();
+            for (const club of app.querySelectorAll<HTMLButtonElement>('[data-tech]')) {
+              const selected = club.dataset.tech === tech;
+              club.classList.toggle('on', selected);
+              club.setAttribute('aria-pressed', String(selected));
+            }
+            draw();
+            return;
           }
         } else if (b.dataset.slot !== undefined) {
           host.dispatch({ type: 'SELECT_SLOT', payload: { slot: Number(b.dataset.slot) } });
@@ -477,56 +517,44 @@ function bind() {
 
   const c = app.querySelector<HTMLCanvasElement>('canvas');
   if (!c) return;
-  const point = (e: PointerEvent) => {
-    const r = c.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * 320) / r.width, y: ((e.clientY - r.top) * 430) / r.height };
-  };
-
-  c.onpointerdown = (e) => {
-    if (paused || busted || (ball && (ball.holed || ball.wet || !ball.resting))) return;
-    const p = point(e);
-    const origin = ball ?? {
-      x: runAlt ? current().alt.x : current().tee,
-      y: runAlt ? current().alt.y : current().teeY,
-    };
-    if (Math.hypot(p.x - origin.x, p.y - origin.y) > 40) return;
-    e.preventDefault();
-    sound.unlock();
-    onboardingDismissed = true;
-    drag = { ...p, endX: p.x, endY: p.y };
-    c.setPointerCapture(e.pointerId);
-    draw();
-  };
-
-  c.onpointermove = (e) => {
-    if (!drag) return;
-    const p = point(e);
-    drag.endX = p.x;
-    drag.endY = p.y;
-    draw();
-  };
-
-  c.onpointercancel = () => {
-    drag = undefined;
-    draw();
-  };
-
-  c.onpointerup = (e) => {
-    if (!drag || paused || busted) return;
-    const p = point(e);
-    const dx = drag.x - p.x;
-    const dy = p.y - drag.y;
-    drag = undefined;
-    if (Math.hypot(dx, dy) < 8) {
+  bindPull(
+    c,
+    () => {
+      if (paused || busted || (ball && (ball.holed || ball.wet || !ball.resting))) return;
+      return (
+        ball ?? {
+          x: runAlt ? current().alt.x : current().tee,
+          y: runAlt ? current().alt.y : current().teeY,
+        }
+      );
+    },
+    (pull) => {
+      drag = pull;
       draw();
-      return;
-    }
-    const power = Math.min(1, Math.hypot(dx, dy) / 130);
-    host.dispatch({ type: 'SHOOT', payload: { angle: Math.atan2(dx, dy), power } });
-    persist();
-    sound.strike(power);
-    render();
-  };
+    },
+    () => {
+      sound.unlock();
+      onboardingDismissed = true;
+    },
+    (angle, power) => {
+      effect = undefined;
+      host.dispatch({ type: 'SHOOT', payload: { angle, power } });
+      persist();
+      sound.strike(power);
+      // Keep the captured surface and its decoded images mounted at the strike.
+      // Only the counter and the legal controls change before the first STEP.
+      const limit = maxStrokes(current()),
+        strokes = ball!.strokes;
+      app.querySelector('.hud b')!.textContent = 'STROKES ' + strokes + '/' + limit;
+      app.querySelector('.pips')!.innerHTML = strokePips(strokes, limit);
+      app.querySelector('[data-remaining]')!.textContent = limit - strokes + ' LEFT';
+      app.querySelector('.status-tag')!.textContent = 'ROLLING';
+      for (const club of app.querySelectorAll<HTMLButtonElement>('[data-tech]'))
+        club.disabled = true;
+      draw();
+      loop();
+    },
+  );
 }
 
 function idleAnimLoop() {
@@ -535,7 +563,8 @@ function idleAnimLoop() {
     if (view !== 'play' || paused || busted || save.reduced) return;
     if (ball && !ball.resting && !ball.holed && !ball.wet) return;
     idleClock++;
-    draw();
+    if (!drag && (effect || idleClock % 8 === 0)) draw();
+    if (ball?.wet && !effect) return;
     raf = requestAnimationFrame(step);
   };
   raf = requestAnimationFrame(step);
@@ -543,7 +572,8 @@ function idleAnimLoop() {
 
 function loop() {
   stop();
-  if (view !== 'play' || paused || busted || !ball || ball.holed || ball.wet || ball.resting) return;
+  if (view !== 'play' || paused || busted || !ball || ball.holed || ball.wet || ball.resting)
+    return;
   lastFrame = performance.now();
   accumulator = 0;
 
@@ -554,14 +584,45 @@ function loop() {
     const steps = Math.floor(accumulator / (1000 / 60));
     if (steps > 0) {
       accumulator -= steps * (1000 / 60);
+      const previous = ball;
+      const before = terrainAt(previous, current());
       const result = host.dispatch({ type: 'STEP', payload: { steps } });
       syncFromHost();
+      const moved = ball!;
+      const lie = terrainAt(moved, current());
+      rollPhase += Math.hypot(moved.x - previous.x, moved.y - previous.y) * 0.19;
+      const contact = (kind: NonNullable<typeof effect>['kind']) => {
+        effect = { kind, x: moved.x, y: moved.y, at: performance.now() };
+      };
+      if (moved.skips < previous.skips) {
+        sound.play('skip');
+        contact('skip');
+      }
+      if (before !== lie && (lie === 'ice' || lie === 'sand')) sound.play(lie);
+      if (
+        !moved.holed &&
+        !moved.wet &&
+        distanceToCup(moved, current()) <= 11 &&
+        distanceToCup(previous, current()) > 11
+      ) {
+        contact('pass');
+        const status = app.querySelector('.status-tag');
+        if (status) status.textContent = 'FAST PASS';
+      }
+      const liveLie = app.querySelector('[data-lie]');
+      if (liveLie && before !== lie) liveLie.textContent = lie.toUpperCase();
       for (const ev of result.events) {
-        if (ev.type === 'BALL_BOUNCED') sound.bank();
-        else if (ev.type === 'BALL_HOLED') sound.cup(save.streak ?? 0);
-        else if (ev.type === 'HOLE_BUSTED') sound.bust();
-        else if (ev.type === 'BALL_WET') sound.splash();
-        else if (ev.type === 'BALL_RESTED') sound.click();
+        if (ev.type === 'BALL_BOUNCED') {
+          sound.bank();
+          contact('rail');
+        } else if (ev.type === 'BALL_HOLED') {
+          sound.play('cup');
+          sound.play('result');
+        } else if (ev.type === 'HOLE_BUSTED') sound.play('bust');
+        else if (ev.type === 'BALL_WET') {
+          sound.play('splash');
+          contact('wet');
+        } else if (ev.type === 'BALL_RESTED') sound.click();
       }
     }
     draw();
@@ -575,165 +636,67 @@ function loop() {
   raf = requestAnimationFrame(frame);
 }
 
-function draw() {
+// Match the available display pixels, with a 2× ceiling on high-DPR phones.
+function sizeCourse(c: HTMLCanvasElement) {
+  const ratio = Math.min(
+    2,
+    Math.max(1, Math.ceil(((c.clientWidth * devicePixelRatio) / 320) * 4) / 4),
+  );
+  const width = 320 * ratio;
+  if (c.width === width) return;
+  c.width = width;
+  c.height = Math.round(430 * ratio);
+  footprints.delete(c);
+}
+const courseSize = new ResizeObserver((entries) => {
+  for (const entry of entries) {
+    sizeCourse(entry.target as HTMLCanvasElement);
+  }
+  draw(true);
+});
+const footprints = new WeakMap<HTMLCanvasElement, { patches: Patch[]; full: boolean }>();
+function draw(force = false) {
   const c = app.querySelector<HTMLCanvasElement>('canvas');
   if (!c) return;
   const x = c.getContext('2d')!;
   const h = current();
-  x.setTransform(2, 0, 0, 2, 0, 0);
-  x.clearRect(0, 0, 320, 430);
-
-  // Ivory scorecard margin & pine border
-  x.fillStyle = '#f7f5ee';
-  x.fillRect(0, 0, 320, 430);
-  x.fillStyle = '#183024';
-  x.fillRect(14, 20, 292, 390);
-
-  // Base terrain fills strictly using the 5-color Augusta LUT
-  for (const z of h.zones) {
-    if (z.kind === 'fairway') x.fillStyle = '#2d7a47';
-    else if (z.kind === 'sand') x.fillStyle = '#e6e2d3';
-    else if (z.kind === 'water') x.fillStyle = '#183024';
-    else if (z.kind === 'ice') x.fillStyle = '#f7f5ee';
-    else if (z.kind === 'bank') x.fillStyle = '#183024';
-    else x.fillStyle = '#2d7a47';
-
-    x.fillRect(z.x, z.y, z.w, z.h);
-
-    x.save();
-    x.beginPath();
-    x.rect(z.x, z.y, z.w, z.h);
-    x.clip();
-
-    if (z.kind === 'fairway') {
-      // Mowed Augusta fairway stripes
-      x.fillStyle = 'rgba(247, 245, 238, 0.08)';
-      for (let py = z.y; py < z.y + z.h; py += 28) {
-        x.fillRect(z.x, py, z.w, 14);
-      }
-      // Subtle contour lines
-      x.strokeStyle = 'rgba(24, 48, 36, 0.14)';
-      x.lineWidth = 1;
-      for (let y = 44; y < 406; y += 34) {
-        x.beginPath();
-        x.moveTo(18, y);
-        x.bezierCurveTo(110, y - 16, 210, y + 16, 302, y);
-        x.stroke();
-      }
-    } else if (z.kind === 'sand') {
-      x.strokeStyle = 'rgba(24, 48, 36, 0.35)';
-      x.lineWidth = 1.5;
-      x.strokeRect(z.x + 1, z.y + 1, z.w - 2, z.h - 2);
-      x.fillStyle = 'rgba(24, 48, 36, 0.22)';
-      for (let py = z.y + 6; py < z.y + z.h - 4; py += 9) {
-        for (let px = z.x + 6; px < z.x + z.w - 4; px += 11) {
-          x.fillRect(px + (py % 3) * 2, py, 1.5, 1.5);
-        }
-      }
-    } else if (z.kind === 'water') {
-      x.strokeStyle = 'rgba(247, 245, 238, 0.32)';
-      x.lineWidth = 1;
-      for (let y = z.y + 9; y < z.y + z.h - 4; y += 12) {
-        x.beginPath();
-        for (let px = z.x + 4; px <= z.x + z.w - 4; px += 4) {
-          const py = y + Math.sin((px + idleClock * 0.4) / 10) * 1.8;
-          px === z.x + 4 ? x.moveTo(px, py) : x.lineTo(px, py);
-        }
-        x.stroke();
-      }
-    } else if (z.kind === 'ice') {
-      x.strokeStyle = 'rgba(45, 122, 71, 0.28)';
-      x.lineWidth = 1;
-      for (let y = z.y + 10; y < z.y + z.h; y += 16) {
-        x.beginPath();
-        x.moveTo(z.x + 6, y);
-        x.lineTo(z.x + z.w - 6, y - 6);
-        x.stroke();
-      }
-    } else if (z.kind === 'bank') {
-      x.strokeStyle = '#e6e2d3';
-      x.lineWidth = 1;
-      for (let y = z.y + 8; y < z.y + z.h; y += 16) {
-        x.beginPath();
-        x.moveTo(z.x + 4, y);
-        x.lineTo(z.x + z.w - 4, y);
-        x.stroke();
-      }
-    } else if (z.kind === 'wind') {
-      x.fillStyle = 'rgba(247, 245, 238, 0.1)';
-      x.fillRect(z.x, z.y, z.w, z.h);
-      x.strokeStyle = 'rgba(247, 245, 238, 0.55)';
-      x.lineWidth = 1.25;
-      const shift = save.reduced ? 0 : (idleClock * (h.wind >= 0 ? 0.6 : -0.6)) % 44;
-      for (let py = z.y + 22; py < z.y + z.h - 10; py += 38) {
-        for (let px = z.x + 28; px < z.x + z.w - 28; px += 52) {
-          const ax = px + shift;
-          if (ax < z.x + 12 || ax > z.x + z.w - 12) continue;
-          x.beginPath();
-          x.moveTo(ax - 10, py);
-          x.lineTo(ax + 10, py);
-          x.lineTo(h.wind >= 0 ? ax + 4 : ax - 4, py - 4);
-          x.stroke();
-        }
-      }
-    }
-    x.restore();
-  }
-
-  // Moving gates
+  x.setTransform(c.width / 320, 0, 0, c.height / 430, 0, 0);
+  const tee = { x: runAlt ? h.alt.x : h.tee, y: runAlt ? h.alt.y : h.teeY };
+  const b = ball ?? tee,
+    previous = footprints.get(c);
+  const full = !!drag || !!ball?.wet;
+  const onboarding = !onboardingDismissed && !paused && !ball;
+  const patches: Patch[] = [
+    { x: b.x - 12, y: b.y - 12, w: 24, h: 28 },
+    { x: h.cup - 14, y: h.cupY - 39, w: 54, h: 53 },
+  ];
+  if (onboarding) patches.push({ x: b.x - 24, y: b.y - 90, w: 135, h: 122 });
+  if (effect) patches.push({ x: effect.x - 22, y: effect.y - 22, w: 44, h: 44 });
+  if (ball && !ball.resting && terrainAt(ball, h) === 'sand')
+    patches.push({ x: b.x - 30, y: b.y - 30, w: 60, h: 60 });
   for (const g of h.gates) {
     const p = gatePos(g, clock / 60);
-    x.fillStyle = '#183024';
-    x.fillRect(p.x - 17, p.y - 7, 34, 14);
-    x.fillStyle = '#d44d27';
-    x.fillRect(p.x - 15, p.y - 5, 30, 10);
+    patches.push({ x: p.x - 18, y: p.y - 11, w: 36, h: 22 });
   }
+  const dirty =
+    previous && !force && !full && !previous.full ? [...previous.patches, ...patches] : undefined;
+  x.save();
+  if (dirty) {
+    x.beginPath();
+    for (const r of dirty)
+      x.rect(Math.floor(r.x), Math.floor(r.y), Math.ceil(r.w) + 2, Math.ceil(r.h) + 2);
+    x.clip();
+  }
+  drawGround(x, h, runAlt, dirty);
+  markers(x, h, clock, save.reduced ? 0 : Math.floor((clock + idleClock) / 8) % 6);
+  footprints.set(c, { patches, full });
 
-  // Tee marker
-  const tee = { x: runAlt ? h.alt.x : h.tee, y: runAlt ? h.alt.y : h.teeY };
-  x.fillStyle = '#f7f5ee';
-  x.fillRect(tee.x - 13, tee.y + 11, 26, 3);
-
-  // Putting green apron around cup
-  x.fillStyle = 'rgba(247, 245, 238, 0.16)';
-  x.beginPath();
-  x.ellipse(h.cup, h.cupY, 26, 20, 0, 0, Math.PI * 2);
-  x.fill();
-
-  // Cup & pin flag
-  x.fillStyle = '#183024';
-  x.beginPath();
-  x.ellipse(h.cup, h.cupY, 11, 8, 0, 0, Math.PI * 2);
-  x.fill();
-  x.strokeStyle = '#f7f5ee';
-  x.lineWidth = 1.5;
-  x.stroke();
-
-  x.strokeStyle = '#183024';
-  x.lineWidth = 2;
-  x.beginPath();
-  x.moveTo(h.cup, h.cupY);
-  x.lineTo(h.cup, h.cupY - 34);
-  x.stroke();
-  x.fillStyle = '#d44d27';
-  x.beginPath();
-  x.moveTo(h.cup, h.cupY - 34);
-  x.lineTo(h.cup + 22, h.cupY - 26);
-  x.lineTo(h.cup, h.cupY - 18);
-  x.closePath();
-  x.fill();
-  x.strokeStyle = '#183024';
-  x.lineWidth = 1;
-  x.stroke();
-
-  const b = ball ?? tee;
-
-  // Frame-1 zero-text diegetic onboarding affordance (vanishes on first touch)
+  // A short pull guide disappears on the first accepted press.
   if (!onboardingDismissed && !drag && (ball?.strokes ?? 0) === 0 && !paused) {
     const t = save.reduced ? 0.5 : (Math.sin(idleClock * 0.08) + 1) * 0.5;
     const pull = 14 + t * 22;
     const gx = b.x - 10;
-    const gy = b.y + pull;
+    const gy = Math.min(398, b.y + pull);
 
     // Pulsing ring around ball
     x.strokeStyle = `rgba(247, 245, 238, ${0.4 + t * 0.45})`;
@@ -752,7 +715,7 @@ function draw() {
     x.stroke();
     x.setLineDash([]);
 
-    // Ghost pull vector & fingertip ring
+    // Drag direction at the tee
     x.strokeStyle = 'rgba(212, 77, 39, 0.85)';
     x.lineWidth = 2;
     x.beginPath();
@@ -760,15 +723,23 @@ function draw() {
     x.lineTo(gx, gy);
     x.stroke();
 
-    x.fillStyle = 'rgba(247, 245, 238, 0.9)';
-    x.strokeStyle = '#d44d27';
-    x.lineWidth = 2;
+    // A single open chevron marks the pull, keeping the only white sphere at the lie.
     x.beginPath();
-    x.arc(gx, gy, 8, 0, Math.PI * 2);
-    x.fill();
+    x.moveTo(gx - 3, gy - 5);
+    x.lineTo(gx, gy);
+    x.lineTo(gx + 5, gy - 3);
+    x.strokeStyle = '#f4dfb0';
+    x.lineWidth = 2;
     x.stroke();
   }
 
+  if (!onboardingDismissed && !drag && !paused && !ball) {
+    x.fillStyle = '#244d37';
+    x.fillRect(b.x + 20, b.y - 7, 84, 15);
+    x.fillStyle = '#fff5d9';
+    x.font = 'bold 7.5px monospace';
+    x.fillText('PULL TO SHOOT', b.x + 28, b.y + 3);
+  }
   // Live drag trajectory preview + immediate pointerdown lift
   if (drag) {
     const dx = drag.x - drag.endX;
@@ -805,6 +776,21 @@ function draw() {
       x.setLineDash([]);
 
       const lastPt = sim.points[sim.points.length - 1];
+      const next = sim.points[1];
+      if (next) {
+        const angle = Math.atan2(next.y - b.y, next.x - b.x);
+        x.save();
+        x.translate(b.x + Math.cos(angle) * 17, b.y + Math.sin(angle) * 17);
+        x.rotate(angle);
+        x.fillStyle = '#fff6d8';
+        x.beginPath();
+        x.moveTo(4, 0);
+        x.lineTo(-3, -3);
+        x.lineTo(-3, 3);
+        x.closePath();
+        x.fill();
+        x.restore();
+      }
       x.fillStyle = sim.end.wet ? '#d44d27' : '#f7f5ee';
       x.beginPath();
       x.arc(lastPt.x, lastPt.y, 3.5, 0, Math.PI * 2);
@@ -812,28 +798,85 @@ function draw() {
     }
   }
 
-  // Golf ball (lifts 1.06x with deeper shadow on pointerdown)
-  if (!ball?.holed) {
-    const scale = drag ? 1.15 : 1;
-    x.fillStyle = drag ? 'rgba(24, 48, 36, 0.45)' : 'rgba(24, 48, 36, 0.32)';
-    x.beginPath();
-    x.ellipse(b.x + (drag ? 3 : 2), b.y + (drag ? 6 : 4), 7 * scale, 4 * scale, 0, 0, Math.PI * 2);
-    x.fill();
-
-    x.fillStyle = ball?.wet ? '#d44d27' : '#f7f5ee';
-    x.strokeStyle = '#183024';
-    x.lineWidth = 1.5;
-    x.beginPath();
-    x.arc(b.x, b.y, 6 * scale, 0, Math.PI * 2);
-    x.fill();
-    x.stroke();
+  if (drag) {
+    const dx = drag.x - drag.endX,
+      dy = drag.y - drag.endY,
+      len = Math.hypot(dx, dy);
+    if (len >= 8) {
+      const tx = Math.max(39, Math.min(279, b.x + (dx / len) * 41)),
+        ty = Math.max(36, Math.min(389, b.y + (dy / len) * 41));
+      x.fillStyle = '#1c382b';
+      x.fillRect(tx - 26, ty - 7, 52, 14);
+      x.fillStyle = '#fff6d8';
+      x.font = 'bold 7px monospace';
+      x.textAlign = 'center';
+      x.fillText(
+        tech.toUpperCase() + ' ' + Math.min(100, Math.round(len / 1.3)) + '%',
+        tx,
+        ty + 2.7,
+      );
+      x.textAlign = 'left';
+    }
   }
-
-  // Course corner stamp
-  x.fillStyle = 'rgba(247, 245, 238, 0.78)';
-  x.font = 'bold 9px ui-monospace, monospace';
-  x.fillText(`HOLE ${String(h.id + 1).padStart(2, '0')} · ${h.terrain.toUpperCase()}`, 24, 398);
-
+  if (!ball?.holed && !ball?.wet) {
+    const size = drag ? 17 : 15;
+    sprite(x, 'shadow', b.x + 2, b.y + (drag ? 4 : 3), size);
+    if (
+      !sprite(
+        x,
+        ('ball' + (save.reduced ? 0 : Math.floor(rollPhase) % 8)) as keyof typeof frames,
+        b.x,
+        b.y,
+        size,
+      )
+    ) {
+      x.fillStyle = '#fff7dd';
+      x.beginPath();
+      x.arc(b.x, b.y, 6, 0, Math.PI * 2);
+      x.fill();
+    }
+    if (ball && !ball.resting && !save.reduced && terrainAt(ball, h) === 'sand') {
+      const z = h.zones.find(
+        (q) =>
+          q.kind === 'sand' && b.x >= q.x && b.x <= q.x + q.w && b.y >= q.y && b.y <= q.y + q.h,
+      );
+      if (z) {
+        x.save();
+        x.beginPath();
+        x.rect(z.x, z.y, z.w, z.h);
+        x.clip();
+        x.fillStyle = '#e5c786';
+        for (let i = 1; i < 5; i++)
+          x.fillRect(
+            b.x - ball.vx * i * 0.7 + Math.sin(i + clock) * 2,
+            b.y - ball.vy * i * 0.7,
+            1.4,
+            1.4,
+          );
+        x.restore();
+      }
+    }
+  }
+  if (effect) {
+    const age = (performance.now() - effect.at) / 160;
+    if (age > 1) {
+      effect = undefined;
+    } else if (!save.reduced) {
+      x.strokeStyle = effect.kind === 'rail' ? '#e4bc76' : '#efe8cd';
+      x.lineWidth = 1.8 * (1 - age) + 0.7;
+      x.beginPath();
+      x.ellipse(
+        Math.max(18, Math.min(302, effect.x)),
+        Math.max(24, Math.min(406, effect.y)),
+        5 + 12 * age,
+        4 + 9 * age,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      x.stroke();
+    }
+  }
   if (ball?.wet && !busted) {
     x.fillStyle = '#f7f5ee';
     x.fillRect(58, 186, 204, 48);
@@ -843,12 +886,13 @@ function draw() {
     x.fillStyle = '#183024';
     x.textAlign = 'center';
     x.font = 'bold 14px Georgia, serif';
-    x.fillText('Out of Bounds', 160, 208);
+    x.fillText(terrainAt(ball, h) === 'water' ? 'Water hazard' : 'Out of bounds', 160, 208);
     x.font = 'bold 10px ui-monospace, monospace';
     x.fillStyle = '#d44d27';
     x.fillText('TAP RETRY BELOW', 160, 224);
     x.textAlign = 'left';
   }
+  x.restore();
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -885,5 +929,7 @@ Object.assign(window as unknown as Record<string, unknown>, {
     }),
 });
 
-registerPWA();
+loadArt(() => draw(true));
+// Give the first playable frame priority over the complete offline music library.
+window.setTimeout(registerPWA, 3500);
 render();

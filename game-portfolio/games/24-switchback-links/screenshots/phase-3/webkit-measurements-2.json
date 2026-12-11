@@ -1,0 +1,43 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "sample": 2,
+  "profile": "loopback",
+  "usableMenuMs": 295,
+  "usableMenuBytes": 228752,
+  "firstActionMs": 741,
+  "firstActionBytes": 1384234,
+  "offlineReadyMs": 3781,
+  "offlineReadyBytes": 5096242,
+  "cache": {
+    "entries": 38,
+    "bytes": 3697102
+  },
+  "offlineLateMs": 488,
+  "gatePreview": {
+    "samples": 75,
+    "median": 16,
+    "p95": 20,
+    "p99": 27,
+    "max": 27
+  },
+  "rolling": {
+    "samples": 60,
+    "median": 16,
+    "p95": 40,
+    "p99": 48,
+    "max": 48
+  },
+  "emptyPage": {
+    "samples": 75,
+    "median": 16,
+    "p95": 20,
+    "p99": 23,
+    "max": 23
+  },
+  "assembled": {
+    "fileCount": 39,
+    "totalBytes": 3704555
+  },
+  "violations": []
+}

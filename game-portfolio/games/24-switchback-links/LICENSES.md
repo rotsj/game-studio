@@ -1,5 +1,7 @@
-# Asset and dependency provenance
+# Switchback Links artwork and audio
 
-All visible art is original SVG, Canvas or CSS authored in this directory, including the terraced clubhouse landscape, icon, terrain textures and course markers. App icon PNG files are optimized rasterizations of `public/icon.svg`. Audio is an original synthesized triangle-wave score with interaction tones. System fonts require no external download.
+Small Worlds Arcade authored the clubhouse and six landscape engravings, two variants of each terrain, club profiles, three medal dies, installation icon, paper grain, animation frames and course construction. The local recipes use original drawing primitives and seeded grain. Georgia and system monospace are referenced as installed system fonts.
 
-No third-party game assets, music, fonts or runtime CDN requests are bundled. Vite, TypeScript, Vitest, Playwright and Wrangler are installed through the game’s pinned lockfile; their upstream licenses apply to those tools. Golf Peaks is a documented category/visual reference, not an asset source.
+The 48 kHz stereo air and music and mono contact bank are original compositions and synthesized recordings. No samples, reference images or outside recordings are incorporated. The runtime and source are original project material. No separate redistribution license has been assigned.
+
+Art and audio source recipes are in scripts/production. The sprite source rectangles and contact offsets are in src/frames.json and src/cues.json. The original equipment SVGs and installation SVG are local editable vector masters. Game tooling and the vendored simulation package retain their upstream terms.

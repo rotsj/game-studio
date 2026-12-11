@@ -1,3 +1,4 @@
+import { freezeAt } from './freeze';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { HOLES, legalPlan } from '../src/rules';
@@ -37,8 +38,7 @@ async function settleShot(page: Page, frames: number) {
 test('capture mobile overhaul screenshots 01-title through 04-gameover', async ({ page }) => {
   mkdirSync('screenshots', { recursive: true });
   const time = new Date('2026-12-03T12:00:00Z');
-  await page.clock.install({ time });
-  await page.clock.pauseAt(time);
+  await freezeAt(page, time);
 
   // 1. Title screen
   await page.goto('/');
