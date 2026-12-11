@@ -49,7 +49,7 @@ async function perform(p: Page, a: Action) {
 }
 for (const id of [0, 7, 14, 21, 28, 35])
   test(`real fresh-budget construction fulfills ${SCENARIOS[id].name}`, async ({ page }, info) => {
-    test.setTimeout(120000);
+    test.setTimeout(Number(process.env.SUNWARD_ROUTE_TIMEOUT_MS ?? 120000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await begin(page, id);
