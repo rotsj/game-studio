@@ -334,6 +334,7 @@ function openWindow() {
   selected = [];
   const a = run(),
     s = stage();
+  const tracery = new URL(`./glass/tracery-${s.family}.svg`, document.baseURI).href;
   const mode =
     a.mode === 'daily'
       ? `Daily Refrain · ${a.index + 1}/4`
@@ -351,7 +352,7 @@ function openWindow() {
       </aside>
       <div class="window-column"><div class="mobile-title"><p class="eyebrow">${mode}</p><h2 class="verse-title">${s.title}</h2></div>
         <div class="balance" aria-label="Verse counters"></div>
-        <section class="window-frame" style="--tracery:url('./glass/tracery-${s.family}.svg')"><div class="board-wrap">
+        <section class="window-frame" style="--tracery:url('${tracery}')"><div class="board-wrap">
           <div class="board" aria-label="Choir board">${a.cells.map(cellButton).join('')}</div>
         </div></section>
         <div class="commit-dock"><button data-a="undo" disabled>↶ <span>Backtrack</span></button>
