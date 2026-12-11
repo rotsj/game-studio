@@ -1,4 +1,4 @@
-// Exercise the existing Canvas renderer's actual drawing commands at each proof size.
+// Exercise the Phase 2 sample renderer's drawing commands at each proof size.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -16,8 +16,14 @@ const snapshot = JSON.parse(
 const { buildSync } = require(
   fileURLToPath(new URL("node_modules/esbuild", game)),
 );
+const reference = new URL("source/phase2-canvas-river.ts", base);
 const out = buildSync({
-  entryPoints: [fileURLToPath(new URL("src/canvas-river.ts", game))],
+  stdin: {
+    contents: fs.readFileSync(reference, "utf8"),
+    sourcefile: fileURLToPath(reference),
+    resolveDir: fileURLToPath(new URL("src/", game)),
+    loader: "ts",
+  },
   bundle: true,
   format: "cjs",
   platform: "node",

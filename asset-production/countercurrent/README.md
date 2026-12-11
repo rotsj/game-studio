@@ -1,5 +1,7 @@
 # Countercurrent river editions
 
+The earlier Harbor Wake sample uses the game source paths from commit `16981b2`. Its alignment check runs that revision’s Canvas renderer against the sampled GLBs. [Sample renderer](source/phase2-canvas-river.ts) · [Alignment check](validate.mjs)
+
 Run the following from the Countercurrent game directory after `npm ci`. The output stays inside the game and this recipe directory. Python needs NumPy, SciPy and Pillow built with AVIF and WebP support. FFmpeg needs the Vorbis encoder. Node with TypeScript stripping reads the real gate and obstacle definitions.
 
 ```sh
