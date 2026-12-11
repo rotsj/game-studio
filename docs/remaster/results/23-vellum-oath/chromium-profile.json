@@ -1,0 +1,377 @@
+{
+  "residency": {
+    "cachedEntries": 46,
+    "cachedBodyBytes": 3879600,
+    "jsHeapSample": 10970796
+  },
+  "profile": "10 Mb/s aggregate body budget, 100 ms request latency",
+  "firstBytes": 479314,
+  "firstMs": 841,
+  "actionBytes": 1306370,
+  "foregroundBytes": 1306370,
+  "actionMs": 1741,
+  "installBytes": 5698502,
+  "installMs": 6347,
+  "warmMs": 434,
+  "deliveries": [
+    {
+      "path": "/games/vellum-oath/",
+      "bytes": 707,
+      "ms": 112
+    },
+    {
+      "path": "/games/vellum-oath/assets/index-BbiNf9J2.js",
+      "bytes": 283875,
+      "ms": 493
+    },
+    {
+      "path": "/games/vellum-oath/assets/index-BSybVArs.css",
+      "bytes": 43887,
+      "ms": 528
+    },
+    {
+      "path": "/games/vellum-oath/arcade-nav.js",
+      "bytes": 4381,
+      "ms": 529
+    },
+    {
+      "path": "/games/vellum-oath/folio/desk.webp",
+      "bytes": 10958,
+      "ms": 686
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-7.svg",
+      "bytes": 11477,
+      "ms": 709
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-7.webp",
+      "bytes": 66248,
+      "ms": 762
+    },
+    {
+      "path": "/games/vellum-oath/arcade-updates.js",
+      "bytes": 3317,
+      "ms": 764
+    },
+    {
+      "path": "/games/vellum-oath/folio/paper.webp",
+      "bytes": 834,
+      "ms": 766
+    },
+    {
+      "path": "/games/vellum-oath/folio/wax.webp",
+      "bytes": 27258,
+      "ms": 788
+    },
+    {
+      "path": "/games/vellum-oath/folio/book-serif.woff",
+      "bytes": 26372,
+      "ms": 812
+    },
+    {
+      "path": "/games/vellum-oath/icon.svg",
+      "bytes": 556,
+      "ms": 952
+    },
+    {
+      "path": "/games/vellum-oath/folio/desk-cues.m4a",
+      "bytes": 325028,
+      "ms": 1275
+    },
+    {
+      "path": "/games/vellum-oath/folio/cue-map.json",
+      "bytes": 1108,
+      "ms": 1322
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-0.webp",
+      "bytes": 68000,
+      "ms": 1372
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-0.svg",
+      "bytes": 11467,
+      "ms": 1377
+    },
+    {
+      "path": "/games/vellum-oath/folio/deck-back.webp",
+      "bytes": 9228,
+      "ms": 1378
+    },
+    {
+      "path": "/games/vellum-oath/folio/clauses-ember.webp",
+      "bytes": 306436,
+      "ms": 1580
+    },
+    {
+      "path": "/games/vellum-oath/folio/room0.m4a",
+      "bytes": 105233,
+      "ms": 1663
+    },
+    {
+      "path": "/games/vellum-oath/icon.svg",
+      "bytes": 556,
+      "ms": 2062
+    },
+    {
+      "path": "/games/vellum-oath/folio/ground.m4a",
+      "bytes": 503696,
+      "ms": 2063
+    },
+    {
+      "path": "/games/vellum-oath/sw.js",
+      "bytes": 8280,
+      "ms": 2088
+    },
+    {
+      "path": "/games/vellum-oath/apple-touch-icon.png",
+      "bytes": 5906,
+      "ms": 2214
+    },
+    {
+      "path": "/games/vellum-oath/arcade-nav.js",
+      "bytes": 4381,
+      "ms": 2218
+    },
+    {
+      "path": "/games/vellum-oath/arcade-updates.js",
+      "bytes": 3317,
+      "ms": 2219
+    },
+    {
+      "path": "/games/vellum-oath/assets/index-BbiNf9J2.js",
+      "bytes": 283875,
+      "ms": 2553
+    },
+    {
+      "path": "/games/vellum-oath/assets/index-BSybVArs.css",
+      "bytes": 43887,
+      "ms": 2588
+    },
+    {
+      "path": "/games/vellum-oath/folio/book-serif.woff",
+      "bytes": 26372,
+      "ms": 2608
+    },
+    {
+      "path": "/games/vellum-oath/folio/clauses-echo.webp",
+      "bytes": 273028,
+      "ms": 2890
+    },
+    {
+      "path": "/games/vellum-oath/folio/clauses-ember.webp",
+      "bytes": 306436,
+      "ms": 3124
+    },
+    {
+      "path": "/games/vellum-oath/folio/clauses-iron.webp",
+      "bytes": 293798,
+      "ms": 3359
+    },
+    {
+      "path": "/games/vellum-oath/folio/clauses-jade.webp",
+      "bytes": 309784,
+      "ms": 3627
+    },
+    {
+      "path": "/games/vellum-oath/folio/closing.webp",
+      "bytes": 10050,
+      "ms": 3639
+    },
+    {
+      "path": "/games/vellum-oath/folio/CREDITS.txt",
+      "bytes": 1115,
+      "ms": 3640
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-0.svg",
+      "bytes": 11467,
+      "ms": 3788
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-1.svg",
+      "bytes": 11463,
+      "ms": 3795
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-2.svg",
+      "bytes": 11493,
+      "ms": 3804
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-3.svg",
+      "bytes": 11509,
+      "ms": 3919
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-4.svg",
+      "bytes": 11444,
+      "ms": 3928
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-5.svg",
+      "bytes": 11523,
+      "ms": 3935
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-6.svg",
+      "bytes": 11456,
+      "ms": 4031
+    },
+    {
+      "path": "/games/vellum-oath/folio/crest-7.svg",
+      "bytes": 11477,
+      "ms": 4042
+    },
+    {
+      "path": "/games/vellum-oath/folio/cue-map.json",
+      "bytes": 1108,
+      "ms": 4042
+    },
+    {
+      "path": "/games/vellum-oath/folio/deck-back.webp",
+      "bytes": 9228,
+      "ms": 4143
+    },
+    {
+      "path": "/games/vellum-oath/folio/desk-cues.m4a",
+      "bytes": 325028,
+      "ms": 4411
+    },
+    {
+      "path": "/games/vellum-oath/folio/desk.webp",
+      "bytes": 10958,
+      "ms": 4418
+    },
+    {
+      "path": "/games/vellum-oath/folio/FONT-LICENSE.txt",
+      "bytes": 5208,
+      "ms": 4422
+    },
+    {
+      "path": "/games/vellum-oath/folio/ground.m4a",
+      "bytes": 503696,
+      "ms": 4920
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-0.webp",
+      "bytes": 68000,
+      "ms": 4973
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-1.webp",
+      "bytes": 59176,
+      "ms": 5020
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-2.webp",
+      "bytes": 65802,
+      "ms": 5078
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-3.webp",
+      "bytes": 59728,
+      "ms": 5125
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-4.webp",
+      "bytes": 71456,
+      "ms": 5183
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-5.webp",
+      "bytes": 70002,
+      "ms": 5240
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-6.webp",
+      "bytes": 54064,
+      "ms": 5284
+    },
+    {
+      "path": "/games/vellum-oath/folio/house-7.webp",
+      "bytes": 66248,
+      "ms": 5342
+    },
+    {
+      "path": "/games/vellum-oath/folio/paper.webp",
+      "bytes": 834,
+      "ms": 5347
+    },
+    {
+      "path": "/games/vellum-oath/folio/revision.webp",
+      "bytes": 8874,
+      "ms": 5411
+    },
+    {
+      "path": "/games/vellum-oath/folio/room0.m4a",
+      "bytes": 105233,
+      "ms": 5539
+    },
+    {
+      "path": "/games/vellum-oath/folio/room1.m4a",
+      "bytes": 126125,
+      "ms": 5634
+    },
+    {
+      "path": "/games/vellum-oath/folio/wax.webp",
+      "bytes": 27258,
+      "ms": 5654
+    },
+    {
+      "path": "/games/vellum-oath/icon-192.png",
+      "bytes": 6423,
+      "ms": 5662
+    },
+    {
+      "path": "/games/vellum-oath/icon-512.png",
+      "bytes": 15215,
+      "ms": 5752
+    },
+    {
+      "path": "/games/vellum-oath/icon.svg",
+      "bytes": 556,
+      "ms": 5759
+    },
+    {
+      "path": "/games/vellum-oath/index.html",
+      "bytes": 707,
+      "ms": 5770
+    },
+    {
+      "path": "/games/vellum-oath/manifest.webmanifest",
+      "bytes": 511,
+      "ms": 5880
+    },
+    {
+      "path": "/games/vellum-oath/build-info.json",
+      "bytes": 87,
+      "ms": 6325
+    },
+    {
+      "path": "/games/vellum-oath/oath-houses.webp",
+      "bytes": 564294,
+      "ms": 6326
+    },
+    {
+      "path": "/games/vellum-oath/sw.js",
+      "bytes": 8280,
+      "ms": 6469
+    },
+    {
+      "path": "/games/vellum-oath/sw.js",
+      "bytes": 8280,
+      "ms": 8765
+    }
+  ],
+  "requests": 70,
+  "duplicateRequests": 22,
+  "drag": {
+    "samples": 120,
+    "p50": 16.699999999999818,
+    "p95": 16.799999999999955,
+    "p99": 49.90000000000009,
+    "max": 66.59999999999991
+  }
+}
