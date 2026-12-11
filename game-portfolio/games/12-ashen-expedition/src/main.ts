@@ -541,6 +541,14 @@ function game(r: Run) {
 }
 
 function wire() {
+  const resultActions = app.querySelectorAll<HTMLButtonElement>('.result [data-action]');
+  const remaining = lockUntil - performance.now();
+  if (resultActions.length && remaining > 0) {
+    resultActions.forEach((action) => (action.disabled = true));
+    setTimeout(() => {
+      resultActions.forEach((action) => (action.disabled = false));
+    }, Math.ceil(remaining));
+  }
   app.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
     b.onclick = () => {
       const a = b.dataset.action!;
