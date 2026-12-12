@@ -34,7 +34,8 @@ function loadCues() {
 async function checkEngine(name, browserType, cues) {
   const browser = await browserType.launch({
     headless: true,
-    args: ["--mute-audio"],
+    // Both engines use zero-gain offline contexts. Only Chromium accepts this flag.
+    args: browserType === chromium ? ["--mute-audio"] : [],
   });
   try {
     const page = await browser.newPage();

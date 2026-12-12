@@ -17,6 +17,7 @@ import {
   tick,
   upgrade,
   validGarden,
+  type Contact,
   type Garden,
   type Lamp,
 } from '../rules';
@@ -98,190 +99,198 @@ function transitionEvents(prev: Garden, next: Garden, nextTick: number): EngineE
   return events;
 }
 
-export const mothlineDefinition: GameDefinition<MothlineAction, MothlineSnapshot> = {
-  id: 'mothline',
-  version: '3',
-  defaultSeed: MOTHLINE_DEFAULT_SEED,
-  initialStateFactory(seed: number, _prng: DeterministicPRNG): MothlineSnapshot {
-    const garden = initial(0);
-    return {
-      seed,
-      tick: 0,
-      topology: null,
-      entities: garden,
-      flags: {
-        garden: garden.garden,
-        status: garden.status,
-      },
-    };
-  },
-  registerHandlers(kernel) {
-    kernel.registerHandler('START_GARDEN', (state, action) => {
-      const gardenIndex = clampGardenIndex(action.payload.garden);
-      const next = initial(gardenIndex);
-      const nextTick = state.tick + 1;
+function definition(
+  observe?: (contact: Contact) => void,
+): GameDefinition<MothlineAction, MothlineSnapshot> {
+  return {
+    id: 'mothline',
+    version: '3',
+    defaultSeed: MOTHLINE_DEFAULT_SEED,
+    initialStateFactory(seed: number, _prng: DeterministicPRNG): MothlineSnapshot {
+      const garden = initial(0);
       return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
+        seed,
+        tick: 0,
+        topology: null,
+        entities: garden,
+        flags: {
+          garden: garden.garden,
+          status: garden.status,
         },
-        events: [
-          {
-            type: 'GARDEN_STARTED',
-            data: { garden: next.garden },
-            tick: nextTick,
+      };
+    },
+    registerHandlers(kernel) {
+      kernel.registerHandler('START_GARDEN', (state, action) => {
+        const gardenIndex = clampGardenIndex(action.payload.garden);
+        const next = initial(gardenIndex);
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
           },
-        ],
-      };
-    });
-
-    kernel.registerHandler('HYDRATE_GARDEN', (state, action) => {
-      const candidate = action.payload.garden;
-      if (!validGarden(candidate)) {
-        return { nextState: state, events: [] };
-      }
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: candidate,
-          flags: { garden: candidate.garden, status: candidate.status },
-        },
-        events: [
-          {
-            type: 'GARDEN_HYDRATED',
-            data: { garden: candidate.garden, status: candidate.status },
-            tick: nextTick,
-          },
-        ],
-      };
-    });
-
-    kernel.registerHandler('PLACE_LAMP', (state, action) => {
-      const prev = state.entities;
-      const next = place(prev, action.payload.slot, action.payload.kind);
-      if (next === prev) {
-        return { nextState: state, events: [] };
-      }
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
-        },
-        events: [
-          {
-            type: 'LAMP_PLACED',
-            data: { slot: action.payload.slot, kind: action.payload.kind },
-            tick: nextTick,
-          },
-        ],
-      };
-    });
-
-    kernel.registerHandler('UPGRADE_LAMP', (state, action) => {
-      const prev = state.entities;
-      const next = upgrade(prev, action.payload.slot, action.payload.branch);
-      if (next === prev) {
-        return { nextState: state, events: [] };
-      }
-      const upgraded = next.lamps.find((l) => l.slot === action.payload.slot);
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
-        },
-        events: upgraded
-          ? [
-              {
-                type: 'LAMP_UPGRADED',
-                data: {
-                  slot: upgraded.slot,
-                  level: upgraded.level,
-                  branch: upgraded.branch,
-                },
-                tick: nextTick,
-              },
-            ]
-          : [],
-      };
-    });
-
-    kernel.registerHandler('SELL_LAMP', (state, action) => {
-      const prev = state.entities;
-      const next = sell(prev, action.payload.slot);
-      if (next === prev) {
-        return { nextState: state, events: [] };
-      }
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
-        },
-        events: [
-          {
-            type: 'LAMP_SOLD',
-            data: { slot: action.payload.slot },
-            tick: nextTick,
-          },
-        ],
-      };
-    });
-
-    kernel.registerHandler('RELEASE_WAVE', (state, action) => {
-      const prev = state.entities;
-      const next = release(prev, action.payload.risk);
-      if (next === prev) {
-        return { nextState: state, events: [] };
-      }
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
-        },
-        events: [
-          {
-            type: 'WAVE_RELEASED',
-            data: {
-              wave: next.wave,
-              risk: Boolean(next.risk),
-              mothCount: next.moths.length,
+          events: [
+            {
+              type: 'GARDEN_STARTED',
+              data: { garden: next.garden },
+              tick: nextTick,
             },
-            tick: nextTick,
+          ],
+        };
+      });
+
+      kernel.registerHandler('HYDRATE_GARDEN', (state, action) => {
+        const candidate = action.payload.garden;
+        if (!validGarden(candidate)) {
+          return { nextState: state, events: [] };
+        }
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: candidate,
+            flags: { garden: candidate.garden, status: candidate.status },
           },
-        ],
-      };
-    });
+          events: [
+            {
+              type: 'GARDEN_HYDRATED',
+              data: { garden: candidate.garden, status: candidate.status },
+              tick: nextTick,
+            },
+          ],
+        };
+      });
 
-    kernel.registerHandler('TICK', (state, action) => {
-      const prev = state.entities;
-      const next = tick(prev, action.payload.dt);
-      if (next === prev) {
-        return { nextState: state, events: [] };
-      }
-      const nextTick = state.tick + 1;
-      return {
-        nextState: {
-          ...state,
-          entities: next,
-          flags: { garden: next.garden, status: next.status },
-        },
-        events: transitionEvents(prev, next, nextTick),
-      };
-    });
-  },
-};
+      kernel.registerHandler('PLACE_LAMP', (state, action) => {
+        const prev = state.entities;
+        const next = place(prev, action.payload.slot, action.payload.kind);
+        if (next === prev) {
+          return { nextState: state, events: [] };
+        }
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
+          },
+          events: [
+            {
+              type: 'LAMP_PLACED',
+              data: { slot: action.payload.slot, kind: action.payload.kind },
+              tick: nextTick,
+            },
+          ],
+        };
+      });
 
-export function createMothlineHost(seed = MOTHLINE_DEFAULT_SEED): EngineHost<MothlineAction, MothlineSnapshot> {
-  const host = new EngineHost(mothlineDefinition);
+      kernel.registerHandler('UPGRADE_LAMP', (state, action) => {
+        const prev = state.entities;
+        const next = upgrade(prev, action.payload.slot, action.payload.branch);
+        if (next === prev) {
+          return { nextState: state, events: [] };
+        }
+        const upgraded = next.lamps.find((l) => l.slot === action.payload.slot);
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
+          },
+          events: upgraded
+            ? [
+                {
+                  type: 'LAMP_UPGRADED',
+                  data: {
+                    slot: upgraded.slot,
+                    level: upgraded.level,
+                    branch: upgraded.branch,
+                  },
+                  tick: nextTick,
+                },
+              ]
+            : [],
+        };
+      });
+
+      kernel.registerHandler('SELL_LAMP', (state, action) => {
+        const prev = state.entities;
+        const next = sell(prev, action.payload.slot);
+        if (next === prev) {
+          return { nextState: state, events: [] };
+        }
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
+          },
+          events: [
+            {
+              type: 'LAMP_SOLD',
+              data: { slot: action.payload.slot },
+              tick: nextTick,
+            },
+          ],
+        };
+      });
+
+      kernel.registerHandler('RELEASE_WAVE', (state, action) => {
+        const prev = state.entities;
+        const next = release(prev, action.payload.risk);
+        if (next === prev) {
+          return { nextState: state, events: [] };
+        }
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
+          },
+          events: [
+            {
+              type: 'WAVE_RELEASED',
+              data: {
+                wave: next.wave,
+                risk: Boolean(next.risk),
+                mothCount: next.moths.length,
+              },
+              tick: nextTick,
+            },
+          ],
+        };
+      });
+
+      kernel.registerHandler('TICK', (state, action) => {
+        const prev = state.entities;
+        const next = tick(prev, action.payload.dt, observe);
+        if (next === prev) {
+          return { nextState: state, events: [] };
+        }
+        const nextTick = state.tick + 1;
+        return {
+          nextState: {
+            ...state,
+            entities: next,
+            flags: { garden: next.garden, status: next.status },
+          },
+          events: transitionEvents(prev, next, nextTick),
+        };
+      });
+    },
+  };
+}
+export const mothlineDefinition = definition();
+
+export function createMothlineHost(
+  seed = MOTHLINE_DEFAULT_SEED,
+  observe?: (contact: Contact) => void,
+): EngineHost<MothlineAction, MothlineSnapshot> {
+  const host = new EngineHost(observe ? definition(observe) : mothlineDefinition);
   host.boot(seed);
   return host;
 }

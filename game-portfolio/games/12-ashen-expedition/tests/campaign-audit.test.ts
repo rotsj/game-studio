@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { newRun, executePlan, validRun, descend, move, type ClassId } from '../src/rules';
 it('audits80legal expeditions acrossfourclasses with actual floor traversal', () => {
   const rows = [];
@@ -20,6 +20,7 @@ it('audits80legal expeditions acrossfourclasses with actual floor traversal', ()
         talents: r.talents,
       });
     }
+  mkdirSync('evidence', { recursive: true });
   writeFileSync('evidence/campaign-audit.json', JSON.stringify(rows, null, 2));
   expect(rows.filter((r) => r.status === 'won').length).toBeGreaterThanOrEqual(60);
   expect(rows.filter((r) => r.status === 'won').every((r) => r.turns > 300)).toBe(true);

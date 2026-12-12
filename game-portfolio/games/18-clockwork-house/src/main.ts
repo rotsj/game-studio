@@ -6,7 +6,9 @@ import {
   previewAction,
   firstSafeDirection,
   distanceToGoal,
-  sightlineTiles,
+  visibleThreatTiles,
+  clone,
+  act,
   type State,
   type Room,
   type Action,
@@ -17,10 +19,10 @@ import {
   createClockworkHost,
   pickDailyRoomIndex,
 } from './sim/kernel';
-import { HouseView } from './house-view';
+import type { HouseView } from './house-view';
 import { HousePlanView } from './house-plan-view';
+import { HouseSound } from './house-sound';
 import {
-  Sound,
   defaultAudio,
   readStored,
   writeStored,
@@ -63,9 +65,12 @@ const valid = (v: unknown): v is Save => {
     ['music', 'sfx', 'reducedMotion'].every(
       (k) => typeof s.settings[k as keyof AudioSettings] === 'boolean',
     ) &&
-    ['seen', 'recorded'].every((k) => typeof s[k as keyof Save] === 'boolean') &&
+    ['seen', 'recorded'].every(
+      (k) => typeof s[k as keyof Save] === 'boolean',
+    ) &&
     ['hints', 'escapes', 'falls'].every(
-      (k) => Number.isInteger(s[k as keyof Save]) && Number(s[k as keyof Save]) >= 0,
+      (k) =>
+        Number.isInteger(s[k as keyof Save]) && Number(s[k as keyof Save]) >= 0,
     ) &&
     !!s.daily &&
     Object.values(s.daily).every(Number.isFinite) &&
@@ -113,13 +118,16 @@ if (data.kernelCheckpoint) {
   host.dispatch({ type: 'HYDRATE_RUN', payload: { state: data.run } });
 }
 
-const sound = new Sound(data.settings, [146.83, 174.61, 220, 164.81, 130.81, 174.61], 'triangle');
+const sound = new HouseSound(data.settings);
 const app = document.getElementById('app')!;
 
 let screen = 'menu';
 let back = 'menu';
 let bookMode: State['mode'] = 'campaign';
-let view: HouseView | HousePlanView | undefined;
+let view: HouseView | undefined;
+let plan: HousePlanView | undefined;
+let planSelected = false;
+let overrideLog = '';
 let hint = '';
 let worker: Worker | undefined;
 let streak = 0;
@@ -131,41 +139,20 @@ const button = (text: string, action: string, attrs = '') =>
   `<button type="button" data-action="${action}" ${attrs}>${text}</button>`;
 
 const esc = (s: string) =>
-  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  s.replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+  );
 
-const day = () => Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
+const day = () =>
+  Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
 const persist = () => {
   data.kernelCheckpoint = data.run ? host.save() : undefined;
   writeStored('clockwork-house-save', data);
 };
 
-const webglAvailable = () => {
-  const canvas = document.createElement('canvas');
-  try {
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-};
-
-// Strict 5-color LUT cover illustration (#141d1c, #212f2d, #f2e7d0, #d49a3a, #c94438)
-const cover = `<svg viewBox="0 0 380 300" aria-hidden="true">
-  <path fill="#212f2d" d="M44 286V86L190 12 336 86V286Z" stroke="#d49a3a" stroke-opacity="0.35" stroke-width="1.5"/>
-  <path fill="#141d1c" d="M74 114H306V286H74Z"/>
-  <path fill="#212f2d" d="M94 132H170V198H94ZM210 132H286V198H210ZM94 214H170V274H94ZM210 214H286V274H210Z"/>
-  <circle cx="190" cy="74" r="42" fill="#212f2d" stroke="#d49a3a" stroke-width="2.5"/>
-  <circle cx="190" cy="74" r="33" fill="#141d1c" stroke="#d49a3a" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 5"/>
-  <path d="M190 49V74L211 86" fill="none" stroke="#f2e7d0" stroke-width="4" stroke-linecap="round"/>
-  <path d="M62 206H318M190 114V284" fill="none" stroke="#d49a3a" stroke-opacity="0.45" stroke-width="4"/>
-  <path fill="#d49a3a" d="M225 274L234 236H248L259 274Z"/>
-  <circle cx="241" cy="229" r="10" fill="#f2e7d0"/>
-  <path fill="#c94438" d="M231 236H251V243H231Z"/>
-  <circle cx="268" cy="252" r="6" fill="#f2e7d0"/>
-  <path fill="#c94438" d="M113 188V166L127 154 142 167V188Z"/>
-  <circle cx="127" cy="166" r="4" fill="#d49a3a"/>
-  <circle cx="248" cy="165" r="11" fill="none" stroke="#d49a3a" stroke-width="3"/>
-  <path d="M248 176V190M248 184H256" stroke="#d49a3a" stroke-width="3" stroke-linecap="round"/>
-</svg>`;
+const symbol = (kind: string, label = '') =>
+  `<img class="instrument-icon" src="./atelier/${kind}.svg" alt="${label}">`;
 
 const dialTicksSvg = `<svg class="dial-ticks" viewBox="0 0 220 220" aria-hidden="true">
   <circle cx="110" cy="110" r="103" fill="none" stroke="#d49a3a" stroke-opacity="0.35" stroke-width="1.2"/>
@@ -187,7 +174,8 @@ function go(to: string) {
   hint = '';
   worker?.terminate();
   worker = undefined;
-  if (to === 'game') sound.resume();
+  overrideLog = '';
+  if (to === 'game' && data.run) sound.resume(data.run.room.wing);
   else sound.stop();
   render();
   window.scrollTo(0, 0);
@@ -195,7 +183,8 @@ function go(to: string) {
 
 function start(id = 0, mode: State['mode'] = 'campaign') {
   const seed = mode === 'daily' ? day() : DEFAULT_CLOCKWORK_SEED;
-  const roomIndex = mode === 'daily' ? pickDailyRoomIndex(seed, rooms.length) : id;
+  const roomIndex =
+    mode === 'daily' ? pickDailyRoomIndex(seed, rooms.length) : id;
   host.boot(seed);
   const result = host.dispatch({
     type: 'START_RUN',
@@ -215,9 +204,12 @@ function settle() {
   if (s.status === 'active' || data.recorded) return;
   data.recorded = true;
   if (s.status === 'won') {
-    const stars = 1 + (s.relic ? 1 : 0) + (s.undos === 0 && data.hints === 0 ? 1 : 0);
+    const stars =
+      1 + (s.relic ? 1 : 0) + (s.undos === 0 && data.hints === 0 ? 1 : 0);
     data.stars[s.room.id] = Math.max(stars, data.stars[s.room.id]);
-    data.best[s.room.id] = data.best[s.room.id] ? Math.min(data.best[s.room.id], s.turn) : s.turn;
+    data.best[s.room.id] = data.best[s.room.id]
+      ? Math.min(data.best[s.room.id], s.turn)
+      : s.turn;
     data.unlocked = Math.max(data.unlocked, Math.min(59, s.room.id + 1));
     data.escapes++;
     if (s.mode === 'daily') data.daily[String(s.seed)] = stars;
@@ -228,6 +220,8 @@ function input(a: Action) {
   if (!data.run || screen !== 'game') return;
   worker?.terminate();
   worker = undefined;
+  const previous = data.run;
+  overrideLog = '';
   const prevKey = data.run.key;
   const prevRelic = data.run.relic;
   const preview = previewAction(data.run, a);
@@ -256,52 +250,66 @@ function input(a: Action) {
     settle();
     persist();
     sound.unlock();
-    if (data.run.status === 'lost') {
-      sound.tone(73.42, 0.22, 0.09);
-    } else if (data.run.status === 'won') {
-      sound.chime(combo + 4, 246.94);
-    } else {
-      sound.chime(streak % 12, 196);
-    }
+    sound.change(previous, data.run, a);
     render();
+  } else {
+    overrideLog =
+      a === 'interact'
+        ? 'Use beside a lever, or on a powered lift.'
+        : a === 'chime'
+          ? 'The bell is out of reach.'
+          : 'The way is blocked. No beat passed.';
+    app.querySelector('#game-info')!.innerHTML = info(previous);
+    sound.confirm();
   }
 }
 
 function head(s: State) {
-  const sight = sightlineTiles(s);
+  const sight = visibleThreatTiles(s);
   const inAlert =
     s.status === 'lost' ||
     s.guards.some((g) => g.alert > 0) ||
     [0, 1, 2, 3].some((d) => {
       const x = (s.at % 7) + [0, 1, 0, -1][d];
       const y = Math.floor((s.at % 63) / 7) + [-1, 0, 1, 0][d];
-      return x >= 0 && x < 7 && y >= 0 && y < 9 && sight.has(Math.floor(s.at / 63) * 63 + y * 7 + x);
+      return (
+        x >= 0 &&
+        x < 7 &&
+        y >= 0 &&
+        y < 9 &&
+        sight.has(Math.floor(s.at / 63) * 63 + y * 7 + x)
+      );
     });
-  const tempoLabel = flashCue || (inAlert ? 'WATCHED' : combo > 1 ? `TEMPO ×${combo}` : 'CALM');
+  const tempoLabel =
+    flashCue || (inAlert ? 'WATCHED' : combo > 1 ? `TEMPO ×${combo}` : 'CALM');
+  const objective =
+    s.mode === 'workshop'
+      ? 'Memory workshop'
+      : s.mode === 'daily'
+        ? 'Daily room'
+        : 'Campaign';
   return `<header class="escapement-bar">
-    <div class="room-id">
-      <span class="eyebrow">${WINGS[s.room.wing].toUpperCase()}</span>
-      <strong>${String(s.room.id + 1).padStart(2, '0')}<small> / 60</small></strong>
-    </div>
+    <div class="room-id"><span class="eyebrow">${objective} · Room ${String(s.room.id + 1).padStart(2, '0')} / 60</span><h1>${WINGS[s.room.wing]}</h1></div>
     <div class="escapement-pills">
-      <span class="beat-pill">BEAT <b>${String(s.turn).padStart(2, '0')}</b><small>/${s.room.par}</small></span>
+      <span class="beat-pill">Beat <b>${String(s.turn).padStart(2, '0')}</b><small>/ ${s.room.par}</small></span>
       <span class="alert-pill ${inAlert ? 'is-alert' : combo > 1 ? 'is-combo' : ''}">${tempoLabel}</span>
-      <span class="pip-pill ${s.key ? 'found' : ''}" aria-label="Key">${s.key ? '◆' : '◇'}</span>
-      <span class="pip-pill ${s.relic ? 'found' : ''}" aria-label="Memory">${s.relic ? '✦' : '✧'}</span>
+      <span class="pip-pill ${s.key ? 'found' : ''}" aria-label="Key ${s.key ? 'held' : 'missing'}">${symbol('key')}</span>
+      <span class="pip-pill ${s.relic ? 'found' : ''}" aria-label="Memory ${s.relic ? 'held' : 'missing'}">${symbol('memory')}</span>
     </div>
-    ${button('Ⅱ', 'pause', 'class="dial-mini" data-testid="pause" aria-label="Pause"')}
+    ${button('<i class="pause-icon" aria-hidden="true"></i>', 'pause', 'class="dial-mini" data-testid="pause" aria-label="Pause"')}
   </header>`;
 }
 
 function info(s: State) {
-  const text = hint || s.log;
+  const text = hint || overrideLog || s.log;
   return `<p class="dispatch" role="status">${esc(text)}</p>`;
 }
 
 function controls(s: State) {
   if (s.status !== 'active') {
     const parDiff = Math.max(0, s.room.par - s.turn);
-    const parBonus = s.status === 'won' ? (s.turn <= s.room.par ? 100 + parDiff * 40 : 25) : 0;
+    const parBonus =
+      s.status === 'won' ? (s.turn <= s.room.par ? 100 + parDiff * 40 : 25) : 0;
     const totalScore = roomScore + parBonus;
     const nearDist = distanceToGoal(s);
     const nearText =
@@ -309,7 +317,7 @@ function controls(s: State) {
         ? `Just ${nearDist} ${nearDist === 1 ? 'step' : 'steps'} from the ${s.key ? 'door' : 'key'}.`
         : `Caught on beat ${s.turn} · ${s.key ? 'Key held' : 'Key uncollected'}.`;
     return `<section class="result milled-panel" data-testid="result">
-      <span class="eyebrow">${s.status === 'won' ? 'ESCAPEMENT SEALED' : 'ALARM TRIPPED'}</span>
+      <span class="eyebrow">${s.status === 'won' ? 'Door unlocked' : 'Alarm tripped'}</span>
       <h2>${s.status === 'won' ? (s.room.id === 59 ? 'The last door opens.' : 'One room quieter.') : 'Hold your breath.'}</h2>
       <p class="result-meta">${
         s.status === 'won'
@@ -327,7 +335,9 @@ function controls(s: State) {
   }
 
   const showOnboarding = !data.seen && s.turn === 0;
-  const firstDir: Direction | null = showOnboarding ? firstSafeDirection(s) : null;
+  const firstDir: Direction | null = showOnboarding
+    ? firstSafeDirection(s)
+    : null;
   const dirBtn = (dir: Direction, label: string, cls: string) => {
     const isTarget = firstDir === dir;
     return button(
@@ -340,7 +350,7 @@ function controls(s: State) {
   return `<div class="cockpit">
     <div class="gadget-col">
       ${button('Use', 'act:interact', 'class="milled-btn" data-input="interact" aria-label="Use switch or lift"')}
-      ${button(s.lamp ? 'Lamp ●' : 'Lamp ○', 'act:lamp', `class="milled-btn ${s.lamp ? 'is-lit' : ''}" data-input="lamp"`)}
+      ${button(s.lamp ? 'Lamp lit' : 'Lamp off', 'act:lamp', `class="milled-btn ${s.lamp ? 'is-lit' : ''}" data-input="lamp"`)}
       ${button('Bell', 'act:chime', 'class="milled-btn" data-input="chime" ' + (s.room.bell < 0 || s.bell ? 'disabled' : ''))}
     </div>
     <div class="watch-dial" role="group" aria-label="Pocket watch movement dial">
@@ -349,71 +359,192 @@ function controls(s: State) {
       ${dirBtn('right', '→', 'dir-e')}
       ${dirBtn('down', '↓', 'dir-s')}
       ${dirBtn('left', '←', 'dir-w')}
-      ${button('⏱', 'act:wait', 'class="dial-crown" data-input="wait" aria-label="Wait one beat"')}
+      ${button('Wait', 'act:wait', 'class="dial-crown" data-input="wait" aria-label="Wait one beat"')}
     </div>
     <div class="gadget-col">
-      ${button('↶ Beat', 'undo', 'class="milled-btn" data-testid="undo" ' + (!s.history.length ? 'disabled' : ''))}
+      ${button('Rewind', 'undo', 'class="milled-btn" data-testid="undo" ' + (!s.history.length ? 'disabled' : ''))}
       ${button('Hint', 'hint', 'class="milled-btn"')}
       <div class="score-chip milled-panel"><span>SCORE</span><strong>${roomScore}</strong></div>
     </div>
   </div>`;
 }
 
-function syncOnboardingCue(s: State) {
-  if (!view) return;
-  if (!data.seen && s.turn === 0 && s.status === 'active') {
-    const dir = firstSafeDirection(s);
-    if (dir) {
-      const p = previewAction(s, dir);
-      view.setOnboardingHint(p.valid ? p.target : -1);
+function updateControls(s: State) {
+  const dock = app.querySelector<HTMLElement>('#game-controls')!;
+  const layout = [s.room.id, s.status, Number(!data.seen && s.turn === 0)].join(
+    '/',
+  );
+  if (dock.dataset.layout !== layout || s.status !== 'active') {
+    dock.innerHTML = controls(s);
+    dock.dataset.layout = layout;
+    return;
+  }
+  const lamp = dock.querySelector<HTMLButtonElement>('[data-input=lamp]')!;
+  lamp.classList.toggle('is-lit', s.lamp);
+  const label = s.lamp ? 'Lamp lit' : 'Lamp off';
+  if (lamp.textContent !== label) lamp.textContent = label;
+  dock.querySelector<HTMLButtonElement>('[data-input=chime]')!.disabled =
+    s.room.bell < 0 || s.bell > 0;
+  dock.querySelector<HTMLButtonElement>('[data-action=undo]')!.disabled =
+    !s.history.length;
+  dock.querySelector('.score-chip strong')!.textContent = String(roomScore);
+}
+
+function clearPreview() {
+  view?.setPreview(-1);
+  plan?.setPreview(-1);
+}
+
+function placePlanBesideCase(shell: HTMLElement) {
+  const drawing = shell.querySelector<HTMLElement>('#house-plan')!;
+  shell.querySelector('.display-case')!.after(drawing);
+  shell.classList.remove('warming');
+  return drawing;
+}
+
+async function openCabinet(canvas: HTMLCanvasElement) {
+  try {
+    const { HouseView } = await import('./house-view');
+    if (!canvas.isConnected || !data.run) return;
+    const options = { antialias: true, stencil: false, alpha: true };
+    if (
+      !canvas.getContext('webgl2', options) &&
+      !canvas.getContext('webgl', options)
+    ) {
+      fallback();
       return;
     }
+    view = new HouseView(canvas, fallback, () => {
+      if (!canvas.isConnected) return;
+      const shell = canvas.closest<HTMLElement>('.game')!;
+      const drawing = placePlanBesideCase(shell);
+      if (planSelected) drawing.dataset.testid = 'game-board';
+      else {
+        delete drawing.dataset.testid;
+        canvas.dataset.testid = 'game-board';
+      }
+      shell.querySelector('.case-title')!.textContent = planSelected
+        ? 'Floor plan'
+        : 'The dollhouse';
+      view?.resize();
+    });
+    view.update(data.run, data.settings.reducedMotion);
+    if (!data.seen && data.run.turn === 0) {
+      const dir = firstSafeDirection(data.run);
+      if (dir) view.setOnboardingHint(previewAction(data.run, dir).target);
+    }
+  } catch {
+    if (canvas.isConnected) fallback();
   }
-  view.setOnboardingHint(-1);
+}
+
+function fallback() {
+  const shell = app.querySelector<HTMLElement>('.game');
+  if (!shell) return;
+  view?.dispose();
+  view = undefined;
+  const canvas = app.querySelector('canvas');
+  canvas?.remove();
+  shell.classList.add('fallback');
+  const element = placePlanBesideCase(shell);
+  element.dataset.testid = 'game-board';
+  shell.querySelector('.view-choice')?.remove();
 }
 
 function render() {
   const s = data.run;
   if (screen === 'game' && s) {
-    if (!view || !app.querySelector('#house-canvas')) {
-      view?.dispose();
-      app.innerHTML =
-        '<main class="game"><div id="game-head"></div><div class="dollhouse"><canvas id="house-canvas" data-testid="game-board" aria-label="Three dimensional clockwork room"></canvas></div><div id="game-info"></div><div id="game-controls"></div></main>';
-      if (webglAvailable())
-        try {
-          view = new HouseView(app.querySelector('canvas')!);
-        } catch {}
-      if (!view) {
-        const dollhouse = app.querySelector<HTMLElement>('.dollhouse')!;
-        dollhouse.innerHTML =
-          '<div id="house-plan" class="house-plan" data-testid="game-board"></div>';
-        view = new HousePlanView(dollhouse.querySelector('#house-plan')!);
-      }
+    const keyboardFocus = document.activeElement?.matches(':focus-visible');
+    const focus = (
+      document.activeElement as HTMLElement
+    )?.closest<HTMLButtonElement>('[data-action]')?.dataset.action;
+    if (!plan) {
+      app.innerHTML = `<main class="game warming">
+        <div id="game-head"></div>
+        <section class="display-case"><div class="case-heading"><span class="case-title">The dollhouse</span><button class="view-choice" type="button" data-action="view">Floor plan</button></div>
+          <div class="dollhouse"><canvas id="house-canvas" aria-label="Three dimensional clockwork room"></canvas></div>
+          <p class="objective"></p></section>
+        <aside id="house-plan" data-testid="game-board" class="house-plan" aria-label="Architectural plan"></aside>
+        <div id="game-info"></div><div id="game-controls"></div>
+      </main>`;
+      const drawing = app.querySelector<HTMLElement>('#house-plan')!;
+      plan = new HousePlanView(drawing);
+      const canvas = app.querySelector('canvas')!;
+      if (!planSelected) canvas.before(drawing);
+      requestAnimationFrame(() => {
+        if (canvas.isConnected) void openCabinet(canvas);
+      });
     }
+    const game = app.querySelector<HTMLElement>('.game')!;
+    game.classList.toggle('quiet', data.settings.reducedMotion);
+    game.classList.toggle('plan-selected', planSelected);
+    if (view && !game.classList.contains('warming')) {
+      const canvas = game.querySelector<HTMLCanvasElement>('#house-canvas')!;
+      const drawing = game.querySelector<HTMLElement>('#house-plan')!;
+      const [primary, secondary] = planSelected
+        ? [drawing, canvas]
+        : [canvas, drawing];
+      primary.dataset.testid = 'game-board';
+      delete secondary.dataset.testid;
+    }
+    game.dataset.status = s.status;
+    const toggle = game.querySelector<HTMLButtonElement>('.view-choice');
+    if (toggle) {
+      toggle.textContent = planSelected ? 'Dollhouse' : 'Floor plan';
+      toggle.setAttribute('aria-pressed', String(planSelected));
+    }
+    game.querySelector('.case-title')!.textContent =
+      !view || game.classList.contains('warming') || planSelected
+        ? 'Floor plan'
+        : 'The dollhouse';
+    game.querySelector('.objective')!.textContent =
+      s.status === 'won'
+        ? 'Room escaped'
+        : s.status === 'lost'
+          ? 'The alarm has sounded'
+          : s.key
+            ? s.mode === 'workshop' && !s.relic
+              ? 'Collect the memory'
+              : 'Reach the open door'
+            : s.mode === 'workshop'
+              ? 'Find the key and memory'
+              : 'Find the brass key';
     app.querySelector('#game-head')!.innerHTML = head(s);
     app.querySelector('#game-info')!.innerHTML = info(s);
-    app.querySelector('#game-controls')!.innerHTML = controls(s);
-    view.update(s, data.settings.reducedMotion);
-    syncOnboardingCue(s);
+    updateControls(s);
+    view?.update(s, data.settings.reducedMotion);
+    plan.update(s);
+    const dir =
+      !data.seen && s.turn === 0 && s.status === 'active'
+        ? firstSafeDirection(s)
+        : null;
+    const first = dir ? previewAction(s, dir).target : -1;
+    view?.setOnboardingHint(first);
+    plan.setOnboardingHint(first);
     wire();
+    if (focus && keyboardFocus)
+      app
+        .querySelector<HTMLButtonElement>(`[data-action="${focus}"]`)
+        ?.focus({ preventScroll: true });
     return;
   }
+  plan?.dispose();
+  plan = undefined;
   view?.dispose();
   view = undefined;
   app.innerHTML = `<main class="${data.settings.reducedMotion ? 'quiet' : ''}">${
     screen === 'menu'
       ? `<section class="title">
-          <p class="eyebrow">BRASS HOROLOGY · 60 WATCHFUL ROOMS</p>
-          <h1>THE CLOCKWORK<br><span>HOUSE</span></h1>
-          <div class="cover">${cover}</div>
-          <p class="tagline">Step to the escapement’s rhythm. Slip past keepers, turn brass switches, and escape unseen.</p>
+          <div class="cover"><img src="./atelier/elevation.svg" alt="The moonlit house, with a working clock above its lantern-lit windows."></div>
+          <div class="title-page"><p class="eyebrow">A turn-based stealth puzzle</p>
+          <h1>The Clockwork<br><span>House</span></h1>
+          <p class="tagline">Wind your way through sixty rooms. Take the key and slip past the keepers, one beat at a time.</p>
           ${s ? button(`Continue · Room ${s.room.id + 1}`, 'continue', 'data-testid="continue" class="primary"') : ''}
           ${button('Enter the first room', 'new', 'data-testid="new-game" class="gold"')}
           <div class="duo">${button('Daily room', 'daily')}${button('The house map', 'book')}</div>
           ${button('Memory workshop', 'workshop')}
-          <div class="duo">${button('Settings', 'settings', 'data-testid="settings"')}${button('Credits', 'credits', 'data-testid="credits"')}</div>
-          <p class="fine">60 rooms · 6 wings · offline PWA</p>
-        </section>`
+          <div class="duo quiet-links">${button('Settings', 'settings', 'data-testid="settings"')}${button('Credits', 'credits', 'data-testid="credits"')}</div>
+          </div></section>`
       : screen === 'pause'
         ? `<section class="paper milled-panel"><span class="eyebrow">BETWEEN TWO TICKS</span><h2>Nothing moves<br>without you.</h2>${button('Return to the room', 'resume', 'data-testid="resume" class="gold"')}${button('Restart this room', 'restart', 'data-testid="restart"')}${button('Settings', 'settings', 'data-testid="settings"')}${button('Leave the house', 'home')}</section>`
         : screen === 'settings'
@@ -434,22 +565,31 @@ function render() {
               ).join(
                 '',
               )}<p>${Object.keys(data.daily).length} daily rooms recorded.</p>${button('Back to the threshold', 'home', 'data-testid="back"')}</section>`
-            : `<section class="paper milled-panel"><span class="eyebrow">ORIGINAL ROOMS. ORIGINAL SECRETS.</span><h2>The Clockwork House</h2><p>An original portrait stealth puzzle made with Babylon.js. Brass horology, verdigris slate, and turn-based escapement stealth.</p><p>Progress stays on this device. Offline after installation. No ads, purchases or accounts.</p>${button('Back', 'home', 'data-testid="back"')}</section>`
+            : `<section class="paper milled-panel"><span class="eyebrow">ORIGINAL ROOMS. ORIGINAL SECRETS.</span><h2>The Clockwork House</h2><p>An original portrait stealth puzzle made with Babylon.js. Original walnut miniatures, porcelain automata and chamber waltzes.</p><p>Progress stays on this device. Offline after installation. No ads, purchases or accounts.</p>${button('Back', 'home', 'data-testid="back"')}</section>`
   }</main>`;
   wire();
 }
 
 function wire() {
   app.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((b) => {
+    if (b.onclick) return;
     const a = b.dataset.action!;
     if (a.startsWith('act:') && data.run && screen === 'game') {
       const actName = a.slice(4) as Action;
       const showPreview = () => {
-        if (!data.run || !view) return;
+        if (!data.run || !plan) return;
         const p = previewAction(data.run, actName);
-        if (p.valid) view.setPreview(p.target, p.dangerous, p.crateTarget);
+        if (p.valid) {
+          const projected = clone(data.run);
+          act(projected, actName, false);
+          const sight = visibleThreatTiles(projected);
+          const danger = projected.status === 'lost';
+          view?.setPreview(p.target, danger, p.crateTarget, sight);
+          plan.setPreview(p.target, danger, p.crateTarget, sight);
+        }
       };
-      const clearPreview = () => view?.setPreview(-1, false, -1);
+      b.onfocus = showPreview;
+      b.onblur = clearPreview;
       b.onpointerdown = showPreview;
       b.onpointerenter = showPreview;
       b.onpointerup = clearPreview;
@@ -457,11 +597,15 @@ function wire() {
       b.onpointercancel = clearPreview;
     }
     b.onclick = () => {
-      view?.setPreview(-1, false, -1);
+      clearPreview();
       sound.unlock();
       if (a.startsWith('act:')) input(a.slice(4) as Action);
       else if (a.startsWith('room:')) start(Number(a.slice(5)), bookMode);
-      else if (a === 'new') start();
+      else if (a === 'view') {
+        planSelected = !planSelected;
+        render();
+        view?.resize();
+      } else if (a === 'new') start();
       else if (a === 'daily') start(0, 'daily');
       else if (a === 'continue' || a === 'resume') go('game');
       else if (a === 'next')
@@ -469,7 +613,8 @@ function wire() {
           Math.min(59, data.run!.room.id + 1),
           data.run!.mode === 'workshop' ? 'workshop' : 'campaign',
         );
-      else if (a === 'restart') start(data.run?.room.id ?? 0, data.run?.mode ?? 'campaign');
+      else if (a === 'restart')
+        start(data.run?.room.id ?? 0, data.run?.mode ?? 'campaign');
       else if (a === 'settings') {
         back = screen;
         go('settings');
@@ -483,6 +628,8 @@ function wire() {
         if (result.events.length > 0 && result.snapshot.entities.run) {
           data.run = result.snapshot.entities.run;
           data.recorded = false;
+          overrideLog = '';
+          sound.rewind(data.run.turn);
           streak = Math.max(0, streak - 1);
           combo = 1;
           flashCue = '';
@@ -493,7 +640,9 @@ function wire() {
         hint = 'Listening for a way through…';
         render();
         worker?.terminate();
-        worker = new Worker(new URL('./hints.ts', import.meta.url), { type: 'module' });
+        worker = new Worker(new URL('./hints.ts', import.meta.url), {
+          type: 'module',
+        });
         worker.onmessage = (e) => {
           hint = e.data
             ? `Try ${e.data === 'interact' ? 'Use' : e.data}.`
@@ -516,7 +665,7 @@ function wire() {
         sound.settings = data.settings;
         persist();
         sound.unlock();
-        sound.tone(196);
+        sound.confirm();
       }),
   );
 }

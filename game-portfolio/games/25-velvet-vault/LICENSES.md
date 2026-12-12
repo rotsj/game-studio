@@ -1,5 +1,5 @@
 # Asset and dependency provenance
 
-Game code, SVG illustrations, family/creature marks, PNG icons rendered from those vectors, and Web Audio synthesis are original project assets. System fonts require no font download. No reference-game art, level data, music or branding is bundled.
+The game artwork, closed auction case, 48 individually drawn treasures, dice mesh and pip renders, cabinet and tool marks, textures, install icons, scores and Foley are original project material. The [production recipes](../../../asset-production/velvet-vault/README.md) identify the source of each asset group. The scoped [offline notice](public/auction/NOTICE.txt) accompanies every installation. All typography uses local system fonts.
 
-Development tooling retains its upstream licenses: Vite (MIT), TypeScript (Apache-2.0), Vitest (MIT), Playwright (Apache-2.0) and Wrangler (MIT/Apache-2.0); inspect the locked dependency packages for their complete notices. There are no runtime npm dependencies.
+The game uses the repository's packaged @nullbound/core simulation dependency. Vite, TypeScript, Vitest, Playwright and Wrangler are development tools. Their locked packages include their respective notices.

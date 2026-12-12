@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './browser';
 import { createGarden, turnGarden, liftGarden, releaseSeed } from '../src/game';
 import { solveVisible } from './solver';
 for (const level of [0, 10, 19, 27, 35, 46])

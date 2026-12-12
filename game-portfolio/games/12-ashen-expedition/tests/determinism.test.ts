@@ -7,11 +7,7 @@ import {
   type ClassId,
   type PlanAction,
 } from '../src/rules';
-import {
-  computeStateChecksum,
-  createAshenHost,
-  type AshenAction,
-} from '../src/sim/kernel';
+import { computeStateChecksum, createAshenHost, type AshenAction } from '../src/sim/kernel';
 
 function toHostAction(plan: PlanAction): AshenAction {
   if (plan.kind === 'descend') return { type: 'DESCEND', payload: {} };
@@ -142,3 +138,16 @@ describe('Ashen Expedition @nullbound/core determinism', () => {
     }
   });
 });
+
+it('replays a complete seed 101 Seeker victory across all 25 floors', () => {
+  const seed = 101;
+  const actions = collectActionLog(seed, 'seeker', 1800);
+  const game = createAshenHost(seed);
+  for (const action of actions) game.dispatch(action);
+  const state = game.getState();
+  expect(state.entities.run.floor).toBe(25);
+  expect(state.entities.run.status).toBe('won');
+  const replay = game.replay(seed, actions, game.getJournal());
+  expect(replay.valid).toBe(true);
+  expect(replay.finalChecksum).toBe(computeStateChecksum(state));
+}, 120000);

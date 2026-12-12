@@ -1,16 +1,18 @@
 import { expect, test } from './browser';
 
+const mothline = {
+  slug: 'mothline',
+  opening: ['[data-testid="new-game"]', '[data-slot="0"]', '[data-lamp="amber"]'],
+  action: '[data-action="wave"]',
+  changed: '#build-caption',
+};
 const rendererGames = [
-  {
-    slug: 'mothline',
-    renderer: 'canvas',
-    opening: ['[data-testid="new-game"]', '[data-slot="0"]', '[data-lamp="amber"]'],
-    action: '[data-action="wave"]',
-    changed: '#build-caption',
-  },
+  { ...mothline, renderer: 'canvas', query: '?renderer=canvas' },
+  { ...mothline, renderer: 'pixi', query: '?renderer=pixi' },
   {
     slug: 'dreadkeep',
     renderer: 'pixi',
+    query: '',
     opening: ['[data-testid="new-game"]'],
     action: '[data-testid="release"]',
     changed: '#phase-controls',
@@ -18,10 +20,11 @@ const rendererGames = [
 ];
 
 for (const game of rendererGames) {
-  test(`${game.slug} initializes and plays under the aggregate strict CSP`, async ({ page }) => {
+  const title = `${game.slug} initializes and plays with ${game.renderer} under the aggregate strict CSP`;
+  test(title, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    const response = await page.goto(`/games/${game.slug}/`);
+    const response = await page.goto(`/games/${game.slug}/${game.query}`);
     expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
     expect(response?.headers()['content-security-policy']).not.toContain('unsafe-eval');
     for (const selector of game.opening) await page.locator(selector).click();

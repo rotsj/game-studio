@@ -1,375 +1,533 @@
-// Pixi's strict-CSP adapter replaces generated uniform sync functions before
-// renderer initialization; the arcade deliberately disallows unsafe-eval.
 import 'pixi.js/unsafe-eval';
-import { Application, Container, Graphics } from 'pixi.js';
+import {
+  Application,
+  Container,
+  Graphics,
+  Rectangle,
+  RendererType,
+  Sprite,
+  Texture,
+} from 'pixi.js';
 import { HERO, TOOL } from './content';
-import { symbol } from './art';
 import type { Run } from './rules';
-import { FACADES, CAPTIVES, defaultAppearance, type Appearance } from './wardrobe';
+import { FACADES, defaultAppearance, type Appearance } from './wardrobe';
+import atlas from '../public/theatre/frames.json';
 
 export const WIDTH = 360,
   HEIGHT = 430;
-
-const LUT = {
-  bg: 0x130d1c,
-  surface: 0x221833,
-  ink: 0xeae2f0,
-  accent: 0xa855f7,
-  alert: 0xef4444,
-  bevel: 0x433063,
-  shadow: 0x09060e,
-} as const;
-
-export type PlacementPreview = {
-  floor: number;
-  x: number;
-  id: string;
-  valid: boolean;
-};
-
+export type PlacementPreview = { floor: number; x: number; id: string; valid: boolean };
+type Cell = { floor: number; x: number };
 export function cellPosition(g: Run, floor: number, x: number) {
   const h = 348 / g.stage.floors;
   return { x: 36 + x * 56, y: 396 - floor * h, h };
 }
 
-export class KeepView {
-  constructor(private look: Appearance = defaultAppearance()) {}
-  private app = new Application();
-  private scenery = new Graphics();
-  private world = new Graphics();
-  private tokens = new Container();
-  private previewGraphic?: Graphics;
-  private previewId = '';
-  private sceneryKey = '';
-  private disposed = false;
-  private images = new Map<number, Graphics>();
+async function texture(name: string) {
+  const image = new Image();
+  image.src = `./theatre/${name}.webp`;
+  await image.decode();
+  return Texture.from(image);
+}
+async function loadTheatre() {
+  const [sheet, overflow, frieze, ...halls] = await Promise.all(
+    [...atlas.pages, 'frieze', 'hall-0', 'hall-1', 'hall-2', 'hall-3'].map(texture),
+  );
+  const frames = new Map<string, Texture>();
+  for (const [key, n] of Object.entries(atlas.frames)) {
+    const cell = n % atlas.capacity;
+    frames.set(
+      key,
+      new Texture({
+        source: (n === cell ? sheet : overflow).source,
+        frame: new Rectangle(
+          (cell % atlas.columns) * atlas.stride + 2,
+          Math.floor(cell / atlas.columns) * atlas.stride + 2,
+          128,
+          128,
+        ),
+      }),
+    );
+  }
+  return { frames, frieze, halls };
+}
+let scenery: ReturnType<typeof loadTheatre> | undefined;
 
+// A software GL implementation can claim full support while synchronously
+// rasterising the entire stage. Use Pixi's Canvas backend on those drivers.
+let preferredBackend: 'webgl' | 'canvas' | undefined;
+function backend() {
+  if (preferredBackend) return preferredBackend;
+  try {
+    const probe = document.createElement('canvas');
+    const gl =
+      probe.getContext('webgl2', { failIfMajorPerformanceCaveat: true }) ??
+      probe.getContext('webgl', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return (preferredBackend = 'canvas');
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const driver = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return (preferredBackend = /swiftshader|llvmpipe|lavapipe|software rasterizer/i.test(driver)
+      ? 'canvas'
+      : 'webgl');
+  } catch {
+    return (preferredBackend = 'webgl');
+  }
+}
+export class KeepView {
+  private app = new Application();
+  private back = new Container();
+  private tokens = new Container();
+  private overlay = new Graphics();
+  private pool: Sprite[] = [];
+  private used = 0;
+  private presentedAt = 0;
+  private expensiveFrames = 0;
+  private kit?: Awaited<ReturnType<typeof loadTheatre>>;
+  private dead = false;
+  private previous: Run | null = null;
+  private poses = new Map<number, { kind: 'attack' | 'hit' | 'heal'; until: number }>();
+  private stamp = new Map<number, number>();
+  private idleKey = '';
+  private terminalFrame = false;
+  get ready() {
+    return Boolean(this.kit && !this.dead);
+  }
+  private effects: { kind: string; cell: Cell; start: number }[] = [];
+  constructor(
+    private look: Appearance = defaultAppearance(),
+    private still = false,
+  ) {}
   async init(
     host: HTMLElement,
     g: Run,
-    selected: { floor: number; x: number } | null,
+    selected: Cell | null,
     preview: PlacementPreview | null = null,
   ) {
-    await this.app.init({
-      width: WIDTH,
-      height: HEIGHT,
-      background: LUT.bg,
-      antialias: true,
-      resolution: Math.min(devicePixelRatio, 2),
-      autoDensity: true,
-      autoStart: false,
-      // iOS can temporarily refuse a WebGL context (for example after returning
-      // to a standalone PWA). Pixi's Canvas renderer uses the same scene API,
-      // so keep the playable board available instead of failing the whole view.
-      preference: ['webgl', 'canvas'],
-    });
-    if (this.disposed) {
+    const renderer = backend();
+    const [kit] = await Promise.all([
+      (scenery ??= loadTheatre().catch((error) => {
+        scenery = undefined;
+        throw error;
+      })),
+      this.app.init({
+        width: WIDTH,
+        height: HEIGHT,
+        background: 0x252031,
+        antialias: false,
+        resolution: renderer === 'canvas' ? 1 : Math.min(devicePixelRatio, 1.5),
+        autoDensity: true,
+        autoStart: false,
+        preference: renderer === 'canvas' ? ['canvas'] : ['webgl', 'canvas'],
+        failIfMajorPerformanceCaveat: true,
+      }),
+    ]);
+    if (this.dead) {
       this.app.destroy(true);
       return;
     }
+    this.kit = kit;
     host.prepend(this.app.canvas);
     this.app.canvas.dataset.renderer = 'pixi';
-    this.app.canvas.dataset.ready = 'true';
-    this.app.stage.addChild(this.scenery, this.world, this.tokens);
+    this.app.canvas.dataset.backend =
+      this.app.renderer.type === RendererType.CANVAS ? 'canvas' : 'webgl';
+    this.app.stage.addChild(this.back, this.tokens, this.overlay);
+    this.buildSet(g);
     this.draw(g, selected, preview);
+    this.app.canvas.dataset.ready = 'true';
   }
-
-  draw(
-    g: Run,
-    selected: { floor: number; x: number } | null,
-    preview: PlacementPreview | null = null,
-  ) {
-    if (this.disposed || !this.app.renderer) return;
-    const d = this.world,
-      skin = FACADES.find((s) => s.id === this.look.facade) ?? FACADES[0],
-      guest = CAPTIVES.find((s) => s.id === this.look.captive) ?? CAPTIVES[0];
-    const sceneryKey = `${g.stage.id}:${this.look.facade}`;
-    if (this.sceneryKey !== sceneryKey) {
-      this.sceneryKey = sceneryKey;
-      const s = this.scenery;
-      s.clear();
-      s.rect(0, 0, WIDTH, HEIGHT).fill(LUT.bg);
-      // Necromantic crescent moon & stars
-      s.circle(300, 36, 30).fill({ color: LUT.ink, alpha: 0.85 });
-      s.circle(313, 29, 24).fill(LUT.bg);
-      for (let i = 0; i < 28; i++)
-        s.circle((i * 73 + 7) % WIDTH, (i * 31 + 3) % 76, 1.1).fill({
-          color: i % 3 === 0 ? LUT.accent : LUT.ink,
-          alpha: 0.55,
-        });
-
-      // Flanking crypt towers
-      const towerColor = this.look.facade === 'original' ? LUT.surface : skin.tower;
-      const wallColor = this.look.facade === 'original' ? LUT.surface : skin.wall;
-      const trimColor = this.look.facade === 'original' ? LUT.bevel : skin.trim;
-
-      s.poly([8, 425, 8, 37, 25, 22, 42, 37, 42, 425])
-        .fill(towerColor)
-        .stroke({ color: LUT.shadow, width: 2 });
-      s.poly([318, 425, 318, 37, 335, 22, 352, 37, 352, 425])
-        .fill(towerColor)
-        .stroke({ color: LUT.shadow, width: 2 });
-      for (let x = 8; x < 360; x += 22) s.rect(x, 30, 12, 14).fill(trimColor);
-
-      // Main keep stone frame
-      s.rect(20, 46, 320, 365).fill(LUT.bg).stroke({ color: LUT.bevel, width: 4 });
-
-      for (let floor = 0; floor < g.stage.floors; floor++) {
-        const p = cellPosition(g, floor, 0);
-        s.rect(22, p.y - p.h + 8, 316, p.h - 8).fill(
-          floor % 2 ? wallColor : LUT.bg + 0x09060e,
-        );
-        // Ashlar stone blocks
-        for (let y = p.y - p.h + 15; y < p.y - 8; y += 20)
-          for (let x = 25 + (Math.floor(y / 20) % 2) * 18; x < 333; x += 36)
-            s.rect(x, y, 32, 15).stroke({ color: LUT.bevel, width: 1, alpha: 0.32 });
-
-        // Chiseled floor slab
-        s.rect(20, p.y + 2, 320, 8).fill(trimColor);
-        s.rect(20, p.y + 10, 320, 3).fill(LUT.shadow);
-        for (let x = 22; x < 340; x += 28)
-          s.moveTo(x, p.y + 3)
-            .lineTo(x + 9, p.y + 9)
-            .stroke({ color: LUT.ink, width: 1, alpha: 0.2 });
-
-        // Stair / ladder between floors
-        const lx = g.stage.ladder[floor] === 5 ? 327 : 31;
-        if (floor < g.stage.floors - 1) {
-          s.moveTo(lx - 5, p.y)
-            .lineTo(lx - 5, p.y - p.h)
-            .moveTo(lx + 5, p.y)
-            .lineTo(lx + 5, p.y - p.h)
-            .stroke({ color: LUT.ink, width: 2, alpha: 0.72 });
-          for (let y = p.y - 4; y > p.y - p.h; y -= 10)
-            s.moveTo(lx - 5, y)
-              .lineTo(lx + 5, y)
-              .stroke({ color: LUT.ink, width: 2, alpha: 0.72 });
-        }
-
-        // Cell anchors & blocked rubble
-        for (let x = 0; x < 6; x++) {
-          const c = cellPosition(g, floor, x);
-          if (g.stage.blocked.some((b) => b.floor === floor && b.x === x)) {
-            s.poly([
-              c.x - 16,
-              c.y - 3,
-              c.x - 4,
-              c.y - 16,
-              c.x + 12,
-              c.y - 7,
-              c.x + 21,
-              c.y - 2,
+  private buildSet(g: Run) {
+    const skin = FACADES.find((s) => s.id === this.look.facade) ?? FACADES[0];
+    const skyline = new Sprite(this.kit!.frieze);
+    skyline.width = WIDTH;
+    skyline.height = 52;
+    this.back.addChild(skyline);
+    const iron = new Graphics();
+    for (let i = 0; i < g.stage.floors; i++) {
+      const p = cellPosition(g, i, 0);
+      const band = new Sprite(this.kit!.halls[(i + g.stage.biome) % 4]);
+      band.position.set(1, p.y - p.h + 10);
+      band.width = 358;
+      band.height = p.h;
+      this.back.addChild(band);
+      if (skin.id !== 'original') {
+        iron.rect(1, p.y - p.h + 10, 358, p.h - 5).fill({ color: skin.wall, alpha: 0.15 });
+        iron.rect(1, p.y + 4, 358, 3).fill(skin.trim);
+      }
+      if (i < g.stage.floors - 1) {
+        const x = cellPosition(g, i, g.stage.ladder[i]).x;
+        const y = p.y - p.h + 5;
+        for (const dx of [-5, 5])
+          iron
+            .moveTo(x + dx, y)
+            .lineTo(x + dx, p.y)
+            .stroke({ color: 0x352734, width: 3 });
+        for (let l = y + 5; l < p.y; l += 9)
+          iron
+            .moveTo(x - 6, l)
+            .lineTo(x + 6, l - 1)
+            .stroke({ color: 0xb6a28c, width: 1.75 });
+      }
+      for (let x = 0; x < 6; x++) {
+        const cx = cellPosition(g, i, x).x;
+        iron
+          .poly([cx - 4, p.y + 3, cx, p.y, cx + 4, p.y + 3, cx, p.y + 6])
+          .fill({ color: 0xe9c593, alpha: 0.72 });
+        if (g.stage.blocked.some((b) => b.floor === i && b.x === x)) {
+          iron
+            .poly([
+              cx - 17,
+              p.y,
+              cx - 12,
+              p.y - 10,
+              cx - 4,
+              p.y - 15,
+              cx + 2,
+              p.y - 9,
+              cx + 10,
+              p.y - 12,
+              cx + 18,
+              p.y,
             ])
-              .fill(LUT.bevel)
-              .stroke({ color: LUT.shadow, width: 2 });
-            s.moveTo(c.x - 10, c.y - 15)
-              .lineTo(c.x + 8, c.y - 2)
-              .stroke({ color: LUT.alert, width: 1.5, alpha: 0.65 });
-          } else {
-            s.rect(c.x - 2, c.y - 6, 4, 4).fill({ color: LUT.bevel, alpha: 0.6 });
-          }
+            .fill(0x756774)
+            .stroke({ color: 0x342939, width: 2 });
+          iron
+            .moveTo(cx - 7, p.y - 11)
+            .lineTo(cx + 4, p.y - 1)
+            .stroke({ color: 0xe7be96, width: 2 });
         }
       }
     }
-
-    d.clear();
-
-    // Multi-surface killbox synergy highlights
-    const cellSurfaces = new Map<string, Set<string>>();
-    for (const f of g.fixtures) {
-      const key = `${f.floor}:${Math.round(f.x)}`;
-      let set = cellSurfaces.get(key);
-      if (!set) {
-        set = new Set();
-        cellSurfaces.set(key, set);
-      }
-      set.add(TOOL[f.id].surface);
+    iron.rect(0, 407, 360, 23).fill(0x292333);
+    iron.moveTo(0, 408).lineTo(360, 408).stroke({ color: 0xb69372, width: 1.4 });
+    for (let x = 0; x <= 360; x += 12)
+      iron.poly([x, 417, x + 3, 414, x + 6, 417, x + 3, 420]).fill(0x826b70);
+    this.back.addChild(iron);
+    this.back.cacheAsTexture({ resolution: this.app.renderer.resolution, antialias: false });
+  }
+  observe(previous: Run, next: Run, now: number) {
+    this.previous = previous;
+    for (const f of next.fixtures) {
+      const old = previous.fixtures.find((o) => o.uid === f.uid);
+      if (!old || old.level !== f.level || f.cool > old.cool + 0.1)
+        this.stamp.set(f.uid, now + 120);
     }
-    for (const [key, surfaces] of cellSurfaces) {
-      if (surfaces.size >= 2) {
-        const [fl, cx] = key.split(':').map(Number);
-        const p = cellPosition(g, fl, cx);
-        d.rect(p.x - 24, p.y - p.h + 13, 48, p.h - 14).stroke({
-          color: LUT.accent,
-          width: 1.5,
-          alpha: 0.45,
+    for (const h of next.heroes) {
+      const old = previous.heroes.find((o) => o.uid === h.uid);
+      if (!old) continue;
+      if (h.hp !== old.hp || h.clock > old.clock + 0.2)
+        this.poses.set(h.uid, {
+          kind: h.hp < old.hp ? 'hit' : h.hp > old.hp ? 'heal' : 'attack',
+          until: now + 145,
         });
-      }
     }
-
-    // Selected cell chiseled frame
-    if (selected) {
-      const p = cellPosition(g, selected.floor, selected.x);
-      d.rect(p.x - 25, p.y - p.h + 13, 50, p.h - 13)
-        .fill({ color: LUT.accent, alpha: 0.14 })
-        .stroke({ color: LUT.accent, width: 2 });
-    }
-
-    // Live placement preview before release
-    if (preview && TOOL[preview.id]) {
-      const p = cellPosition(g, preview.floor, preview.x);
-      const col = preview.valid ? LUT.accent : LUT.alert;
-      d.rect(p.x - 25, p.y - p.h + 13, 50, p.h - 13)
-        .fill({ color: col, alpha: 0.18 })
-        .stroke({ color: col, width: 2 });
-      if (!this.previewGraphic || this.previewId !== preview.id) {
-        this.previewGraphic?.destroy();
-        this.previewGraphic = new Graphics().svg(symbol(preview.id));
-        this.previewId = preview.id;
-        this.tokens.addChild(this.previewGraphic);
-      }
-      const surface = TOOL[preview.id].surface;
-      this.previewGraphic.visible = true;
-      this.previewGraphic.alpha = preview.valid ? 0.72 : 0.35;
-      this.previewGraphic.scale.set(surface === 'minion' ? 0.48 : 0.43);
-      this.previewGraphic.position.set(
-        p.x - 11,
-        p.y - (surface === 'ceiling' ? p.h - 12 : surface === 'wall' ? p.h * 0.6 : 25),
-      );
-    } else if (this.previewGraphic) {
-      this.previewGraphic.visible = false;
-    }
-
-    // Captive on top floor
-    const top = cellPosition(g, g.stage.floors - 1, g.stage.ladder[g.stage.floors - 1]);
-    if (g.captive === 'safe') {
-      d.roundRect(top.x - 12, top.y - 38, 24, 35, 2)
-        .fill(this.look.captive === 'royal' ? LUT.surface : guest.color)
-        .stroke({ color: LUT.ink, width: 2 });
-      d.circle(top.x, top.y - 29, 6).fill(LUT.ink);
-      if (guest.hat === 'star') d.star(top.x, top.y - 50, 5, 9, 4).fill(LUT.accent);
-      if (guest.hat === 'feather')
-        d.poly([top.x, top.y - 42, top.x + 18, top.y - 60, top.x + 10, top.y - 41]).fill(
-          LUT.alert,
-        );
-      if (guest.hat === 'leaves')
-        for (const dx of [-12, 12]) d.ellipse(top.x + dx, top.y - 43, 9, 4).fill(LUT.accent);
-      if (guest.hat === 'sun') d.circle(top.x, top.y - 49, 9).stroke({ color: LUT.accent, width: 3 });
-      if (guest.hat === 'halo')
-        d.ellipse(top.x, top.y - 49, 15, 4).stroke({ color: LUT.ink, width: 3 });
-      d.moveTo(top.x - 13, top.y - 42)
-        .lineTo(top.x - 8, top.y - 48)
-        .lineTo(top.x, top.y - 42)
-        .lineTo(top.x + 8, top.y - 48)
-        .lineTo(top.x + 13, top.y - 42)
-        .stroke({ color: LUT.accent, width: 3 });
-    }
-
-    // Fixtures
-    const live = new Set(g.fixtures.map((f) => f.uid));
-    for (const [uid, graphic] of this.images)
-      if (!live.has(uid)) {
-        graphic.destroy();
-        this.images.delete(uid);
-      }
-    for (const f of g.fixtures) {
-      let graphic = this.images.get(f.uid);
-      if (!graphic) {
-        graphic = new Graphics().svg(symbol(f.id));
-        this.tokens.addChild(graphic);
-        this.images.set(f.uid, graphic);
-      }
-      const p = cellPosition(g, f.floor, f.x),
-        surface = TOOL[f.id].surface;
-      graphic.scale.set(surface === 'minion' ? 0.48 : 0.43);
-      graphic.position.set(
-        p.x - 11,
-        p.y - (surface === 'ceiling' ? p.h - 12 : surface === 'wall' ? p.h * 0.6 : 25),
-      );
-      graphic.alpha = f.jam > 0 ? 0.3 : 1;
-      const by = graphic.y + 24;
-      if (surface === 'minion') {
-        d.rect(p.x - 12, by, 24, 3).fill(LUT.shadow);
-        d.rect(p.x - 12, by, (24 * f.hp) / f.max, 3).fill(LUT.accent);
-      }
-      if (f.boost > 0) d.circle(p.x, by - 10, 15).stroke({ color: LUT.accent, width: 1.5 });
-      for (let i = 1; i < f.level; i++) d.rect(p.x - 7 + i * 5, by + 4, 3, 3).fill(LUT.ink);
-    }
-
-    // Heroes
-    for (const h of g.heroes) {
-      const p = cellPosition(g, h.floor, h.x),
-        k = HERO[h.kind],
-        x = p.x,
-        y = p.y - (k.flying && h.grounded <= 0 ? 28 : 12),
-        s = k.boss ? 1.3 : 1;
-      const color = k.color;
-      d.ellipse(x, y + 11, 10 * s, 3).fill({ color: LUT.shadow, alpha: 0.65 });
-      if (k.flying)
-        d.poly([
-          x - 5,
-          y,
-          x - 23,
-          y - 9,
-          x - 16,
-          y + 7,
-          x,
-          y + 3,
-          x + 16,
-          y + 7,
-          x + 23,
-          y - 9,
-          x + 5,
-          y,
-        ]).fill(color);
-      d.moveTo(x - 4 * s, y + 5)
-        .lineTo(x - 6 * s, y + 11)
-        .moveTo(x + 4 * s, y + 5)
-        .lineTo(x + 6 * s, y + 11)
-        .stroke({ color: LUT.ink, width: 3 });
-      d.roundRect(x - 7 * s, y - 5 * s, 14 * s, 13 * s, 2).fill(color);
-      d.circle(x, y - 11 * s, 7 * s).fill(k.hidden && h.revealed <= 0 ? LUT.bevel : LUT.ink);
-      d.rect(x - 7 * s, y - 16 * s, 14 * s, 6 * s).fill(k.armor ? LUT.bevel : color);
-      d.circle(x - 2, y - 11 * s, 1).fill(LUT.shadow);
-      d.circle(x + 3, y - 11 * s, 1).fill(LUT.shadow);
-      if (k.shield && h.shield)
-        d.poly([x + 4, y - 6, x + 15, y - 6, x + 14, y + 5, x + 9, y + 10, x + 4, y + 5])
-          .fill(LUT.ink)
-          .stroke({ color: LUT.bevel, width: 2 });
-      if (k.healer)
-        d.moveTo(x - 12, y - 15)
-          .lineTo(x - 12, y + 9)
-          .moveTo(x - 17, y - 10)
-          .lineTo(x - 7, y - 10)
-          .stroke({ color: LUT.accent, width: 3 });
-      if (k.ranged)
-        d.moveTo(x + 10, y - 9)
-          .lineTo(x + 10, y + 9)
-          .moveTo(x + 5, y)
-          .lineTo(x + 18, y)
-          .stroke({ color: LUT.ink, width: 2 });
-      if (k.engineer) d.circle(x + 12, y - 1, 4).stroke({ color: LUT.ink, width: 3 });
-      if (h.carrier) {
-        d.circle(x + 11, y - 18, 5).fill(LUT.ink);
-        d.circle(x, y, 20).stroke({ color: LUT.alert, width: 2 });
-      }
-      if (h.hp < h.max) {
-        d.rect(x - 10, y - 25 * s, 20, 3).fill(LUT.shadow);
-        d.rect(x - 10, y - 25 * s, 20 * Math.max(0, h.hp / h.max), 3).fill(LUT.alert);
-      }
-      if (h.burn > 0) d.poly([x - 11, y + 4, x - 9, y - 12, x - 4, y + 5]).fill(LUT.alert);
-      if (h.poison > 0) d.circle(x + 10, y - 8, 3).fill(LUT.accent);
-      if (h.root > 0) d.circle(x, y, 12).stroke({ color: LUT.ink, width: 1 });
-      if (h.slow > 0) d.circle(x, y + 8, 11).stroke({ color: LUT.accent, width: 2 });
-    }
-
-    // Impact flashes
-    for (const f of g.flashes) {
-      const p = cellPosition(g, f.floor, f.x),
-        a = 1 - f.age / 0.6;
-      d.circle(p.x, p.y - 20, 4 + f.age * 25).stroke({
-        color: f.kind === 'cast' ? LUT.accent : f.kind === 'jam' ? LUT.alert : f.color,
-        width: f.kind === 'cast' ? 3 : 1.5,
-        alpha: a,
+    if (!this.still && next.stats.kills > previous.stats.kills)
+      for (const h of previous.heroes)
+        if (!next.heroes.some((live) => live.uid === h.uid))
+          this.effects.push({ kind: 'defeat', cell: h, start: now });
+    if (previous.phase === 'build' && next.phase === 'wave')
+      this.effects.push({
+        kind: 'gate',
+        cell: { floor: next.stage.entry, x: next.stage.ladder[next.stage.entry] === 5 ? 0 : 5 },
+        start: now,
       });
+    if (previous.captive !== next.captive)
+      this.effects.push({
+        kind: 'gate',
+        cell: {
+          floor: next.captive === 'escaped' ? next.stage.entry : next.stage.floors - 1,
+          x: 0,
+        },
+        start: now,
+      });
+    for (const f of previous.fixtures)
+      if (!next.fixtures.some((o) => o.uid === f.uid))
+        this.effects.push({ kind: 'coin', cell: f, start: now });
+    this.idleKey = '';
+  }
+  private piece(key: string, x: number, y: number, w: number, h = w, ax = 0.5, ay = 0.9) {
+    const tex = this.kit!.frames.get(key)!;
+    let s = this.pool[this.used++];
+    if (!s) {
+      s = new Sprite(tex);
+      this.pool.push(s);
+      this.tokens.addChild(s);
+    } else {
+      s.texture = tex;
+      s.visible = true;
     }
+    s.position.set(x, y);
+    s.anchor.set(ax, ay);
+    // Reused hero slots can also become tools or effects. Reset both facing and size.
+    s.scale.set(w / tex.orig.width, h / tex.orig.height);
+    s.alpha = 1;
+    return s;
+  }
+  private drawTrait(d: Graphics, kind: string, x: number, y: number) {
+    const k = HERO[kind];
+    if (!k.boss && !k.flying && !k.hidden && !k.healer && !k.engineer && k.armor < 2) return;
+    d.circle(x, y, 5.2).fill(0x302437).stroke({ color: 0xe6cbaa, width: 0.8 });
+    if (k.boss)
+      d.poly([
+        x - 3,
+        y - 2,
+        x - 1,
+        y,
+        x,
+        y - 3,
+        x + 1,
+        y,
+        x + 3,
+        y - 2,
+        x + 2,
+        y + 2,
+        x - 2,
+        y + 2,
+      ]).fill(0xffda85);
+    else if (k.healer)
+      d.moveTo(x - 3, y)
+        .lineTo(x + 3, y)
+        .moveTo(x, y - 3)
+        .lineTo(x, y + 3)
+        .stroke({ color: 0xc2ec99, width: 1.8 });
+    else if (k.flying)
+      d.poly([x - 4, y - 2, x, y, x + 4, y - 2, x + 2, y + 2, x, y + 1, x - 2, y + 2]).fill(
+        0xdcd1f6,
+      );
+    else if (k.hidden) d.ellipse(x, y, 3.8, 1.8).fill(0xdfbedf).circle(x, y, 1.2).fill(0x332539);
+    else if (k.engineer)
+      d.moveTo(x - 2.5, y + 2.5)
+        .lineTo(x + 1, y - 1)
+        .lineTo(x + 0.5, y - 3)
+        .moveTo(x + 1, y - 1)
+        .lineTo(x + 3, y - 1)
+        .stroke({ color: 0xf5c49a, width: 1.6 });
+    else d.poly([x - 3, y - 2, x + 3, y - 2, x + 2, y + 1, x, y + 3, x - 2, y + 1]).fill(0xc8d7e5);
+  }
+  draw(g: Run, selected: Cell | null, preview: PlacementPreview | null = null, blend = 1) {
+    if (!this.kit || this.dead) return;
+    const now = performance.now(),
+      motion = !this.still;
+    this.effects = this.effects.filter((e) => now - e.start < 280);
+    for (const [id, end] of this.stamp) if (end <= now) this.stamp.delete(id);
+    for (const [id, p] of this.poses) if (p.until <= now) this.poses.delete(id);
+    if (g.phase !== 'wave' || this.still) {
+      const key = [
+        g.phase,
+        g.time,
+        g.fixtures.length,
+        g.fear,
+        g.recoveries,
+        selected?.floor,
+        selected?.x,
+        preview?.id,
+        preview?.floor,
+        preview?.x,
+        preview?.valid,
+      ].join('/');
+      if (
+        key === this.idleKey &&
+        (this.still || (this.effects.length === 0 && this.stamp.size === 0 && this.terminalFrame))
+      )
+        return;
+      this.idleKey = key;
+      this.terminalFrame = this.effects.length === 0 && this.stamp.size === 0;
+    }
+    const d = this.overlay;
+    d.clear();
+    this.used = 0;
+    const gate = cellPosition(g, g.stage.entry, g.stage.ladder[g.stage.entry] === 5 ? 0 : 5);
+    const left = gate.x < WIDTH / 2 ? 4 : WIDTH - 17;
+    const opening = this.effects.find((e) => e.kind === 'gate' && e.cell.floor === g.stage.entry);
+    const depth =
+      g.phase === 'build'
+        ? 14
+        : opening && motion
+          ? Math.max(3, 14 - (now - opening.start) / 14)
+          : 3;
+    d.poly([
+      left,
+      gate.y,
+      left,
+      gate.y - 24,
+      left + 6,
+      gate.y - 29,
+      left + 13,
+      gate.y - 24,
+      left + 13,
+      gate.y,
+    ])
+      .fill(0x282133)
+      .stroke({ color: 0xb69b87, width: 1 });
+    for (let i = 0; i < 3; i++) {
+      const x = left + 2 + i * 4;
+      d.poly([
+        x,
+        gate.y - 22,
+        x + 2,
+        gate.y - 22,
+        x + 2,
+        gate.y - 22 + depth,
+        x + 1,
+        gate.y - 19 + depth,
+        x,
+        gate.y - 22 + depth,
+      ]).fill(0xc5ac87);
+    }
+    if (selected || preview) {
+      const c = preview ?? selected!;
+      const p = cellPosition(g, c.floor, c.x);
+      const color = preview && !preview.valid ? 0xef8d83 : 0xffd69a;
+      d.rect(1, p.y + 3, 358, 3).fill({ color, alpha: 0.54 });
+      for (let x = 1; x < 360; x += 12)
+        d.moveTo(x, p.y + 6)
+          .lineTo(x + 4, p.y + 2)
+          .stroke({ color, width: 1 });
+      d.roundRect(p.x - 25, p.y - p.h + 12, 50, p.h - 11, 2).stroke({ color, width: 1.4 });
+      if (preview) {
+        const tool = TOOL[preview.id];
+        const range =
+          tool.surface === 'manual'
+            ? 6
+            : tool.range *
+              (g.powers.includes('reach') ? 1.35 : 1) *
+              (preview.id === 'scythe' && g.branches.scythe === 0 ? 1.5 : 1) *
+              (preview.id === 'bombimp' && g.branches.bombimp === 0 ? 2 : 1);
+        const l = Math.max(2, p.x - range * 56),
+          r = Math.min(358, p.x + range * 56);
+        d.rect(l, p.y - p.h + 13, r - l, p.h - 12).fill({ color, alpha: 0.11 });
+      }
+    }
+    const putTool = (id: string, floor: number, x: number, action: boolean) => {
+      const p = cellPosition(g, floor, x),
+        surf = TOOL[id].surface;
+      const size = Math.min(p.h * 0.63, surf === 'minion' ? 48 : 43);
+      const top = surf === 'ceiling' || surf === 'wall';
+      return this.piece(
+        id + (action && motion ? '-action' : '-idle'),
+        p.x,
+        top ? p.y - p.h + (surf === 'wall' ? p.h * 0.32 : 10) : p.y + 1,
+        size,
+        size,
+        0.5,
+        top ? 0.05 : 0.86,
+      );
+    };
+    for (const f of g.fixtures) {
+      const p = cellPosition(g, f.floor, f.x),
+        s = putTool(f.id, f.floor, f.x, this.stamp.has(f.uid));
+      s.alpha = f.jam > 0 ? 0.49 : 1;
+      const until = this.stamp.get(f.uid);
+      if (until && motion) s.y -= Math.max(0, until - now) / 24;
+      if (f.jam > 0 || f.level > 1 || (g.ranks[f.id] ?? 0) > 0 || f.boost > 0) {
+        const y = s.y - s.anchor.y * s.height + 4;
+        d.circle(p.x + 12, y, 5)
+          .fill(0x352636)
+          .stroke({ color: f.jam > 0 ? 0xe88d7e : 0xe1bb7d, width: 1 });
+        for (let i = 0; i < f.level; i++) d.rect(p.x + 10 + i * 2, y - 2, 1, 4).fill(0xffdd9b);
+        for (let i = 0; i < (g.ranks[f.id] ?? 0); i++) {
+          const x = p.x + 7 + i * 3;
+          d.poly([x, y + 7, x + 1.5, y + 5, x + 3, y + 7, x + 1.5, y + 9]).fill(0xf0c98e);
+        }
+        if (f.jam > 0)
+          d.moveTo(p.x + 8, y + 3)
+            .lineTo(p.x + 16, y - 3)
+            .stroke({ color: 0xfb9983, width: 2 });
+      }
+      if (TOOL[f.id].surface === 'minion' && f.hp < f.max) {
+        d.rect(p.x - 10, p.y + 1, 20, 2).fill(0x241d2a);
+        d.rect(p.x - 10, p.y + 1, (20 * f.hp) / f.max, 2).fill(0xbde295);
+      }
+    }
+    if (preview)
+      putTool(preview.id, preview.floor, preview.x, false).alpha = preview.valid ? 0.68 : 0.33;
+    if (g.captive === 'safe') {
+      const top = cellPosition(g, g.stage.floors - 1, g.stage.ladder[g.stage.floors - 1]);
+      this.piece('guest-' + this.look.captive, top.x, top.y, Math.min(49, top.h * 0.82));
+      for (let i = 0; i < 2 - g.recoveries; i++)
+        d.ellipse(top.x + 12, top.y - 10 - i * 5, 2.4, 3.8).stroke({ color: 0xf2c981, width: 1.6 });
+    }
+    for (const h of g.heroes) {
+      const old = this.previous?.heroes.find((o) => o.uid === h.uid);
+      const x = motion && old && old.floor === h.floor ? old.x + (h.x - old.x) * blend : h.x;
+      const p = cellPosition(g, h.floor, x);
+      const role = HERO[h.kind];
+      const y = p.y - (role.flying && h.grounded <= 0 ? 13 : 0);
+      const size = Math.min(role.boss ? 62 : 53, p.h * 0.91);
+      const pose = this.poses.get(h.uid)?.kind;
+      const frame = motion && h.root <= 0 ? Math.floor(g.time * 7 + h.uid) % 4 : 0;
+      const state = h.carrier
+        ? 'escape'
+        : pose === 'hit' || pose === 'attack'
+          ? pose
+          : 'walk-' + frame;
+      const actor = this.piece(h.kind + '-' + state, p.x, y, size, size, 62 / 128, 116 / 128);
+      if ((g.stage.ladder[h.floor] === 0) !== h.carrier) actor.scale.x *= -1;
+      this.drawTrait(d, h.kind, p.x - 8, y - size + 8);
+      if (h.hp < h.max) {
+        d.rect(p.x - 10, y - size + 2, 20, 3).fill(0x211c28);
+        d.rect(p.x - 10, y - size + 2, 20 * Math.max(0, h.hp / h.max), 2).fill(0xffb886);
+      }
+      const status =
+        pose === 'heal'
+          ? 'heal'
+          : h.root > 0
+            ? 'root'
+            : h.slow > 0
+              ? 'slow'
+              : h.burn > 0
+                ? 'burn'
+                : h.poison > 0
+                  ? 'poison'
+                  : null;
+      if (status) this.piece('fx-' + status + '-0', p.x + 9, y - 20, 32, 32, 0.5, 0.5);
+    }
+    if (motion) {
+      const shown = new Set<string>();
+      for (const f of g.flashes) {
+        const key = `${f.floor}/${Math.round(f.x * 6)}/${f.kind}`;
+        if (f.age >= 0.33 || shown.has(key)) continue;
+        shown.add(key);
+        const p = cellPosition(g, f.floor, f.x);
+        if (f.age < 0.33)
+          this.piece(
+            'fx-' + f.kind + '-' + Math.min(2, Math.floor(f.age / 0.11)),
+            p.x,
+            p.y - 18,
+            52,
+            52,
+            0.5,
+            0.5,
+          );
+      }
+      for (const e of this.effects) {
+        const p = cellPosition(g, e.cell.floor, e.cell.x);
+        this.piece(
+          'fx-' + e.kind + '-' + Math.min(2, Math.floor((now - e.start) / 95)),
+          p.x,
+          p.y - 18,
+          54,
+          54,
+          0.5,
+          0.5,
+        );
+      }
+    }
+    for (let i = this.used; i < this.pool.length; i++) this.pool[i].visible = false;
+    // Keep input coordinates fixed while reducing fill cost on sustained slow frames.
+    if (g.phase === 'wave' && this.presentedAt) {
+      const elapsed = now - this.presentedAt;
+      if (elapsed > 42 && elapsed < 400) this.expensiveFrames++;
+      else this.expensiveFrames = Math.max(0, this.expensiveFrames - 1);
+      if (this.expensiveFrames >= 12 && this.app.renderer.resolution > 0.8) {
+        this.app.renderer.resize(WIDTH, HEIGHT, Math.max(0.8, this.app.renderer.resolution - 0.35));
+        this.expensiveFrames = 0;
+      }
+    }
+    this.presentedAt = now;
     this.app.render();
   }
-
   destroy() {
-    this.disposed = true;
-    this.previewGraphic?.destroy();
-    if (this.app.renderer) this.app.destroy(true, { children: true });
-    this.images.clear();
+    this.dead = true;
+    if (this.kit) this.app.destroy(true, { children: true });
   }
 }

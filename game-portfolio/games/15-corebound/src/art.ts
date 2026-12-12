@@ -1,420 +1,527 @@
 import type { GameState } from './game';
+import type { Contact } from './contacts';
+import { TOOLS, type BlockKind } from './content';
+import { buildSupportTopology } from './sim/kernel';
 
-/** The complete, deliberately small material palette for the Corebound cavern. */
-export const PALETTE = {
-  BG: '#1a1118',
-  SURFACE: '#2b1d28',
-  INK_PRIMARY: '#fff1e8',
-  ACCENT: '#29adff',
-  ALERT: '#ff6b2b',
-} as const;
-
-export type CavernOptions = {
+export const materialKinds: BlockKind[] = [
+  'ore',
+  'armor',
+  'anchor',
+  'glass',
+  'splitter',
+  'volatile',
+  'gravity',
+];
+const TAU = Math.PI * 2;
+const azure = '#29adff',
+  cream = '#fff1e8',
+  magma = '#ff6b2b';
+const origin = { x: 210, y: 648 };
+type Point = { x: number; y: number };
+type Options = {
   time: number;
   reducedMotion: boolean;
+  contrast: boolean;
   onboarding: boolean;
-  target?: { x: number; y: number };
   pressed: boolean;
+  overdrive: boolean;
   power: number;
   angle: number;
 };
-
-const W = 420;
-const H = 700;
-const cradle = { x: 210, y: 648 };
-const rim = '#493344';
-const shadow = 'rgba(0, 0, 0, 0.5)';
-type Debris = { x: number; y: number; dx: number; dy: number; born: number; color: string };
-type RenderMemory = {
-  alive: Map<string, { x: number; y: number; core?: boolean }>;
-  debris: Debris[];
+const load = (name: string) => {
+  const img = new Image();
+  img.src = './geology/' + name;
+  return img;
 };
-const renderMemory = new WeakMap<GameState, RenderMemory>();
+const ready = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+const heart = load('heart.webp'),
+  nozzle = load('launcher.webp'),
+  probe = load('probe.webp');
+const shards = load('shards.webp'),
+  wakes = load('wakes.webp'),
+  marks = load('trajectory.svg'),
+  gears = load('gear.webp');
+let index = -1,
+  wall: HTMLImageElement,
+  terrain: HTMLImageElement;
+export function prepareStratum(next: number) {
+  if (index === next) return;
+  index = next;
+  wall = load('shaft-' + index + '.webp');
+  terrain = load('mineral-' + index + '.webp');
+}
+prepareStratum(0);
+export const titleArt = () =>
+  '<img src="./geology/cutaway.webp" alt="A cutaway of Cinder Shelf reveals its molten heart and folded mineral strata." width="1100" height="680">';
 
-const alpha = (hex: string, amount: number) => {
-  const value = Math.round(Math.max(0, Math.min(1, amount)) * 255)
-    .toString(16)
-    .padStart(2, '0');
-  return hex + value;
+type Chip = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  born: number;
+  kind: number;
+  size: number;
+  spin: number;
+  life: number;
 };
-
-const line = (x: CanvasRenderingContext2D, points: Array<{ x: number; y: number }>) => {
-  x.beginPath();
-  x.moveTo(points[0].x, points[0].y);
-  for (const point of points.slice(1)) x.lineTo(point.x, point.y);
+type Label = { id?: string; x: number; y: number; value: number; born: number };
+type Effects = {
+  chips: Chip[];
+  head: number;
+  labels: Label[];
+  launch: number;
+  bank: number;
+  bankFrom: Point;
 };
-
-const rock = (x: CanvasRenderingContext2D, side: 'left' | 'right', y: number, span: number) => {
-  const inward = side === 'left' ? 1 : -1;
-  const edge = side === 'left' ? 0 : W;
-  const a = edge + inward * span;
-  x.fillStyle = PALETTE.SURFACE;
-  x.beginPath();
-  x.moveTo(edge, y - 46);
-  x.lineTo(a, y - 24);
-  x.lineTo(edge + inward * (span - 18), y + 12);
-  x.lineTo(a, y + 48);
-  x.lineTo(edge, y + 66);
-  x.closePath();
-  x.fill();
-  x.strokeStyle = rim;
-  x.lineWidth = 2;
-  x.stroke();
-  x.fillStyle = alpha(PALETTE.INK_PRIMARY, 0.07);
-  x.beginPath();
-  x.moveTo(edge + inward * 7, y - 37);
-  x.lineTo(a - inward * 13, y - 18);
-  x.lineTo(edge + inward * (span - 23), y + 7);
-  x.lineTo(edge + inward * 8, y + 18);
-  x.closePath();
-  x.fill();
-};
-
-function raySegment(
-  from: { x: number; y: number },
-  velocity: { x: number; y: number },
-  game: GameState,
-) {
-  let best = { t: 1000, kind: 'none' as 'wall' | 'block' | 'none', normal: { x: 0, y: 0 } };
-  const wall = (t: number, normal: { x: number; y: number }) => {
-    if (t > 0 && t < best.t) best = { t, kind: 'wall', normal };
-  };
-  if (velocity.x < 0) wall((12 - from.x) / velocity.x, { x: 1, y: 0 });
-  if (velocity.x > 0) wall((408 - from.x) / velocity.x, { x: -1, y: 0 });
-  if (velocity.y < 0) wall((12 - from.y) / velocity.y, { x: 0, y: 1 });
-  for (const block of game.blocks.filter((b) => b.alive)) {
-    const minX = block.x - 22,
-      maxX = block.x + 22,
-      minY = block.y - 22,
-      maxY = block.y + 22;
-    const tx1 = (minX - from.x) / velocity.x,
-      tx2 = (maxX - from.x) / velocity.x;
-    const ty1 = (minY - from.y) / velocity.y,
-      ty2 = (maxY - from.y) / velocity.y;
-    const enter = Math.max(Math.min(tx1, tx2), Math.min(ty1, ty2));
-    const exit = Math.min(Math.max(tx1, tx2), Math.max(ty1, ty2));
-    if (enter > 0.01 && enter < exit && enter < best.t) {
-      const nx = Math.min(tx1, tx2) > Math.min(ty1, ty2) ? (velocity.x > 0 ? -1 : 1) : 0;
-      const ny = nx ? 0 : velocity.y > 0 ? -1 : 1;
-      best = { t: enter, kind: 'block', normal: { x: nx, y: ny } };
+const memories = new WeakMap<GameState, Effects>();
+function effects(g: GameState) {
+  let memory = memories.get(g);
+  if (!memory) {
+    memory = { chips: [], head: 0, labels: [], launch: -1000, bank: -1000, bankFrom: origin };
+    memories.set(g, memory);
+  }
+  return memory;
+}
+export function flashLaunch(g: GameState, now: number) {
+  effects(g).launch = now;
+}
+export function bankOre(g: GameState, now: number) {
+  const mem = effects(g);
+  mem.bank = now;
+  mem.bankFrom = g.blocks.find((b) => b.core) ?? origin;
+}
+export function impact(g: GameState, ev: Contact, now: number, reduced: boolean) {
+  const mem = effects(g);
+  const number = ev.kind === 'collapse' ? 7 : ev.kind === 'wall' ? 3 : 6;
+  if (!reduced) {
+    for (let i = 0; i < number; i++) {
+      const n = mem.head++,
+        phase = n * 2.39996 + g.ticks;
+      const chip = mem.chips[n % 160] ?? (mem.chips[n % 160] = {} as Chip);
+      Object.assign(chip, {
+        x: ev.x,
+        y: ev.y,
+        vx: Math.cos(phase) * (18 + 7 * i),
+        vy: Math.sin(phase) * (18 + 8 * i) - 17,
+        born: now + (ev.kind === 'collapse' ? 120 : 0),
+        kind:
+          ev.kind === 'glass' || ev.kind === 'splitter'
+            ? 1
+            : ev.kind === 'volatile'
+              ? 2
+              : ev.kind === 'collapse'
+                ? 3
+                : 0,
+        size: 5 + i,
+        spin: phase,
+        life: ev.kind === 'collapse' ? 550 : 320,
+      });
     }
   }
-  return best;
-}
-
-function trajectory(
-  game: GameState,
-  angle: number,
-  onboarding: boolean,
-  focus?: { x: number; y: number },
-) {
-  const towardFocus =
-    focus && Math.hypot(focus.x - cradle.x, focus.y - cradle.y) > 1
-      ? { x: focus.x - cradle.x, y: focus.y - cradle.y }
-      : undefined;
-  const focusLength = towardFocus ? Math.hypot(towardFocus.x, towardFocus.y) : 1;
-  let direction =
-    onboarding && towardFocus
-      ? { x: towardFocus.x / focusLength, y: towardFocus.y / focusLength }
-      : { x: Math.cos(angle), y: Math.sin(angle) };
-  let origin = { ...cradle };
-  const points = [origin];
-  let impact: { x: number; y: number } | undefined;
-  for (let i = 0; i < 3; i++) {
-    const hit = raySegment(origin, direction, game);
-    const point = { x: origin.x + direction.x * hit.t, y: origin.y + direction.y * hit.t };
-    points.push(point);
-    if (hit.kind === 'block') {
-      impact = point;
-      break;
+  if (ev.damage) {
+    let label = mem.labels.find((l) => l.id === ev.id && now - l.born < 160);
+    if (!label) {
+      if (mem.labels.length >= 6) mem.labels.shift();
+      label = { id: ev.id, x: ev.x, y: ev.y, value: 0, born: now };
+      mem.labels.push(label);
     }
-    if (hit.kind !== 'wall') break;
-    direction = {
-      x: direction.x - 2 * (direction.x * hit.normal.x + direction.y * hit.normal.y) * hit.normal.x,
-      y: direction.y - 2 * (direction.x * hit.normal.x + direction.y * hit.normal.y) * hit.normal.y,
-    };
-    origin = { x: point.x + direction.x * 2, y: point.y + direction.y * 2 };
+    label.born = now;
+    label.value += ev.damage;
   }
-  return { points, impact };
 }
 
-function blockMaterial(x: CanvasRenderingContext2D, game: GameState, pressedId?: string) {
-  for (const block of game.blocks.filter((b) => b.alive)) {
-    const left = block.x - 18,
-      top = block.y - 18;
-    x.save();
-    if (block.id === pressedId) {
-      x.translate(block.x, block.y);
-      x.scale(1.06, 1.06);
-      x.translate(-block.x, -block.y);
+// Sample the free flight up to its first contact. Drag, module pull, ball spread
+// and friction use the launcher's fixed-step units; the preview has no Matter bodies.
+function sampledPath(g: GameState, angle: number, power: number, radius: number) {
+  let { x, y } = origin,
+    vx = Math.cos(angle) * power,
+    vy = Math.sin(angle) * power;
+  const points: Point[] = [origin];
+  const solids = g.blocks.filter((b) => b.alive),
+    knots = solids.filter((b) => b.kind === 'gravity' && !b.slow);
+  const magnet =
+    g.tool === 'magnet' ? solids.filter((b) => b.kind === 'ore' || b.kind === 'glass') : [];
+  // Matter creates an even-sided regular polygon for its Bodies.circle model.
+  const sides = Math.ceil(Math.max(10, radius) / 2) * 2;
+  const mass = 0.001 * 0.5 * sides * radius * radius * Math.sin(TAU / sides);
+  const scale = (1000 / 60) ** 2 / mass;
+  for (let f = 1; f <= 180; f++) {
+    let fx = 0,
+      fy = 0;
+    for (const k of knots) {
+      const dx = k.x - x,
+        dy = k.y - y,
+        d = Math.max(40, Math.hypot(dx, dy));
+      fx += (dx / d) * 0.00008;
+      fy += (dy / d) * 0.00008;
     }
-    x.shadowColor = shadow;
-    x.shadowBlur = 4;
-    x.shadowOffsetY = 3;
-    x.fillStyle = block.core ? PALETTE.ALERT : PALETTE.SURFACE;
-    x.beginPath();
-    x.roundRect(left, top, 36, 36, 8);
-    x.fill();
-    x.restore();
-    x.strokeStyle = rim;
-    x.lineWidth = 2;
-    x.beginPath();
-    x.roundRect(left, top, 36, 36, 8);
-    x.stroke();
-    x.save();
-    x.translate(block.x, block.y);
-    if (block.core) {
-      x.fillStyle = PALETTE.BG;
-      x.beginPath();
-      x.arc(0, 0, 10, 0, Math.PI * 2);
-      x.fill();
-      x.strokeStyle = PALETTE.INK_PRIMARY;
-      x.lineWidth = 1.5;
-      x.beginPath();
-      x.arc(0, 0, 13, 0, Math.PI * 2);
-      x.stroke();
-      x.fillStyle = PALETTE.INK_PRIMARY;
-      x.font = '700 11px ui-monospace, monospace';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.fillText(String(Math.max(1, Math.ceil(block.hp))), 0, 1);
-      for (let i = 0; i < 6; i++) {
-        x.fillStyle = PALETTE.INK_PRIMARY;
-        x.fillRect(Math.cos(i) * 14 - 1, Math.sin(i) * 14 - 1, 2, 2);
+    if (magnet.length) {
+      let nearest = magnet[0],
+        distance = Infinity;
+      for (const b of magnet) {
+        const d = Math.hypot(b.x - x, b.y - y);
+        if (d < distance) {
+          distance = d;
+          nearest = b;
+        }
       }
-    } else if (block.kind === 'armor' || block.kind === 'anchor') {
-      x.strokeStyle = PALETTE.INK_PRIMARY;
-      x.lineWidth = 2;
-      x.strokeRect(-10, -10, 20, 20);
-      x.beginPath();
-      x.moveTo(-14, 0);
-      x.lineTo(14, 0);
-      x.moveTo(0, -14);
-      x.lineTo(0, 14);
-      x.stroke();
-    } else if (block.kind === 'glass' || block.kind === 'splitter') {
-      x.strokeStyle = PALETTE.ACCENT;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.moveTo(-13, 11);
-      x.lineTo(-3, -12);
-      x.lineTo(8, 2);
-      x.lineTo(14, -12);
-      x.stroke();
-    } else if (block.kind === 'volatile') {
-      x.fillStyle = PALETTE.ALERT;
-      x.beginPath();
-      x.moveTo(0, -13);
-      x.lineTo(10, 0);
-      x.lineTo(0, 13);
-      x.lineTo(-10, 0);
-      x.closePath();
-      x.fill();
-    } else if (block.kind === 'gravity') {
-      x.strokeStyle = PALETTE.ACCENT;
-      x.lineWidth = 2;
-      x.beginPath();
-      x.arc(0, 0, 11, 0, Math.PI * 2);
-      x.stroke();
-      x.fillStyle = PALETTE.ACCENT;
-      x.fillRect(-2, -2, 4, 4);
-    } else {
-      x.fillStyle = PALETTE.INK_PRIMARY;
-      x.font = '700 12px ui-monospace, monospace';
-      x.textAlign = 'center';
-      x.textBaseline = 'middle';
-      x.fillText(String(Math.max(1, Math.ceil(block.hp))), 0, 1);
-    }
-    x.restore();
-  }
-}
-
-function ghostHand(x: CanvasRenderingContext2D, time: number, reduced: boolean) {
-  const glide = reduced ? 0.5 : (Math.sin(time / 560) + 1) / 2;
-  const px = cradle.x - 15 - glide * 46;
-  const py = cradle.y - 2 - glide * 98;
-  x.save();
-  x.globalAlpha = 0.75;
-  x.fillStyle = PALETTE.INK_PRIMARY;
-  x.beginPath();
-  x.roundRect(px - 8, py - 5, 17, 19, 7);
-  x.fill();
-  x.lineWidth = 3;
-  x.lineCap = 'round';
-  x.strokeStyle = PALETTE.INK_PRIMARY;
-  // Palm, thumb, and the one extended index finger read as a touch gesture at phone scale.
-  line(x, [
-    { x: px - 4, y: py - 3 },
-    { x: px - 11, y: py - 13 },
-    { x: px - 8, y: py - 16 },
-  ]);
-  x.stroke();
-  line(x, [
-    { x: px + 2, y: py - 3 },
-    { x: px + 2, y: py - 21 },
-  ]);
-  x.stroke();
-  x.strokeStyle = alpha(PALETTE.ACCENT, 0.8);
-  x.lineWidth = 2;
-  x.beginPath();
-  x.arc(px + 2, py - 23, 7, 0, Math.PI * 2);
-  x.stroke();
-  x.restore();
-}
-
-function updateDebris(game: GameState, time: number) {
-  const memory: RenderMemory = renderMemory.get(game) ?? { alive: new Map(), debris: [] };
-  const now = new Map(
-    game.blocks
-      .filter((block) => block.alive)
-      .map((block) => [block.id, { x: block.x, y: block.y, core: block.core }]),
-  );
-  for (const [id, block] of memory.alive)
-    if (!now.has(id)) {
-      for (let i = 0; i < 7; i++) {
-        const phase = (i / 7) * Math.PI * 2 + block.x * 0.01;
-        memory.debris.push({
-          x: block.x,
-          y: block.y,
-          dx: Math.cos(phase) * (14 + i * 2),
-          dy: Math.sin(phase) * (10 + i),
-          born: time,
-          color: block.core ? PALETTE.ALERT : i % 2 ? PALETTE.SURFACE : PALETTE.INK_PRIMARY,
-        });
+      if (distance) {
+        fx += ((nearest.x - x) / distance) * 0.000035;
+        fy += ((nearest.y - y) / distance) * 0.000035;
       }
     }
-  memory.alive = now;
-  memory.debris = memory.debris.filter((piece) => time - piece.born < 520);
-  renderMemory.set(game, memory);
-  return memory.debris;
+    vx = vx * 0.998 + fx * scale;
+    vy = vy * 0.998 + fy * scale;
+    // Subsamples locate the point on the edge between simulation samples.
+    for (let part = 1; part <= 3; part++) {
+      x += vx / 3;
+      y += vy / 3;
+      const hit = solids.some((b) => {
+        const dx = Math.max(0, Math.abs(b.x - x) - 17),
+          dy = Math.max(0, Math.abs(b.y - y) - 17);
+        return dx * dx + dy * dy <= radius * radius;
+      });
+      if (hit || x < 10 + radius || x > 410 - radius || y < 10 + radius || y > 700) {
+        points.push({ x, y });
+        return points;
+      }
+    }
+    if (f % 3 === 0) points.push({ x, y });
+  }
+  return points;
 }
-
-function drawDebris(x: CanvasRenderingContext2D, debris: Debris[], time: number, reduced: boolean) {
-  for (const piece of debris) {
-    const progress = Math.max(0, Math.min(1, (time - piece.born) / 520));
-    x.fillStyle = alpha(piece.color, 1 - progress);
-    x.fillRect(
-      piece.x + piece.dx * progress,
-      piece.y + piece.dy * progress + (reduced ? 0 : 14 * progress * progress),
-      3,
-      3,
+let prediction:
+  | {
+      game: GameState;
+      sector: number;
+      ticks: number;
+      angle: number;
+      power: number;
+      tool: string;
+      paths: Point[][];
+    }
+  | undefined;
+function trajectories(g: GameState, angle: number, power: number) {
+  if (
+    !prediction ||
+    prediction.game !== g ||
+    prediction.sector !== g.sector ||
+    prediction.ticks !== g.ticks ||
+    prediction.angle !== angle ||
+    prediction.power !== power ||
+    prediction.tool !== g.tool
+  ) {
+    const paths = (g.tool === 'scatter' ? [-0.09, 0.09] : [0]).map((spread) =>
+      sampledPath(g, angle + spread, power, g.volley === 1 && g.tool === 'comet' ? 12 : 8),
     );
+    prediction = { game: g, sector: g.sector, ticks: g.ticks, angle, power, tool: g.tool, paths };
   }
+  return prediction.paths;
 }
-
-/** Original SVG scene for the title screen; it contains no typography. */
-export function titleArt() {
-  return `<svg viewBox="0 0 420 260" role="img" aria-label="A cyan drill cuts through an obsidian planet toward a molten core" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="260" rx="8" fill="${PALETTE.BG}"/><path d="M0 40 80 0 110 54 54 109 0 91ZM420 27 346 0 322 63 382 121 420 98ZM0 217l66-36 46 38-50 41H0Zm420 8-62-44-50 42 48 37h64Z" fill="${PALETTE.SURFACE}" stroke="${rim}" stroke-width="2"/><circle cx="210" cy="130" r="94" fill="${PALETTE.SURFACE}" stroke="${rim}" stroke-width="6"/><path d="M136 86 183 51l33 48 51-11-7 59-42 27-52-19-40-31Z" fill="${PALETTE.BG}"/><circle cx="211" cy="132" r="34" fill="${PALETTE.ALERT}"/><circle cx="211" cy="132" r="18" fill="${PALETTE.BG}" stroke="${PALETTE.INK_PRIMARY}" stroke-width="3"/><path d="M62 187 177 143" stroke="${PALETTE.ACCENT}" stroke-width="8" stroke-linecap="round"/><path d="m53 178 36-8-23 29Z" fill="${PALETTE.INK_PRIMARY}" stroke="${rim}" stroke-width="3"/><path d="m134 159 63-23" stroke="${PALETTE.ACCENT}" stroke-width="3" stroke-dasharray="7 7"/><path d="M275 64 315 104 290 125 252 87Z" fill="${PALETTE.INK_PRIMARY}" stroke="${rim}" stroke-width="3"/><path d="m258 92 37 7-23 25Z" fill="${PALETTE.ACCENT}"/><circle cx="322" cy="113" r="6" fill="${PALETTE.ACCENT}"/><circle cx="108" cy="113" r="4" fill="${PALETTE.INK_PRIMARY}"/></svg>`;
+function line(ctx: CanvasRenderingContext2D, path: Point[]) {
+  ctx.beginPath();
+  ctx.moveTo(path[0].x, path[0].y);
+  for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+  ctx.stroke();
 }
-
-export function drawCavern(x: CanvasRenderingContext2D, game: GameState, options: CavernOptions) {
-  const t = options.reducedMotion ? 0 : options.time;
-  x.clearRect(0, 0, W, H);
-  x.fillStyle = PALETTE.BG;
-  x.fillRect(0, 0, W, H);
-  const glow = x.createRadialGradient(210, 440, 8, 210, 440, 290);
-  glow.addColorStop(0, alpha(PALETTE.ALERT, 0.12));
-  glow.addColorStop(1, alpha(PALETTE.BG, 0));
-  x.fillStyle = glow;
-  x.fillRect(0, 0, W, H);
-  // Faint strata make the central void read as a carved shaft, without competing with targets.
-  x.strokeStyle = alpha(PALETTE.SURFACE, 0.58);
-  x.lineWidth = 1;
-  for (let y = 95; y < 625; y += 58) {
-    x.beginPath();
-    x.moveTo(68, y + ((y / 58) % 2) * 7);
-    x.bezierCurveTo(146, y - 14, 266, y + 18, 352, y - 4);
-    x.stroke();
-    x.strokeStyle = alpha(PALETTE.INK_PRIMARY, 0.045);
-    x.beginPath();
-    x.moveTo(98, y + 9);
-    x.bezierCurveTo(188, y - 3, 248, y + 26, 324, y + 6);
-    x.stroke();
-    x.strokeStyle = alpha(PALETTE.SURFACE, 0.58);
+function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+function drawEffects(x: CanvasRenderingContext2D, g: GameState, opts: Options) {
+  const mem = effects(g),
+    now = opts.time,
+    core = g.blocks.find((b) => b.core);
+  if (!opts.reducedMotion) {
+    for (const chip of mem.chips) {
+      const age = (now - chip.born) / chip.life;
+      if (age < 0 || age > 1 || !ready(shards)) continue;
+      x.save();
+      x.globalAlpha = 1 - age;
+      const cx = chip.x + chip.vx * age,
+        cy = chip.y + chip.vy * age + 36 * age * age;
+      x.translate(cx, cy);
+      x.rotate(chip.spin + age * 2);
+      x.drawImage(
+        shards,
+        chip.kind * 64,
+        0,
+        64,
+        64,
+        -chip.size / 2,
+        -chip.size / 2,
+        chip.size,
+        chip.size,
+      );
+      x.restore();
+    }
+    const progress = (now - mem.bank) / 220;
+    if (progress >= 0 && progress < 1) {
+      for (let i = 0; i < 8; i++) {
+        const p = Math.min(1, progress * (1 + i * 0.1)),
+          arc = Math.sin(p * Math.PI) * i * 3;
+        circle(
+          x,
+          mem.bankFrom.x * (1 - p) + 370 * p + arc,
+          mem.bankFrom.y * (1 - p) + 15 * p,
+          2.4,
+          cream,
+        );
+      }
+    }
   }
-  for (let y = 42; y < 690; y += 76) {
-    rock(x, 'left', y, 46 + ((y / 19) % 3) * 11);
-    rock(x, 'right', y + 23, 46 + ((y / 23) % 3) * 12);
-  }
-  x.fillStyle = alpha(PALETTE.ALERT, 0.18);
-  x.beginPath();
-  x.ellipse(210, 688, 145, 42, 0, Math.PI, Math.PI * 2);
-  x.fill();
-  for (let i = 0; i < 12; i++) {
-    const px = 74 + ((i * 71) % 272),
-      py = 608 + ((i * 37) % 75);
-    x.fillStyle = alpha(PALETTE.ALERT, 0.25 + (i % 3) * 0.1);
-    x.fillRect(px, py, 2, 2);
-  }
-  const desired = options.target
-    ? Math.atan2(options.target.y - cradle.y, options.target.x - cradle.x)
-    : options.angle;
-  const route =
-    game.status === 'aim'
-      ? trajectory(game, desired, options.onboarding && !options.pressed, options.target)
-      : undefined;
-  const pressedBlock =
-    options.pressed && route?.impact
-      ? game.blocks
-          .filter((block) => block.alive)
-          .sort(
-            (a, b) =>
-              Math.hypot(a.x - route.impact!.x, a.y - route.impact!.y) -
-              Math.hypot(b.x - route.impact!.x, b.y - route.impact!.y),
-          )[0]?.id
-      : undefined;
-  blockMaterial(x, game, pressedBlock);
-  if (game.status === 'aim') {
-    if (!route) return;
+  for (const label of mem.labels) {
+    const age = (now - label.born) / 600;
+    if (age < 0 || age > 1) continue;
+    let px = Math.max(18, Math.min(402, label.x + 22)),
+      py = label.y - 15 - (opts.reducedMotion ? 0 : age * 9);
+    if (core && Math.abs(px - core.x) < 35 && Math.abs(py - core.y) < 28)
+      px = core.x + (core.x > 340 ? -38 : 38);
     x.save();
-    x.shadowColor = PALETTE.ACCENT;
-    x.shadowBlur = 12;
-    x.strokeStyle = alpha(PALETTE.ACCENT, options.pressed ? 0.96 : 0.64);
-    x.lineWidth = options.pressed ? 3 : 2;
-    x.setLineDash(options.pressed ? [] : [5, 7]);
-    line(x, route.points);
-    x.stroke();
+    x.globalAlpha = Math.min(1, (1 - age) * 3);
+    x.font = 'bold 14px "Space Mono",monospace';
+    x.textAlign = 'center';
+    x.lineWidth = 4;
+    x.strokeStyle = '#1a1118';
+    x.strokeText('−' + label.value, px, py);
+    x.fillStyle = cream;
+    x.fillText('−' + label.value, px, py);
     x.restore();
-    if (route.impact) {
-      const pulse = options.reducedMotion ? 0.7 : 0.56 + Math.sin(t / 180) * 0.22;
-      x.strokeStyle = alpha(PALETTE.ACCENT, pulse);
-      x.lineWidth = 2;
+  }
+}
+// The compositor retains the stationary rock plane while the transparent
+// foreground advances at the physical body's display position. An intact
+// plate remains ready for an immediate retry after a long, damaged volley.
+function makePlane() {
+  const element = document.createElement('canvas');
+  element.className = 'shaft-layer';
+  element.setAttribute('aria-hidden', 'true');
+  return element;
+}
+const intactPlane = makePlane(),
+  cutPlane = makePlane();
+let plateKey = '',
+  openingKey = '',
+  plateGame: GameState | undefined;
+function drawShelf(canvas: CanvasRenderingContext2D, g: GameState, o: Options) {
+  const scale = canvas.canvas.width / 420;
+  const hits = g.blocks.reduce((sum, b) => sum + b.hits, 0);
+  const intact = hits === 0 && g.destroyed === 0;
+  const plate = intact ? intactPlane : cutPlane;
+  const key = [
+    scale,
+    g.sector,
+    ready(wall),
+    ready(terrain),
+    document.fonts.status,
+    o.contrast,
+    g.destroyed,
+    hits,
+  ].join('/');
+  if (plateGame !== g || key !== plateKey) {
+    plateGame = g;
+    plateKey = key;
+    // Include actual saved geometry. A restored v1 field can differ from its
+    // stratum's default arrangement.
+    const stamp = intact
+      ? key +
+        g.blocks.map((b) => [b.id, b.x, b.y, b.hp, b.kind, b.alive, !!b.core].join(',')).join('|')
+      : '';
+    if (!intact || openingKey !== stamp) {
+      if (intact) openingKey = stamp;
+      if (plate.width !== canvas.canvas.width || plate.height !== canvas.canvas.height) {
+        plate.width = canvas.canvas.width;
+        plate.height = canvas.canvas.height;
+      }
+      const x = plate.getContext('2d', { alpha: false })!;
+      x.setTransform(scale, 0, 0, canvas.canvas.height / 700, 0, 0);
+      x.fillStyle = '#1a1118';
+      x.fillRect(0, 0, 420, 700);
+      if (ready(wall)) x.drawImage(wall, 0, 0, 420, 700);
+      const live = g.blocks.filter((b) => b.alive);
+      const core = live.find((b) => b.core);
+      if (core) {
+        const glow = x.createRadialGradient(core.x, core.y, 2, core.x, core.y, 71);
+        glow.addColorStop(0, 'rgba(255,118,48,.48)');
+        glow.addColorStop(0.38, 'rgba(255,111,43,.12)');
+        glow.addColorStop(1, 'rgba(255,98,35,0)');
+        x.fillStyle = glow;
+        x.fillRect(core.x - 71, core.y - 71, 142, 142);
+        if (ready(terrain)) x.drawImage(terrain, 0, 0, 128, 128, core.x - 17, core.y - 17, 34, 34);
+        x.strokeStyle = magma;
+        x.lineWidth = 1.2;
+        x.strokeRect(core.x - 16.5, core.y - 16.5, 33, 33);
+      }
+      const graph = buildSupportTopology(live);
+      const positions = new Map(live.map((b) => [b.id, b]));
+      x.lineCap = 'butt';
+      for (const edge of graph.edges ?? []) {
+        const a = positions.get(edge.fromNodeId),
+          b = positions.get(edge.toNodeId);
+        if (!a || !b) continue;
+        x.lineWidth = 7;
+        x.strokeStyle = 'rgba(56,74,79,.78)';
+        line(x, [a, b]);
+        x.lineWidth = 2;
+        x.strokeStyle = 'rgba(12,21,30,.9)';
+        line(x, [a, b]);
+      }
+      for (const b of live) {
+        const bx = b.x,
+          by = b.y;
+        if (b.core) continue;
+        const kind = materialKinds.indexOf(b.kind),
+          variant = (b.id.charCodeAt(b.id.length - 1) + Math.floor(bx)) % 2;
+        const stage = Math.min(2, b.hits);
+        if (ready(terrain))
+          x.drawImage(
+            terrain,
+            (kind * 2 + variant) * 128,
+            stage * 128,
+            128,
+            128,
+            bx - 17.5,
+            by - 17.5,
+            35,
+            35,
+          );
+        else {
+          x.fillStyle = cream;
+          x.fillRect(bx - 16, by - 16, 32, 32);
+        }
+        if (o.contrast) {
+          x.strokeStyle = cream;
+          x.strokeRect(bx - 17, by - 17, 34, 34);
+        }
+        if (b.kind === 'ore' || b.hits || o.contrast) {
+          x.fillStyle = 'rgba(12,21,28,.88)';
+          x.fillRect(bx + 1, by + 5, 15, 12);
+          x.fillStyle = cream;
+          x.font = 'bold 10px "Space Mono",monospace';
+          x.textAlign = 'center';
+          x.fillText(String(b.hp), bx + 8, by + 15);
+        }
+      }
+    }
+  }
+  if (plate.parentElement !== canvas.canvas.parentElement) {
+    canvas.canvas.parentElement?.querySelector('.shaft-layer')?.remove();
+    canvas.canvas.after(plate);
+  }
+  canvas.clearRect(0, 0, 420, 700);
+}
+export function drawCavern(x: CanvasRenderingContext2D, g: GameState, o: Options) {
+  prepareStratum(g.spec.planet);
+  drawShelf(x, g, o);
+  const slot = TOOLS.findIndex((tool) => tool.id === g.tool);
+  const time = o.reducedMotion ? 0 : o.time,
+    core = g.blocks.find((b) => b.alive && b.core);
+  if (core) {
+    const max = g.spec.blocks.find((a) => a.core)?.hp ?? 3;
+    const state = Math.min(2, Math.floor((1 - core.hp / max) * 3));
+    const size = 31 + Math.sin(time / 460) * 1.4;
+    if (ready(heart))
+      x.drawImage(
+        heart,
+        Math.max(0, state) * 512,
+        0,
+        512,
+        512,
+        core.x - size / 2,
+        core.y - size / 2,
+        size,
+        size,
+      );
+    else circle(x, core.x, core.y, 17, magma);
+    if (state > 0 && !o.reducedMotion && ready(wakes)) {
+      x.save();
+      x.globalAlpha = 0.4 + 0.15 * Math.sin(time / 320);
+      x.drawImage(wakes, 256, 0, 128, 64, core.x - 26, core.y - 34 + Math.sin(time / 460), 52, 26);
+      x.restore();
+    }
+    x.strokeStyle = o.contrast ? cream : magma;
+    x.lineWidth = 1.6;
+    for (let i = 0; i < 4; i++) {
       x.beginPath();
-      x.arc(route.impact.x, route.impact.y, 20 + pulse * 8, 0, Math.PI * 2);
+      x.arc(core.x, core.y, 24, (i * Math.PI) / 2 + 0.24, (i * Math.PI) / 2 + 0.98);
       x.stroke();
     }
-    if (options.onboarding && !options.pressed) ghostHand(x, t, options.reducedMotion);
   }
-  for (const ball of game.balls.filter((b) => b.alive)) {
-    x.fillStyle = alpha(PALETTE.ACCENT, 0.22);
-    x.beginPath();
-    x.arc(ball.x - ball.vx * 2.5, ball.y - ball.vy * 2.5, ball.radius * 1.6, 0, Math.PI * 2);
-    x.fill();
-    x.fillStyle = PALETTE.INK_PRIMARY;
-    x.beginPath();
-    x.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-    x.fill();
+  if (g.status === 'aim') {
+    const paths = trajectories(g, o.angle, o.power);
+    for (const path of paths) {
+      x.save();
+      x.lineCap = 'round';
+      x.lineWidth = o.contrast ? 3 : 2;
+      x.strokeStyle = o.overdrive ? magma : azure;
+      x.setLineDash([3, 5]);
+      x.lineDashOffset = o.reducedMotion ? 0 : -time / 90;
+      line(x, path);
+      x.restore();
+      const p = path[path.length - 1];
+      if (ready(marks))
+        x.drawImage(marks, (o.overdrive ? 12 : slot) * 64, 0, 64, 64, p.x - 12, p.y - 12, 24, 24);
+      if (o.onboarding && !o.pressed) {
+        x.textAlign = 'left';
+        x.font = 'bold 12px Barlow,sans-serif';
+        x.fillStyle = cream;
+        x.fillText('Aim & release', Math.min(p.x + 29, 310), p.y + 3);
+      }
+    }
   }
-  drawDebris(x, updateDebris(game, options.time), options.time, options.reducedMotion);
-  const power = Math.max(0, Math.min(1, options.power / 13));
-  x.strokeStyle = rim;
-  x.lineWidth = 8;
-  x.beginPath();
-  x.arc(cradle.x, cradle.y, 30, Math.PI * 1.12, Math.PI * 1.88);
-  x.stroke();
-  x.strokeStyle = PALETTE.ACCENT;
-  x.lineWidth = 4;
-  x.beginPath();
-  x.arc(cradle.x, cradle.y, 30, Math.PI * 1.12, Math.PI * (1.12 + power * 0.76));
-  x.stroke();
+  for (const b of g.balls) {
+    if (!b.alive) continue;
+    if (!o.reducedMotion && ready(wakes)) {
+      const length = Math.min(64, Math.hypot(b.vx, b.vy) * 3.5);
+      x.save();
+      x.translate(b.x, b.y);
+      x.rotate(Math.atan2(b.vy, b.vx));
+      x.drawImage(
+        wakes,
+        g.overdrive ? 128 : 0,
+        0,
+        128,
+        64,
+        -length,
+        -b.radius,
+        length,
+        b.radius * 2,
+      );
+      x.restore();
+    }
+    if (ready(probe))
+      x.drawImage(probe, b.x - b.radius, b.y - b.radius, 2 * b.radius, 2 * b.radius);
+    else circle(x, b.x, b.y, b.radius, cream);
+  }
+  drawEffects(x, g, o);
   x.save();
-  x.shadowColor = PALETTE.ACCENT;
-  x.shadowBlur = options.pressed ? 16 : 7;
-  x.fillStyle = PALETTE.INK_PRIMARY;
-  x.beginPath();
-  x.arc(cradle.x, cradle.y, options.pressed ? 14 : 12, 0, Math.PI * 2);
-  x.fill();
-  x.fillStyle = PALETTE.ACCENT;
-  x.fillRect(cradle.x - 3, cradle.y - 3, 6, 6);
+  x.translate(origin.x, origin.y);
+  x.strokeStyle = 'rgba(172,208,215,.56)';
+  x.lineWidth = 1;
+  for (let i = 0; i < 11; i++) {
+    const a = Math.PI * (1.08 + i * 0.084);
+    line(x, [
+      { x: Math.cos(a) * 37, y: Math.sin(a) * 37 },
+      { x: Math.cos(a) * (i % 5 ? 40 : 43), y: Math.sin(a) * (i % 5 ? 40 : 43) },
+    ]);
+  }
+  x.rotate(o.angle + Math.PI / 2);
+  if (ready(nozzle)) x.drawImage(nozzle, -24, -35, 48, 54);
+  else circle(x, 0, 0, 12, cream);
+  if (!o.reducedMotion && o.time - effects(g).launch < 60) {
+    x.fillStyle = o.overdrive ? magma : cream;
+    x.beginPath();
+    x.moveTo(-5, -28);
+    x.lineTo(0, o.overdrive ? -56 : -43);
+    x.lineTo(6, -28);
+    x.fill();
+  }
   x.restore();
+  // Only the equipped module occupies the launcher's identification plate.
+  if (ready(gears)) {
+    x.drawImage(gears, slot * 96, 0, 96, 96, origin.x - 8, origin.y + 17, 16, 16);
+  }
 }

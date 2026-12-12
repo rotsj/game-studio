@@ -1,0 +1,84 @@
+{
+  "standalone": {
+    "files": 76,
+    "bytes": 2213033,
+    "version": "4ada4fa8414f93ef"
+  },
+  "suppliedRasterRGBABytes": 30947904,
+  "mountedDaily": {
+    "chromium-offline-1280": {
+      "coldBytes": 646465,
+      "menuMs": 781.5,
+      "bytesAtDraft": 2791680,
+      "firstDraftMs": 2021.7000000011176,
+      "offlineReadyBytes": 3396193,
+      "cacheBytes": 2209160,
+      "cacheFiles": 76
+    },
+    "chromium-offline-390": {
+      "coldBytes": 648405,
+      "menuMs": 1322.300000000745,
+      "bytesAtDraft": 3380706,
+      "firstDraftMs": 2931.10000000149,
+      "offlineReadyBytes": 3380706,
+      "cacheBytes": 2209160,
+      "cacheFiles": 76
+    },
+    "webkit-offline-1280": {
+      "coldBytes": 646999,
+      "menuMs": 2219,
+      "bytesAtDraft": 2892283,
+      "firstDraftMs": 9282,
+      "offlineReadyBytes": 2892283,
+      "cacheBytes": 2209160,
+      "cacheFiles": 76
+    },
+    "webkit-offline-390": {
+      "coldBytes": 2868173,
+      "menuMs": 1699,
+      "bytesAtDraft": 2892283,
+      "firstDraftMs": 4896,
+      "offlineReadyBytes": 2892283,
+      "cacheBytes": 2209160,
+      "cacheFiles": 76
+    }
+  },
+  "fullDraw390": {
+    "chromium": {
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "menuReadyMs": 530.3000000007451,
+      "nextFrameMs": 34.30000000074506,
+      "settled": {
+        "samples": 60,
+        "median": 16.7,
+        "p95": 16.7,
+        "p99": 16.8
+      },
+      "resolution": {
+        "samples": 205,
+        "median": 16.7,
+        "p95": 16.8,
+        "p99": 83.3
+      },
+      "parts": 12
+    },
+    "webkit": {
+      "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "menuReadyMs": 380,
+      "nextFrameMs": 345,
+      "settled": {
+        "samples": 60,
+        "median": 17,
+        "p95": 37,
+        "p99": 165
+      },
+      "resolution": {
+        "samples": 118,
+        "median": 19,
+        "p95": 115,
+        "p99": 137
+      },
+      "parts": 12
+    }
+  }
+}

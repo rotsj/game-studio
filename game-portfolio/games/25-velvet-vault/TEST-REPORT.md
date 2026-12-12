@@ -1,5 +1,8 @@
 # Velvet Vault verification — 2026-12-03
 
+The original release measurements are preserved below. The [Phase 3 report](../../../docs/remaster/results/25-velvet-vault.md) records verification of the remastered game.
+
+
 The overhaul is confined to `games/25-velvet-vault`. Lint/TypeScript validation, eight rules/session tests, the production build, and the final Playwright suite passed. The browser result is **29 passed, 1 intentionally skipped** in 17.7 seconds: Chromium and WebKit both use touch-enabled 440×956 CSS-pixel mobile emulation; the four canonical screenshot captures run once in Chromium. A separate 320×640 check also passes.
 
 The browser suite plays a legal twelve-vault victory, triggers a real clean chain, crosses the three wings, makes losing decisions, and retries. Measured fresh-case render latency was **16 ms in Chromium** and **3 ms in WebKit**, below the 300 ms target. It also checks die and cash-in previews before release, pointer cancellation without a move, five-die save/resume, deterministic Daily cases, Endless beyond twelve vaults, independent audio/motion settings, background pause, malformed and blocked storage, offline reload, waiting updates, and missing/corrupt cache repair.

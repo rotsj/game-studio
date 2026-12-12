@@ -1,0 +1,1231 @@
+{
+  "game": "05-countercurrent",
+  "files": [
+    {
+      "id": "apple-touch-icon.png",
+      "bytes": 11354,
+      "sha256": "92eff6a55f8106618eb216aeb5a0e72bd272d16537ce95e0c9aea283066545e4",
+      "source": "game-portfolio/games/05-countercurrent/public/icon.svg",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    {
+      "id": "audio/centre.ogg",
+      "bytes": 5494,
+      "sha256": "ddb4c6cb4f02a6406a6256778ffb03df0c6bcb8bfc08811339bc67978d1171df",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/edge.ogg",
+      "bytes": 4649,
+      "sha256": "5930443c41244d0afdd0098ed1052cf5dee1f6d2cdc8e7a96d02618ad9d928e5",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/failure.ogg",
+      "bytes": 8361,
+      "sha256": "a23acf496f40c46526cd0827bcb46aa33faa46e7b2ff7f31ebc2f1f2ecb7263d",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/finish.ogg",
+      "bytes": 9856,
+      "sha256": "2bdd80404f519ac3320a0412e07189f79998f6b957c3eb2a5acec71a696f320e",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/impact.ogg",
+      "bytes": 5237,
+      "sha256": "588041d169e8d6b5b08845a374db1ae771c081f48cd73c6acb6d0fe2057e8f0f",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/launch.ogg",
+      "bytes": 5865,
+      "sha256": "66c257beeadf18cdccc4c888f3a0a65ec0775ad9ce13fc8220b89d0b075456a7",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/pressure.ogg",
+      "bytes": 4309,
+      "sha256": "f8965f2049e97b9ce9bdd49d079e9c267b018fe393671af928a726f84b0e0a0e",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/qualify.ogg",
+      "bytes": 7968,
+      "sha256": "42504b95697d992933f91776b0dfa3f7042db6de3795364186c3a9be69dde054",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-1-calm.ogg",
+      "bytes": 395629,
+      "sha256": "533221e3652ec73faf93ab4e52dd6a9ef671b9f27813a8c9a91cceecfb36354e",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-1-charge.ogg",
+      "bytes": 264445,
+      "sha256": "d4c3ada84de30b01f38bed5754260212157e7188ad76b3e471f5bd76c0bf1595",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-1-sprint.ogg",
+      "bytes": 124636,
+      "sha256": "5e93fa9ed7e89bc46e7225d8a44b47898fda4786335f26992710524654f1f9a0",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-2-calm.ogg",
+      "bytes": 394802,
+      "sha256": "c7fef7e80636d191b558cbc809f5804aaa056c1a0d8f2cb7a7602cb0c9383ad7",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-2-charge.ogg",
+      "bytes": 263831,
+      "sha256": "43e48e0573395bbf583aa81b61dca63b6281c916e7941ab4dfe5afb2cd3e79b7",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-2-sprint.ogg",
+      "bytes": 125554,
+      "sha256": "7074d9371f2b9d08c907e8781e433eda3b5f305fc64b358a27ad7fa8bd69af0c",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-3-calm.ogg",
+      "bytes": 395198,
+      "sha256": "fe7f85f62a6982ffbe80ad542a40b99707c0029c21ec3859023a8b417421fa07",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-3-charge.ogg",
+      "bytes": 264230,
+      "sha256": "7bd95010bf805a770bb7a175f86979afd71b2389bb143906b4a59ec5615e838f",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-3-sprint.ogg",
+      "bytes": 123911,
+      "sha256": "3b7403caed0e3c95135d9d090d1ea3943381b6357c9b750dc8a03ef78bed989c",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-4-calm.ogg",
+      "bytes": 394371,
+      "sha256": "a16ed1cc952fcf982c4b8d1a78d7042170d81055430a54401468bcd1699c3037",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-4-charge.ogg",
+      "bytes": 263809,
+      "sha256": "656baca1dc522b5cbef56e4fd95fac5702877a42bf77ed67b6e5d6c578378a1c",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/reach-4-sprint.ogg",
+      "bytes": 125366,
+      "sha256": "94a6adde07058da33b34d0091c6c53d2698a853dc32e369dfc071fbf050ff5b4",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/score.json",
+      "bytes": 596,
+      "sha256": "af8911424f6525ae2412cdb6c64ab2bb5824c5b5a4136f4b61f51dfb8a07fd51",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/scrape.ogg",
+      "bytes": 5384,
+      "sha256": "52b39fc332d42bffe9716d9e37adf671a61186cf999856086caa6fd884ca91df",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/surge-end.ogg",
+      "bytes": 5369,
+      "sha256": "d3cb6a8f506855e5e92b206257593de35c4bec81ce53fe2699884607574f55d2",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/surge-loop.ogg",
+      "bytes": 10026,
+      "sha256": "537d1ac9599354ac5ded8068bbd22186985b98b5b7b06f80bb08b175b49e48c8",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "audio/surge-start.ogg",
+      "bytes": 5344,
+      "sha256": "d8eedd54ff1d2343a982bf5614b9dabd9468312dcd3773e65d0578efde0d3ea5",
+      "source": "asset-production/countercurrent/score.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "icon-192.png",
+      "bytes": 12252,
+      "sha256": "fe61dd9198322db967826bd3261fa1eb72c5c6d1812af48852633f04ba96dfdf",
+      "source": "game-portfolio/games/05-countercurrent/public/icon.svg",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        192,
+        192
+      ]
+    },
+    {
+      "id": "icon-512.png",
+      "bytes": 36850,
+      "sha256": "ff63033371d505b27c73d4b139790c4bb99371e6a32cd1086bd80f82231acc0b",
+      "source": "game-portfolio/games/05-countercurrent/public/icon.svg",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "icon.svg",
+      "bytes": 1029,
+      "sha256": "9088208aee2eba9f56b2f4a2cb6e8621dde16c5f8c5a5e4aa23471d6ea73d433",
+      "source": "game-portfolio/games/05-countercurrent/public/icon.svg",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/Three-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "source": "three@0.187.0",
+      "rights": "MIT"
+    },
+    {
+      "id": "river/course-01-normal.png",
+      "bytes": 16421,
+      "sha256": "ae97aa3e71519623aab6eeabc00180557efff9a2efde54fed871ef710ab36e47",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-01-pigment.png",
+      "bytes": 75515,
+      "sha256": "f063cbb3e7c82bbed5767f3d23db8b4275a48f0c270cb741e829ec69b087d17a",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-01-rough.png",
+      "bytes": 9008,
+      "sha256": "6eca7310de20352bb486e82bea5fe50639d0ef0ee519a2cf623affdcea38aa0c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-01.avif",
+      "bytes": 219012,
+      "sha256": "5bf86ee1b287cd7d6b9f05c889cf6c0a1885994ec0a26bf2329333ae8f295429",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-01.gltf",
+      "bytes": 169745,
+      "sha256": "e1260910623acdcfb311915c3d8c52bcee7fc46f6f88ca59f01246a47be760da",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-02-normal.png",
+      "bytes": 16354,
+      "sha256": "9e1fcd629d0fa8208df88893a9866703350402b8bba058a678671635b688bff6",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-02-pigment.png",
+      "bytes": 75249,
+      "sha256": "204a73a2b0420344dd2adbefdba47cd28b7ec6fd4c78a0b0519bae1e7dfc29b7",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-02-rough.png",
+      "bytes": 9130,
+      "sha256": "f7dd9a261ff51fc5a949584f134e293269f90b2c05d5f7845c07a84cce526fe0",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-02.avif",
+      "bytes": 223865,
+      "sha256": "e0c6d879f46c40c3ac7bd558d8f799c32a51eb328c7e94c3e8e8502affe6a26b",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-02.gltf",
+      "bytes": 170103,
+      "sha256": "f5d2c4f2ca8ffb590a4fe2cf32d6b82d91b14e7394a4dc5ecb3bb20edf37c9e1",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-03-normal.png",
+      "bytes": 16513,
+      "sha256": "616751e3a38cab71036c9382ebace530356d827cdc347d5e2f89b2e7d0a2b97e",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-03-pigment.png",
+      "bytes": 75586,
+      "sha256": "772083a2b59e1ee269513e851007fe23fe71dc1f3d52947a744675eee49b715f",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-03-rough.png",
+      "bytes": 9088,
+      "sha256": "af7c840a6677ceeda9a2af4b78c7f6e6566cb40f2d0ce69e54fd10f1f561fc4c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-03.avif",
+      "bytes": 219317,
+      "sha256": "d8e2f8cb3faaa2a863d19558518e942f55fb4e727ab6a2b6d6c4cf579c3d6a13",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-03.gltf",
+      "bytes": 169718,
+      "sha256": "80768a1c0bd9150f7eb4874d471e2486520aa6598045adae7122fb63c1506d46",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-04-normal.png",
+      "bytes": 16439,
+      "sha256": "7281edebfe1b988a8e75be7f711057e7e8242d2f4d51c9f636cfad010cfb6ba0",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-04-pigment.png",
+      "bytes": 76004,
+      "sha256": "817b854147dd2164911cd234c93b75a098099eaf902638c93b9ac1873b66909f",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-04-rough.png",
+      "bytes": 9221,
+      "sha256": "be784ed1060ed8ed48373b22ea11373f0566e86fe4ae1b2269341c52f5723e37",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-04.avif",
+      "bytes": 219171,
+      "sha256": "9ad547bac2c5de07060ad255b01ddbc080f229960d96a357d83dfdeb33517d9c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-04.gltf",
+      "bytes": 161462,
+      "sha256": "5238a3e03527aa3337e1c75f4c9c5775d8164699cc94b1fd583afd7803298fdd",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-05-normal.png",
+      "bytes": 16310,
+      "sha256": "90921c7863eeba217d74c80bf0c89704625c4003c9b316f28a7762398a276253",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-05-pigment.png",
+      "bytes": 76190,
+      "sha256": "975f1bb84c8962557c0c26ed336c275cc4a11be6e4c253d64a142bfcc8bd1341",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-05-rough.png",
+      "bytes": 9189,
+      "sha256": "ba5a6e7ff61d37e01c11b618461fc00551064e9ca989586a0c3e9e9fcf8d272c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-05.avif",
+      "bytes": 209239,
+      "sha256": "dcff98507f1550133774967dc4624c78d2f583c0ded5d4ea064b55c9ae8bd922",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-05.gltf",
+      "bytes": 161205,
+      "sha256": "c5e4aa0e90a58afc53da896cd3b5db9cfcbb6d6198bad1c449b6f5b40736f7b8",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-06-normal.png",
+      "bytes": 16460,
+      "sha256": "01906263e217362f2c3f1a8c37bbaf880659e759e6c47d00a079862351ac8f7a",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-06-pigment.png",
+      "bytes": 75387,
+      "sha256": "abc03c08c56a6e4982feed88fa90dfec83627a5114fadcc8b0a2c4cc9ee9cb67",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-06-rough.png",
+      "bytes": 9304,
+      "sha256": "d4e5f4679127d3329e260a098cdbc1ce5e73c65640e5a1065227ebf5fd3faf44",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-06.avif",
+      "bytes": 221302,
+      "sha256": "e829fac8824031af2a90167a1016a1239b0da34cffa927382842c69c69d5f627",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-06.gltf",
+      "bytes": 161544,
+      "sha256": "8b7202a6646c29304bd8a8f35be43a323effddf9da2087c77fdfb507bbfd0910",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-07-normal.png",
+      "bytes": 16315,
+      "sha256": "5cb19f9898dd8802edef25aabf5f088899d7c544a4917c99a1ca2c39fbcaf43c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-07-pigment.png",
+      "bytes": 76589,
+      "sha256": "f4b9d0861607576d1788db755c24cde6804f8133c3ce718a4f06a1d15956f987",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-07-rough.png",
+      "bytes": 9274,
+      "sha256": "3a89fa8c8a0bee90424fb12fc7726f01dda1d1c5508e44a73e6acc30fe1a1b72",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-07.avif",
+      "bytes": 203291,
+      "sha256": "cb2adeaac49906a689580115921253007eee3e0fd2b15c9c06dbdb73dce2b563",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-07.gltf",
+      "bytes": 162127,
+      "sha256": "67da214620e66a87b0b79890a4b45b02e28ebdbcca757a9ecdf102fe0091a319",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-08-normal.png",
+      "bytes": 16184,
+      "sha256": "074126127a15998c2cf387705c74b6981ad4075be2ef5bb1bfe96716909f7c51",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-08-pigment.png",
+      "bytes": 75950,
+      "sha256": "3ce849b83e801c0c1d385781a01620f11b1e59904efd36fbc75688bc4c4f7e0a",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-08-rough.png",
+      "bytes": 9356,
+      "sha256": "0abcb2a0dc3dc74ba15397e54f45a8fc3f96cf28fdcc632d24014e85b5a30694",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-08.avif",
+      "bytes": 203183,
+      "sha256": "51cf115e70aee6152c5ec7dcc0f71e7a22c6883d71ff6eaf98b6a1e3d7c435ce",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-08.gltf",
+      "bytes": 162135,
+      "sha256": "7d735c62d6eeb91ba895a4a575bfcd1919a66b7632576679a49db0cc48f52eba",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-09-normal.png",
+      "bytes": 16595,
+      "sha256": "b2b32af2873851de464f1d37c462b99f6a766f13454661402c595e4b58b5fba7",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-09-pigment.png",
+      "bytes": 73981,
+      "sha256": "f7fbe5833027cd67b777b6ca62d7defd3ed2af076c19de3defa18885b614ceac",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-09-rough.png",
+      "bytes": 9428,
+      "sha256": "3f020659e31bffe16d2fd71867e3e2a19ca49b516cb495a784ec7654a35d49ea",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-09.avif",
+      "bytes": 215630,
+      "sha256": "434454b719c2ec3e6e0a9b2153c9568f7dc968b98066eb078d8034d19301353c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-09.gltf",
+      "bytes": 161937,
+      "sha256": "f87c2162d5b975820e8138e2428998700a048fee9d08a945cc07ce075f674c7e",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-10-normal.png",
+      "bytes": 16444,
+      "sha256": "7053bb9a811a417e43c38310f14456b76159ff37d59fc6f5877bf96ceba78f24",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-10-pigment.png",
+      "bytes": 75543,
+      "sha256": "4f133c40f2fe54b289fc5b4227d4b12c5bc7aae74095dfc640fcafdee5ac974a",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-10-rough.png",
+      "bytes": 9549,
+      "sha256": "170009602393ac51cc7816660f818c57d65681d92b87f8dec3048fae58e18f49",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-10.avif",
+      "bytes": 213516,
+      "sha256": "7851914025b17cdd5ffc3ef2d78643ed39f64e07b025c0cb375cccf9b3ad23eb",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-10.gltf",
+      "bytes": 160742,
+      "sha256": "745641814579c89f363af27495eac72262f003eea515fad809a5714de8809e0c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-11-normal.png",
+      "bytes": 16579,
+      "sha256": "9af44ecf3d21d7d3150a982cef2c17ccc5ddf1747582fbdd21bb368fb141f87c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-11-pigment.png",
+      "bytes": 75754,
+      "sha256": "61311adf610878b6a2fda30aa8b0973088b6dc4eabb8a2b3a5d7310d52c53a63",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-11-rough.png",
+      "bytes": 9495,
+      "sha256": "3ae82fc269290c763fa2831a811c49ab2b4a24675e7edd7ca0532e349ddb186b",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-11.avif",
+      "bytes": 217776,
+      "sha256": "63f9dbc0b479e8285f8abd47d84a1efff70a561e2e0816371bf632749d44f289",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-11.gltf",
+      "bytes": 162422,
+      "sha256": "31fa4c9fd830c748ddb2e3096fadd2e0fe322e34717c40859f47fc617700f307",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-12-normal.png",
+      "bytes": 16598,
+      "sha256": "7edf75988b2f07ab66ada411a9a50ddc80842a20e254e2bbb93a6b9577c438a0",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-12-pigment.png",
+      "bytes": 75409,
+      "sha256": "9ef6484014a06d751db0ec1832f92b7316f057d43e0fa3ab64b4660570c867b8",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-12-rough.png",
+      "bytes": 9439,
+      "sha256": "87c2682f243ea09b12d527fde00935df148fa2b772c3860cdf589c2bfdfbd5b5",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-12.avif",
+      "bytes": 226023,
+      "sha256": "491196269d0119556599cc997e930b501332d644140d662d42f237cfa1aab6d1",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-12.gltf",
+      "bytes": 161827,
+      "sha256": "c1b152f494f8c3277de7af9484ca18f9de5e75a1e845ae63b77e2cb82d7598d1",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-13-normal.png",
+      "bytes": 16335,
+      "sha256": "4cd5a6f9e97f13d074fcf152fd6acc5cd5d0178805bd30196a83db0e9c2ea7c5",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-13-pigment.png",
+      "bytes": 76068,
+      "sha256": "8a3b3b8b72c32ad8cfb87dbeb572199785fc4310adcd7f65461b7475db28b2c0",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-13-rough.png",
+      "bytes": 9290,
+      "sha256": "80349be0a0cac3560bbb4aa5df697dd9b7ad28c062d35e63946a639d413baf19",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-13.avif",
+      "bytes": 216954,
+      "sha256": "499fe15592ca15e6a503e5a0f41324ced95397f4fe96976de014ac60c22828cf",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-13.gltf",
+      "bytes": 167240,
+      "sha256": "6a7da2d4593689e1d70e6558b38321e52282622f663143c64f9192c70db757e9",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-14-normal.png",
+      "bytes": 16545,
+      "sha256": "d8809d5a4cc58b950710390dff535c5b41ef7e20abca76ebfc51abab73e364c7",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-14-pigment.png",
+      "bytes": 76938,
+      "sha256": "12f5e73f3479af3eb44f09ebfdea5ce5a712b5c905c3c1db3d95878e100a1628",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-14-rough.png",
+      "bytes": 9299,
+      "sha256": "ddd2e578ff807af53163a6cd5a3081af8dbc1cbdc160b24f88056b450b25f1e5",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-14.avif",
+      "bytes": 220243,
+      "sha256": "9fbe52f4f637340c0b2e002bd1bd63dcaea12e61e51a94eb1781837163128b64",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-14.gltf",
+      "bytes": 167103,
+      "sha256": "bd0203dfd3c32000e0ac8ac0b2082dc9027b9991620d976cd1a5e3daabbadfba",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-15-normal.png",
+      "bytes": 16468,
+      "sha256": "c686aa1cb385aa3dcef91eae7629c776535488f37c3754f2c9d09299b1f462af",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-15-pigment.png",
+      "bytes": 75913,
+      "sha256": "12cababaa5c09e54f8530de9bd65a15d4e369bc3d24331e7bb7d293c44aeef3f",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-15-rough.png",
+      "bytes": 9182,
+      "sha256": "fbc9ba6afb70734580788881d2f8a386f8b6a6b24bdd5e76236a8094a8b03422",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-15.avif",
+      "bytes": 213677,
+      "sha256": "4cd9fa4a3f6d0460cc2112b1c8d1fe74837809a4b52091267410d3ee5aa9817a",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-15.gltf",
+      "bytes": 166789,
+      "sha256": "b69c4950bb87d49c2a467d29b9112cbfb1e37bf2d5ae279593acb9975f365f8e",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-16-normal.png",
+      "bytes": 16381,
+      "sha256": "96337ddcaa5cfae79b4d00e422e4d103811d5576ee971fcf9f82a9067103b9d2",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-16-pigment.png",
+      "bytes": 75854,
+      "sha256": "b6c650479451b8736f49433ec7db76013ae9209d16a07256e6f740af2532b4a3",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-16-rough.png",
+      "bytes": 9018,
+      "sha256": "0384b3040f4a92ce0051c0fd52740fe52da0eff6dedb82fd844be0731c419326",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-16.avif",
+      "bytes": 212553,
+      "sha256": "fe25b9d7388a6ab0b2bdaf31b4d1154fd4c29d50764a4751e1967c30c4f4f8b6",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-16.gltf",
+      "bytes": 164364,
+      "sha256": "3a392d616b4454768cfee3396e0461da7eeeb569e439d49a892ef22e76e0988f",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-17-normal.png",
+      "bytes": 16677,
+      "sha256": "cb932f289f81f14498652b00df9ebdac968df6b27ecf87370502abe72f5e3958",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-17-pigment.png",
+      "bytes": 75698,
+      "sha256": "346fe55428f677f841e7fed16d7121e69645cb6f065f42b396c9eb8078b6f64c",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-17-rough.png",
+      "bytes": 8938,
+      "sha256": "3ea218c204afeb81853b6459876ce28f8c488590fefda9b4db947a41babcd459",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-17.avif",
+      "bytes": 216374,
+      "sha256": "d7b9c23b80debbdb5cd91bc9f7534a55512f7c81309a1dd577efa526fac8b7c7",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-17.gltf",
+      "bytes": 164233,
+      "sha256": "d7e57abce0b677860717af531dee67b2d833be4cf55da25f9df987fac701dfe8",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/course-18-normal.png",
+      "bytes": 16581,
+      "sha256": "d252c8b41cd21138e01efe5c539967c2aa904204feba485dd65e9032057ea727",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-18-pigment.png",
+      "bytes": 74460,
+      "sha256": "18f3f3425671e52b74701ac3cce886e918929a053cba44ac04d9aaed7df4c9bf",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "id": "river/course-18-rough.png",
+      "bytes": 9021,
+      "sha256": "aaa04561c73e7d67013beb707a1eff6c1892732567dea7defa9a462e863b6155",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "river/course-18.avif",
+      "bytes": 216427,
+      "sha256": "2b8bc6e2c0d92d7d6ef49e195cf126fcf85c22be2d7f7655013d2c404e07311e",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        4096
+      ]
+    },
+    {
+      "id": "river/course-18.gltf",
+      "bytes": 164344,
+      "sha256": "ed79a147599aa7fa280f67dbcc7f0ec341f2f1b25c358d6b253068c6cb461e36",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/fleet.webp",
+      "bytes": 16070,
+      "sha256": "bdb0e05d7201aabb1f759f812b8f12bba203cd7a34a7060c87d0a86711561bf7",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2304,
+        768
+      ]
+    },
+    {
+      "id": "river/gate-ribbon.svg",
+      "bytes": 229,
+      "sha256": "efe0dd7caef75ba640fe8acc5f0110b79778dc64039b90e997854ca09636fb6e",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/harbor-print.webp",
+      "bytes": 40316,
+      "sha256": "bb2186804ec9ed12aa8142f82fc0816aea452a20517de9b330590abac467328b",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        450,
+        900
+      ]
+    },
+    {
+      "id": "river/regatta.gltf",
+      "bytes": 93509,
+      "sha256": "5147d3f8d5617c88c763a5d66998abede76f66716556f24f1afbb5d4260a8386",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material"
+    },
+    {
+      "id": "river/regatta.webp",
+      "bytes": 40238,
+      "sha256": "04e5dd4c7bc8f4a62b1bf5ed78f151b9e260886f4f015f59797cdae599c8e10f",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "id": "river/spray.webp",
+      "bytes": 268068,
+      "sha256": "298601d61e3a17e6f24bf3169923d77ff621504cfedb91b821f8102720cb07ee",
+      "source": "asset-production/countercurrent/production.py",
+      "rights": "Original Small Worlds Arcade project material",
+      "pixels": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "type/Barlow-OFL.txt",
+      "bytes": 6235,
+      "sha256": "56027070a748db90a33c074bf7b9b7f0df66dd38a8a0d3e3a951f79035f9c4a0",
+      "source": "@fontsource/barlow-semi-condensed@5.3.1",
+      "rights": "OFL-1.1"
+    },
+    {
+      "id": "type/Plex-OFL.txt",
+      "bytes": 5299,
+      "sha256": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+      "source": "@fontsource/ibm-plex-mono@5.3.2",
+      "rights": "OFL-1.1"
+    },
+    {
+      "id": "type/barlow.woff2",
+      "bytes": 23244,
+      "sha256": "fb958c8c20a05552ac8a85d925d96028d52565792650e941a5fe96b6997aa5cb",
+      "source": "@fontsource/barlow-semi-condensed@5.3.1",
+      "rights": "OFL-1.1"
+    },
+    {
+      "id": "type/plex.woff2",
+      "bytes": 14904,
+      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea",
+      "source": "@fontsource/ibm-plex-mono@5.3.2",
+      "rights": "OFL-1.1"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "chromium": {
+    "before": [
+      "small-worlds-01-tideglass-32022bb18bbb8499",
+      "small-worlds-23-vellum-oath-1fa0b3170b4b4b2c"
+    ],
+    "after": [
+      "small-worlds-01-tideglass-32022bb18bbb8499",
+      "small-worlds-23-vellum-oath-7a594b7dae133a58"
+    ],
+    "failedInstall": [
+      "503 asset",
+      "interrupted response",
+      "injected QuotaExceededError"
+    ],
+    "cleanInstallFailure": "incomplete status shown",
+    "oldEditionAfterFailure": "activated",
+    "updateWhilePlaying": "waiting",
+    "courtBeatAfterOfflineAction": 2,
+    "tideglassTurns": [
+      1,
+      2
+    ]
+  },
+  "webkit": {
+    "before": [
+      "small-worlds-23-vellum-oath-1fa0b3170b4b4b2c",
+      "small-worlds-01-tideglass-32022bb18bbb8499"
+    ],
+    "after": [
+      "small-worlds-01-tideglass-32022bb18bbb8499",
+      "small-worlds-23-vellum-oath-7a594b7dae133a58"
+    ],
+    "failedInstall": [
+      "503 asset",
+      "interrupted response",
+      "injected QuotaExceededError"
+    ],
+    "cleanInstallFailure": "incomplete status shown",
+    "oldEditionAfterFailure": "activated",
+    "updateWhilePlaying": "waiting",
+    "courtBeatAfterOfflineAction": 2,
+    "tideglassTurns": [
+      1,
+      2
+    ]
+  }
+}

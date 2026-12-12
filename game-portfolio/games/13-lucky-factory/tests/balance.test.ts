@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import {
   starter,
   offers,
@@ -34,7 +34,10 @@ it('compares trained and first-offer builds from identical starts', () => {
       naiveContract: naive.contract,
     });
   }
+  mkdirSync('evidence', { recursive: true });
   writeFileSync('evidence/balance-audit.json', JSON.stringify(rows, null, 2));
-  expect(rows.filter((r) => r.planned === 'won').length).toBeGreaterThanOrEqual(12);
+  expect(rows.filter((r) => r.planned === 'won').length).toBeGreaterThanOrEqual(
+    12,
+  );
   expect(rows.filter((r) => r.naive === 'won').length).toBeLessThan(8);
 }, 30000);

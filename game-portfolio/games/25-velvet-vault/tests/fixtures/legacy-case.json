@@ -1,0 +1,97 @@
+{
+  "stored": {
+    "velvet-vault-save-v2": "{\"seed\":1787274123000,\"day\":21,\"stage\":0,\"heat\":0,\"score\":0,\"rerolls\":3,\"dice\":[2,2,3,4,5],\"locked\":[true,false,false,false,false],\"tools\":[\"velvetGlove\"],\"hand\":[0,9,33],\"secured\":[],\"log\":[\"Die 1 locked.\",\"The first lock is already in reach.\"],\"status\":\"playing\",\"mode\":\"run\",\"combo\":0,\"bestCombo\":0,\"lastGain\":0,\"lastBonus\":0,\"misses\":0,\"attempts\":0}",
+    "velvet-vault-kernel-v1": "{\"gameId\":\"velvet-vault\",\"gameVersion\":\"1\",\"checkpoint\":\"{\\\"version\\\":1,\\\"seed\\\":1,\\\"tick\\\":3,\\\"prngState\\\":567727864,\\\"snapshot\\\":{\\\"seed\\\":1,\\\"tick\\\":3,\\\"topology\\\":null,\\\"flags\\\":{\\\"mode\\\":\\\"run\\\",\\\"status\\\":\\\"playing\\\",\\\"stage\\\":0,\\\"heat\\\":0,\\\"score\\\":0},\\\"entities\\\":{\\\"seed\\\":1787274123000,\\\"day\\\":21,\\\"stage\\\":0,\\\"heat\\\":0,\\\"score\\\":0,\\\"rerolls\\\":3,\\\"dice\\\":[2,2,3,4,5],\\\"locked\\\":[true,false,false,false,false],\\\"tools\\\":[\\\"velvetGlove\\\"],\\\"hand\\\":[0,9,33],\\\"secured\\\":[],\\\"log\\\":[\\\"Die 1 locked.\\\",\\\"The first lock is already in reach.\\\"],\\\"status\\\":\\\"playing\\\",\\\"mode\\\":\\\"run\\\",\\\"combo\\\":0,\\\"bestCombo\\\":0,\\\"lastGain\\\":0,\\\"lastBonus\\\":0,\\\"misses\\\":0,\\\"attempts\\\":0}},\\\"checksum\\\":180945239}\"}"
+  },
+  "afterRoll": {
+    "seed": 1787274123000,
+    "day": 21,
+    "stage": 0,
+    "heat": 0,
+    "score": 0,
+    "rerolls": 2,
+    "dice": [
+      2,
+      2,
+      6,
+      4,
+      5
+    ],
+    "locked": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "tools": [
+      "velvetGlove"
+    ],
+    "hand": [
+      0,
+      9,
+      33
+    ],
+    "secured": [],
+    "log": [
+      "The crew recasts the loose dice.",
+      "Die 1 locked.",
+      "The first lock is already in reach."
+    ],
+    "status": "playing",
+    "mode": "run",
+    "combo": 0,
+    "bestCombo": 0,
+    "lastGain": 0,
+    "lastBonus": 0,
+    "misses": 0,
+    "attempts": 0
+  },
+  "afterAttempt": {
+    "seed": 1787274123000,
+    "day": 21,
+    "stage": 1,
+    "heat": 0,
+    "score": 5,
+    "rerolls": 3,
+    "dice": [
+      3,
+      1,
+      3,
+      5,
+      3
+    ],
+    "locked": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "tools": [
+      "velvetGlove"
+    ],
+    "hand": [
+      12,
+      26,
+      40
+    ],
+    "secured": [
+      "gallery-1"
+    ],
+    "log": [
+      "Velvet Frame secured: +5 cache · x1 chain.",
+      "The crew recasts the loose dice.",
+      "Die 1 locked.",
+      "The first lock is already in reach."
+    ],
+    "status": "playing",
+    "mode": "run",
+    "combo": 1,
+    "bestCombo": 1,
+    "lastGain": 5,
+    "lastBonus": 2,
+    "misses": 0,
+    "attempts": 1
+  }
+}

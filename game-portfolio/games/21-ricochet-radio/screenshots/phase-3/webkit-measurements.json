@@ -1,0 +1,47 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "cold": {
+    "menuMs": 909,
+    "menuBytes": 2553206,
+    "launchMs": 2719,
+    "launchBytes": 2559648,
+    "readyMs": 2820,
+    "readyBytes": 2559648,
+    "duplicateRequests": 10
+  },
+  "offlineResumeMs": 1102,
+  "cache": {
+    "entries": 29,
+    "bytes": 2231582
+  },
+  "frames": [
+    {
+      "frames": 120,
+      "median": 22,
+      "p95": 48,
+      "p99": 59,
+      "max": 75,
+      "balls": 2,
+      "restarts": 0
+    },
+    {
+      "frames": 120,
+      "median": 25,
+      "p95": 58,
+      "p99": 80,
+      "max": 106,
+      "balls": 2,
+      "restarts": 0
+    },
+    {
+      "frames": 120,
+      "median": 28,
+      "p95": 71,
+      "p99": 98,
+      "max": 113,
+      "balls": 2,
+      "restarts": 0
+    }
+  ]
+}

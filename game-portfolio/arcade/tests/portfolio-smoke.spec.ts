@@ -61,12 +61,12 @@ async function inspectDomLayout(page: Page, stage: string) {
     }
 
     const controls = Array.from(
-      document.querySelectorAll<HTMLElement>('button, a[href], [role="button"]'),
+      document.querySelectorAll<HTMLElement>(
+        'button, a[href], [role="button"], details > summary:first-of-type',
+      ),
     ).filter((el) => {
-      const style = getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
-        return false;
-      }
+      // Closed disclosures can retain geometry for controls the browser does not render.
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
       const rect = el.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
     });
@@ -121,6 +121,28 @@ async function inspectDomLayout(page: Page, stage: string) {
     return { vw, sw, bodySw, issues };
   }, stage);
 }
+
+test('layout audit checks the disclosure summary and its expanded controls', async ({ page }) => {
+  await page.setContent(`
+    <style>
+      button, summary { position: absolute; left: 10px; width: 120px; height: 44px; }
+      summary, #menu { top: 10px; }
+      details button, #tile { top: 80px; }
+    </style>
+    <details><summary>Updates</summary><button>Check for updates</button></details>
+    <button id="menu">Menu</button><button id="tile">Tile</button>
+  `);
+
+  const issues = async () => (await inspectDomLayout(page, 'fixture')).issues;
+  const summaryOverlap = expect.stringContaining('overlapping controls "Updates" & "Menu"');
+  expect(await issues()).toEqual([summaryOverlap]);
+
+  await page.locator('details').evaluate((details) => details.setAttribute('open', ''));
+  expect(await issues()).toEqual([
+    summaryOverlap,
+    expect.stringContaining('overlapping controls "Check for updates" & "Tile"'),
+  ]);
+});
 
 test('Root Arcade Hub (/) loads cleanly, renders all 28 cards, filters, and passes layout audit', async ({
   page,

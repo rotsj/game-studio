@@ -1,19 +1,24 @@
-# Art direction
+# Wordweft textile studio
 
-## Loom & Indigo Textile
+Two facing birds flank a chapter motif in a counted-thread sampler. Each crossing of the embroidery has an under-thread, an upper strand, a highlight and a slightly irregular end. Each of the six books pairs its sampler with a worktable holding a bobbin, needle and folded cloth. The covers, book dividers, pause screen and results use the same physical pieces.
 
-Wordweft is a warm-linen word loom: indigo thread rules, a physical crossword weave, terracotta and kingfisher thread accents, and Georgia letterforms. The interface uses only this content LUT:
+The playing frame looks straight down on a wooden loom. Empty cells expose the warp. Inked letters sit on woven linen. The bottom seam carries a repeating stitch specific to the region, and a live region letter gives the same information. The upper right holds rivets and numbered mirror pairs. Dots and bars mark vowel and consonant restrictions. The selection chip names the active constraint.
 
-- `#f5efe4` — unbleached linen background
-- `#e8dfd0` — woven canvas surface
-- `#1e2433` — indigo ink and stitched edges
-- `#c85a32` — madder terracotta accent
-- `#2b7a78` — kingfisher teal alert/accent
+Montagu Slab carries the alphabet and headings. Work Sans carries quantities, actions and instructions. The current bookplate, stitch count, chain and pause control share a compact indigo band. Desktop places the spool and crossing ledger beside the loom. Portrait keeps the spool under it, with a single scrolling row of letters on narrow phones.
 
-`#c9bda8` is the single required exception: the `0 2px 0` tactile lip under letter tiles. Tiles use 6px corners and a 1.5px indigo stitched border. No other visual colors are part of the game system.
+## Production sources
 
-The portrait HUD places the horizontal spool-selector ribbon below the header, the woven crossing grid at center, and a two-row touch letter tray with Pencil, Check, and Undo controls at the bottom. Each spool also carries a letter identifier and remaining-count label, so meaning is never color-only.
+Run from the game directory with Python, Pillow, NumPy and FFmpeg installed.
 
-The title, loom, spools, ghost hand, and PWA icon are original inline SVG artwork. The first play frame has no instruction modal: its selected valid cell shows a faint letter preview, the ghost letter pulses above its matching highlighted tray tile, and the illustrated hand retreats after the first touch. Touching a tile gives immediate lift/press feedback; holding an available letter previews it in the selected cell. Reduced-motion preferences suppress decorative motion.
+```sh
+python3 scripts/studio/textiles.py
+python3 scripts/studio/sound.py
+python3 scripts/studio/fonts.py /path/to/fontsource-archives
+python3 scripts/studio/inventory.py
+```
 
-Small portrait layouts retain safe-area padding and thumb-reachable controls. The grid and letter buttons preserve a 44px-or-larger hit target.
+The font importer expects the two Fontsource 5.3.1 tarballs. Samplers and tables rebuild locally from fixed coordinates and seeds. Each book pairs a 40-second muted-string and kalimba score with a 50-second shuttle bed. The 24 one-shot cues rotate repeated contact sounds independently of puzzle randomness. The original masters can be regenerated from the synthesis score. [Asset manifest](scripts/studio/inventory.json) · [Licenses](ASSET-LICENSES.md)
+
+Inline SVG supplies six bobbins, six edge patterns, the 64-unit token, tool and restriction marks, and the 96-unit validated crossing flourish. Markup, labels and hit areas follow the active puzzle. [Editable vector source](src/textile.ts)
+
+After building and starting a local preview, capture the five native CSS-pixel compositions and the 24/40 px alphabet proof with `node scripts/studio/review.mjs http://127.0.0.1:4328/ final`. The command also records an uninterrupted first weave. Run `node scripts/studio/verify-scope.mjs` to exercise the finalized arcade route with its actual navigation, CSP and service worker. Evidence stays in the ignored local evidence directory.

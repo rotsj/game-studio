@@ -1,0 +1,47 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "cold": {
+    "menuMs": 720,
+    "menuBytes": 2552626,
+    "launchMs": 1365,
+    "launchBytes": 2552626,
+    "readyMs": 1649,
+    "readyBytes": 2552626,
+    "duplicateRequests": 8
+  },
+  "offlineResumeMs": 311,
+  "cache": {
+    "entries": 29,
+    "bytes": 2231582
+  },
+  "frames": [
+    {
+      "frames": 120,
+      "median": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 33.3,
+      "balls": 2,
+      "restarts": 0
+    },
+    {
+      "frames": 120,
+      "median": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "max": 50,
+      "balls": 2,
+      "restarts": 0
+    },
+    {
+      "frames": 120,
+      "median": 16.7,
+      "p95": 16.8,
+      "p99": 50,
+      "max": 50,
+      "balls": 2,
+      "restarts": 1
+    }
+  ]
+}

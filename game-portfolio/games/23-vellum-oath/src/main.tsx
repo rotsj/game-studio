@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import './folio.css';
+import { Leaf, Wax, LawSlot, Portrait, schoolNumber } from './leaves';
 import { CARDS, CARD, SCHOOLS, HOUSES, ENCOUNTERS, cardText, type School } from './content';
 import {
   freshCareer,
@@ -60,43 +62,21 @@ const valid = (v: unknown): v is Save => {
   );
 };
 
-const sound = new Sound(defaultAudio(), [146.83, 220, 293.66, 261.63, 174.61, 220], 'triangle');
-
-function Sigil({ school }: { school: School }) {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="27" />
-      <path
-        d={
-          {
-            ember: 'M33 8Q46 27 42 36Q52 32 49 24Q65 54 33 56Q7 54 15 33Q17 44 24 40Q19 27 33 8Z',
-            jade: 'M13 50Q10 10 51 12Q58 48 13 50ZM15 48L43 21M30 33L23 22M30 33L44 36',
-            iron: 'M13 16L32 8L51 16V35Q46 49 32 56Q18 49 13 35ZM32 17V45M22 30H42',
-            echo: 'M12 38Q21 12 33 32T53 25M12 49Q21 23 33 43T53 36M14 15H49',
-          }[school]
-        }
-      />
-    </svg>
-  );
-}
-
-function Portrait({ house, className = '' }: { house: number; className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`portrait ${className}`}
-      style={{ backgroundPosition: `${((house % 4) * 100) / 3}% ${house < 4 ? 0 : 100}%` }}
-    />
-  );
-}
-
-type DragState = {
+const sound = new Sound();
+type Zone = 'none' | 'write' | 'seal';
+type Gesture = {
   index: number;
-  startX: number;
-  startY: number;
-  dx: number;
-  dy: number;
-  zone: 'none' | 'write' | 'seal';
+  pointer: number;
+  x: number;
+  y: number;
+  source: HTMLButtonElement;
+  ghost: HTMLElement | null;
+  rect: DOMRect;
+  moved: boolean;
+  frame: number;
+  clientX: number;
+  clientY: number;
+  zone: Zone;
 };
 
 function App() {
@@ -105,13 +85,19 @@ function App() {
   const [school, setSchool] = useState<School>('ember');
   const [chapter, setChapter] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [revisionNote, setRevisionNote] = useState('');
   const [route, setRoute] = useState<Run['route']>('open');
   const [seedText, setSeedText] = useState('');
   const [ascension, setAscension] = useState(0);
   const [filter, setFilter] = useState<School>('ember');
   const [back, setBack] = useState('menu');
-  const [drag, setDrag] = useState<DragState | null>(null);
-  const [pressing, setPressing] = useState<number | null>(null);
+  const [zone, setZone] = useState<Zone>('none');
+  const [receipt, setReceipt] = useState('');
+  const [mark, setMark] = useState({ action: '', serial: 0, slot: -1, hit: false });
+  const drag = useRef<Gesture | null>(null);
+  const skipClick = useRef(false);
+  const handKeys = useRef<number[]>([]);
+  const serial = useRef(0);
 
   const lawsRef = useRef<HTMLDivElement | null>(null);
   const arenaRef = useRef<HTMLElement | null>(null);
@@ -150,6 +136,7 @@ function App() {
   };
 
   const persist = (s: Save) => {
+    live.current = s;
     setSave(s);
     writeStored(KEY, s);
   };
@@ -165,17 +152,22 @@ function App() {
     sound.unlock();
     sound.stop();
     setScreen(s);
+    setMark({ action: '', serial: 0, slot: -1, hit: false });
     setSelected(null);
-    setDrag(null);
-    setPressing(null);
+    clearGesture();
+    setReceipt('');
     window.scrollTo(0, 0);
-    if (s === 'play') sound.resume();
+    if (s === 'play' && live.current.run?.status === 'battle') {
+      const run = live.current.run;
+      sound.resume(schoolNumber(run.school), Math.floor(run.stage / 6));
+    }
   };
 
   useEffect(() => {
     const hidden = () => {
       if (document.hidden) {
         writeStored(KEY, live.current);
+        clearGesture();
         sound.stop();
         setScreen((s) => (s === 'play' ? 'pause' : s));
       }
@@ -200,12 +192,20 @@ function App() {
   }, [save.settings.reducedMotion]);
 
   function action(act: VellumAction, cue?: 'write' | 'seal' | 'break' | 'beat') {
-    const before = live.current.run?.status;
-    if (!live.current.run) return;
+    const previous = live.current.run;
+    if (!previous) return;
     const host = getHost();
     const { snapshot, events } = host.dispatch(act);
     if (events.some((e) => e.type === 'ACTION_REJECTED')) {
-      sound.tone(110, 0.09, 0.06);
+      setReceipt(
+        previous.played >= 8
+          ? 'Eight clauses already written this beat.'
+          : act.type === 'SEAL_CARD' && previous.laws.length >= 2
+            ? 'Both law positions are occupied.'
+            : 'Insufficient ink for this clause.',
+      );
+      sound.cue('deny');
+      clearGesture(true);
       return;
     }
     const nextRun = copy(snapshot.entities.run);
@@ -216,20 +216,70 @@ function App() {
       seen: true,
       checkpoint: host.save(),
     };
+    if (act.type === 'PLAY_CARD' || act.type === 'SEAL_CARD')
+      handKeys.current.splice(act.payload.index, 1);
+    else if (act.type !== 'BREAK_LAW') handKeys.current = [];
     persist(s);
+    if (cue) window.setTimeout(registerPWA, 350);
     setSelected(null);
-    setDrag(null);
-    if (nextRun && nextRun.status !== before) {
-      sound.comboTone(nextRun.status === 'lost' ? 0 : 7, 293.66, 0.22, 0.09);
-    } else if (cue === 'write' && nextRun) {
-      sound.comboTone(Math.max(0, nextRun.played - 1));
-    } else if (cue === 'seal') {
-      sound.tone(329.63, 0.14, 0.08);
-      setTimeout(() => sound.tone(493.88, 0.16, 0.07), 55);
-    } else if (cue === 'break') {
-      sound.tone(196, 0.18, 0.09);
+    clearGesture();
+    if (!nextRun) return;
+    setRevisionNote('');
+    let summary = '';
+    if (cue) {
+      const differences = [
+        ['heart', nextRun.hp - previous.hp],
+        ['rival heart', nextRun.enemy.hp - previous.enemy.hp],
+        ['guard', nextRun.guard - previous.guard],
+        ['ink', nextRun.energy - previous.energy],
+        ['debt', nextRun.debt - previous.debt],
+        ['burn', nextRun.enemy.burn - previous.enemy.burn],
+        ['rival poison', nextRun.enemy.poison - previous.enemy.poison],
+      ] as const;
+      summary = differences
+        .filter(([, delta]) => delta !== 0)
+        .map(([name, delta]) => (delta > 0 ? '+' : '') + delta + ' ' + name)
+        .join(' · ');
+      if (cue === 'beat' && previous.laws.length) {
+        const lawChanges = nextRun.laws.map(
+          (law) => CARD[law.id].name + ' · ' + law.charges + ' beats',
+        );
+        if (previous.beat !== nextRun.beat) {
+          for (const law of previous.laws) {
+            if (law.charges === 1) lawChanges.push(CARD[law.id].name + ' discharged');
+          }
+        }
+        summary = [summary, ...lawChanges].filter(Boolean).join(' / ');
+      }
+    }
+    setReceipt(summary);
+    setMark((m) => ({
+      serial: m.serial + 1,
+      action: cue ?? '',
+      hit: nextRun.enemy.hp < previous.enemy.hp,
+      slot: act.type === 'BREAK_LAW' ? act.payload.index : -1,
+    }));
+    if (nextRun.status !== previous.status && nextRun.status !== 'battle') {
+      sound.stop();
+      sound.cue(nextRun.status === 'lost' ? 'fall' : 'cadence' + Math.floor(previous.stage / 6));
+    } else if (nextRun.status === 'battle' && previous.status !== 'battle') {
+      sound.resume(schoolNumber(nextRun.school), Math.floor(nextRun.stage / 6));
+      sound.cue('close');
     } else {
-      sound.tone(220, 0.12, 0.06);
+      sound.cue(
+        cue === 'write'
+          ? 'nib'
+          : cue === 'seal'
+            ? 'stamp'
+            : cue === 'break'
+              ? 'break'
+              : cue === 'beat'
+                ? 'turn'
+                : 'heal',
+      );
+      if (nextRun.hp > previous.hp) sound.cue('heal');
+      else if (cue === 'beat' && nextRun.hp < previous.hp) sound.cue('hit');
+      else if (nextRun.guard > previous.guard) sound.cue('ward');
     }
   }
 
@@ -264,8 +314,10 @@ function App() {
       run: copy(snapshot.entities.run),
       checkpoint: host.save(),
     };
+    handKeys.current = [];
     persist(s);
     change('play');
+    sound.cue('stamp');
   }
 
   function start(mode: Mode) {
@@ -317,52 +369,134 @@ function App() {
     </header>
   );
 
-  const detectZone = (clientY: number, dy: number): DragState['zone'] => {
-    const lawsRect = lawsRef.current?.getBoundingClientRect();
-    if (lawsRect && clientY <= lawsRect.bottom + 14) return 'seal';
-    const arenaRect = arenaRef.current?.getBoundingClientRect();
-    if (arenaRect && clientY <= arenaRect.bottom + 18 && dy < -50) return 'write';
-    if (dy < -75) return 'write';
-    return 'none';
-  };
+  function detectZone(x: number, y: number): Zone {
+    const contains = (element: HTMLElement | null) => {
+      const rect = element?.getBoundingClientRect();
+      return rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+    };
+    return contains(lawsRef.current) ? 'seal' : contains(arenaRef.current) ? 'write' : 'none';
+  }
+
+  function clearGesture(returnLeaf = false) {
+    const g = drag.current;
+    drag.current = null;
+    if (g?.frame) cancelAnimationFrame(g.frame);
+    const ghost = g?.ghost;
+    if (ghost && returnLeaf) {
+      ghost.classList.replace('floating-leaf', 'returning-leaf');
+      const origin = g.source.getBoundingClientRect();
+      const settle = ghost.animate(
+        [
+          { transform: ghost.style.transform },
+          { transform: `translate(${origin.left - g.rect.left}px, ${origin.top - g.rect.top}px)` },
+        ],
+        { duration: 90, easing: 'ease-out' },
+      );
+      void settle.finished.then(
+        () => ghost.remove(),
+        () => ghost.remove(),
+      );
+    } else ghost?.remove();
+    if (g?.source.hasPointerCapture?.(g.pointer)) g.source.releasePointerCapture(g.pointer);
+    setZone('none');
+  }
 
   function startCardPointer(index: number, e: React.PointerEvent<HTMLButtonElement>) {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    sound.unlock();
+    if (!e.isPrimary || e.button !== 0 || drag.current) return;
+    skipClick.current = false;
+    sound.cue('lift');
     markSeen();
-    setPressing(index);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    setDrag({
+    const source = e.currentTarget;
+    source.setPointerCapture?.(e.pointerId);
+    drag.current = {
       index,
-      startX: e.clientX,
-      startY: e.clientY,
-      dx: 0,
-      dy: 0,
+      pointer: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      source,
+      rect: source.getBoundingClientRect(),
+      ghost: null,
+      moved: false,
+      frame: 0,
+      clientX: e.clientX,
+      clientY: e.clientY,
       zone: 'none',
+    };
+  }
+
+  function moveCardPointer(e: React.PointerEvent) {
+    const g = drag.current;
+    if (!g || g.pointer !== e.pointerId) return;
+    const dx = e.clientX - g.x,
+      dy = e.clientY - g.y;
+    if (!g.moved && Math.hypot(dx, dy) < 10) return;
+    if (!g.moved) {
+      g.moved = true;
+      setSelected(g.index);
+      if (
+        !live.current.settings.reducedMotion &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        const ghost = g.source.cloneNode(true) as HTMLButtonElement;
+        ghost.removeAttribute('data-hand');
+        ghost.removeAttribute('data-card');
+        ghost.tabIndex = -1;
+        ghost.inert = true;
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.className = 'clause floating-leaf';
+        ghost.style.cssText =
+          'left:' +
+          g.rect.left +
+          'px;top:' +
+          g.rect.top +
+          'px;width:' +
+          g.rect.width +
+          'px;height:' +
+          g.rect.height +
+          'px;';
+        document.body.appendChild(ghost);
+        g.ghost = ghost;
+      }
+    }
+    g.clientX = e.clientX;
+    g.clientY = e.clientY;
+    if (g.frame) return;
+    g.frame = requestAnimationFrame(() => {
+      g.frame = 0;
+      const target = detectZone(g.clientX, g.clientY);
+      if (g.ghost)
+        g.ghost.style.transform = `translate3d(${g.clientX - g.x}px, ${g.clientY - g.y}px, 0) rotate(-3deg)`;
+      if (g.zone !== target) {
+        g.zone = target;
+        setZone(target);
+      }
     });
   }
 
-  function moveCardPointer(index: number, e: React.PointerEvent<HTMLButtonElement>) {
-    if (!drag || drag.index !== index) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    const zone = detectZone(e.clientY, dy);
-    setDrag({ ...drag, dx, dy, zone });
+  function cancelPointer(pointer: number) {
+    if (drag.current?.pointer !== pointer) return;
+    const { index, source, moved } = drag.current;
+    clearGesture(true);
+    skipClick.current = true;
+    if (moved) {
+      setSelected(index);
+      setReceipt('Clause returned to hand.');
+      source.focus({ preventScroll: true });
+    }
   }
 
-  function endCardPointer(index: number, e: React.PointerEvent<HTMLButtonElement>) {
-    setPressing(null);
-    if (!drag || drag.index !== index) return;
-    const dist = Math.hypot(drag.dx, drag.dy);
-    const zone = detectZone(e.clientY, drag.dy);
-    setDrag(null);
-    if (zone === 'write') {
-      action({ type: 'PLAY_CARD', payload: { index } }, 'write');
-    } else if (zone === 'seal') {
-      action({ type: 'SEAL_CARD', payload: { index } }, 'seal');
-    } else if (dist < 14) {
-      setSelected(index);
-      sound.tone(261.63, 0.05, 0.04);
+  function endCardPointer(e: React.PointerEvent) {
+    const g = drag.current;
+    if (!g || g.pointer !== e.pointerId) return;
+    const target = g.moved ? detectZone(e.clientX, e.clientY) : 'none';
+    skipClick.current = true;
+    if (target === 'write') action({ type: 'PLAY_CARD', payload: { index: g.index } }, 'write');
+    else if (target === 'seal') action({ type: 'SEAL_CARD', payload: { index: g.index } }, 'seal');
+    else {
+      clearGesture(g.moved);
+      setSelected(g.index);
+      setReceipt(g.moved ? 'Clause returned to hand.' : '');
+      g.source.focus({ preventScroll: true });
     }
   }
 
@@ -381,74 +515,78 @@ function App() {
       up = r?.upgrades.includes(id),
       idx = opts.index;
     const isBattleCard = !opts.reward && !opts.book && idx !== undefined && !!r;
-    const isDragging = isBattleCard && drag?.index === idx && Math.hypot(drag.dx, drag.dy) > 10;
-    const isResonant =
-      isBattleCard && r.laws.some((l) => CARD[l.id].school === x.school);
-    const isOnboardingTarget = showOnboarding && idx === firstPlayableIdx;
-    const unaffordable = isBattleCard && cost(r, id) > r.energy;
-
+    const isResonant = isBattleCard && r.laws.some((l) => CARD[l.id].school === x.school);
+    const teach = showOnboarding && idx === firstPlayableIdx && isBattleCard;
+    const offerPreview = () => {
+      if (opts.reward) setRevisionNote(x.name + ' adds one copy. ' + x.law);
+    };
+    if (isBattleCard && handKeys.current[idx] === undefined)
+      handKeys.current[idx] = ++serial.current;
     return (
-      <button
-        key={`${id}-${idx ?? ''}`}
-        className={`clause ${x.school} ${selected === idx && !opts.book ? 'chosen' : ''} ${
-          pressing === idx ? 'pressing' : ''
-        } ${isDragging ? 'dragging' : ''} ${isResonant ? 'resonant' : ''} ${
-          isOnboardingTarget ? 'onboarding-target' : ''
-        } ${unaffordable ? 'unaffordable' : ''}`}
-        style={
-          isDragging && drag
-            ? { transform: `translate(${drag.dx}px, ${drag.dy}px) scale(1.06) rotate(${drag.dx * 0.03}deg)` }
+      <Leaf
+        key={isBattleCard ? handKeys.current[idx] : id + '-' + idx}
+        id={id}
+        up={up}
+        price={isBattleCard ? cost(r, id) : x.cost}
+        teach={teach}
+        resonant={isResonant}
+        className={[
+          'clause',
+          x.school,
+          selected === idx && isBattleCard ? 'chosen' : '',
+          teach ? 'onboarding-target' : '',
+          isBattleCard && cost(r, id) > r.energy ? 'unaffordable' : '',
+        ].join(' ')}
+        readOnly={opts.book}
+        onFocus={opts.reward ? offerPreview : undefined}
+        onPointerEnter={opts.reward ? offerPreview : undefined}
+        data-hand={isBattleCard ? idx : undefined}
+        aria-pressed={isBattleCard ? selected === idx : undefined}
+        onPointerDown={isBattleCard ? (e) => startCardPointer(idx, e) : undefined}
+        onPointerMove={isBattleCard ? moveCardPointer : undefined}
+        onPointerUp={isBattleCard ? endCardPointer : undefined}
+        onPointerCancel={isBattleCard ? (e) => cancelPointer(e.pointerId) : undefined}
+        onLostPointerCapture={isBattleCard ? (e) => cancelPointer(e.pointerId) : undefined}
+        onKeyDown={
+          isBattleCard
+            ? (e) => {
+                if (e.key === 'Escape' && drag.current) cancelPointer(drag.current.pointer);
+              }
             : undefined
         }
-        data-card={id}
-        data-hand={idx}
-        onPointerDown={isBattleCard ? (e) => startCardPointer(idx, e) : undefined}
-        onPointerMove={isBattleCard ? (e) => moveCardPointer(idx, e) : undefined}
-        onPointerUp={isBattleCard ? (e) => endCardPointer(idx, e) : undefined}
-        onPointerCancel={() => {
-          setPressing(null);
-          setDrag(null);
-        }}
-        onClick={() => {
+        onClick={(e) => {
           if (opts.reward) action({ type: 'REVISE', payload: { choice: id, route } });
-          else if (!opts.book && idx !== undefined) setSelected(idx);
+          else if (isBattleCard && (!skipClick.current || e.detail === 0)) {
+            markSeen();
+            setSelected(idx);
+            setReceipt('');
+            sound.cue('lift');
+          }
+          skipClick.current = false;
         }}
-        aria-label={`${x.name}. ${cardText(x, up)}. Cost ${r ? cost(r, id) : x.cost}`}
         disabled={opts.reward && (r?.deck.length ?? 0) >= 36}
-      >
-        <span className="card-cost">{r && isBattleCard ? cost(r, id) : x.cost}</span>
-        {isResonant && <span className="card-res">RES</span>}
-        <Sigil school={x.school} />
-        <b>
-          {x.name}
-          {up ? ' +' : ''}
-        </b>
-        <small>{cardText(x, up)}</small>
-        <span className="card-school">{x.school.toUpperCase()}</span>
-        {isOnboardingTarget && (
-          <span className="ghost-hand" aria-hidden="true">
-            <svg viewBox="0 0 36 36">
-              <path d="M18 6v14M12 12l6-6 6 6" />
-              <circle cx="18" cy="26" r="5" />
-            </svg>
-          </span>
-        )}
-      </button>
+      />
     );
   }
 
+  const projectedStrike = r
+    ? Math.max(
+        0,
+        intent(r).damage +
+          r.debt -
+          (intent(r).rankRule === 'shatter guard' ? Math.floor(r.guard / 2) : r.guard),
+      )
+    : 0;
   const winCopy = r ? HOUSES[Math.floor(r.stage / 6)].ending : '';
   const activePreview =
-    r && r.status === 'battle' && (drag?.index ?? selected) !== null
-      ? previewCard(r, (drag?.index ?? selected)!)
-      : null;
+    r && r.status === 'battle' && selected !== null ? previewCard(r, selected!) : null;
 
   return (
     <main className={`screen-${screen}`}>
       {screen === 'menu' && (
         <section className="title-page">
           <div className="masthead">
-            <span>AN UNWRITTEN WORLD</span>
+            <span>The Court of Eight</span>
             <button aria-label="Settings" data-testid="settings" onClick={settings}>
               ⚙
             </button>
@@ -457,7 +595,7 @@ function App() {
             <Portrait house={7} />
             <span className="vertical-label">THE LAST TESTAMENT</span>
             <div className="book-title">
-              <small>THE BOOK OF</small>
+              <small>A GAME OF CLAUSES & COVENANTS</small>
               <h1>
                 VELLUM
                 <br />
@@ -473,10 +611,13 @@ function App() {
               <button
                 key={s.id}
                 aria-pressed={school === s.id}
-                onClick={() => setSchool(s.id)}
+                onClick={() => {
+                  setSchool(s.id);
+                  sound.cue('stamp');
+                }}
                 className={s.id}
               >
-                <Sigil school={s.id} />
+                <Wax school={s.id} />
                 <b>{s.name}</b>
               </button>
             ))}
@@ -545,6 +686,7 @@ function App() {
                 onClick={() => {
                   setChapter(i);
                   change('menu');
+                  sound.cue('stamp');
                 }}
               >
                 <Portrait house={i} />
@@ -566,10 +708,10 @@ function App() {
       )}
 
       {screen === 'play' && r && (
-        <div className="battle-shell">
+        <div className={'battle-shell state-' + r.status} data-mark={mark.action}>
           <header className="duel-header">
             <button data-testid="pause" aria-label="Pause" onClick={() => change('pause')}>
-              Ⅱ
+              <i className="pause-icon" aria-hidden="true" />
             </button>
             <div className="header-meta">
               <span>
@@ -584,7 +726,7 @@ function App() {
             <div className="header-right">
               {r.status === 'battle' && <span className="ink-pill">INK {r.energy}</span>}
               <button aria-label="View deck" onClick={() => change('deck')}>
-                ▤ <small>{r.deck.length}</small>
+                <i className="deck-icon" aria-hidden="true" /> <small>{r.deck.length}</small>
               </button>
             </div>
           </header>
@@ -593,50 +735,45 @@ function App() {
             <>
               <div
                 ref={lawsRef}
-                className={`laws ${drag?.zone === 'seal' ? 'drop-active' : ''}`}
+                className={`laws ${zone === 'seal' ? 'drop-active' : ''}`}
                 aria-label="Sealed laws"
               >
-                {[0, 1].map((i) =>
-                  r.laws[i] ? (
-                    <button
-                      key={i}
-                      data-break={i}
-                      onClick={() => action({ type: 'BREAK_LAW', payload: { index: i } }, 'break')}
-                    >
-                      <Sigil school={CARD[r.laws[i].id].school} />
-                      <span>
-                        <b>{CARD[r.laws[i].id].name}</b>
-                        <small>
-                          {r.laws[i].charges}B · +{7 + r.laws[i].charges * 2} DMG
-                          {r.laws[i].charges >= 2 ? ' +1 INK' : ''}
-                        </small>
-                      </span>
-                      <em>BREAK</em>
-                    </button>
-                  ) : (
-                    <div key={i} className="empty-law">
-                      EMPTY SEAL
-                      <br />
-                      <small>
-                        {drag?.zone === 'seal' && activePreview
-                          ? activePreview.sealLaw
-                          : '2 INK · 3 BEATS'}
-                      </small>
-                    </div>
-                  ),
+                {[0, 1].map((slot) => (
+                  <LawSlot
+                    key={slot}
+                    slot={slot}
+                    law={r.laws[slot]}
+                    forecast={
+                      zone === 'seal' && activePreview
+                        ? activePreview.sealCharges + ' beats · 2 ink'
+                        : undefined
+                    }
+                    onBreak={() => action({ type: 'BREAK_LAW', payload: { index: slot } }, 'break')}
+                  />
+                ))}
+                {mark.action === 'break' && (
+                  <span
+                    key={mark.serial}
+                    aria-hidden="true"
+                    className={'broken-wax slot-' + mark.slot}
+                  >
+                    <Wax school="ember" cracked />
+                  </span>
                 )}
               </div>
 
               <section
                 ref={arenaRef}
-                className={`duel-arena ${drag?.zone === 'write' ? 'drop-active' : ''}`}
+                className={`duel-arena ${zone === 'write' ? 'drop-active' : ''}`}
                 data-testid="game-board"
               >
                 <div className={`rival ${intent(r).enraged ? 'awakened' : ''}`}>
+                  {mark.hit && <i key={mark.serial} aria-hidden="true" className="strike-ripple" />}
                   <Portrait house={Math.floor(r.stage / 6)} />
                   <div className="rival-name">
                     <small>{houseOf(r).name}</small>
                     <h2>{ENCOUNTERS[r.stage].name}</h2>
+                    <p className="house-rule">{houseOf(r).text}</p>
                   </div>
                   <div className="afflictions">
                     {r.enemy.guard > 0 && <b>GUARD {r.enemy.guard}</b>}
@@ -658,31 +795,35 @@ function App() {
                   </div>
                 </div>
 
-                {drag?.zone === 'write' && activePreview && (
+                {zone === 'write' && activePreview && (
                   <div className="drop-preview" role="status">
                     WRITE ·{' '}
                     {[
-                      activePreview.estimatedDamage > 0 ? `-${activePreview.estimatedDamage} HP` : '',
+                      activePreview.estimatedDamage > 0
+                        ? `-${activePreview.estimatedDamage} HP`
+                        : '',
                       activePreview.guard > 0 ? `+${activePreview.guard} GUARD` : '',
                       activePreview.cadence > 0 ? `CADENCE +${activePreview.cadence}` : '',
                       activePreview.resonance ? 'RESONANCE +2' : '',
                     ]
                       .filter(Boolean)
-                      .join(' · ') || CARD[r.hand[drag.index]].name}
+                      .join(' · ') || CARD[r.hand[selected!]].name}
                   </div>
                 )}
-
-                <p className="house-rule">{houseOf(r).text}</p>
 
                 <div className="intent" aria-label="Telegraphed next three beats">
                   {[0, 1, 2].map((n) => {
                     const i = intent(r, n);
                     return (
                       <div className={n === 0 ? 'now' : ''} key={n}>
-                        <small>{i.beat}</small>
+                        <small>
+                          <i className={'intent-symbol sym-' + i.beat.toLowerCase()} />
+                          {i.beat}
+                        </small>
                         <b>
                           {i.damage} <span>ATK</span>
                           {i.guard ? ` / ${i.guard} GRD` : ''}
+                          {n === 0 && r.debt > 0 && <em>+{r.debt} debt</em>}
                         </b>
                         {(i.special || i.rankRule) && (
                           <em>{[i.special, i.rankRule].filter(Boolean).join(' · ')}</em>
@@ -694,28 +835,32 @@ function App() {
 
                 <div className="player-strip">
                   <span>
-                    HEART{' '}
+                    <i className="status-icon heart-icon" /> Heart{' '}
                     <b>
                       {r.hp}/{r.maxHp}
                     </b>
                   </span>
                   <span>
-                    GUARD <b>{r.guard}</b>
+                    <i className="status-icon guard-icon" /> Guard <b>{r.guard}</b>
                   </span>
                   <span>
-                    INK <b>{r.energy}</b>
+                    <i className="status-icon ink-icon" /> Ink <b>{r.energy}</b>
                   </span>
                   {r.poison > 0 && <span className="danger">POISON {r.poison}</span>}
-                  {r.debt > 0 && <span className="danger">DEBT +{r.debt}</span>}
+                  {r.debt > 0 && (
+                    <span className="danger">
+                      <i className="status-icon debt-icon" /> Debt +{r.debt}
+                    </span>
+                  )}
                 </div>
               </section>
 
               <div className="hand-zone">
                 <div className="hand-label">
-                  <span>CLAUSES · DRAG UP OR TAP</span>
-                  <span>{r.played}/8 WRITTEN</span>
+                  <span>Your hand</span>
+                  <span>{r.played}/8 written</span>
                 </div>
-                <div className="hand" aria-label="Hand">
+                <div key={r.turns + '-' + r.stage} className="hand" aria-label="Hand">
                   {r.hand.map((id, i) => card(id, { index: i }))}
                 </div>
                 <div className="writing-desk">
@@ -733,81 +878,159 @@ function App() {
                             ? ` (→ ${activePreview.estimatedDamage} dmg)`
                             : ''}
                         </span>
-                        <small>Sealed: {CARD[r.hand[selected]].law}</small>
+                        <small>
+                          Seal for {activePreview.sealCharges} beats · {CARD[r.hand[selected]].law}
+                        </small>
                       </div>
+                      {(r.played >= 8 ||
+                        r.energy < activePreview.cost ||
+                        r.energy < 2 ||
+                        r.laws.length >= 2) && (
+                        <small className="eligibility">
+                          {r.played >= 8
+                            ? 'Eight clauses written this beat.'
+                            : [
+                                r.energy < activePreview.cost
+                                  ? 'Write needs ' + activePreview.cost + ' ink.'
+                                  : '',
+                                r.laws.length >= 2
+                                  ? 'Both law positions occupied.'
+                                  : r.energy < 2
+                                    ? 'Seal needs 2 ink.'
+                                    : '',
+                              ]
+                                .filter(Boolean)
+                                .join(' ')}
+                        </small>
+                      )}
                       <div className="desk-actions">
                         <button
                           className="primary"
                           data-testid="write"
                           disabled={r.energy < cost(r, r.hand[selected]) || r.played >= 8}
-                          onClick={() => action({ type: 'PLAY_CARD', payload: { index: selected } }, 'write')}
+                          onClick={() =>
+                            action({ type: 'PLAY_CARD', payload: { index: selected } }, 'write')
+                          }
                         >
                           Write · {cost(r, r.hand[selected])} ink
                         </button>
                         <button
                           data-testid="seal"
                           disabled={r.energy < 2 || r.laws.length >= 2 || r.played >= 8}
-                          onClick={() => action({ type: 'SEAL_CARD', payload: { index: selected } }, 'seal')}
+                          onClick={() =>
+                            action({ type: 'SEAL_CARD', payload: { index: selected } }, 'seal')
+                          }
                         >
                           Seal · 2 ink
                         </button>
                       </div>
                     </>
-                  ) : null}
+                  ) : (
+                    <p className="desk-hint">
+                      Choose a clause to read its terms.
+                      <small>
+                        Tap a leaf, or drag to the rival to write and the law slots to seal.
+                      </small>
+                    </p>
+                  )}
                   <button
                     className="end-beat"
                     data-testid="end-beat"
                     onClick={() => action({ type: 'END_BEAT', payload: {} }, 'beat')}
                   >
-                    End {intent(r).beat}{' '}
-                    <span>{Math.max(0, intent(r).damage + r.debt - r.guard)} incoming →</span>
+                    End {intent(r).beat} <span>{projectedStrike} incoming →</span>
                   </button>
                 </div>
               </div>
-              <p className="dispatch" role="status">
-                {r.log[0]}
+              <p className="dispatch" role="status" aria-live="polite">
+                <span key={mark.serial} className="signature">
+                  {r.log[0]}
+                </span>
+                {receipt && <small>{receipt}</small>}
               </p>
+              <aside className="desk-codex">
+                <div className="folio-tab">Clerk’s codex</div>
+                {selected !== null && r.hand[selected] ? (
+                  <div className="codex-proof">
+                    {card(r.hand[selected], { book: true })}
+                    <p>{CARD[r.hand[selected]].law}</p>
+                  </div>
+                ) : (
+                  <div className="bound-deck">
+                    <img src="./folio/deck-back.webp" alt="" />
+                    <h3>Your testament</h3>
+                  </div>
+                )}
+                <div className="deck-counts">
+                  <span>{r.draw.length} to draw</span>
+                  <span>{r.discard.length} discarded</span>
+                </div>
+                <hr />
+                <b>{SCHOOLS[schoolNumber(r.school)].name} oath</b>
+                <p>{SCHOOLS[schoolNumber(r.school)].detail}</p>
+                <button onClick={() => change('deck')}>Consult your deck · {r.deck.length}</button>
+              </aside>
             </>
           )}
 
           {r.status === 'reward' && (
             <section className="revision" data-testid="result" data-outcome="won">
-              <small>THE RIVAL YIELDS</small>
-              <h1>
-                A better
-                <br />
-                <em>sentence.</em>
-              </h1>
-              <p>
-                {r.hp}/{r.maxHp} heart · {r.coins} seals · {r.beat + 1} beats
-              </p>
-              <p>
-                Choose one clause, rest, refine, or remove a clause. Every choice also restores 3
-                heart.
-              </p>
-              <div className="route-choice" aria-label="Next route">
-                {(['open', 'bold', 'sheltered'] as const).map((x) => (
-                  <button key={x} aria-pressed={route === x} onClick={() => setRoute(x)}>
-                    {x}
-                    <small>
-                      {x === 'bold'
-                        ? '+2 enemy strike / +5 seals'
-                        : x === 'sheltered'
-                          ? '-1 enemy strike / -3 health'
-                          : 'standard opponent'}
-                    </small>
-                  </button>
-                ))}
+              <div className="revision-cover">
+                <Portrait house={Math.floor(r.stage / 6)} />
+                <small>THE RIVAL YIELDS</small>
+                <h1>
+                  A better
+                  <br />
+                  <em>sentence.</em>
+                </h1>
+                <p>
+                  {r.hp}/{r.maxHp} heart · {r.coins} seals · {r.beat + 1} beats
+                </p>
+                <p>
+                  Choose one clause, rest, refine, or remove a clause. Every choice also restores 3
+                  heart.
+                </p>
               </div>
-              <div className="rewards">{r.offers.map((id) => card(id, { reward: true }))}</div>
-              <button
-                className="primary"
-                data-revise="rest"
-                onClick={() => action({ type: 'REVISE', payload: { choice: 'rest', route } })}
-              >
-                Rest · restore 13 heart
-              </button>
+              <div className="revision-offer">
+                <h2>Choose your revision</h2>
+                <div className="route-choice" aria-label="Next route">
+                  {(['open', 'bold', 'sheltered'] as const).map((x) => (
+                    <button
+                      key={x}
+                      aria-pressed={route === x}
+                      onClick={() => {
+                        setRoute(x);
+                        sound.cue('stamp');
+                      }}
+                    >
+                      {x}
+                      <small>
+                        {x === 'bold'
+                          ? '+2 strike · +6 rival heart · +5 seals'
+                          : x === 'sheltered'
+                            ? '−1 strike · −3 rival heart'
+                            : 'standard opponent'}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                <p className="revision-note" aria-live="polite">
+                  {revisionNote || 'Choose an offered leaf or revise your existing deck.'}
+                </p>
+                <div className="rewards">{r.offers.map((id) => card(id, { reward: true }))}</div>
+                <button
+                  className="primary"
+                  data-revise="rest"
+                  onClick={() => action({ type: 'REVISE', payload: { choice: 'rest', route } })}
+                >
+                  Rest · {Math.min(16, r.maxHp - r.hp)} heart after revision
+                </button>
+              </div>
               <div className="revision-list">
+                <h2>Your testament</h2>
+                <p>
+                  {r.deck.length} clauses · {r.upgrades.length} refined
+                </p>
                 <h3>
                   Refine a clause <small>+2 to its force and protection</small>
                 </h3>
@@ -816,8 +1039,26 @@ function App() {
                   .map((id) => (
                     <button
                       key={id}
+                      onFocus={() =>
+                        setRevisionNote(
+                          CARD[id].name +
+                            ' refined · ' +
+                            cardText(CARD[id], true) +
+                            ' · four beats sealed.',
+                        )
+                      }
+                      onPointerEnter={() =>
+                        setRevisionNote(
+                          CARD[id].name +
+                            ' refined · ' +
+                            cardText(CARD[id], true) +
+                            ' · four beats sealed.',
+                        )
+                      }
                       data-refine={id}
-                      onClick={() => action({ type: 'REVISE', payload: { choice: `refine:${id}`, route } })}
+                      onClick={() =>
+                        action({ type: 'REVISE', payload: { choice: `refine:${id}`, route } })
+                      }
                     >
                       {CARD[id].name} +
                     </button>
@@ -829,14 +1070,37 @@ function App() {
                   <button
                     key={id}
                     disabled={r.deck.length <= 8}
+                    onFocus={() =>
+                      setRevisionNote(
+                        'Remove one ' +
+                          CARD[id].name +
+                          ' · ' +
+                          (r.deck.length - 1) +
+                          ' clauses remain.',
+                      )
+                    }
+                    onPointerEnter={() =>
+                      setRevisionNote(
+                        'Remove one ' +
+                          CARD[id].name +
+                          ' · ' +
+                          (r.deck.length - 1) +
+                          ' clauses remain.',
+                      )
+                    }
                     data-purge={id}
-                    onClick={() => action({ type: 'REVISE', payload: { choice: `purge:${id}`, route } })}
+                    onClick={() =>
+                      action({ type: 'REVISE', payload: { choice: `purge:${id}`, route } })
+                    }
                   >
                     Remove {CARD[id].name}
                   </button>
                 ))}
               </div>
-              <button disabled={r.coins < 12 || r.hp === r.maxHp} onClick={() => action({ type: 'BUY_REST', payload: {} })}>
+              <button
+                disabled={r.coins < 12 || r.hp === r.maxHp}
+                onClick={() => action({ type: 'BUY_REST', payload: {} })}
+              >
                 Spend 12 seals · restore 14 heart ({r.coins} held)
               </button>
             </section>
@@ -856,10 +1120,14 @@ function App() {
                 Your deck and upgrades carry forward. This chapter is now a permanent starting
                 point.
               </p>
-              {label('Continue into the next house', () => action({ type: 'CONTINUE_CHAPTER', payload: {} }), {
-                'data-testid': 'next-chapter',
-                className: 'primary',
-              })}
+              {label(
+                'Continue into the next house',
+                () => action({ type: 'CONTINUE_CHAPTER', payload: {} }),
+                {
+                  'data-testid': 'next-chapter',
+                  className: 'primary',
+                },
+              )}
               {label('Return to the cover', () => change('menu'))}
             </section>
           )}
@@ -882,10 +1150,14 @@ function App() {
               <p className="ending-stats">
                 {r.depth} duels · {r.turns} beats · {r.breaks} broken laws
               </p>
-              {label(r.status === 'lost' ? 'Instant retry' : 'Begin another journey', () => start(r.mode), {
-                'data-testid': 'restart',
-                className: 'primary',
-              })}
+              {label(
+                r.status === 'lost' ? 'Instant retry' : 'Begin another journey',
+                () => start(r.mode),
+                {
+                  'data-testid': 'restart',
+                  className: 'primary',
+                },
+              )}
               {label('Return to the cover', () => change('menu'))}
             </section>
           )}
@@ -945,7 +1217,7 @@ function App() {
                   persist(s);
                   sound.settings = s.settings;
                   sound.unlock();
-                  sound.tone(220);
+                  sound.cue('lift');
                 }}
               />
             </label>
@@ -1040,7 +1312,9 @@ function App() {
           <p>
             The eight rival-house illustrations were created specifically for this game with OpenAI
             image generation. Clauses, houses, rules, writing, sigils and procedural chamber music
-            are original. No reference-game assets are used.
+            are original. The illuminated leaves, wax impressions and 48 kHz desk score were
+            engraved and synthesized from local recipes. Noto Serif is distributed under the SIL
+            Open Font License.
           </p>
           <p>
             Visual research: Dawncaster's illustrated portrait framing and vivid combat hierarchy.
@@ -1050,6 +1324,7 @@ function App() {
             72 clauses · 48 duels · four oath schools · eight rival edicts · daily, seeded and
             endless covenants.
           </p>
+          <a href="./folio/CREDITS.txt">Art, audio and type credits</a>
         </section>
       )}
     </main>
@@ -1057,4 +1332,8 @@ function App() {
 }
 
 createRoot(document.getElementById('app')!).render(<App />);
-registerPWA();
+// Present the cover before the offline installer starts fetching the full library.
+// Leave the opening desk's foreground requests ahead of the full offline edition.
+requestAnimationFrame(() =>
+  window.setTimeout(registerPWA, navigator.serviceWorker?.controller ? 0 : 6000),
+);

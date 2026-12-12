@@ -1,3 +1,4 @@
+import { freezeAt } from './freeze';
 import { test, expect, type Page } from '@playwright/test';
 import { HOLES, legalPlan, type PlanShot, type Ball, type Technique } from '../src/rules';
 import { type SessionSave } from '../src/session';
@@ -19,8 +20,7 @@ const snap = (page: Page) =>
   );
 async function freeze(page: Page) {
   const time = new Date('2026-11-30T12:00:00Z');
-  await page.clock.install({ time });
-  await page.clock.pauseAt(time);
+  await freezeAt(page, time);
 }
 async function shoot(page: Page, step: PlanShot) {
   const before = await snap(page),

@@ -113,3 +113,50 @@ test('an earned final-shot replay is won by the visible brake/fire control and p
   await page.getByTestId('restart').click();
   expect((await saved(page)).run.status).toBe('play');
 });
+
+test('the opening shot and first shelf bank are identical at both motion settings', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-03T12:00:01Z'));
+  const outcomes = [];
+  for (const reducedMotion of [false, true]) {
+    await page.goto('/');
+    await page.getByTestId('settings').tap();
+    await page.getByTestId('reducedMotion').setChecked(reducedMotion);
+    await page.getByTestId('back').tap();
+    await page.getByTestId('new-game').tap();
+    await page.keyboard.press('Space');
+    expect((await saved(page)).run.kills).toBe(1);
+    for (let i = 0; i < 30 && !(await saved(page)).run.landings; i++) await page.clock.runFor(120);
+    const r = (await saved(page)).run;
+    expect(r.landings).toBe(1);
+    expect(r.ammo).toBe(7);
+    outcomes.push([r.hp, r.ammo, r.gems, r.kills, r.lastBank, r.combo, r.cargo, r.y]);
+    await page.getByTestId('pause').tap();
+  }
+  expect(outcomes[0]).toEqual(outcomes[1]);
+});
+test('daily and endless restore an in-flight keyboard action through pause, reload and continue', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-03T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-12-03T12:00:01Z'));
+  for (const mode of ['daily', 'endless']) {
+    await page.goto('/');
+    await page.locator('[data-action=' + mode + ']').tap();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.getByTestId('pause').tap();
+    const old = (await saved(page)).run;
+    await page.reload();
+    await page.getByTestId('continue').tap();
+    expect((await saved(page)).run).toEqual(old);
+    await page.keyboard.press('Space');
+    const next = (await saved(page)).run;
+    expect(next.shots).toBe(old.shots + 1);
+    expect(next.mode).toBe(mode);
+    expect(next.seed).toBe(old.seed);
+    await page.getByTestId('pause').tap();
+  }
+});

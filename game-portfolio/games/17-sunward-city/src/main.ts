@@ -4,9 +4,7 @@ import {
   RESEARCH,
   SCENARIOS,
   nearMissSummary,
-  objectiveStatus,
   researchCost,
-  stats,
   validCity,
   type Action,
   type City,
@@ -14,16 +12,21 @@ import {
   type Mode,
 } from './city';
 import { createSunwardHost, toSunwardAction } from './sim/kernel';
+import { CoastSound } from './coast-sound';
+import {
+  address,
+  art,
+  neighbors,
+  network,
+  seasonOf,
+  seasons,
+  spritePosition,
+  summaryGoals as objectiveStatus,
+  summaryStats as stats,
+} from './maquette';
 import { CityView } from './city-view';
 import { CanvasCityView } from './canvas-city-view';
-import {
-  Sound,
-  defaultAudio,
-  readStored,
-  registerPWA,
-  writeStored,
-  type AudioSettings,
-} from './platform';
+import { defaultAudio, readStored, registerPWA, writeStored, type AudioSettings } from './platform';
 
 type Save = {
   v: 3;
@@ -85,7 +88,7 @@ const save = readStored<Save>(
 );
 
 const app = document.getElementById('app')!,
-  sound = new Sound(save.audio, [196, 246.94, 293.66, 392, 329.63, 293.66], 'sine'),
+  sound = new CoastSound(save.audio),
   host = createSunwardHost(save.city?.seed ?? 1);
 
 if (save.kernel) {
@@ -102,6 +105,7 @@ if (save.kernel) {
   host.dispatch({ type: 'HYDRATE_CITY', payload: { city: save.city } });
 }
 
+let retainedGame: HTMLElement | undefined;
 let screen = 'menu',
   back = 'menu',
   view: CityView | CanvasCityView | undefined,
@@ -111,7 +115,8 @@ let screen = 'menu',
   category = 'all',
   message = '',
   touchedBoard = false,
-  popQueue: { x: number; y: number; text: string } | null = null;
+  advanceUntil = 0,
+  unlockMonth: ReturnType<typeof setTimeout> | undefined;
 
 const persist = () => writeStored('sunward-city', save),
   btn = (label: string, a: string, attrs = '') =>
@@ -154,21 +159,10 @@ const groups: Record<string, Kind[]> = {
   work: ['factory', 'mine', 'recycle', 'lab', 'port', 'hotel', 'stadium'],
 };
 
-const glyph = (k: Kind) =>
-  `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 31L20 38 36 31 20 24Z" fill="#dff2f8" stroke="#16324f" stroke-width="1.2"/>${
-    k === 'road'
-      ? '<path d="M9 29L28 14 35 20 16 35Z" fill="#16324f"/><path d="M16 29L28 19" stroke="#f4b926" stroke-width="2.2"/>'
-      : k === 'park' || k === 'farm'
-        ? '<path d="M20 31V17" stroke="#16324f" stroke-width="3.2"/><circle cx="20" cy="14" r="10" fill="#f4b926" stroke="#16324f" stroke-width="1.5"/>'
-        : k === 'water' || k === 'wind' || k === 'dam'
-          ? '<path d="M15 32L18 13H24L27 32" fill="#fbf9f3" stroke="#16324f" stroke-width="1.4"/><ellipse cx="21" cy="12" rx="10" ry="7" fill="#dff2f8" stroke="#16324f" stroke-width="1.5"/>'
-          : '<path d="M10 30V15L21 9 32 15V29L21 35Z" fill="#fbf9f3" stroke="#16324f" stroke-width="1.4"/><path d="M8 16L21 5 34 15 21 21Z" fill="#d9534f" stroke="#16324f" stroke-width="1.4"/><path d="M14 21V26M27 21V26" stroke="#16324f" stroke-width="2.5"/>'
-  }</svg>`;
-
-const cover = `<svg viewBox="0 0 400 220" aria-hidden="true"><rect width="400" height="220" rx="12" fill="#dff2f8"/><path d="M14 172L198 86 386 170 202 246Z" fill="#16324f"/><path d="M30 160L198 84 366 158 202 224Z" fill="#fbf9f3"/><path d="M84 156L238 90 256 99 102 165ZM146 98L286 160 268 168 128 107Z" fill="#16324f"/><path d="M106 142V82L144 62 180 82V139L144 158Z" fill="#fbf9f3" stroke="#16324f" stroke-width="2"/><path d="M98 84L144 52 188 83 144 106Z" fill="#d9534f" stroke="#16324f" stroke-width="2"/><path d="M118 104V119M134 112V127" stroke="#16324f" stroke-width="6"/><path d="M210 148V48L240 34 272 48V148L240 166Z" fill="#fbf9f3" stroke="#16324f" stroke-width="2"/><path d="M208 48L240 30 275 47 240 66Z" fill="#f4b926" stroke="#16324f" stroke-width="2"/><path d="M220 68V82M232 74V88M220 96V110M232 102V116" stroke="#16324f" stroke-width="5"/><circle cx="336" cy="40" r="22" fill="#f4b926"/></svg>`;
-
-const ghostHandSvg = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 8v17l-4.5-4.5a3 3 0 0 0-4.2 4.2L21 35.5A7 7 0 0 0 26 38h8a7 7 0 0 0 7-7V21a3 3 0 0 0-6 0v-2a3 3 0 0 0-6 0v-2a3 3 0 0 0-6 0V8a3 3 0 0 0-6 0Z" fill="#fbf9f3" stroke="#16324f" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-
+const glyph = (k: Kind, size = 44) =>
+  `<i class="kit-icon" aria-hidden="true" style="width:${size}px;height:${(size * 144) / 128}px;${spritePosition(k, size)}"></i>`;
+const sign = (name: string, cls = '') => `<img class="sign ${cls}" src="${art(name + '.svg')}" alt="">`;
+const cover = `<img src="${art('harbor-print.webp')}" alt="Terracotta rooftops and cypress trees above a sunlit Mediterranean harbor.">`;
 const iconSvg = {
   power: `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1L3 9h4l-1 6 7-8H9l0-6z" fill="currentColor"/></svg>`,
   water: `<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7 3 10.5a5 5 0 0 0 10 0C13 7 8 1.5 8 1.5Z" fill="currentColor"/></svg>`,
@@ -181,13 +175,23 @@ const day = () => Number(new Date().toISOString().slice(0, 10).replaceAll('-', '
 
 function go(next: string) {
   screen = next;
-  if (next === 'game') sound.resume();
-  else sound.stop();
+  if (next === 'game' && save.city) {
+    sound.coast(save.city);
+    sound.cue('resume');
+  } else {
+    sound.stop();
+    if (!document.hidden && (next === 'pause' || next === 'budget')) sound.cue(next);
+  }
   render();
   scrollTo(0, 0);
 }
 
 function start(id = 0, mode: Mode = 'campaign') {
+  if (retainedGame) {
+    view?.dispose();
+    view = undefined;
+    retainedGame = undefined;
+  }
   const seed = mode === 'daily' ? day() : id === 0 ? 1 : id;
   host.boot(seed);
   const res = host.dispatch({ type: 'START_CITY', payload: { scenario: id, mode, seed } });
@@ -199,7 +203,10 @@ function start(id = 0, mode: Mode = 'campaign') {
   kind = 'road';
   erase = false;
   touchedBoard = false;
-  message = 'Tap the glowing entrance to lay your first road.';
+  advanceUntil = 0;
+  clearTimeout(unlockMonth);
+  category = 'all';
+  message = 'Lay the first road at the marked entrance.';
   persist();
   go('game');
 }
@@ -223,23 +230,78 @@ function action(a: Action) {
   save.city = next;
   save.kernel = host.save();
   if (a.type === 'advance' && next.month > old.month) save.months++;
-  message =
-    next === old
-      ? 'Needs suitable terrain, a connected road, and enough treasury.'
-      : next.log[0];
-  if (a.type === 'build' && next !== old && next.lastSynergy && view && a.index !== undefined) {
-    const pt = view.project(a.index);
-    if (typeof pt === 'object' && 'x' in pt) {
-      popQueue = { x: pt.x, y: pt.y, text: next.lastSynergy };
-    }
-  }
+  const accepted =
+    a.type === 'build'
+      ? !old.cells[a.index!]?.kind && next.cells[a.index!].kind === a.kind
+      : a.type === 'demolish'
+        ? Boolean(old.cells[a.index!]?.kind && !next.cells[a.index!].kind)
+        : a.type === 'research'
+          ? next.research.length > old.research.length
+          : a.type === 'advance'
+            ? next.month > old.month
+            : next.tax !== old.tax;
+  message = accepted
+    ? a.type === 'tax'
+      ? `Tax rate set to ${next.tax}%.`
+      : next.log[0]
+    : next.log[0] !== old.log[0]
+      ? next.log[0]
+      : a.type === 'research'
+        ? 'A connected lab and the listed funds are required.'
+        : a.type === 'build' && old.cells[a.index!]?.kind
+          ? 'This lot is occupied. Choose Clear to reclaim it.'
+          : 'Choose an outlined parcel with suitable terrain and enough funds.';
   settle();
   persist();
-  const comboStep = next.combo ?? 0;
-  const freq =
-    a.type === 'advance' ? 392 : 293.66 * Math.pow(2, Math.min(12, comboStep) / 12);
-  sound.tone(freq, 0.13);
+  const cue = !accepted
+    ? 'reject'
+    : next.status !== old.status
+      ? next.status
+      : next.disaster && a.type === 'advance'
+        ? 'flood'
+        : a.type === 'advance'
+          ? 'month'
+          : a.type === 'build'
+            ? a.kind!
+            : a.type === 'research'
+              ? 'policy'
+              : a.type;
+  sound.cue(cue);
+  if (screen === 'game') sound.coast(next);
+  if (a.type === 'advance' && accepted) advanceUntil = performance.now() + 500;
   render();
+  if (a.type === 'advance' && accepted) {
+    const board = app.querySelector('.city-window');
+    board?.animate(
+      [
+        { filter: 'brightness(1)' },
+        { filter: save.audio.reducedMotion ? 'brightness(.97)' : 'brightness(.66) sepia(.28)' },
+        { filter: 'brightness(1)' },
+      ],
+      { duration: 500 },
+    );
+    clearTimeout(unlockMonth);
+    unlockMonth = setTimeout(() => {
+      if (screen === 'game') {
+        const b = app.querySelector<HTMLButtonElement>('[data-action="advance"]');
+        if (b) b.disabled = save.city?.status !== 'active';
+      }
+    }, 510);
+  }
+  if (a.index !== undefined && (a.type === 'build' || a.type === 'demolish') && accepted) {
+    effect(a.index, a.type === 'demolish' ? 'dust' : 'spark', next.lastSynergy);
+    if (a.type === 'build') traceConnections(a.index, next);
+    if (a.type === 'build' && next.lastSynergy) sound.cue('crowd');
+    if (a.type === 'build' && !stats(old).served && stats(next).served) sound.cue('utility');
+  }
+  if ((a.type === 'tax' || a.type === 'research') && accepted && !save.audio.reducedMotion) {
+    app
+      .querySelector(a.type === 'tax' ? '.tax' : `[data-research="${a.index}"]`)
+      ?.animate([{ backgroundColor: '#dbc393' }, { backgroundColor: 'transparent' }], {
+        duration: 420,
+      });
+  }
+  if (a.type === 'advance' && next.disaster) effect(SCENARIOS[next.scenario].entrance, 'rain');
 }
 
 function pick(i: number) {
@@ -249,89 +311,62 @@ function pick(i: number) {
   action(erase ? { type: 'demolish', index: i } : { type: 'build', index: i, kind });
 }
 
-function topHud(c: City) {
+const displayNumber = (n: number) => String(Math.round(n * 10) / 10);
+const floodReport = (c: City) =>
+  c.disaster ? esc(c.disaster.replace(/\d+\.\d+/g, (n) => displayNumber(Number(n)))) : '';
+
+function services(c: City) {
   const s = stats(c);
-  const net = s.income - s.upkeep;
-  const sc = SCENARIOS[c.scenario];
-  const powerShort = s.power < s.homes;
-  const waterShort = s.water < s.homes;
-  const foodShort = s.food < s.homes;
-  return `<div class="hud-top">
-    <div class="hud-chips">
-      <div class="chip ${c.cash < 10 ? 'short' : ''}">
-        <b>¤${Math.floor(c.cash)}</b>
-        <span class="chip-sub">${net >= 0 ? '+' : ''}${net}</span>
-      </div>
-      <div class="chip">
-        <b>M${c.month}/${sc.days}</b>
-        <span class="chip-sub">${c.mode === 'sandbox' ? 'Open' : sc.name.split(' ')[0]}</span>
-      </div>
-      <div class="chip ${powerShort || waterShort || foodShort ? 'short' : ''}">
-        <b>${s.res}/${s.homes}</b>
-        <span class="${powerShort ? 'short' : ''}" title="Power">${iconSvg.power}</span>
-        <span class="${waterShort ? 'short' : ''}" title="Water">${iconSvg.water}</span>
-        <span class="${foodShort ? 'short' : ''}" title="Food">${iconSvg.food}</span>
-      </div>
-    </div>
-    <div class="hud-actions-top">
-      ${btn(iconSvg.rotate, 'rotate', 'class="icon-btn" aria-label="Rotate city"')}
-      ${btn(iconSvg.pause, 'pause', 'class="icon-btn" data-testid="pause" aria-label="Pause"')}
-    </div>
-  </div>
-  <div class="hud-sub">
-    <div class="goals-pill">
-      <div class="goals-row">${
-        c.mode === 'sandbox'
-          ? '<span>Sandbox · Keep utilities linked</span>'
-          : objectiveStatus(c)
-              .map(
-                (o) =>
-                  `<span class="${o.met ? 'met' : ''}">${o.met ? '✓' : '○'} ${o.label} ${Math.round(o.current)}/${o.target}</span>`,
-              )
-              .join('')
-      }</div>
-    </div>
-    ${(c.combo ?? 0) > 0 ? `<div class="combo-pill">×${c.combo} SYNERGY</div>` : ''}
-  </div>`;
+  const service = (id: 'water' | 'power' | 'food') =>
+    `<span class="${s[id] < s.homes ? 'short' : ''}">${sign(id)}${id} <b>${displayNumber(s[id])}</b>${s[id] < s.homes ? ' !' : ''}</span>`;
+  return `<div class="services">${service('water')}${service('power')}${service('food')}</div>`;
+}
+
+function topHud(c: City) {
+  const sc = SCENARIOS[c.scenario],
+    s = stats(c),
+    net = s.income - s.upkeep;
+  const goals = objectiveStatus(c);
+  const title = c.mode === 'sandbox' ? 'Sandbox coast' : sc.name;
+  return `<header class="mast play-heading"><div class="mast-id">${sign('sun')}<div><span class="eyebrow">Sunward City</span><h1>${title}</h1></div></div><div class="hud-actions-top">${btn(iconSvg.rotate, 'rotate', 'class="icon-btn" aria-label="Rotate city"')}${btn(iconSvg.pause, 'pause', 'class="icon-btn" data-testid="pause" aria-label="Pause"')}</div></header>
+    <div class="ledger"><div><span>Treasury</span><b>¤${Math.floor(c.cash)}</b><small>${net >= 0 ? '+' : ''}${net}/mo</small></div><div><span>Month</span><b>${c.month}${c.mode === 'sandbox' ? '' : ' / ' + sc.days}</b></div><div><span>Residents</span><b>${displayNumber(s.res)} / ${s.homes}</b></div></div>
+    <div class="survey-row">${services(c)}<details class="objectives"><summary><span>${sign('shield')} Goals</span><b>${c.mode === 'sandbox' ? 'Open charter' : goals.filter((o) => o.met).length + ' / ' + goals.length}</b></summary><div>${sc.brief}${goals.map((o) => `<p>${o.met ? '✓' : '○'} ${o.label}<b>${Math.round(o.current)}/${o.target}</b></p>`).join('')}</div></details></div>`;
 }
 
 function bottomHud(c: City) {
-  return `<div class="hud-bottom">
+  const district = SCENARIOS[c.scenario];
+  const chosen = BUILDINGS.find((b) => b.kind === kind)!;
+  const parcel = selected >= 0 ? c.cells[selected] : undefined;
+  return `
     <div class="dispatch-pill" role="status">${esc(message || c.log[0])}</div>
-    <div class="toolbar">
-      ${btn('Advance →', 'advance', 'class="primary" data-testid="advance" ' + (c.status !== 'active' ? 'disabled' : ''))}
-      ${btn(erase ? 'Clearing' : 'Clear', 'erase', `class="${erase ? 'danger-active' : ''}" aria-pressed="${erase}"`)}
-      ${btn(`Policy ${c.research.length}/12`, 'policies')}
-      ${btn(`Tax ${c.tax}%`, 'budget')}
-    </div>
-    <section class="dock">
-      <div class="categories">${Object.keys(groups)
-        .map((k) => btn(k, 'category:' + k, 'aria-pressed="' + (category === k) + '"'))
-        .join('')}</div>
-      <div class="buildings">${BUILDINGS.filter((b) => groups[category].includes(b.kind))
-        .map((b) =>
-          btn(
-            `${glyph(b.kind)}<b>${names[b.kind]}</b><small>¤${b.cost}</small>`,
-            'kind:' + b.kind,
-            `data-kind="${b.kind}" aria-label="Build ${names[b.kind]}" aria-pressed="${kind === b.kind && !erase}"`,
-          ),
-        )
-        .join('')}</div>
-    </section>
-  </div>`;
+    <div class="toolbar">${btn('Advance →', 'advance', 'class="primary" data-testid="advance" ' + (c.status !== 'active' || performance.now() < advanceUntil ? 'disabled' : ''))}${btn('Clear', 'erase', `aria-pressed="${erase}"`)}${btn('Policy', 'policies')}${btn('Tax ' + c.tax + '%', 'budget')}</div>
+    <section class="dock"><div class="dock-heading"><h2>Build catalogue</h2><span>${kind === 'road' ? 'Infrastructure' : chosen.role}</span></div>
+    <div class="categories">${Object.keys(groups)
+      .map((k) => btn(k, 'category:' + k, `aria-pressed="${category === k}"`))
+      .join('')}</div>
+    <div class="buildings">${BUILDINGS.filter((b) => groups[category].includes(b.kind))
+      .map((b) =>
+        btn(
+          `${glyph(b.kind)}<b>${names[b.kind]}</b><small>¤${b.cost}</small>`,
+          'kind:' + b.kind,
+          `data-kind="${b.kind}" aria-label="Build ${names[b.kind]}" aria-pressed="${kind === b.kind && !erase}"`,
+        ),
+      )
+      .join('')}</div></section>
+    ${c.disaster ? `<aside class="storm-report" role="status">${sign('shield')}<div><b>Flood response</b><p>${floodReport(c)}</p></div></aside>` : ''}
+    <section class="inspector"><div>${sign(erase ? 'invalid' : 'select')}<span>${parcel ? 'Parcel ' + address(selected) + ' · ' + parcel.terrain : district.terrain.split(' /')[0]}</span></div><b>${parcel?.kind ? names[parcel.kind] : erase ? 'Clear parcel' : names[kind]}</b><p>${parcel?.kind ? BUILDINGS.find((b) => b.kind === parcel.kind)!.effect : erase ? 'Tap an occupied lot to recover 35% of its cost.' : chosen.effect}</p></section>`;
 }
-
 function resultModal(c: City) {
   if (c.status === 'active') return '';
   const won = c.status === 'won';
   const s = stats(c);
   const leftoverBonus = won ? Math.floor(c.cash * 0.5) : 0;
   return `<div class="result-overlay">
-    <section class="result">
+    <section class="result" style="background-image:url('${art('charter-' + SCENARIOS[c.scenario].family + '.webp')}')" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <span class="eyebrow">${won ? 'A CITY WORTH CALLING HOME' : 'CHARTER ENDED'}</span>
-      <h2>${won ? 'Charter fulfilled' : 'Treasury exhausted'}</h2>
+      <h2 id="result-title">${won ? 'Charter fulfilled' : c.cash < 0 ? 'Treasury exhausted' : !stats(c).served ? 'Homes without services' : 'An empty settlement'}</h2>
       ${!won ? `<div class="near-miss">${esc(nearMissSummary(c))}</div>` : ''}
-      <p class="mono">${c.month} months · ${s.res} residents · score ${s.score + leftoverBonus}</p>
+      <p class="mono">${c.month} months · ${displayNumber(s.res)} residents · score ${s.score + leftoverBonus}</p>
       ${won ? btn('Next charter →', 'next', 'class="primary"') : ''}
       ${btn(won ? 'Replay charter' : 'Instant retry →', 'restart', `class="${won ? '' : 'primary'}" data-testid="restart"`)}
       ${btn('Choose a city challenge', 'atlas')}
@@ -340,84 +375,220 @@ function resultModal(c: City) {
   </div>`;
 }
 
-function updateGhostHand(c: City) {
-  document.querySelectorAll('.ghost-hand').forEach((el) => el.remove());
-  if (
-    screen !== 'game' ||
-    touchedBoard ||
-    c.month > 0 ||
-    c.cells.some((x) => x.kind) ||
-    !view
-  )
-    return;
-  const pt = view.project(SCENARIOS[c.scenario].entrance);
-  if (typeof pt === 'object' && 'x' in pt && pt.x > 0 && pt.y > 0) {
-    const hand = document.createElement('div');
-    hand.className = 'ghost-hand';
-    hand.style.left = `${pt.x}px`;
-    hand.style.top = `${pt.y}px`;
-    hand.innerHTML = ghostHandSvg;
-    app.querySelector('.game')?.append(hand);
+function positionMarks(stage: HTMLElement) {
+  const canvas = stage.querySelector('canvas');
+  if (!view || !canvas) return;
+  const rect = stage.getBoundingClientRect();
+  const canvasRect = canvas.getBoundingClientRect();
+  for (const mark of stage.querySelectorAll<HTMLElement>('.map-marks [data-parcel]')) {
+    const p = view.project(Number(mark.dataset.parcel), canvasRect);
+    mark.style.left = p.x - rect.x + 'px';
+    mark.style.top = p.y - rect.y + 'px';
   }
 }
 
-function flushPop() {
-  if (!popQueue) return;
-  const { x, y, text } = popQueue;
-  popQueue = null;
-  const el = document.createElement('div');
-  el.className = 'pop-float';
-  el.style.left = `${x}px`;
-  el.style.top = `${y}px`;
-  el.textContent = text;
-  app.querySelector('.game')?.append(el);
-  setTimeout(() => el.remove(), 1100);
+function updateMarks(c: City) {
+  const stage = app.querySelector<HTMLElement>('.city-window'),
+    layer = stage?.querySelector('.map-marks');
+  if (!view || !stage || !layer) return;
+  const net = network(c, kind, erase);
+  const fragment = document.createDocumentFragment();
+  const append = (i: number, cls: string, label: string, text: string) => {
+    const mark = document.createElement('span');
+    mark.dataset.parcel = String(i);
+    mark.className = cls;
+    mark.textContent = text;
+    mark.setAttribute('aria-label', label);
+    mark.title = label;
+    fragment.append(mark);
+  };
+  if (!touchedBoard && !c.cells[net.entrance].kind)
+    append(net.entrance, 'ghost-hand', 'Road entrance', 'Entrance');
+  c.cells.forEach((_, i) => {
+    const m = net.mark(i);
+    if (m)
+      append(
+        i,
+        'placard ' + (m === '×' || m === '!' ? 'shortage' : ''),
+        m === '×' ? 'Disconnected' : m === '!' ? 'Utility shortage' : 'Connected utility',
+        m,
+      );
+  });
+  const residentRoads = Array.from(net.roads);
+  if (residentRoads.length >= 3) {
+    const at = residentRoads[(c.month * 3 + 1) % residentRoads.length];
+    append(at, 'citizen', 'Street activity', '');
+    if (c.population && residentRoads.length >= 5)
+      append(residentRoads[(c.month + 4) % residentRoads.length], 'streetcar', 'Service vehicle', '');
+  }
+  layer.replaceChildren(fragment);
+  positionMarks(stage);
+  stage.dataset.season = String(seasonOf(c));
+  const inspection = stage.querySelector<HTMLElement>('.map-parcel');
+  if (inspection) {
+    inspection.hidden = selected < 0;
+    inspection.textContent =
+      selected < 0
+        ? ''
+        : address(selected) +
+          ' · ' +
+          (c.cells[selected].kind ? names[c.cells[selected].kind!] : c.cells[selected].terrain);
+  }
+  const target = stage.querySelector('.map-goal');
+  if (target) {
+    const remaining = objectiveStatus(c).filter((o) => !o.met);
+    const next = remaining.find((o) => o.label !== 'Charter days') ?? remaining[0];
+    target.textContent =
+      c.mode === 'sandbox'
+        ? 'Sandbox'
+        : next
+          ? `${next.label === 'Connected utilities' ? 'Linked utilities' : next.label === 'Charter days' ? 'Charter months' : next.label} ${Math.round(next.current)}/${next.target}`
+          : 'Goals met';
+  }
+  const season = stage.querySelector('.map-season');
+  if (season)
+    season.textContent = seasons[seasonOf(c)] + ' · ' + SCENARIOS[c.scenario].terrain.split(' /')[0];
+  const combo = stage.querySelector<HTMLElement>('.combo-pill');
+  if (combo) {
+    combo.hidden = !c.combo;
+    combo.textContent = '×' + c.combo + ' synergy';
+  }
 }
-
+function preview(i: number) {
+  const el = app.querySelector<HTMLElement>('.preview-label');
+  if (!el || !save.city) return;
+  el.hidden = i < 0;
+  if (i < 0) return;
+  const c = save.city,
+    net = network(c, kind, erase),
+    valid = net.legal.has(i);
+  el.classList.toggle('invalid', !valid);
+  el.textContent =
+    address(i) +
+    ' · ' +
+    (valid
+      ? erase
+        ? 'Clear lot'
+        : names[kind] + ' ¤' + BUILDINGS.find((b) => b.kind === kind)!.cost
+      : c.cells[i].kind
+        ? 'Occupied'
+        : 'Unavailable') +
+    (valid && net.linked(i) ? ' · Road linked' : '');
+}
+function traceConnections(index: number, city: City) {
+  const stage = app.querySelector<HTMLElement>('.city-window');
+  if (!stage || !view || save.audio.reducedMotion) return;
+  const rect = stage.getBoundingClientRect(),
+    from = view.project(index),
+    net = network(city, kind, erase);
+  const links = neighbors(index).filter((i) => city.cells[i].kind && net.linked(i));
+  if (!links.length) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'network-trace');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const i of links) {
+    const to = view.project(i),
+      line = document.createElementNS(svg.namespaceURI, 'line');
+    for (const [key, value] of Object.entries({
+      x1: from.x - rect.x,
+      y1: from.y - rect.y,
+      x2: to.x - rect.x,
+      y2: to.y - rect.y,
+      pathLength: 1,
+    }))
+      line.setAttribute(key, String(value));
+    svg.append(line);
+  }
+  stage.append(svg);
+  setTimeout(() => svg.remove(), 210);
+}
+function effect(i: number, name: string, text?: string) {
+  const stage = app.querySelector<HTMLElement>('.city-window');
+  if (!view || !stage) return;
+  const p = view.project(i),
+    rect = stage.getBoundingClientRect(),
+    el = document.createElement('i');
+  el.className = 'effect ' + name;
+  el.style.left = p.x - rect.x + 'px';
+  el.style.top = p.y - rect.y + 'px';
+  stage.append(el);
+  if (text && !save.audio.reducedMotion) {
+    const tag = document.createElement('span');
+    tag.textContent = text;
+    tag.className = 'synergy-tag';
+    el.append(tag);
+  }
+  setTimeout(() => el.remove(), 720);
+}
 function render() {
+  document.body.classList.toggle('quiet', save.audio.reducedMotion);
   const c = save.city;
   if (screen === 'game' && c) {
+    if (retainedGame) {
+      app.replaceChildren(retainedGame);
+      retainedGame = undefined;
+    }
     if (!view || !app.querySelector('canvas')) {
       view?.dispose();
       app.innerHTML =
-        '<main class="game"><div class="city-window" data-testid="game-board"><canvas data-testid="city-canvas" aria-label="Three dimensional city. Tap a parcel to build the selected structure."></canvas></div><div id="hud-top"></div><div id="hud-bottom"></div><div id="hud-result"></div></main>';
+        '<main class="game"><div id="hud-top"></div><section class="city-window" data-testid="game-board"><canvas data-testid="city-canvas" aria-label="Coastal city. Hold a parcel to preview, then release to build."></canvas><div class="map-marks"></div><div class="map-season"></div><div class="map-parcel" hidden></div><div class="map-goal"></div><div class="preview-label" hidden></div><div class="combo-pill" hidden></div></section><div id="hud-bottom"></div><div id="hud-result"></div></main>';
+      const canvas = app.querySelector('canvas')!;
       try {
-        view = new CityView(app.querySelector('canvas')!, pick);
+        view = new CityView(canvas, pick, preview, () => save.audio.reducedMotion);
       } catch {
-        view = new CanvasCityView(app.querySelector('canvas')!, pick);
+        const fallback = canvas.cloneNode(false) as HTMLCanvasElement;
+        canvas.replaceWith(fallback);
+        view = new CanvasCityView(fallback, pick, preview, () => save.audio.reducedMotion);
       }
     }
+    const catalogueScroll = app.querySelector('.buildings')?.scrollLeft ?? 0;
+    const catalogueY = app.querySelector('.buildings')?.scrollTop ?? 0;
+    const lastFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement.dataset.action : undefined;
+    const goalsOpen = app.querySelector<HTMLDetailsElement>('.objectives')?.open ?? false;
     app.querySelector('#hud-top')!.innerHTML = topHud(c);
     app.querySelector('#hud-bottom')!.innerHTML = bottomHud(c);
     app.querySelector('#hud-result')!.innerHTML = resultModal(c);
+    app.querySelector<HTMLDetailsElement>('.objectives')!.open = goalsOpen;
+    app.querySelector('.buildings')!.scrollTo(catalogueScroll, catalogueY);
+    if (lastFocus)
+      app.querySelector<HTMLElement>(`[data-action="${lastFocus}"]`)?.focus({ preventScroll: true });
+    view.resize();
     view.update(c, selected, kind, erase);
-    updateGhostHand(c);
-    flushPop();
+    updateMarks(c);
     wire();
     return;
   }
-  view?.dispose();
-  view = undefined;
+  if (['pause', 'policies', 'budget', 'settings'].includes(screen) && view) {
+    retainedGame = app.querySelector<HTMLElement>('.game') ?? retainedGame;
+    retainedGame?.querySelector('canvas')?.dispatchEvent(new PointerEvent('pointercancel'));
+  } else {
+    view?.dispose();
+    view = undefined;
+    retainedGame = undefined;
+  }
   app.innerHTML = `<main class="${screen === 'menu' ? 'menu' : 'sheet'}">${
     screen === 'menu'
-      ? `<p class="eyebrow">THIRTY-SIX COASTAL CHARTERS</p><h1>SUNWARD<br><span>CITY</span></h1><div class="cover">${cover}</div><p class="tagline">Shape limestone islands, link roads &amp; utilities, and spark district synergies.</p>${c ? btn('Continue your city', 'continue', 'class="primary" data-testid="continue"') : ''}${btn('Build a new city', 'new', 'class="gold" data-testid="new-game"')}<div class="duo">${btn('Choose a city challenge', 'atlas')}${btn('Daily coast', 'daily')}</div>${btn('Open a sandbox city', 'sandbox')}<div class="duo">${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Credits', 'credits', 'data-testid="credits"')}</div><p class="fine">${save.cleared.filter(Boolean).length}/36 charters · 24 structures · offline ready</p>`
+      ? `<section class="postcard cover-art"><div class="cover">${cover}</div><div class="post-title"><span class="eyebrow">${sign('sun')} Coastal charters</span><h1>Sunward<br>City</h1></div></section><section class="arrival"><span class="eyebrow">Municipal planning office</span><h2>Welcome to the coast.</h2><p class="tagline">Lay the roads, bring water to the cottages, and grow a town along the shore.</p>${c ? btn('Continue your city →', 'continue', 'class="primary" data-testid="continue"') : ''}${btn('Build a new city →', 'new', `class="${c ? '' : 'primary'}" data-testid="new-game"`)}<div class="duo">${btn('Choose a city challenge', 'atlas')}${btn('Daily coast', 'daily')}</div>${btn('Open a sandbox city', 'sandbox')}<footer><span>${save.cleared.filter(Boolean).length} / 36 charters</span>${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Credits', 'credits', 'data-testid="credits"')}</footer></section>`
       : screen === 'atlas'
-        ? `<span class="eyebrow">SIX CIVIC FAMILIES</span><h2>Find your<br>next horizon.</h2><p class="mono">${save.cleared.filter(Boolean).length}/36 completed · ${save.months} months · ${save.losses} retries</p><div class="charters">${SCENARIOS.map((s) => btn(`<span class="charter-no">${s.id + 1}</span><b>${s.name}</b><small>${s.terrain} · ${s.days} months</small><em>${save.cleared[s.id] ? '✓ score ' + save.best[s.id] : s.brief}</em>`, 'charter:' + s.id, `data-charter="${s.id}"`)).join('')}</div>${btn('Back to the coast', 'home', 'data-testid="back"')}`
+        ? `<span class="eyebrow">SIX CIVIC FAMILIES</span><h2>Find your<br>next horizon.</h2><p class="mono">${save.cleared.filter(Boolean).length}/36 completed · ${save.months} months · ${save.losses} retries</p><div class="charters">${SCENARIOS.map((s) => btn(`<span class="charter-no">Charter ${String(s.id + 1).padStart(2, '0')}</span><b>${s.name}</b><small>${s.terrain} · ${s.days} months</small><em>${save.cleared[s.id] ? '✓ score ' + save.best[s.id] : s.brief}</em>`, 'charter:' + s.id, `data-charter="${s.id}" style="background-image:url('${art('charter-' + s.family + '.webp')}')"`)).join('')}</div>${btn('Back to the coast', 'home', 'data-testid="back"')}`
         : screen === 'pause'
           ? `<div class="sheet-card"><span class="eyebrow">PLANNING PAUSED</span><h2>Your coast<br>can wait.</h2></div>${btn('Resume planning', 'continue', 'class="gold" data-testid="resume"')}${btn('Restart this charter', 'restart', 'data-testid="restart"')}${btn('Settings', 'settings', 'data-testid="settings"')}${btn('Return to the coast', 'home')}`
           : screen === 'settings'
             ? `<div class="sheet-card"><span class="eyebrow">SOUND &amp; COMFORT</span><h2>A little<br>peace and quiet.</h2>${(['music', 'sfx', 'reducedMotion'] as const).map((k) => `<label>${k === 'music' ? 'Sunny soundtrack' : k === 'sfx' ? 'Building sounds' : 'Reduced motion'}<input type="checkbox" data-setting="${k}" data-testid="${k}" ${save.audio[k] ? 'checked' : ''}></label>`).join('')}</div>${btn('Back', 'back', 'data-testid="back"')}`
             : screen === 'policies' && c
-              ? `<div class="sheet-card"><span class="eyebrow">THE RESEARCH DESK</span><h2>Good ideas.<br>Real consequences.</h2><p>A connected research lab enables policies and lowers their cost.</p></div>${RESEARCH.map((p, i) => btn(`<b>${p} · ${c.research.includes(i) ? 'Adopted' : '¤' + researchCost(c, i)}</b><small>${['Solar generation +25%.', 'Industrial pollution reduced.', 'Allows apartment towers.', 'Extends clinic coverage.', 'Wind generation +30%.', 'Tourism income +50%.', 'Extends fire coverage.', 'Water capacity +30%.', 'Improves the road economy.', 'Food production +40%.', 'Strengthens storm resilience.', 'Income +12%.'][i]}</small>`, 'research:' + i, `data-research="${i}" ${c.research.includes(i) ? 'disabled' : ''}`)).join('')}${btn('Back to the city', 'continue', 'data-testid="back"')}`
+              ? `<div class="sheet-card"><span class="eyebrow">THE RESEARCH DESK</span><h2>Good ideas.<br>Real consequences.</h2><p>A connected research lab enables policies and lowers their cost.</p><p role="status">${esc(message)}</p></div>${RESEARCH.map((p, i) => btn(`<img class="seal" alt="" src="${art('seal-' + i + '.svg')}"><b>${p} · ${c.research.includes(i) ? 'Adopted' : '¤' + researchCost(c, i)}</b><small>${['Solar generation +25%.', 'Industrial pollution reduced.', 'Allows apartment towers.', 'Extends clinic coverage.', 'Wind generation +30%.', 'Tourism income +50%.', 'Extends fire coverage.', 'Water capacity +30%.', 'Improves the road economy.', 'Food production +40%.', 'Strengthens storm resilience.', 'Income +12%.'][i]}</small>`, 'research:' + i, `data-research="${i}" ${c.research.includes(i) ? 'disabled' : ''}`)).join('')}${btn('Back to the city', 'continue', 'data-testid="back"')}`
               : screen === 'budget' && c
-                ? `<div class="sheet-card"><span class="eyebrow">CIVIC BALANCE SHEET</span><h2>Make the<br>numbers work.</h2><div class="tax"><b class="mono">${c.tax}% tax</b>${btn('− Lower', 'tax:-1')}${btn('+ Raise', 'tax:1')}</div><p>Tax affects household happiness and migration.</p><dl>${Object.entries(stats(c))
+                ? `<div class="sheet-card"><span class="eyebrow">CIVIC BALANCE SHEET</span><h2>Make the<br>numbers work.</h2><div class="tax"><b class="mono">${c.tax}% tax</b>${btn('− Lower', 'tax:-1')}${btn('+ Raise', 'tax:1')}</div><p>Tax affects household happiness and migration.</p><dl>${Object.entries(
+                    stats(c),
+                  )
                     .filter(([k]) => !['poll', 'res', 'served'].includes(k))
                     .map(
                       ([k, v]) =>
                         `<div><dt>${k}</dt><dd>${typeof v === 'number' ? Math.round(v * 10) / 10 : String(v)}</dd></div>`,
                     )
                     .join('')}</dl></div>${btn('Back to the city', 'continue', 'data-testid="back"')}`
-                : `<div class="sheet-card"><span class="eyebrow">BUILT ON A SUNNY IDEA</span><h2>Sunward City</h2><div class="cover">${cover}</div><p>An original portrait architectural maquette simulation rendered in Three.js.</p><p>All 36 charters, daily coast, and sandbox work offline. Progress stays on your device.</p></div>${btn('Back to the coast', 'home', 'data-testid="back"')}`
+                : `<div class="sheet-card"><span class="eyebrow">BUILT ON A SUNNY IDEA</span><h2>Sunward City</h2><div class="cover">${cover}</div><p>Original coastal miniatures, cartography, music and sound by Small Worlds Arcade. Work Sans and IBM Plex Mono are distributed under the SIL Open Font License.</p><p>All 36 charters, daily coast, and sandbox work offline. Progress stays on your device.</p></div>${btn('Back to the coast', 'home', 'data-testid="back"')}`
   }</main>`;
   wire();
 }
@@ -435,27 +606,33 @@ function wire() {
         else if (a === 'next') start(((save.city?.scenario ?? 0) + 1) % 36);
         else if (a === 'restart') start(save.city?.scenario ?? 0, save.city?.mode ?? 'campaign');
         else if (a === 'continue') go('game');
-        else if (a === 'advance') action({ type: 'advance' });
-        else if (a === 'erase') {
+        else if (a === 'advance') {
+          if (performance.now() >= advanceUntil) action({ type: 'advance' });
+        } else if (a === 'erase') {
+          sound.cue('clear');
           erase = !erase;
           render();
         } else if (a === 'rotate') {
+          sound.cue('rotate');
           view?.rotate();
-          if (save.city) updateGhostHand(save.city);
+          const stage = app.querySelector<HTMLElement>('.city-window');
+          if (stage) positionMarks(stage);
         } else if (a.startsWith('kind:')) {
+          sound.cue('select');
           kind = a.slice(5) as Kind;
           erase = false;
-          message = `${names[kind]}: tap a glowing parcel.`;
+          message = BUILDINGS.find((b) => b.kind === kind)!.effect;
           render();
+          if (innerWidth <= 760) scrollTo(0, 0);
         } else if (a.startsWith('category:')) {
-          category = a.slice(9);
-          render();
+          if (category !== a.slice(9)) {
+            category = a.slice(9);
+            render();
+          }
         } else if (a.startsWith('research:')) {
           action({ type: 'research', index: Number(a.slice(9)) });
-          go('policies');
         } else if (a.startsWith('tax:')) {
           action({ type: 'tax', value: save.city!.tax + Number(a.slice(4)) });
-          go('budget');
         } else if (a === 'home') go('menu');
         else if (a === 'settings') {
           back = screen;
@@ -471,14 +648,16 @@ function wire() {
         sound.settings = save.audio;
         persist();
         sound.unlock();
-        sound.tone(293.66);
+        document.body.classList.toggle('quiet', save.audio.reducedMotion);
+        sound.cue('select');
       }),
   );
 }
 
 addEventListener('resize', () => {
   view?.resize();
-  if (save.city && screen === 'game') updateGhostHand(save.city);
+  const stage = app.querySelector<HTMLElement>('.city-window');
+  if (stage) positionMarks(stage);
 });
 
 document.addEventListener('visibilitychange', () => {

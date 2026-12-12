@@ -1,0 +1,42 @@
+# Mothline remaster
+
+The twenty gardens at `/games/mothline/` now use illustrated conservatory plates, an engraved moth frontispiece, three mechanical lamp families, five marked wing silhouettes and a four-part nocturne. The numbered sockets and directional ribbon identify entry, travel and the glass gate. The ledger reports the selected branch, range, cost or refund and incoming moths. Touch, drag and keyboard actions use the existing placement and progression rules. [Game](../../../game-portfolio/games/07-mothline/README.md) · [Production brief](../production/07-mothline.md)
+
+## Presentation and gameplay
+
+- PixiJS 8.23.0 uses the local strict-CSP adapter, sprite pools and a cached, alpha-masked light layer. The Canvas view uses the same scene builder, registered source rectangles, route and range coordinates. It starts with a 64 px sprite sheet. Hardware Pixi upgrades to 128 px cells. An opening reduced-motion preference or a detected software renderer selects the lighter path. [Scene](../../../game-portfolio/games/07-mothline/src/garden-scene.ts) · [Pixi view](../../../game-portfolio/games/07-mothline/src/pixi-view.ts)
+- An optional contact observer reports the actual lamp, target, position and resistance from inside each 50 ms tick. It supplies beams, lure rings, hit poses and sound without altering kernel entities, events or journal entries. The original host still owns placement, both upgrades per family, Replant, lured-wave rewards, leaks, medals and unlocking. [Rules](../../../game-portfolio/games/07-mothline/src/rules.ts) · [Host](../../../game-portfolio/games/07-mothline/src/sim/kernel.ts)
+- Stem playback starts on entering the garden and adds its aligned counterline on wave release. Pause and visibility loss suspend the mixer. Contact cues rotate between two variants under voice and repetition caps. A first breach, tier change, terminal win or loss, medal and newly unlocked garden have separate cues. Settlement follows the terminal kernel tick. [Sound](../../../game-portfolio/games/07-mothline/src/sound.ts)
+- Both builds retain their original manifest identity and game-local storage. The standalone worker uses a single cache batch of SHA-256 integrity requests. The assembled game uses the existing arcade finalizer, navigation and scope-specific worker. Shared infrastructure was unchanged. [Standalone worker](../../../game-portfolio/games/07-mothline/scripts/game-worker.js)
+
+## Assets and footprint
+
+| Collection | Delivery |
+| --- | --- |
+| Garden | Four 2048×1536 AVIF plates, six transparent 2048×384 foliage strips, twenty 1024 px chapter seals, frontispiece, five route overlays, socket and range glyphs |
+| Units and light | Five eight-frame moth families with flight, elite and hit strips, fifteen lamp head/branch/level combinations, five resistance markers, three build icons, four 32-frame effect strips and one light mask |
+| Press masters | Eight 384 px-cell unit sheets and four 512 px-cell effect sheets, totaling 3,501,360 bytes outside the installed game |
+| Music and effects | Eight independently loopable, 90-second 48 kHz mono Ogg stems and 42 short effects covering 21 events |
+| Type and rights | Local Spectral regular, its SIL OFL notice, and dependency notices alongside game-original visual and audio recipes |
+
+The local art and sound pack contains 105 files and 6,675,806 bytes. The standalone build is 7,233,111 bytes across 121 files. The equivalent assembled scope is 7,239,990 bytes across 122 files. Its largest asset is 697,630 bytes. The allocation is 28 MiB installed and 165 files. The delivery manifest contains checksums, silhouettes, frame registration, source recipes, branch mappings and cue names. [Delivery inventory](../../../asset-production/mothline/delivery.json) · [Notices](../../../game-portfolio/games/07-mothline/ASSET-LICENSES.md)
+
+The scene retains only its active garden plate and foreground, sampled to 1024×768 and 1024×192. The three resident foliage canvases take 2.25 MiB. The active ground takes 3 MiB. The 128 px atlas occupies 15 MiB, the 64 px atlas 3.75 MiB and the effects sheet 2 MiB. A seal takes 4 MiB. The renderer releases its large fallback backing store after WebGL initialization and limits desktop raster resolution. Browser-managed decoded-image caches, GPU copies, transient targets and peak total resident memory were not instrumented.
+
+## Visual review
+
+Before-and-after frames cover 320×568, 390×844, 440×956, 1280×720 and 1440×900. The first review exposed a wrapping wave count, a clipped gate, illegible socket IDs and unused garden space during combat. The field now uses the measured dock height, keeps the full route in view and puts numbers directly on sockets. The next review exposed compressed foreground foliage, crowded desktop title navigation and indistinct wing interiors. Recut corner vines, engraved wing markings, shared navigation positioned in the menu header, and the retained build ledger address these observations. [Baseline captures](../../../game-portfolio/games/07-mothline/evidence/remaster/before) · [Final captures and uninterrupted wave clip](../../../game-portfolio/games/07-mothline/evidence/remaster/final)
+
+The inspection stays below the field in portrait and beside it on desktop. Its height responds to the selected lamp. At 390×844, the opening field measured 460 px, the inspection and forecast together roughly 85 px, and the card and action rows roughly 116 px before spacing. These differ from the brief's nominal allocations. The HUD keeps selection details away from moving targets.
+
+## Verification
+
+Lint, type checking and the production build passed. Vitest passed all 25 tests. The complete Playwright run passed all 36 tests, 18 each on Chromium and WebKit. All 105 runtime receipts, twelve press-master receipts and 119 standalone worker integrity entries matched their shipped bytes. [Browser results](../../../game-portfolio/games/07-mothline/evidence/browser-results.json)
+
+Six golden lured-wave histories hash every combat snapshot against the branch base, from wave launch through its first resource grant. Browser coverage includes slot-five placement, changing branches, cancellation, pause/resume, existing saves, real advances and a loss/retry. The mask regression compares full garden snapshots at the same combat ticks in two browser runs. [Golden histories](../../../game-portfolio/games/07-mothline/tests/remaster.test.ts) · [Input and mask regression](../../../game-portfolio/games/07-mothline/tests/presentation.spec.ts) · [Assembled verification recipe](../../../asset-production/mothline/verify.mjs)
+
+The assembled Chromium and WebKit runs each cold-installed 121 scoped cache entries, reopened the opening lamp offline, entered all twenty gardens from a v3 profile, and decoded all 50 sound files offline. All eight stems decoded to 90 seconds. Neither run reported a CSP violation or page exception. Server-side body counts through the first completed placement were 8,905,228 bytes in Chromium and 7,475,776 bytes in WebKit. Offline-ready had already completed at that marker. Both counts are below the 10 MiB first-launch allocation. [Measurement data](../../../game-portfolio/games/07-mothline/evidence/remaster/final/measurements-late-chromium-webkit.json)
+
+At tick time 8.15 in the garden-twenty lured-wave fixture, Canvas and Pixi displayed the same 26-moth snapshot with SHA-256 `383501350cb762b32aed97c6c43dd1b433a0b7a60cdd8fe6fe6fddfd000da542`. A 100-frame desktop emulation sample after resuming the fixture gave a 17 ms median and 33 ms p95 on Canvas. Forced software WebGL gave a 65 ms median and 198 ms p95. Repeating after the browser suite gave 16 ms median and 46 ms p95 on Canvas, and 33 ms median and 85 ms p95 on forced software WebGL. The shared software-rendered environment missed the 24 ms target. Its measurements do not establish hardware frame pacing. [Matched late-wave captures](../../../game-portfolio/games/07-mothline/evidence/remaster/final)
+
+Physical iPhone and Android Home Screen behavior, sustained 60 Hz frame pacing, memory peaks, tactile reach, acoustic mix on speakers/headphones, cross-title quota exhaustion and a ten-minute device endurance run remain unverified. Automated audio tests ran muted. The standalone update scenario tested a waiting worker, persistence through activation, a missing cached file and corruption repair. The visual QA folder and the continuous 390 px clip are local, ignored evidence.

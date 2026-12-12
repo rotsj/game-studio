@@ -1,5 +1,7 @@
 # Rookwake — overhaul verification
 
+The [Phase 3 report](../../../docs/remaster/results/03-rookwake.md) covers the engraved chart remaster.
+
 Verified 2026-12-03. Scope: only `game-portfolio/games/03-rookwake`. Existing modifications in other games were preserved. No production deployment was performed.
 
 ## Executed checks

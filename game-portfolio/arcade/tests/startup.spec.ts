@@ -45,7 +45,7 @@ const checks: Record<string, Check> = {
     board: '[data-testid="game-board"]',
     opening: [],
     action: '.hint-target',
-    changed: '.weather',
+    changed: '[data-testid="moves"]',
   },
   '04-bramble-atlas': {
     board: '[data-testid="game-board"]',

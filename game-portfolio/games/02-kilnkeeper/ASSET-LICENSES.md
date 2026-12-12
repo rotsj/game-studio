@@ -1,15 +1,14 @@
-# Kilnkeeper — asset provenance
+# Kilnkeeper asset provenance
 
-All game-specific text, illustrations, interface graphics, generated geometry, icon SVG and procedural sound code were created for this project. No stock art, external recordings, downloaded fonts or remote media are required. Platform/system fonts remain supplied by the operating system. PNG application icons are rasterizations of the original SVG.
+The Greenbank workshop plates, wheel-thrown vessel studies, ink stamps, door, gauges, seasonal cuttings, application icon and interface illustrations were authored for this project. The kiln air, rain, clay and mechanical Foley, glaze chimes, result phrases and marimba parts are original offline syntheses. The production scripts use seeded illustration and audio parameters. No separate redistribution license has been assigned to the original project material. [Recipes, content mappings and delivery hashes](../../../asset-production/kilnkeeper/README.md)
 
-No separate redistribution license has been assigned to the original project material. Third-party software retains its own license; that is independent of ownership of the game-specific material.
+## Local fonts
 
-## Runtime dependencies
+The two Latin variable WOFF2 subsets come from Fontsource 5.3.1 and ship unchanged with their SIL Open Font License 1.1 notices.
 
-Versions and license identifiers below were read from the installed packages matching this game's lockfile.
-
-| Package | Version | License |
+| Family | Upstream package | Notice |
 | --- | --- | --- |
-| svelte | 5.59.2 | MIT |
+| Bricolage Grotesque | @fontsource-variable/bricolage-grotesque | [Bricolage copyright and OFL](public/type/bricolage-grotesque-OFL.txt) |
+| Atkinson Hyperlegible Next | @fontsource-variable/atkinson-hyperlegible-next | [Atkinson copyright and OFL](public/type/atkinson-hyperlegible-next-OFL.txt) |
 
-Development tools (Vite, TypeScript, Vitest, Playwright, Wrangler and framework plugins) are declared in `package.json` and pinned in `package-lock.json`. Their package license files are authoritative. There is no third-party media attribution requirement for this game's original assets.
+The game loads its fonts, images and sound from its own installation. Svelte, the existing Nullbound simulation host and the development tools retain their respective package licenses.

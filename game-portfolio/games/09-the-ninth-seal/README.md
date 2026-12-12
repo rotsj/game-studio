@@ -33,7 +33,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-The Playwright configuration uses a 440×956 touch viewport. Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Local evidence is ignored by Git; see [TEST-REPORT.md](TEST-REPORT.md) for recorded results and limits.
+The Playwright configuration uses a 440×956 touch viewport. Local Chromium tests use installed Google Chrome; CI uses Playwright Chromium. Set `CI=1` to use downloaded Chromium locally. Set CHROMIUM to a system Chromium executable or SEAL_TEST_PORT to use another local port. The [remaster report](../../../docs/remaster/results/09-the-ninth-seal.md) includes committed before-and-after captures and measured results.
 
 ## Play and progression
 
@@ -61,6 +61,6 @@ The production build writes a content-hashed, integrity-checked service worker t
 
 ## Implementation
 
-Vue renders the binder and uses a small authored rules module for evidence, deductions, scoring, stage transitions, and save validation. `src/art.ts` supplies original inline SVG archive, evidence, wax-seal, and ghost-hand art. `src/platform.ts` owns persistence, WebAudio, and PWA registration. Synthesized room tone and paper/seal feedback have separate switches; reduced motion follows the system preference by default.
+Vue renders the bureau around the existing Nullbound simulation. The archive uses authored WebP folios, local document fonts, data-driven transcripts and a 36-impression register. The presentation remembers the pinned records independently of the schema v6 checkpoint. The reading room controls ambience, Foley, large print and reduced motion.
 
 Design: [GAME-DESIGN.md](GAME-DESIGN.md). Visual system: [ART-DIRECTION.md](ART-DIRECTION.md). Provenance: [ASSET-LICENSES.md](ASSET-LICENSES.md).

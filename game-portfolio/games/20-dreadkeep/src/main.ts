@@ -1,3 +1,4 @@
+import { Sound } from './sound';
 import './style.css';
 import { dailyScore, validReplay, type DailyReplay, type ReplayAction } from './replay';
 import {
@@ -9,11 +10,7 @@ import {
   type Appearance,
 } from './wardrobe';
 import { TOOLS, TOOL, HERO, BIOMES, STAGES, EQUIPMENT, POWERS, ACHIEVEMENTS } from './content';
-import {
-  createDreadkeepHost,
-  dreadkeepDefinition,
-  type DreadkeepAction,
-} from './kernel';
+import { createDreadkeepHost, dreadkeepDefinition, type DreadkeepAction } from './kernel';
 import {
   canPlace,
   createRun,
@@ -29,15 +26,8 @@ import {
   type Run,
 } from './rules';
 import { KeepView, cellPosition, HEIGHT, WIDTH, type PlacementPreview } from './keep-view';
-import { cover, symbol } from './art';
-import {
-  Sound,
-  defaultAudio,
-  readStored,
-  registerPWA,
-  writeStored,
-  type AudioSettings,
-} from './platform';
+import { cover, symbol, portrait, traits } from './art';
+import { defaultAudio, readStored, registerPWA, writeStored, type AudioSettings } from './platform';
 type Save = {
   version: 1;
   career: Career;
@@ -108,17 +98,25 @@ if (typeof save.kernelCheckpoint === 'string' && save.kernelCheckpoint.length > 
   });
 }
 function dispatch(action: DreadkeepAction) {
+  const prior = save.run;
   const res = host.dispatch(action);
   save.career = res.snapshot.entities.career;
   save.run = res.snapshot.entities.run;
+  if (
+    prior &&
+    save.run &&
+    (res.events.length || (action.type === 'TICK' && prior.phase === 'wave'))
+  ) {
+    view?.observe(prior, save.run, performance.now());
+    sound.observe(prior, save.run);
+    if (action.type === 'IMPROVE') sound.cue('upgrade');
+    else if (action.type === 'RECYCLE') sound.cue('recycle');
+    else if (action.type === 'CAST') sound.cue(action.payload.id, 0.3);
+  }
   return res;
 }
 const root = document.querySelector<HTMLDivElement>('#app')!;
-const sound = new Sound(
-  save.settings,
-  [98, 116.54, 146.83, 130.81, 98, 77.78, 87.31, 116.54],
-  'triangle',
-);
+const sound = new Sound(save.settings);
 type Screen =
   | 'menu'
   | 'campaign'
@@ -205,8 +203,7 @@ function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
       : Math.floor(Date.now() / 1000) % 1000000;
   dispatch({ type: 'START_RUN', payload: { stageId: id, mode, seed } });
   const run = save.run!;
-  if (mode === 'daily')
-    save.dailyReplay = { version: 1, seed: run.seed, ticks: 0, events: [] };
+  if (mode === 'daily') save.dailyReplay = { version: 1, seed: run.seed, ticks: 0, events: [] };
   selectedCell = null;
   preview = null;
   lastCombo = 0;
@@ -215,7 +212,7 @@ function start(mode: Mode = 'campaign', id = chosen, dailySeed?: number) {
   change('play');
 }
 function menu() {
-  return `${top('THE VILLAIN GETS THE LAST LAUGH', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title"><p class="eyebrow">Gothic Crypt Defense</p><h1>DREAD<span>KEEP</span></h1>${cover}<div class="title-label"><b>90 SIEGES</b><span>36 traps · offline PWA</span></div></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Start campaign <span>Defend the keep</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>Hold the crypt</small>', 'endless')}${button('Nightmare<br><small>Growing keep</small>', 'rogue')}${button('Daily<br><small>Shared seed</small>', 'daily')}</div><div class="menu-links">${button('Levels', 'campaign')}${button('Workshop', 'workshop')}${button('Feats', 'chronicle')}${button('Facades', 'wardrobe')}${button('Scorebook', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
+  return `${top('SMALL WORLDS ARCADE', button('Sound & settings', 'settings', 'icon', 'data-testid="settings"'))}<section class="title">${cover}<div class="title-print"><p class="eyebrow">Gothic crypt defense</p><h1 aria-label="Dreadkeep"><img src="./theatre/wordmark.svg" alt="Dreadkeep"></h1></div><div class="title-label"><b>Six stage books</b><span>90 sieges · 36 defenses</span></div></section><nav class="menu-actions">${challengeSeed ? button('Play a friend’s daily · ' + challengeSeed, 'friend-daily', 'secondary') : ''}${button('Start campaign <span>Defend the keep</span>', 'new', 'primary', 'data-testid="new-game"')}${save.run ? button('Continue siege <span>' + esc(save.run.stage.name) + '</span>', 'continue', 'secondary', 'data-testid="continue"') : ''}<div class="mode-row">${button('Endless<br><small>Hold the crypt</small>', 'endless')}${button('Nightmare<br><small>Growing keep</small>', 'rogue')}${button('Daily<br><small>Shared seed</small>', 'daily')}</div><div class="menu-links">${button('Levels', 'campaign')}${button('Workshop', 'workshop')}${button('Feats', 'chronicle')}${button('Facades', 'wardrobe')}${button('Scorebook', 'leaderboard')}${button('Credits', 'credits', '', 'data-testid="credits"')}</div></nav><p class="menu-foot">${save.career.medals.filter((n) => n > 0).length}/90 defended · ${save.career.coins} coins · ${save.career.achievements.length}/30 feats</p>`;
 }
 function campaign() {
   const stages = STAGES.slice(book * 15, book * 15 + 15);
@@ -264,7 +261,7 @@ function buildPanel() {
   const g = save.run!,
     t = TOOL[selectedTool],
     inspect = inspection(g);
-  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><b><span data-selected-tool>${t?.name ?? 'Choose a tool'}</span> <em data-selected-surface>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">?</button></div><p class="command-message" role="status">${esc(message)}</p><div class="inspect-strip" data-fixtures="${inspect.key}">${inspect.html}</div>`;
+  return `<div class="arsenal" aria-label="Equipped arsenal">${g.loadout.map(toolButton).join('')}</div><div class="tool-readout"><span class="floor-selection" data-selection></span><b><span data-selected-tool>${t?.name ?? 'Choose a tool'}</span> <em data-selected-surface>${t?.surface ?? ''}</em></b><button data-action="inspect-tool" aria-label="Inspect selected tool">Details</button></div><p class="command-message" role="status">${esc(message)}</p><div class="inspect-strip" data-fixtures="${inspect.key}">${inspect.html}</div>`;
 }
 function wavePreview() {
   const g = save.run!,
@@ -286,8 +283,11 @@ function play() {
   const g = save.run!,
     onboard = onboardingActive(g),
     combo = g.combo ?? 0,
-    manualReady = TOOL[selectedTool]?.surface === 'manual' && (g.manual[selectedTool] ?? 0) <= 0 && g.phase === 'wave';
-  return `${top(g.mode === 'campaign' ? g.stage.name : `${g.mode.toUpperCase()} · ${g.round + 1}`, button('Pause', 'pause', '', 'data-testid="pause"'))}<div class="hud"><span><small>FEAR</small><b id="fear">${Math.floor(g.fear)}</b></span><span><small>CAPTIVE</small><b id="captive" class="captive-val ${g.captive !== 'safe' ? 'danger' : ''}">${g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE!' : 'Escaped'}</b></span><span><small>PARTY</small><b id="wave">${g.wave + 1}/${g.stage.waves.length}</b></span><span class="combo-pill ${combo > 1 ? 'hot' : ''}" id="combo-pill">${Math.max(1, combo)}×</span><button data-action="speed" aria-label="Change simulation speed">${speed}×</button></div><div class="keep-wrap" style="--floor-count:${g.stage.floors}" data-testid="game-board" aria-label="Castle cutaway"><div id="keep-view"></div><div class="combo-banner ${combo >= 2 ? 'visible' : ''}" id="combo-banner">DREAD COMBO ${combo}×</div><div class="cell-layer" style="--floors:${g.stage.floors}">${Array.from(
+    manualReady =
+      TOOL[selectedTool]?.surface === 'manual' &&
+      (g.manual[selectedTool] ?? 0) <= 0 &&
+      g.phase === 'wave';
+  return `${top(g.mode === 'campaign' ? g.stage.name : `${g.mode.toUpperCase()} · ${g.round + 1}`, button('Pause', 'pause', '', 'data-testid="pause"'))}<div class="hud"><span><small>FEAR</small><b id="fear">${Math.floor(g.fear)}</b></span><span><small>BINDING</small><b id="captive" class="captive-val ${g.captive !== 'safe' ? 'danger' : ''}">${g.captive === 'safe' ? (g.recoveries ? 'Last seal' : 'Bound') : g.captive === 'carried' ? 'RESCUE!' : 'Escaped'}</b></span><span><small>PARTY</small><b id="wave">${g.wave + 1}/${g.stage.waves.length}</b></span><span aria-label="Kill combo" class="combo-pill ${combo > 1 ? 'hot' : ''}" id="combo-pill">${Math.max(1, combo)}×</span><button data-action="speed" aria-label="Change simulation speed">${speed}×</button></div><div class="gate-strip"><span id="gate-label"></span><span id="floor-label"></span></div><div class="keep-wrap" style="--floor-count:${g.stage.floors}" data-testid="game-board" aria-label="Castle cutaway"><div id="keep-view"></div><div class="combo-banner ${combo >= 2 ? 'visible' : ''}" id="combo-banner">DREAD COMBO ${combo}×</div><div class="cell-layer" style="--floors:${g.stage.floors}">${Array.from(
     { length: g.stage.floors },
     (_, f) =>
       Array.from({ length: 6 }, (_, x) => {
@@ -296,20 +296,23 @@ function play() {
           isValid = onboard && f === 0 && !canPlace(g, selectedTool, f, x);
         return `<button class="cell ${isTarget ? 'hint-target' : isValid ? 'hint-valid' : ''}" data-floor="${f}" data-x="${x}" aria-label="Floor ${f + 1}, cell ${x + 1}" style="left:${((p.x - 26) / WIDTH) * 100}%;top:${((p.y - p.h + 12) / HEIGHT) * 100}%;width:${(52 / WIDTH) * 100}%;height:${((p.h - 10) / HEIGHT) * 100}%"></button>`;
       }).join(''),
-  ).join('')}${ghostHandMarkup(g)}</div><div class="floor-triggers">${Array.from(
+  ).join(
+    '',
+  )}${ghostHandMarkup(g)}</div><div id="terminal"></div></div><div class="floor-triggers" aria-label="Floor selection">${Array.from(
     { length: g.stage.floors },
     (_, f) => {
-      const p = cellPosition(g, f, 5);
-      return `<button class="floor-btn ${manualReady ? 'manual-ready' : ''}" data-floor-trigger="${f}" aria-label="Trigger floor ${f + 1}" style="top:${((p.y - p.h * 0.58) / HEIGHT) * 100}%">F${f + 1}</button>`;
+      return `<button class="floor-btn ${manualReady ? 'manual-ready' : ''}" data-floor-trigger="${f}" aria-label="Trigger floor ${f + 1}" aria-pressed="${f === (selectedCell?.floor ?? g.stage.entry)}">F${f + 1}</button>`;
     },
-  ).join('')}</div><div id="terminal"></div></div><div id="phase-controls" data-phase="${g.phase}:${g.wave}">${phaseControls()}</div><div id="build-panel" data-structure="${panelStructure(g)}">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
+  ).join(
+    '',
+  )}</div><div id="phase-controls" data-phase="${g.phase}:${g.wave}">${phaseControls()}</div><div id="build-panel" data-structure="${panelStructure(g)}">${buildPanel()}</div><p class="objective">BONUS · ${g.stage.goal}</p><div id="log" class="log">${esc(g.log[0])}</div>${detail ? toolDetail(detail) : ''}`;
 }
 function phaseControls() {
   const g = save.run!;
   if (g.phase === 'build')
     return `${wavePreview()}${button(g.wave ? 'Start next wave' : 'Start wave', 'release', 'release', 'data-testid="release"')}`;
   if (g.phase === 'wave')
-    return `<div class="live-progress"><span>HEROES DEFEATED <b data-live-kills>${g.stats.kills}</b></span><span>ARRIVED <b data-live-spawn>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div>`;
+    return `<div class="live-progress"><span>HEROES DEFEATED <b data-live-kills>${g.stats.kills}</b></span><span>ARRIVED <b data-live-spawn>${g.spawn}/${g.stage.waves[g.wave].length}</b></span></div><div class="live-party" data-next-hero></div>`;
   return '';
 }
 function terminal() {
@@ -333,7 +336,7 @@ function terminal() {
       .join('')}</section>`;
   if (!['won', 'lost'].includes(g.phase)) return '';
   const remaining = g.heroes.length + Math.max(0, (g.stage.waves[g.wave]?.length ?? 0) - g.spawn);
-  return `<section class="result ${g.phase}" data-testid="result" data-outcome="${g.phase}"><p class="eyebrow">${g.phase === 'won' ? 'THE VILLAIN PREVAILS' : 'SO CLOSE — BINDING BROKEN'}</p><h2>${g.phase === 'won' ? (g.mode === 'rogue' && g.round === 9 ? 'Nightmare mastered' : 'Keep defended') : 'Breached'}</h2><p>${g.phase === 'won' ? `${'◆'.repeat(medals(g))} · ${g.stats.kills} heroes routed` : `Party ${g.wave + 1}/${g.stage.waves.length} · Just ${Math.max(1, remaining)} hero${remaining === 1 ? '' : 'es'} left!`}</p><p class="result-detail">${g.crown ? 'Crown intact' : g.recoveries ? 'Captive recovered once' : 'Crown lost'} · ${Math.floor(g.time)}s · Max combo ${Math.max(1, g.maxCombo ?? 1)}×</p>${g.phase === 'won' && ((g.mode === 'campaign' && g.stage.id < 89) || g.mode === 'endless' || (g.mode === 'rogue' && g.round < 9)) ? button(g.mode === 'campaign' ? 'Next siege' : g.mode === 'rogue' ? 'Expand the nightmare' : 'Another endless siege', 'next', 'primary', 'data-testid="next-stage"') : ''}${g.mode === 'daily' && g.phase === 'won' ? button('Share this daily run', 'leaderboard', 'secondary') : ''}${button('Retry siege', 'restart', g.phase === 'lost' ? 'primary' : 'secondary', 'data-testid="restart"')}${button('Return to keep', 'menu')}</section>`;
+  return `<section class="result ${g.phase}" data-testid="result" data-outcome="${g.phase}"><p class="eyebrow">${g.phase === 'won' ? 'THE VILLAIN PREVAILS' : g.log.some((l) => l.includes('second rescue')) ? 'FINAL BINDING BROKEN' : 'THE CARRIER ESCAPED'}</p><h2>${g.phase === 'won' ? (g.mode === 'rogue' && g.round === 9 ? 'Nightmare mastered' : 'Keep defended') : 'Breached'}</h2><p>${g.phase === 'won' ? `${'◆'.repeat(medals(g))} · ${g.stats.kills} heroes routed` : `Party ${g.wave + 1}/${g.stage.waves.length} · Just ${Math.max(1, remaining)} hero${remaining === 1 ? '' : 'es'} left!`}</p><p class="result-detail">${g.crown ? 'Crown intact' : g.recoveries ? 'Captive recovered once' : 'Crown lost'} · ${Math.floor(g.time)}s · Max combo ${Math.max(1, g.maxCombo ?? 1)}×</p>${g.phase === 'won' && ((g.mode === 'campaign' && g.stage.id < 89) || g.mode === 'endless' || (g.mode === 'rogue' && g.round < 9)) ? button(g.mode === 'campaign' ? 'Next siege' : g.mode === 'rogue' ? 'Expand the nightmare' : 'Another endless siege', 'next', 'primary', 'data-testid="next-stage"') : ''}${g.mode === 'daily' && g.phase === 'won' ? button('Share this daily run', 'leaderboard', 'secondary') : ''}${button('Retry siege', 'restart', g.phase === 'lost' ? 'primary' : 'secondary', 'data-testid="restart"')}${button('Return to keep', 'menu')}</section>`;
 }
 function toolDetail(id: string) {
   const t = TOOL[id];
@@ -355,7 +358,7 @@ function workshop() {
         : `<section class="bestiary">${Object.values(HERO)
             .map(
               (h) =>
-                `<article><span class="hero-emblem" style="--hero:${h.color}">${h.boss ? '♜' : h.flying ? '⌁' : h.armor ? '▣' : '◉'}</span><div><h3>${h.name}</h3><p>${h.description}</p><small>${h.hp} health · ${h.armor} armor${h.resist ? ' · resists ' + h.resist : ''}</small></div></article>`,
+                `<article>${portrait(h.id + '-walk-0', 'hero-emblem')}<div><h3>${h.name}</h3><p>${h.description}</p><small>${traits(h.id)} ${h.hp} health · ${h.armor} armor${h.resist ? ' · resists ' + h.resist : ''}</small></div></article>`,
             )
             .join('')}</section>`
   }${detail ? toolDetail(detail) : ''}`;
@@ -418,6 +421,7 @@ async function postScore() {
       body = await r.json();
     if (!r.ok) throw Error(body.error ?? 'Submission unavailable.');
     onlineMessage = 'Your verified daily run is in the scorebook.';
+    sound.cue('seal');
     await loadBoard();
   } catch (e) {
     onlineMessage = e instanceof Error ? e.message : 'Could not submit this run.';
@@ -445,7 +449,7 @@ async function copyChallenge() {
 }
 function wardrobe() {
   const c = save.career;
-  return `${top('DRESSED TO DISTRESS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="wardrobe"><h1>EVIL HAS<br><span>STYLE.</span></h1><p>Earn every look by defending the keep. Costumes change its appearance without changing battle rules.</p><h2>Six castle facades</h2><div class="costume-grid">${FACADES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M12 114V25H34V10H49V25H111V10H126V25H148V114Z" fill="#${s.tower.toString(16).padStart(6, '0')}"/><path d="M30 45H130V114H30Z" fill="#${s.wall.toString(16).padStart(6, '0')}"/><path d="M25 57H135M25 83H135" stroke="#${s.trim.toString(16).padStart(6, '0')}" stroke-width="7"/></svg><h3>${s.name}</h3>${button(save.appearance.facade === s.id ? 'Wearing' : c.medals.filter(Boolean).length >= s.clears ? 'Wear facade' : s.clears + ' sieges defended', 'wear', '', `data-kind="facade" data-id="${s.id}" ${c.medals.filter(Boolean).length < s.clears ? 'disabled' : ''}`)}</article>`).join('')}</div><h2>Six distinguished captives</h2><div class="costume-grid">${CAPTIVES.map((s) => `<article><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M47 115L59 47H101L113 115Z" fill="#${s.color.toString(16).padStart(6, '0')}"/><circle cx="80" cy="42" r="19" fill="#ffd59f"/><path d="M58 22L60 8 75 15 81 3 88 15 102 8 102 22Z" fill="#f5d278"/></svg><h3>${s.name}</h3>${button(save.appearance.captive === s.id ? 'Wearing' : c.crowns.filter(Boolean).length >= s.crowns ? 'Wear costume' : s.crowns + ' untouched crowns', 'wear', '', `data-kind="captive" data-id="${s.id}" ${c.crowns.filter(Boolean).length < s.crowns ? 'disabled' : ''}`)}</article>`).join('')}</div></section>`;
+  return `${top('DRESSED TO DISTRESS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="wardrobe"><h1>EVIL HAS<br><span>STYLE.</span></h1><p>Earn every look by defending the keep. Costumes change its appearance without changing battle rules.</p><h2>Six castle facades</h2><div class="costume-grid">${FACADES.map((s) => `<article><img class="facade-print" src="./theatre/facade-${s.id}.webp" alt=""><h3>${s.name}</h3>${button(save.appearance.facade === s.id ? 'Wearing' : c.medals.filter(Boolean).length >= s.clears ? 'Wear facade' : s.clears + ' sieges defended', 'wear', '', `data-kind="facade" data-id="${s.id}" ${c.medals.filter(Boolean).length < s.clears ? 'disabled' : ''}`)}</article>`).join('')}</div><h2>Six distinguished captives</h2><div class="costume-grid">${CAPTIVES.map((s) => `<article>${portrait('guest-' + s.id, 'guest-portrait')}<h3>${s.name}</h3>${button(save.appearance.captive === s.id ? 'Wearing' : c.crowns.filter(Boolean).length >= s.crowns ? 'Wear costume' : s.crowns + ' untouched crowns', 'wear', '', `data-kind="captive" data-id="${s.id}" ${c.crowns.filter(Boolean).length < s.crowns ? 'disabled' : ''}`)}</article>`).join('')}</div></section>`;
 }
 function render() {
   view?.destroy();
@@ -457,12 +461,16 @@ function render() {
   else if (screen === 'tutorial') root.innerHTML = tutorial();
   else if (screen === 'play') {
     root.innerHTML = play();
-    view = new KeepView(save.appearance);
-    void view.init(document.querySelector('#keep-view')!, save.run!, selectedCell).catch(() => {
+    const mount = root.querySelector<HTMLElement>('#keep-view')!;
+    const theatre = new KeepView(save.appearance, save.settings.reducedMotion);
+    view = theatre;
+    void theatre.init(mount, save.run!, selectedCell).catch(() => {
+      if (view !== theatre || !mount.isConnected) return;
       message = 'The graphics device could not start. Reload this game to retry.';
-      document.querySelector('#keep-view')!.textContent = message;
+      mount.textContent = message;
     });
     updateTerminal();
+    updateLive();
   } else if (screen === 'workshop') root.innerHTML = workshop();
   else if (screen === 'chronicle') root.innerHTML = chronicle();
   else if (screen === 'wardrobe') root.innerHTML = wardrobe();
@@ -472,7 +480,7 @@ function render() {
   else if (screen === 'settings')
     root.innerHTML = `${top('THE CONTROL CRYPT', button('Back', 'back', '', 'data-testid="back"'))}<section class="settings"><h1>YOUR KEEP.<br>YOUR <span>RULES.</span></h1>${(['music', 'sfx', 'reducedMotion'] as const).map((k) => `<label>${{ music: 'Haunted music', sfx: 'Trap & battle sounds', reducedMotion: 'Reduced motion' }[k]}<input type="checkbox" data-setting="${k}" data-testid="${k === 'reducedMotion' ? 'motion' : k}" ${save.settings[k] ? 'checked' : ''}></label>`).join('')}<p>Progress stays on this device. Your earned arsenal works offline. No ads, purchases or waiting timers.</p>${button('Replay the building lesson', 'lesson-reset')}</section>`;
   else
-    root.innerHTML = `${top('BEHIND THE BATTLEMENTS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="credits"><h1>BUILT FOR<br><span>BAD IDEAS.</span></h1>${cover}<p>Dreadkeep is an original reverse tower-defense game by Small Worlds. Design benchmark: Castle Doombad’s multi-floor defense, varied arsenal and long campaign.</p><p>All castle drawings, trap symbols, names, stages and music synthesis are original to this game. PixiJS renders the cutaway. No reference artwork or game data is included.</p><p>Campaign, endless, daily and nightmare modes run offline. Daily scores stay local until you choose to submit a replay to this host’s online scorebook. A same-seed link lets friends play the identical daily. The online service must be configured by the host; this web edition does not use native Game Center.</p></section>`;
+    root.innerHTML = `${top('BEHIND THE BATTLEMENTS', button('Back', 'menu', '', 'data-testid="back"'))}<section class="credits"><h1>BUILT FOR<br><span>BAD IDEAS.</span></h1>${cover}<p>Dreadkeep is an original reverse tower-defense game by Small Worlds. Design benchmark: Castle Doombad’s multi-floor defense, varied arsenal and long campaign.</p><p>Castle prints, cut-paper players and the chamber score were created for Dreadkeep. Barlow Semi Condensed and Montagu Slab are distributed under the SIL Open Font License. PixiJS renders the cutaway. No reference artwork or game data is included.</p><p>Campaign, endless, daily and nightmare modes run offline. Daily scores stay local until you choose to submit a replay to this host’s online scorebook. A same-seed link lets friends play the identical daily. The online service must be configured by the host; this web edition does not use native Game Center.</p></section>`;
   root.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
     if (!b.type) b.type = 'button';
   });
@@ -490,7 +498,6 @@ function updateTerminal() {
     }
     message = coins ? `Victory earned ${coins} workshop coins.` : g.log[0];
     persist();
-    sound.tone(g.phase === 'won' ? 392 : 98, 0.6);
   }
   document.querySelector('#terminal')!.innerHTML = terminal();
 }
@@ -520,6 +527,7 @@ function updatePanel() {
     if (!button) continue;
     button.classList.toggle('selected', selectedTool === id);
     button.classList.toggle('cooling', cool > 0);
+    button.style.setProperty('--cool', `${Math.min(100, (100 * cool) / tool.cooldown)}%`);
     button.classList.toggle('unaffordable', g.fear < costVal);
     button.setAttribute('aria-pressed', String(selectedTool === id));
     button.setAttribute(
@@ -535,7 +543,12 @@ function updatePanel() {
     selectedToolName = panel.querySelector('[data-selected-tool]'),
     selectedSurface = panel.querySelector('[data-selected-surface]'),
     status = panel.querySelector('.command-message');
-  if (selectedToolName) selectedToolName.textContent = tool?.name ?? 'Choose a tool';
+  const selection = panel.querySelector('[data-selection]');
+  if (selection) selection.textContent = `F${(selectedCell?.floor ?? g.stage.entry) + 1}`;
+  if (selectedToolName)
+    selectedToolName.textContent = tool
+      ? `${tool.name} · R${g.ranks[tool.id] ?? 0}`
+      : 'Choose a tool';
   if (selectedSurface) selectedSurface.textContent = tool?.surface ?? '';
   if (status) status.textContent = message;
   for (const fixture of selectedFixtures(g)) {
@@ -561,15 +574,35 @@ function updatePhaseControls() {
   }
   const kills = controls.querySelector('[data-live-kills]'),
     spawned = controls.querySelector('[data-live-spawn]');
+  const next = controls.querySelector<HTMLElement>('[data-next-hero]');
+  if (next) {
+    const id = g.stage.waves[g.wave]?.[g.spawn] ?? '';
+    if (next.dataset.id !== id) {
+      next.dataset.id = id;
+      next.innerHTML = id
+        ? `${portrait(id + '-walk-0')}<b>Next arrival</b><strong>${HERO[id].name} ${traits(id)}</strong>`
+        : 'All heroes have arrived';
+    }
+  }
   if (kills) kills.textContent = String(g.stats.kills);
   if (spawned) spawned.textContent = `${g.spawn}/${g.stage.waves[g.wave]?.length ?? 0}`;
 }
 function updateLive() {
   const g = save.run!;
   document.querySelector('#fear')!.textContent = String(Math.floor(g.fear));
+  document.querySelector('#gate-label')!.textContent =
+    `Gate ${g.phase === 'wave' ? 'open' : 'closed'} · Floor ${g.stage.entry + 1}`;
+  document.querySelector('#floor-label')!.textContent =
+    `Floor ${(selectedCell?.floor ?? g.stage.entry) + 1} selected`;
   const cap = document.querySelector('#captive')!;
   cap.textContent =
-    g.captive === 'safe' ? 'Bound' : g.captive === 'carried' ? 'RESCUE!' : 'Escaped';
+    g.captive === 'safe'
+      ? g.recoveries
+        ? 'Last seal'
+        : 'Bound'
+      : g.captive === 'carried'
+        ? 'RESCUE!'
+        : 'Escaped';
   cap.classList.toggle('danger', g.captive !== 'safe');
   document.querySelector('#wave')!.textContent = `${g.wave + 1}/${g.stage.waves.length}`;
   const combo = g.combo ?? 0;
@@ -588,7 +621,16 @@ function updateLive() {
     (g.manual[selectedTool] ?? 0) <= 0 &&
     g.phase === 'wave';
   document.querySelectorAll<HTMLElement>('.floor-btn').forEach((btn) => {
-    btn.classList.toggle('manual-ready', manualReady);
+    const armed = manualReady && previewValid(g, Number(btn.dataset.floorTrigger), 2);
+    btn.classList.toggle('manual-ready', armed);
+    btn.setAttribute(
+      'aria-label',
+      `Trigger floor ${Number(btn.dataset.floorTrigger) + 1}${armed ? ', ready' : ''}`,
+    );
+    btn.setAttribute(
+      'aria-pressed',
+      String(Number(btn.dataset.floorTrigger) === (selectedCell?.floor ?? g.stage.entry)),
+    );
   });
   if (!onboardingActive(g)) {
     document.querySelector('[data-ghost-hand]')?.remove();
@@ -607,7 +649,8 @@ function frame(now: number) {
   acc += dt * speed;
   saveClock += dt;
   uiClock += dt;
-  const before = save.run!.phase;
+  const before = save.run!.phase,
+    beforeCaptive = save.run!.captive;
   let count = 0;
   while (acc >= 0.1 && count++ < 10) {
     dispatch({ type: 'TICK', payload: { dt: 0.1 } });
@@ -616,16 +659,16 @@ function frame(now: number) {
   const g = save.run!;
   const combo = g.combo ?? 0;
   if (combo > lastCombo && combo >= 1) {
-    sound.tone(220 * Math.pow(2, (combo - 1) / 12), 0.14, 0.08);
+    if (combo > 1) sound.cue('party', 0.11);
   }
   lastCombo = combo;
   if (g.phase !== before) {
     updateTerminal();
     updateLive();
-    sound.tone(g.phase === 'build' ? 220 : g.phase === 'won' ? 392 : 98, 0.3);
+
     persist();
   }
-  if (uiClock > 0.35) {
+  if (uiClock > 0.35 || beforeCaptive !== g.captive) {
     uiClock = 0;
     updateLive();
   }
@@ -633,7 +676,8 @@ function frame(now: number) {
     saveClock = 0;
     persist();
   }
-  view?.draw(g, selectedCell, preview);
+  if (view?.ready) sound.arrangementFor(g, selectedCell?.floor ?? g.stage.entry);
+  view?.draw(g, selectedCell, preview, acc / 0.1);
   raf = requestAnimationFrame(frame);
 }
 root.addEventListener('change', (e) => {
@@ -645,9 +689,19 @@ root.addEventListener('change', (e) => {
     document.documentElement.classList.toggle('reduced-motion', save.settings.reducedMotion);
     sound.settings = save.settings;
     sound.unlock();
-    sound.tone(220);
+    sound.cue('seal');
   }
 });
+// A manual preview uses the same cast guard as the authoritative action.
+function previewValid(g: Run, floor: number, x: number) {
+  if (TOOL[selectedTool]?.surface !== 'manual') return !canPlace(g, selectedTool, floor, x);
+  return (
+    g.phase === 'wave' &&
+    (g.manual[selectedTool] ?? 0) <= 0 &&
+    g.fear >= buildCost(g, selectedTool) &&
+    (selectedTool === 'frenzy' || g.heroes.some((h) => h.floor === floor && h.hp > 0))
+  );
+}
 root.addEventListener('pointerdown', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.tool, .cell');
   if (btn && !btn.disabled) btn.classList.add('pressing');
@@ -656,7 +710,7 @@ root.addEventListener('pointerdown', (e) => {
   if (cell && g && screen === 'play') {
     const floor = Number(cell.dataset.floor),
       x = Number(cell.dataset.x);
-    preview = { floor, x, id: selectedTool, valid: !canPlace(g, selectedTool, floor, x) };
+    preview = { floor, x, id: selectedTool, valid: previewValid(g, floor, x) };
     view?.draw(g, selectedCell, preview);
   }
 });
@@ -671,7 +725,7 @@ root.addEventListener('pointermove', (e) => {
         floor,
         x,
         id: selectedTool,
-        valid: !canPlace(save.run, selectedTool, floor, x),
+        valid: previewValid(save.run, floor, x),
       };
       view?.draw(save.run, selectedCell, preview);
     }
@@ -703,8 +757,9 @@ root.addEventListener('click', (e) => {
   }
   if (b.dataset.tool) {
     selectedTool = b.dataset.tool;
+    sound.cue('seal', 0.07);
     message = `${TOOL[selectedTool].description} Tap a ${TOOL[selectedTool].surface === 'manual' ? 'target floor' : 'valid cell'}.`;
-    updatePanel();
+    updateLive();
     return;
   }
   if (b.dataset.floorTrigger !== undefined && g) {
@@ -721,13 +776,14 @@ root.addEventListener('click', (e) => {
           : updated.phase !== 'wave'
             ? 'Start the wave before using this power.'
             : 'Choose a floor with heroes and keep enough fear.';
+      if (!ok) sound.cue('reject');
       if (ok) {
         record({ kind: 'cast', id: t.id, floor });
-        sound.tone(110, 0.2);
       }
     } else {
       message = `Floor ${floor + 1} selected. Tap a room cell to place ${t.name}.`;
     }
+    if (g.phase !== save.run!.phase) updateTerminal();
     persist();
     updateLive();
     return;
@@ -748,9 +804,9 @@ root.addEventListener('click', (e) => {
           : updated.phase !== 'wave'
             ? 'Start the wave before using this power.'
             : 'Choose a floor with heroes and keep enough fear.';
+      if (!ok) sound.cue('reject');
       if (ok) {
         record({ kind: 'cast', id: t.id, floor: selectedCell.floor });
-        sound.tone(110, 0.2);
       }
     } else {
       const error = canPlace(g, t.id, selectedCell.floor, selectedCell.x);
@@ -765,9 +821,19 @@ root.addEventListener('click', (e) => {
           record({ kind: 'place', id: t.id, floor: selectedCell.floor, x: selectedCell.x });
         }
         message = `${t.name} placed. Different surfaces can share this cell.`;
-        sound.tone(164.81, 0.1);
-      } else message = error;
+        sound.cue(
+          g.fixtures.some(
+            (f) => f.floor === selectedCell!.floor && Math.abs(f.x - selectedCell!.x) < 0.5,
+          )
+            ? 'stack'
+            : 'place',
+        );
+      } else {
+        message = error;
+        sound.cue('reject');
+      }
     }
+    if (g.phase !== save.run!.phase) updateTerminal();
     persist();
     updateLive();
     return;
@@ -791,7 +857,8 @@ root.addEventListener('click', (e) => {
     return;
   }
   if (a === 'wear') {
-    wear(save.career, save.appearance, b.dataset.kind as 'facade' | 'captive', b.dataset.id!);
+    if (wear(save.career, save.appearance, b.dataset.kind as 'facade' | 'captive', b.dataset.id!))
+      sound.cue('seal');
     persist();
     render();
   } else if (a === 'wardrobe') change('wardrobe');
@@ -836,7 +903,7 @@ root.addEventListener('click', (e) => {
     const id = lesson === 0 ? 'scythe' : 'teeth';
     if (place(lessonRun, id, 0, 2)) {
       lesson++;
-      sound.tone(220, 0.1);
+      sound.cue('place');
       render();
     }
   } else if (a === 'tutorial-start') {
@@ -871,6 +938,7 @@ root.addEventListener('click', (e) => {
       change('play');
     }
   } else if (a === 'power' && g && b.dataset.power) {
+    sound.cue('seal');
     dispatch({ type: 'CHOOSE_POWER', payload: { id: b.dataset.power } });
     persist();
     change('play');
@@ -879,14 +947,23 @@ root.addEventListener('click', (e) => {
     render();
   } else if (a === 'equip' && b.dataset.id) {
     const ok =
-      dispatch({ type: 'WORKSHOP_TOGGLE_LOADOUT', payload: { id: b.dataset.id } }).events.length > 0;
+      dispatch({ type: 'WORKSHOP_TOGGLE_LOADOUT', payload: { id: b.dataset.id } }).events.length >
+      0;
     message = ok ? 'Arsenal updated.' : 'Eight tools fit. Unequip one first.';
     persist();
     render();
   } else if (a === 'rank' && b.dataset.id) {
-    dispatch({ type: 'WORKSHOP_BUY_RANK', payload: { id: b.dataset.id } });
+    const id = b.dataset.id;
+    const bought = dispatch({ type: 'WORKSHOP_BUY_RANK', payload: { id } }).events.length > 0;
     persist();
     render();
+    if (bought) {
+      sound.cue('upgrade');
+      root
+        .querySelector(`[data-action="equip"][data-id="${id}"]`)
+        ?.closest('article')
+        ?.classList.add('rank-stamped');
+    }
   } else if (a === 'branch' && b.dataset.id) {
     dispatch({
       type: 'WORKSHOP_SPECIALIZE',
@@ -906,7 +983,8 @@ root.addEventListener('click', (e) => {
     detail = b.dataset.id ?? selectedTool;
     if (screen === 'play') {
       returnToPlay = true;
-      stop();
+      cancelAnimationFrame(raf);
+      sound.stop();
       root.insertAdjacentHTML('beforeend', toolDetail(detail));
     } else render();
   } else if (a === 'close-detail') {

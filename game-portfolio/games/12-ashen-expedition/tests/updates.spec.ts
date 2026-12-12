@@ -19,6 +19,7 @@ test('waiting updates preserve play and saves; missing cache entries repair onli
   };
   const server = createServer(async (req, res) => {
     try {
+      res.setHeader('Vary', 'Origin');
       const path = new URL(req.url!, 'http://localhost').pathname;
       if (path === '/index.html') {
         res.writeHead(302, { Location: '/' }).end();

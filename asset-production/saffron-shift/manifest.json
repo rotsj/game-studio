@@ -1,0 +1,414 @@
+{
+  "provenance": "Original Small Worlds Arcade project artwork, Foley and instrumental compositions. Supplied for redistribution with the game. No externally sourced clips, images or fonts.",
+  "recipes": [
+    {
+      "id": 0,
+      "name": "charred aubergine",
+      "station": "grill",
+      "beats": 2,
+      "column": 0,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 1,
+      "name": "cumin skewers",
+      "station": "grill",
+      "beats": 3,
+      "column": 1,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 2,
+      "name": "lamb saffron",
+      "station": "grill",
+      "beats": 4,
+      "column": 2,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        1
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 3,
+      "name": "sumac halloumi",
+      "station": "grill",
+      "beats": 3,
+      "column": 3,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        1
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 4,
+      "name": "rose flatbread",
+      "station": "oven",
+      "beats": 2,
+      "column": 0,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 5,
+      "name": "apricot tagine",
+      "station": "oven",
+      "beats": 3,
+      "column": 1,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 6,
+      "name": "pistachio pie",
+      "station": "oven",
+      "beats": 4,
+      "column": 2,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        1
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 7,
+      "name": "zaatar parcels",
+      "station": "oven",
+      "beats": 3,
+      "column": 3,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        1
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 8,
+      "name": "lentil harira",
+      "station": "pot",
+      "beats": 2,
+      "column": 0,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 9,
+      "name": "saffron rice",
+      "station": "pot",
+      "beats": 3,
+      "column": 1,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        0
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 10,
+      "name": "cardamom stew",
+      "station": "pot",
+      "beats": 4,
+      "column": 2,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        0,
+        1
+      ],
+      "bookCellPx": 384
+    },
+    {
+      "id": 11,
+      "name": "mint couscous",
+      "station": "pot",
+      "beats": 3,
+      "column": 3,
+      "railCellPx": 96,
+      "passCellPx": 160,
+      "passRows": [
+        "cooking",
+        "ready",
+        "scorched"
+      ],
+      "bookGrid": [
+        1,
+        1
+      ],
+      "bookCellPx": 384
+    }
+  ],
+  "appliances": [
+    "grill",
+    "oven",
+    "pot"
+  ],
+  "effectFrames": {
+    "width": 128,
+    "height": 128,
+    "columns": 4,
+    "rows": [
+      "steam",
+      "serve",
+      "scrub"
+    ]
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "scoreSeconds": {
+      "market": 64.0,
+      "rush": 60.0,
+      "midnight": 72.0
+    },
+    "cueSeconds": {
+      "ticket": 0,
+      "grill": 1,
+      "oven": 2,
+      "pot": 3,
+      "ready": 4,
+      "scrub": 5,
+      "serve": 6,
+      "burn": 7,
+      "blackout": 8,
+      "loss": 9,
+      "wait": 10,
+      "denied": 11,
+      "open": 12,
+      "close": 13,
+      "win": 14
+    },
+    "roomSeconds": {
+      "quiet": 0,
+      "crowded": 4,
+      "grill-loop": 8,
+      "oven-loop": 12,
+      "pot-loop": 16
+    },
+    "roomLoopLength": 4
+  },
+  "runtimeMedia": [
+    {
+      "path": "bistro/calls.m4a",
+      "bytes": 165868,
+      "sha256": "126bfa4f524d98b3fa1788d2289f55186ac713207c2a3e84a98cc89bbe498c2a"
+    },
+    {
+      "path": "bistro/evening-pass.webp",
+      "bytes": 54984,
+      "sha256": "031d4cff1b9680b962be8acf2234bd1bed73c34aa2d5644eeb29088ecccc5dbc",
+      "width": 900,
+      "height": 1100
+    },
+    {
+      "path": "bistro/grill-bench.webp",
+      "bytes": 32776,
+      "sha256": "d92ad04b6afbf7d2ac60d62b9caf299c49c408ba917dee38f87f8f9ae72d0078",
+      "width": 512,
+      "height": 768
+    },
+    {
+      "path": "bistro/grill-book.webp",
+      "bytes": 54234,
+      "sha256": "f80222dfea19f18d53c2f7dc88f4624996bb1603c57128f3f6417b9559a17b2c",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "path": "bistro/grill-pass.webp",
+      "bytes": 47716,
+      "sha256": "bee1095ca73cffac4ecaed8851679c411a1ac5ac320693b784adf7cffebbb26b",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "path": "bistro/grill-rail.webp",
+      "bytes": 11268,
+      "sha256": "b9aed9cc5af1e32c90a2eb6ecbe9fa0ea1f8f26556a6874110483e5007399cca",
+      "width": 384,
+      "height": 96
+    },
+    {
+      "path": "bistro/market.m4a",
+      "bytes": 1073538,
+      "sha256": "4c025a02e5affdab7917a92b21983f968f622daf3e12b97810f074ee5d629826"
+    },
+    {
+      "path": "bistro/midnight.m4a",
+      "bytes": 1123748,
+      "sha256": "7a3cf191be0b1ce4cadaee18b265a3a57bc31dba5414e03a1d4b202899261045"
+    },
+    {
+      "path": "bistro/motions.webp",
+      "bytes": 8856,
+      "sha256": "4921ec2b475b50aeef408bebf3b0a5069640e8ee85363cbc2e6667072665d857",
+      "width": 512,
+      "height": 384
+    },
+    {
+      "path": "bistro/order-rail.webp",
+      "bytes": 7818,
+      "sha256": "f0d727f2f611676dee21b0f619f887da098d33793467ea27ae32318a752b7de0",
+      "width": 960,
+      "height": 168
+    },
+    {
+      "path": "bistro/oven-bench.webp",
+      "bytes": 28086,
+      "sha256": "aece47a8e3c8f01461cd592282705d0748a0d6c46333bc2673c3082a571f9527",
+      "width": 512,
+      "height": 768
+    },
+    {
+      "path": "bistro/oven-book.webp",
+      "bytes": 46718,
+      "sha256": "da58664b258ce0818270ba522a77805ad9f1b5133b76c5b885a883da9a9607ad",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "path": "bistro/oven-pass.webp",
+      "bytes": 39730,
+      "sha256": "f9a616b005eca0fd466f4421edc554f6359e961724335ae26abb75b5f4c485ec",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "path": "bistro/oven-rail.webp",
+      "bytes": 9646,
+      "sha256": "75c2ab4848a23fc2fa65996d2d0b42b820d49bad7b8fa2bd225ec7eb877b14f9",
+      "width": 384,
+      "height": 96
+    },
+    {
+      "path": "bistro/pot-bench.webp",
+      "bytes": 30158,
+      "sha256": "013da80adfb1845bd1fdf92280a4e1d0ddf83c98909730a5ead65672c1115a06",
+      "width": 512,
+      "height": 768
+    },
+    {
+      "path": "bistro/pot-book.webp",
+      "bytes": 45308,
+      "sha256": "1780cc89487305166fc15fb645bbe9fdad9bb8b05f53c33a72101db3061888f0",
+      "width": 768,
+      "height": 768
+    },
+    {
+      "path": "bistro/pot-pass.webp",
+      "bytes": 37940,
+      "sha256": "2bce29fb34900270d777c355a29bbac28505578a904723673ea8f7cbd86c6b4d",
+      "width": 640,
+      "height": 480
+    },
+    {
+      "path": "bistro/pot-rail.webp",
+      "bytes": 9170,
+      "sha256": "d1ac720aba59c011206cf9a85a70e4b754c7bafc263b8fc385bbf6ad43e8a473",
+      "width": 384,
+      "height": 96
+    },
+    {
+      "path": "bistro/room.m4a",
+      "bytes": 211413,
+      "sha256": "7e14f1c977cc873c5e8f03e670cc68407664145345c3a66600d0107f121c10dc"
+    },
+    {
+      "path": "bistro/rush.m4a",
+      "bytes": 1008173,
+      "sha256": "b0080ebc59f301fa7daad40a307151922d71990ce8390db1fc9ab668b06fab1e"
+    }
+  ],
+  "runtimeMediaBytes": 4047148
+}

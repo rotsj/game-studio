@@ -218,7 +218,23 @@ export function release(g: Garden, risk = false): Garden {
   });
   return { ...g, ...telemetry(g), status: 'wave', moths, time: 0, risk, chain: 0, waveBonus: 0 };
 }
-export function tick(g: Garden, dt = 0.05): Garden {
+export type Contact = {
+  slot: number;
+  kind: Lamp['kind'];
+  target: number;
+  x: number;
+  y: number;
+  resisted: boolean;
+};
+export function rangeFor(lamp: Lamp) {
+  if (lamp.kind === 'prism') return { x: lamp.branch === 'beam' ? 0.5 : 0.8, y: 2.2 };
+  const radius =
+    lamp.kind === 'moon'
+      ? (lamp.branch === 'pull' ? 1.9 : 1.4) + lamp.level * 0.2
+      : (lamp.branch === 'wide' ? 1.6 : 1.15) + lamp.level * 0.08;
+  return { x: radius, y: radius };
+}
+export function tick(g: Garden, dt = 0.05, observe?: (contact: Contact) => void): Garden {
   if (g.status !== 'wave') return g;
   dt = Math.min(0.1, Math.max(0, dt));
   const meta = telemetry(g);
@@ -239,27 +255,28 @@ export function tick(g: Garden, dt = 0.05): Garden {
           dx = p.x - x,
           dy = p.y - y,
           d = Math.hypot(dx, dy);
-        if (
-          l.kind === 'moon' &&
-          d < (l.branch === 'pull' ? 1.9 + l.level * 0.2 : 1.4 + l.level * 0.2)
-        ) {
+        const range = rangeFor(l);
+        const reaches =
+          l.kind === 'prism' ? Math.abs(dx) < range.x && Math.abs(dy) < range.y : d < range.x;
+        if (!reaches) continue;
+        observe?.({
+          slot: l.slot,
+          kind: l.kind,
+          target: m.id,
+          x,
+          y,
+          resisted: l.kind === 'amber' && (m.kind === 'shade' || m.kind === 'armored'),
+        });
+        if (l.kind === 'moon') {
           x += dx * dt * (l.branch === 'pull' ? 0.6 + l.level * 0.3 : 0.4 + l.level * 0.15);
           speed *= l.branch === 'slow' ? 0.65 - l.level * 0.09 : 0.68 - l.level * 0.045;
         }
-        if (
-          l.kind === 'amber' &&
-          d < (l.branch === 'wide' ? 1.6 : 1.15) + l.level * 0.08 &&
-          m.kind !== 'shade'
-        )
+        if (l.kind === 'amber' && m.kind !== 'shade')
           hp -=
             dt *
             (l.branch === 'hot' ? 4.1 + l.level * 3 : 3.1 + l.level * 1.6) *
             (m.kind === 'armored' ? 0.18 : 1);
-        if (
-          l.kind === 'prism' &&
-          Math.abs(dx) < (l.branch === 'beam' ? 0.5 : 0.8) &&
-          Math.abs(dy) < 2.2
-        )
+        if (l.kind === 'prism')
           hp -= dt * (l.branch === 'burst' ? 4.4 + l.level * 1.7 : 5 + l.level * 2);
       }
     }

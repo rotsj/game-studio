@@ -23,4 +23,4 @@ The optional seed accepts words or the numeric signature shown in battle. Daily 
 
 Independent Cloudflare Pages project: `small-worlds-vellum-oath`. Its game-specific GitHub workflow verifies lint, types, unit tests, production build and Chromium/WebKit. Deployment is manual with `deploy=true` on main after verification and requires repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No deployment was performed during this work. CI creates no uploaded artifacts; local outputs are ignored.
 
-[Design](GAME-DESIGN.md) · [Art direction](ART-DIRECTION.md) · [Validation](TEST-REPORT.md) · [Asset provenance](ASSETS.md) · [Licenses](LICENSES.md)
+[Design](GAME-DESIGN.md) · [Art direction](ART-DIRECTION.md) · [Phase 3 validation](../../../docs/remaster/results/23-vellum-oath.md) · [Asset provenance](ASSETS.md) · [Licenses](LICENSES.md)

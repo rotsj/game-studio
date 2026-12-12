@@ -1,6 +1,6 @@
 # Wordweft
 
-Wordweft is a portrait crossing-word puzzle with no keyboard. Select a grid cell, then weave from its exact regional letter spool until every across and down run is a valid offline dictionary word. Pencil notes, undo, checks, and compatible-solution hints remain available by touch.
+Wordweft is a crossing-word puzzle played from regional letter spools. Select a grid cell, then weave from its exact regional letter spool until every across and down run is a valid offline dictionary word. Pencil notes, undo, checks, and compatible-solution hints remain available by touch.
 
 ## Core loop
 

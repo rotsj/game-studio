@@ -8,7 +8,7 @@ import {
   type Trial,
   type Shape,
 } from './rules';
-import { landscape, type VisualState } from './landscape';
+import { landscape, drawResult, type VisualState } from './landscape';
 import {
   readStored,
   writeStored,
@@ -17,6 +17,7 @@ import {
   registerPWA,
   type AudioSettings,
 } from './platform';
+import { listenToContacts } from './contact';
 import './style.css';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -43,16 +44,21 @@ let view: 'menu' | 'settings' | 'credits' | 'game' = 'menu',
   saveClock = 0,
   selected = restored.trial;
 
+let slowFrames = 0;
 const vis: VisualState = {
-  touched: restored.bodies.length > 0,
+  economy: false,
   pressing: false,
   time: 0,
-  popups: [],
-  particles: [],
+  release: -1000,
+  qualified: -1000,
+  dust: [],
+  caption: '',
+  captionUntil: 0,
+  contrast: false,
 };
-
-const sound = new Sound(
-  readStored(
+const sound = new Sound({
+  ...defaultAudio(),
+  ...readStored(
     'cairnfall-settings',
     defaultAudio,
     (v): v is AudioSettings =>
@@ -62,9 +68,11 @@ const sound = new Sound(
         (k) => typeof (v as AudioSettings)[k as keyof AudioSettings] === 'boolean',
       ),
   ),
-  [110, 146.83, 164.81, 220],
-  'sine',
-);
+});
+let earnedMedal = false,
+  openedChapter = false,
+  lastTick = -1;
+listenToContacts(sim, sound, vis);
 
 const save = () => writeStored('cairnfall-save', sim.save());
 
@@ -74,104 +82,72 @@ function replace(trial: number) {
   rotation = 0;
   acc = 0;
   saveClock = 0;
-  vis.touched = sim.state.bodies.length > 0;
+  slowFrames = 0;
+  vis.economy = false;
   vis.pressing = false;
-  vis.popups = [];
-  vis.particles = [];
+  vis.caption = '';
+  vis.captionUntil = 0;
+  vis.dust = [];
+  vis.release = -1000;
+  vis.qualified = -1000;
+  lastTick = -1;
+  listenToContacts(sim, sound, vis);
 }
 
 function start(trial = selected) {
+  sound.stop();
   replace(trial);
   paused = false;
   view = 'game';
-  sound.resume();
+  sound.resume(trial);
   save();
   render();
 }
 
-function spawnParticles(x: number, y: number, color: string, count = 6) {
-  if (sound.settings.reducedMotion) return;
-  for (let i = 0; i < count; i++) {
-    const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const sp = 0.6 + Math.random() * 1.4;
-    vis.particles.push({
-      x,
-      y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp - 0.6,
-      life: 24,
-      maxLife: 24,
-      color,
-    });
-  }
-}
-
 function consumeEvents() {
-  while (sim.events.length) {
-    const ev = sim.events.shift()!;
+  for (const ev of sim.events.splice(0)) {
     if (ev.type === 'settle') {
-      const combo = ev.combo ?? 1;
-      const semitoneFreq = 220 * Math.pow(2, Math.min(12, combo - 1) / 12);
-      sound.tone(semitoneFreq, 0.22, 0.08);
-      vis.popups.push({
-        x: ev.x,
-        y: ev.y - 16,
-        text: combo > 1 ? `+${ev.points} ×${combo}` : `+${ev.points}`,
-        life: 48,
-        maxLife: 48,
-        color: '#2d6a4f',
-      });
-      spawnParticles(ev.x, ev.y, '#2d6a4f', 6);
-    } else if (ev.type === 'impact') {
-      sound.tone(140, 0.06, 0.045);
-      spawnParticles(ev.x, ev.y, '#1b2128', 4);
+      sound.cue('settle');
+      vis.caption = 'Settled  +' + ev.points;
+      vis.captionUntil = vis.time + 1000;
+      if (!sound.settings.reducedMotion)
+        vis.dust.push({ x: ev.x, y: ev.y, born: vis.time, row: 3 });
     } else if (ev.type === 'fall') {
-      sound.tone(95, 0.18, 0.06);
-      vis.popups.push({
-        x: Math.max(40, Math.min(380, ev.x)),
-        y: 430,
-        text: 'LOST',
-        life: 40,
-        maxLife: 40,
-        color: '#e05226',
-      });
+      sound.cue('collapse');
+      vis.caption = 'Stone lost';
+      vis.captionUntil = vis.time + 1000;
     } else if (ev.type === 'win') {
-      sound.tone(330, 0.22, 0.07);
-      setTimeout(() => sound.tone(440, 0.28, 0.07), 90);
-      setTimeout(() => sound.tone(554.37, 0.4, 0.08), 180);
-    } else if (ev.type === 'loss') {
-      sound.tone(110, 0.4, 0.08);
-    }
-  }
-}
-
-function updateVisualEffects() {
-  for (let i = vis.popups.length - 1; i >= 0; i--) {
-    vis.popups[i].y -= 0.55;
-    vis.popups[i].life--;
-    if (vis.popups[i].life <= 0) vis.popups.splice(i, 1);
-  }
-  for (let i = vis.particles.length - 1; i >= 0; i--) {
-    const p = vis.particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.06;
-    p.life--;
-    if (p.life <= 0) vis.particles.splice(i, 1);
+      sound.cue('qualify');
+      sound.cue('clear');
+      vis.qualified = vis.time;
+    } else if (ev.type === 'loss') sound.cue('exhaust');
   }
 }
 
 function tick(t: number) {
   if (paused || view !== 'game' || sim.state.ended) return;
-  vis.time = t;
+  if (!vis.economy && t - last > 32) slowFrames++;
+  else if (slowFrames > 0) slowFrames--;
+  if (!vis.economy && slowFrames >= 8) {
+    vis.economy = true;
+    app.classList.add('economy');
+  }
+  vis.time += Math.max(0, Math.min(100, t - last));
   acc += Math.min(100, t - last);
   last = t;
-  while (acc >= 1000 / 60) {
+  while (acc >= 1000 / 60 && !sim.state.ended) {
+    const hadMedal = sim.state.medals.includes(sim.state.trial),
+      unlocked = sim.state.unlocked;
     sim.step();
+    if (sim.state.ended === 'won') {
+      earnedMedal = !hadMedal;
+      openedChapter = chapter(sim.state.unlocked).index > chapter(unlocked).index;
+    }
     consumeEvents();
-    updateVisualEffects();
+
     acc -= 1000 / 60;
   }
+  vis.dust = vis.dust.filter((p) => vis.time - p.born < 270);
   saveClock += 16.67;
   if (saveClock > 1000) {
     saveClock = 0;
@@ -180,7 +156,7 @@ function tick(t: number) {
   draw();
   update();
   if (sim.state.ended) {
-    sound.stop();
+    sound.quiet();
     save();
     render();
     return;
@@ -190,273 +166,206 @@ function tick(t: number) {
 
 function run() {
   last = performance.now();
-  vis.time = last;
+
   raf = requestAnimationFrame(tick);
 }
 
+let lastShift = NaN;
 function draw() {
   const c = app.querySelector<HTMLCanvasElement>('#c');
-  if (c) landscape(c, sim, aim, rotation, sound.settings.reducedMotion, vis);
+  if (c) {
+    landscape(c, sim, aim, rotation, sound.settings.reducedMotion, vis);
+    const world = c.parentElement!;
+    const shift = sound.settings.reducedMotion ? 0 : (aim - 210) * 0.025;
+    if (shift !== lastShift) {
+      world.style.setProperty('--shift', shift + 'px');
+      lastShift = shift;
+    }
+  }
 }
 
-function art() {
-  return `<svg class="sanctuary" viewBox="0 0 400 180" aria-hidden="true">
-    <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#f4f5f6" stroke-width="1"/></pattern></defs>
-    <rect width="400" height="180" fill="#e4e7ea"/>
-    <rect width="400" height="180" fill="url(#grid)"/>
-    <path d="M40 156H360" stroke="#1b2128" stroke-width="8"/>
-    <g stroke="#1b2128" stroke-width="2">
-      <rect x="112" y="96" width="28" height="56" fill="#1b2128"/>
-      <rect x="260" y="96" width="28" height="56" fill="#1b2128"/>
-      <rect x="96" y="72" width="208" height="24" fill="#e05226"/>
-      <polygon points="164,46 236,46 226,72 174,72" fill="#2d6a4f"/>
-    </g>
-    <rect x="182" y="106" width="36" height="46" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-dasharray="5 4"/>
-    <path d="M48 36V140M352 36V140" stroke="#2d6a4f" stroke-width="1.5" stroke-dasharray="4 4"/>
-  </svg>`;
-}
-
-function shapeIcon(shape: Shape): string {
-  if (shape === 'pillar') {
-    return `<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="4" y="1" width="8" height="16" fill="#1b2128"/></svg>`;
-  }
-  if (shape === 'keystone') {
-    return `<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><polygon points="2,2 24,2 20,12 6,12" fill="#2d6a4f" stroke="#1b2128" stroke-width="1"/></svg>`;
-  }
-  if (shape === 'wedge') {
-    return `<svg width="28" height="14" viewBox="0 0 28 14" aria-hidden="true"><polygon points="6,2 22,2 27,12 1,12" fill="#e05226" stroke="#1b2128" stroke-width="1"/></svg>`;
-  }
-  return `<svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true"><rect x="1" y="2" width="30" height="8" fill="#e4e7ea" stroke="#1b2128" stroke-width="1"/></svg>`;
-}
-
-function queueHTML(): string {
-  const shapes = sim.nextShapes(4);
-  if (!shapes.length) return `<div class="queue-item micro">—</div>`;
-  return shapes
-    .map((s, i) => `<div class="queue-item ${i === 0 ? 'next' : ''}">${shapeIcon(s)}</div>`)
-    .join('');
-}
-
-function windHTML(): string {
-  const g = sim.state.gust;
-  if (g === 0) {
-    return `<div class="wind-box"><div class="wind-bar"></div><span class="wind-text">STILL</span></div>`;
-  }
-  const pct = Math.min(50, Math.abs(g) * 16);
-  const style = g > 0 ? `left:50%;width:${pct}%` : `right:50%;width:${pct}%`;
-  const arrow = g > 0 ? `→ ${g}` : `← ${Math.abs(g)}`;
-  return `<div class="wind-box"><div class="wind-bar"><div class="wind-fill" style="${style}"></div></div><span class="wind-text active">${arrow}</span></div>`;
-}
+const logo =
+  '<svg aria-hidden="true" viewBox="0 0 42 36"><path d="M2 30 18 5l8 13 3-5 11 17Z" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="m11 17 7-12 8 13-7-5-3 5-2-3Z" fill="currentColor"/></svg>';
+const scene = (trial: number) => {
+  const plate = Math.floor((trial - 1) / 4);
+  return `<div aria-hidden="true" class="scenery"><picture><source type="image/avif" srcset="./field/sky-${plate}.avif"><img src="./field/sky-${plate}.webp" alt=""></picture><div class="still" style="background-image:url('./field/view-${plate}.webp')"></div><div class="ridge far"></div><div class="ridge mid"></div><div class="ridge near"></div></div>`;
+};
+const num = (n: number) => String(n).padStart(2, '0');
+const nameCase = (s: string) => s.toLowerCase().replace(/(^| )\w/g, (v) => v.toUpperCase());
+const shapeIcon = (s: Shape) =>
+  `<svg viewBox="0 0 40 22" aria-hidden="true"><path fill="currentColor" d="${{ slab: 'M3 9 5 6h30l2 3-1 6H5l-2-2Z', pillar: 'm15 3 2-2h7l2 3v15l-2 2h-8l-1-2Z', wedge: 'm2 17 8-12h20l8 12-1 2H3Z', keystone: 'm5 5 30 0-5 13H10Z' }[s]}"/></svg>`;
+const statusText = (caption: string) =>
+  sound.settings.captions && vis.time < vis.captionUntil ? vis.caption : caption;
+let hudKey = '',
+  deckKey = '',
+  lastProgress = '';
+const stamp = (won: boolean) =>
+  `<div class="result-stamp ${won ? 'seal' : ''}" aria-hidden="true">${won ? logo : '×'}</div>`;
 
 function render() {
   cancelAnimationFrame(raf);
-  app.className = sound.settings.reducedMotion ? 'reduced' : '';
+  vis.contrast = !!sound.settings.contrast;
+  if (paused || view !== 'game') vis.pressing = false;
+  app.className = [
+    sound.settings.reducedMotion ? 'reduced' : '',
+    vis.contrast ? 'contrast' : '',
+    vis.economy ? 'economy' : '',
+  ].join(' ');
+  hudKey = '';
+  deckKey = '';
+  lastProgress = '';
+  lastShift = NaN;
   if (view === 'menu') {
     sound.stop();
-    const selCfg = config(selected);
-    const selChap = chapter(selected);
+    const cfg = config(selected),
+      zone = chapter(selected);
     app.innerHTML = `<main class="cover">
-      <div class="cover-head">
-        <div>
-          <p class="micro cover-kicker">SWISS STRUCTURAL TRIALS</p>
-          <h1>Cairnfall</h1>
-        </div>
-        <span class="cover-sub">${sim.state.medals.length}/${trials.length} SOLVED</span>
+      <div class="cover-plate">${scene(selected)}<img class="hero-cairn" src="./field/cairn.webp" alt="">
+        <div class="cover-legend"><span>${logo} Alpine field trials</span><span>${num(selected)} / 24</span></div>
+        <div class="cover-title cover-art"><h1>Cairnfall</h1><p>A study in stone and balance</p></div>
       </div>
-      ${art()}
-      <div class="trial-select">
-        <div class="trial-meta">
-          <span class="micro">TRIAL ${String(selected).padStart(2, '0')} · ${selCfg.title}</span>
-          <span class="micro chapter-tag">${selChap.index}. ${selChap.name}</span>
-        </div>
-        <p class="trial-note">${selCfg.note}</p>
-        <div class="trials">${Array.from(
-          { length: trials.length },
-          (_, i) =>
-            `<button data-trial="${i + 1}" ${i + 1 > sim.state.unlocked ? 'disabled' : ''} class="${
-              selected === i + 1 ? 'selected' : ''
-            }" aria-label="Trial ${i + 1}">${String(i + 1).padStart(2, '0')}<small>${
-              sim.state.medals.includes(i + 1) ? '●' : '·'
-            }</small></button>`,
-        ).join('')}</div>
-        <button data-testid="new-game" class="cta-primary">Start stacking</button>
-        ${
-          !sim.state.ended
-            ? '<button data-testid="continue" class="cta-secondary">Continue structure</button>'
-            : ''
-        }
-        <nav class="cover-nav">
-          <button data-testid="settings">Settings</button>
-          <button data-testid="credits">About</button>
-        </nav>
-        <p class="micro cover-footer">DRAG TO AIM · TILT VERTICALLY · RELEASE TO DROP</p>
-      </div>
-    </main>`;
-  } else if (view === 'settings') {
-    app.innerHTML = `<main class="scroll">
-      <p class="micro">CHAMBER SETTINGS</p>
-      <h2>Audio &amp; Motion</h2>
-      ${(['music', 'sfx', 'reducedMotion'] as const)
-        .map(
-          (k) =>
-            `<label>${
-              k === 'music' ? 'Wind music' : k === 'sfx' ? 'Stone sounds' : 'Reduced motion'
-            }<input data-testid="${k}" type="checkbox" ${
-              sound.settings[k] ? 'checked' : ''
-            }></label>`,
-        )
-        .join('')}
-      <button data-testid="back">Return</button>
-    </main>`;
-  } else if (view === 'credits') {
-    app.innerHTML = `<main class="scroll">
-      <p class="micro">STRUCTURAL ENGINEERING</p>
-      <h2>Stone by stone.</h2>
-      <p>Twenty-four Matter.js physics trials across four alpine zones: bridging gaps, sloped footings, offset datums, and clear doorways.</p>
-      <p>Zero-friction precision: settle stones for 2.0s to build your combo multiplier and earn spare-stone bonuses.</p>
-      <button data-testid="back">Return</button>
-    </main>`;
+      <section class="journal">
+        <div class="journal-head"><span class="micro">Trial journal</span><span class="count">${sim.state.medals.length} / 24 solved</span></div>
+        <p class="zone">Chapter ${zone.index} · ${nameCase(zone.name)}</p><h2>${cfg.title}</h2><p class="trial-note">${cfg.note}</p>
+        <button data-testid="new-game" class="primary">Start stacking <span aria-hidden="true">→</span></button>
+        ${!sim.state.ended ? '<button data-testid="continue" class="secondary">Continue structure <span>→</span></button>' : ''}
+        <div class="trial-index"><h3>Trials</h3><div class="trials">${trials.map((_, i) => `<button data-trial="${i + 1}" class="${selected === i + 1 ? 'selected' : ''}" aria-label="Trial ${i + 1}" aria-pressed="${selected === i + 1}" ${i + 1 > sim.state.unlocked ? 'disabled' : ''}>${num(i + 1)}${sim.state.medals.includes(i + 1) ? '<sup>✓</sup>' : ''}</button>`).join('')}</div></div>
+        <nav><button data-testid="settings">Settings</button><button data-testid="credits">About</button></nav>
+      </section></main>`;
+  } else if (view === 'settings' || view === 'credits') {
+    app.innerHTML = `<main class="reading">${scene(selected)}<section class="sheet"><span class="micro">Cairnfall · Field journal</span>
+      ${
+        view === 'settings'
+          ? `<h2>Settings</h2>${(['music', 'sfx', 'reducedMotion', 'captions', 'contrast'] as const).map((k) => `<label>${{ music: 'Wind & music', sfx: 'Stone sounds', reducedMotion: 'Reduced motion', captions: 'Sound captions', contrast: 'High contrast' }[k]}<input data-testid="${k}" type="checkbox" ${sound.settings[k] ? 'checked' : ''}></label>`).join('')}`
+          : '<h2>Stone by stone.</h2><p>Build a cairn across twenty-four trials. Drag sideways to aim and vertically to tilt. Release to place the stone.</p><p>Each stone needs two quiet seconds. Keep stones from falling to build your combo, and finish with stones in reserve for a bonus.</p>'
+      }
+      <button data-testid="back" class="primary">Return to journal <span>→</span></button></section></main>`;
   } else {
-    const cfg = config(sim.state.trial);
-    const chap = chapter(sim.state.trial);
-    const combo = sim.state.combo ?? 0;
-    const deg = Math.round((rotation * 180) / Math.PI);
-    const shortage = Math.max(0, sim.state.target - sim.state.stable);
-
+    const st = sim.state,
+      cfg = config(st.trial),
+      zone = chapter(st.trial);
     app.innerHTML = `<main class="game" data-testid="game-board">
-      <header class="topbar">
-        <button data-testid="pause" aria-label="Pause">Ⅱ</button>
-        <div class="topbar-trial">
-          <span class="t-id">TRIAL ${sim.state.trial} / ${trials.length} · ${cfg.title.toUpperCase()}</span>
-          <span class="t-chap">${chap.index}. ${chap.name}</span>
-        </div>
-        <div class="topbar-obj">
-          <span class="hint">${sim.state.objective.toUpperCase()}</span>
-          <b id="stable" class="stable-val">${sim.state.stable}/${sim.state.target}</b>
-        </div>
-        <div class="topbar-score">
-          <small>SCORE</small>
-          <b id="score">${sim.state.score}</b>
-        </div>
-      </header>
-      <div class="stage">
-        <aside class="rail" aria-label="Telemetry Rail">
-          <div class="rail-block">
-            <span class="rail-label">STONES</span>
-            <b id="supply" class="rail-val">${sim.state.stones}</b>
-            <div id="queue" class="rail-queue">${queueHTML()}</div>
-          </div>
-          <div class="rail-block">
-            <span class="rail-label">WIND</span>
-            <div id="wind-gauge">${windHTML()}</div>
-          </div>
-          <div class="rail-block">
-            <span class="rail-label">TILT</span>
-            <span id="tilt-readout" class="wind-text">${deg}°</span>
-            <span class="rail-label" style="margin-top:4px">COMBO</span>
-            <div id="combo-readout" class="combo-badge ${combo >= 2 ? 'hot' : ''}">×${Math.max(1, combo)}</div>
-          </div>
-        </aside>
-        <div class="canvas-wrap">
-          <canvas id="c" width="420" height="520" aria-label="Drag to aim and tilt a stone; release to drop"></canvas>
-          <div class="note-strip">${cfg.note}</div>
-          <div class="fab-cluster">
-            <div class="fab-adjust">
-              <button data-action="left" aria-label="Aim left">←</button>
-              <button data-action="level" aria-label="Level stone">0°</button>
-              <button data-action="right" aria-label="Aim right">→</button>
-            </div>
-            <div class="fab-main">
-              <button data-action="reset" class="fab-reset" aria-label="Quick reset">↺</button>
-              <button data-action="drop" class="fab-drop" ${sim.state.ended ? 'disabled' : ''}>Drop</button>
-            </div>
-          </div>
-        </div>
+     <header class="topbar"><div class="brand">${logo}<b>Cairnfall</b></div>
+      <div class="topbar-trial"><span class="micro">TRIAL ${st.trial} / 24</span><span class="head-title">${cfg.title}</span></div>
+      <button data-testid="pause" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
+     </header>
+     <div class="expedition">
+      <div class="world">${scene(st.trial)}
+        <canvas id="c" aria-label="Drag to aim and tilt a stone, release to drop"></canvas>
+        <div class="world-caption"><span class="loc-pin">⊙</span> ${nameCase(zone.name)}</div>
+        <div class="footmark" aria-hidden="true">${[0, 1, 2].map((n) => `<img src="./field/marker-${(st.trial - 1 + n * 3) % 12}.svg" alt="">`).join('')}</div>
+        ${st.gust ? `<img class="wind-ribbon ${st.gust < 0 ? 'west' : ''}" src="./field/ribbon.svg" alt="">` : ''}
       </div>
-      ${
-        sim.state.ended
-          ? `<div class="result-backdrop"></div><section class="result ${sim.state.ended}" role="dialog">
-              <p class="micro">${
-                sim.state.ended === 'won' ? 'TRIAL CLEARED' : 'STRUCTURAL FAILURE'
-              }</p>
-              <h2>${sim.state.ended === 'won' ? 'The cairn listens.' : 'The cairn slips.'}</h2>
-              <div class="result-stats">
-                <div class="result-stat"><small>SETTLED</small><b>${sim.state.stable}/${sim.state.target}</b></div>
-                <div class="result-stat"><small>MAX COMBO</small><b>×${Math.max(1, sim.state.maxCombo ?? 1)}</b></div>
-                <div class="result-stat"><small>${
-                  sim.state.ended === 'won' ? 'SPARE BONUS' : 'SCORE'
-                }</small><b>${
-                  sim.state.ended === 'won' ? `+${sim.state.spareBonus ?? 0}` : sim.state.score
-                }</b></div>
-              </div>
-              <p class="result-note">${
-                sim.state.ended === 'won'
-                  ? `Total score ${sim.state.score}.${
-                      sim.state.trial === trials.length
-                        ? ' All 24 trials open.'
-                        : ' Next trial unlocked.'
-                    }`
-                  : shortage > 0
-                    ? `Just ${shortage} ${shortage === 1 ? 'stone' : 'stones'} short of the target.`
-                    : `Target count reached, but ${sim.state.objective} condition not met.`
-              }</p>
-              <button data-testid="restart">${
-                sim.state.ended === 'won' && sim.state.trial < trials.length
-                  ? 'Next trial'
-                  : 'Instant retry'
-              }</button>
-              <button data-testid="back">Trial board</button>
-            </section>`
-          : ''
-      }
-      ${
-        paused && !sim.state.ended
-          ? `<div class="result-backdrop"></div><section class="result" role="dialog">
-              <p class="micro">WIND HELD</p>
-              <h2>Paused</h2>
-              <button data-testid="resume">Resume</button>
-              <button data-testid="restart">Restart trial</button>
-              <button data-testid="back">Trial board</button>
-            </section>`
-          : ''
-      }
+      <section class="instruments">
+        <div class="readouts"><div><span class="micro hint">${st.objective.toUpperCase()}</span><strong id="stable"></strong><small>stable</small></div>
+        <div><span class="micro">Supply</span><strong id="supply"></strong><small>stones</small></div>
+        <div><span class="micro">Score</span><strong id="score"></strong><small id="combo-readout"></small></div></div>
+        <div class="field-notes"><span class="micro">Trial ${num(st.trial)} · ${nameCase(zone.name)}</span><h2>${cfg.title}</h2><p>${cfg.note}</p></div>
+        <div class="packing"><span class="micro">Up next</span><div id="queue"></div><span class="wind">Wind <b>${st.gust === 0 ? 'still' : (st.gust > 0 ? '→ ' : '← ') + Math.abs(st.gust)}</b></span></div>
+        <div class="settling"><svg class="glass" aria-hidden="true" viewBox="0 0 16 22"><path d="M2 2h12m-12 18h12M3 3c0 6 4 6 5 8-1 2-5 3-5 8h10c0-5-4-6-5-8 1-2 5-3 5-8Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5 17 3-3 3 3Z" fill="currentColor"/></svg><span id="feedback" role="status"></span><span id="settle-meter"></span></div>
+        <div class="control-pad"><div class="adjust">
+          <button data-action="left" aria-label="Aim left">←</button><button data-action="level" aria-label="Level stone"><span id="tilt-readout"></span><small>Level</small></button><button data-action="right" aria-label="Aim right">→</button>
+          <button data-action="tilt-left" aria-label="Tilt left">⟲<small>Tilt −</small></button><button data-action="tilt-right" aria-label="Tilt right">⟳<small>Tilt +</small></button></div><div class="release-controls"><button data-action="reset" aria-label="Quick reset">↺<small>Reset</small></button>
+          <button data-action="drop" class="primary">Drop stone <span>↓</span></button></div></div>
+        <p class="instruction">Drag to aim &amp; tilt. Dashes mark the release preview.</p>
+      </section>
+     </div>
+     ${
+       paused || st.ended
+         ? `<div class="veil"></div><section class="result ${st.ended ?? ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        ${st.ended ? stamp(st.ended === 'won') : ''}<p class="micro">${st.ended === 'won' ? 'Trial cleared' : st.ended === 'lost' ? 'Supply exhausted' : 'Wind held'} · ${num(st.trial)} / 24</p>
+        <h2 id="modal-title">${st.ended === 'won' ? 'The cairn listens.' : st.ended === 'lost' ? 'The cairn slips.' : 'Paused'}</h2>
+        ${
+          st.ended
+            ? `<p>${st.ended === 'won' ? (openedChapter ? 'New chapter · ' + nameCase(chapter(st.unlocked).name) : earnedMedal ? 'Medal recorded in your trial journal.' : 'Trial completed again.') : `${st.stable} of ${st.target} stones held. ${cfg.note}`}</p>
+          <div class="trial-plaque" style="background-image:url('./field/trial-${st.trial}.svg')"><canvas width="250" height="120" aria-label="Final stone arrangement"></canvas></div><div class="result-stats"><div><small>Settled</small><b>${st.stable}/${st.target}</b></div><div><small>Combo</small><b>×${Math.max(1, st.maxCombo ?? 0)}</b></div><div><small>Score</small><b>${st.score}</b></div></div>
+          ${st.ended === 'won' ? `<p class="bonus">Spare-stone bonus +${st.spareBonus ?? 0}</p>` : ''}`
+            : '<button data-testid="resume" class="primary">Resume <span>→</span></button>'
+        }
+        <button data-testid="restart" class="${st.ended ? 'primary' : 'secondary'}">${st.ended === 'won' && st.trial < 24 ? 'Next trial' : st.ended ? 'Instant retry' : 'Restart trial'} <span aria-hidden="true">→</span></button>
+        <button data-testid="back" class="text-btn">Trial board</button></section>`
+         : ''
+     }
     </main>`;
     draw();
-    if (!paused && !sim.state.ended) run();
+    const plate = app.querySelector<HTMLCanvasElement>('.trial-plaque canvas');
+    if (plate) drawResult(plate, sim);
+    update();
+    if (!paused && !st.ended) run();
   }
   bind();
+  if (app.querySelector('.result')) {
+    app.querySelectorAll<HTMLElement>('.topbar,.expedition').forEach((el) => (el.inert = true));
+    app.querySelector<HTMLButtonElement>('.result button')?.focus({ preventScroll: true });
+  }
   window.scrollTo(0, 0);
 }
 
 function update() {
-  const stable = document.getElementById('stable');
-  const score = document.getElementById('score');
-  const supply = document.getElementById('supply');
-  const queue = document.getElementById('queue');
-  const tilt = document.getElementById('tilt-readout');
-  const comboEl = document.getElementById('combo-readout');
-  if (stable) stable.textContent = `${sim.state.stable}/${sim.state.target}`;
-  if (score) score.textContent = String(sim.state.score);
-  if (supply) supply.textContent = String(sim.state.stones);
-  if (queue) queue.innerHTML = queueHTML();
-  if (tilt) tilt.textContent = `${Math.round((rotation * 180) / Math.PI)}°`;
-  if (comboEl) {
-    const c = sim.state.combo ?? 0;
-    comboEl.textContent = `×${Math.max(1, c)}`;
-    comboEl.className = `combo-badge ${c >= 2 ? 'hot' : ''}`;
+  const st = sim.state,
+    combo = Math.max(1, st.combo ?? 0);
+  const tilt = Math.round((rotation * 180) / Math.PI);
+  const key = [st.stable, st.score, st.stones, tilt, combo].join(',');
+  if (key !== hudKey) {
+    hudKey = key;
+    document.getElementById('stable')!.textContent = st.stable + '/' + st.target;
+    document.getElementById('score')!.textContent = String(st.score);
+    document.getElementById('supply')!.textContent = String(st.stones);
+    document.getElementById('tilt-readout')!.textContent = tilt + '°';
+    const badge = document.getElementById('combo-readout')!;
+    badge.textContent = '×' + combo;
+    badge.classList.toggle('hot', combo > 1);
+    const queue = String(st.stones);
+    if (queue !== deckKey) {
+      deckKey = queue;
+      document.getElementById('queue')!.innerHTML =
+        sim
+          .nextShapes(4)
+          .map((s) => `<span title="${s}" aria-label="${s}">${shapeIcon(s)}</span>`)
+          .join('') || 'Empty';
+      app.querySelector<HTMLButtonElement>('[data-action=drop]')!.disabled =
+        !st.stones || !!st.ended;
+    }
+  }
+  const rests = sim.rests;
+  const moving = sim.stones.filter((b) => (rests.get(b.id) ?? 0) < 120);
+  const rest = moving.length ? Math.min(...moving.map((b) => rests.get(b.id) ?? 0)) : 0;
+  const tick = Math.floor(rest / 30);
+  if (rest > 0 && tick !== lastTick) sound.cue('tick', 1, 0, 0.26);
+  lastTick = rest ? tick : -1;
+  const message =
+    st.ended === 'won'
+      ? 'Objective qualified'
+      : vis.pressing
+        ? 'Aiming'
+        : moving.length
+          ? rest
+            ? 'Settling'
+            : 'In motion'
+          : st.stable
+            ? 'Stone settled'
+            : 'Ready to place';
+  const caption = statusText(message),
+    meter = rest ? ((120 - rest) / 60).toFixed(1) + ' s' : '2.0 s';
+  const progress = caption + meter;
+  if (lastProgress !== progress) {
+    const text = document.getElementById('feedback')!;
+    if (text.textContent !== caption) text.textContent = caption;
+    document.getElementById('settle-meter')!.textContent = meter;
+    lastProgress = progress;
   }
 }
-
 function drop() {
-  if (view !== 'game' || paused || sim.state.ended) return;
-  vis.touched = true;
+  if (view !== 'game' || paused || sim.state.ended || !sim.state.stones) return;
   sim.drop(aim, rotation);
-  sound.tone(110, 0.12, 0.06);
+  vis.release = vis.time;
+  vis.caption = 'Released';
+  vis.captionUntil = vis.time + 250;
+  sound.cue('release', 4);
   save();
   update();
   draw();
 }
-
 function bind() {
   app.querySelectorAll<HTMLButtonElement>('[data-trial]').forEach(
     (b) =>
@@ -469,11 +378,12 @@ function bind() {
     (b) =>
       (b.onclick = () => {
         const a = b.dataset.testid ?? b.dataset.action;
+        if ((paused || sim.state.ended) && b.closest('.expedition')) return;
         if (a === 'new-game') start();
         else if (a === 'continue') {
           view = 'game';
           paused = false;
-          sound.resume();
+          sound.resume(sim.state.trial);
           render();
         } else if (a === 'settings' || a === 'credits') {
           view = a;
@@ -492,7 +402,7 @@ function bind() {
           render();
         } else if (a === 'resume') {
           paused = false;
-          sound.resume();
+          sound.resume(sim.state.trial);
           render();
         } else if (a === 'restart') {
           start(
@@ -504,15 +414,20 @@ function bind() {
           start(sim.state.trial);
         } else if (a === 'drop') drop();
         else if (a === 'left') {
-          vis.touched = true;
+          sound.cue('lift', 3, 0, 0.28);
           aim = Math.max(20, aim - 15);
           draw();
         } else if (a === 'right') {
-          vis.touched = true;
+          sound.cue('lift', 3, 0, 0.28);
           aim = Math.min(400, aim + 15);
           draw();
+        } else if (a === 'tilt-left' || a === 'tilt-right') {
+          rotation = Math.max(-0.65, Math.min(0.65, rotation + (a === 'tilt-left' ? -0.08 : 0.08)));
+          sound.cue('lift', 3, 0, 0.28);
+          update();
+          draw();
         } else if (a === 'level') {
-          vis.touched = true;
+          sound.cue('lift', 3, 0, 0.28);
           rotation = 0;
           update();
           draw();
@@ -530,7 +445,7 @@ function bind() {
   const c = app.querySelector<HTMLCanvasElement>('#c');
   if (c) {
     let sy = 0;
-    let dragging = false;
+    let pointer: number | null = null;
     const place = (e: PointerEvent) => {
       const rect = c.getBoundingClientRect();
       aim = Math.max(20, Math.min(400, ((e.clientX - rect.left) * 420) / rect.width));
@@ -539,28 +454,29 @@ function bind() {
       draw();
     };
     c.onpointerdown = (e) => {
-      if (paused || sim.state.ended) return;
+      if (paused || sim.state.ended || pointer !== null || !sim.state.stones) return;
       e.preventDefault();
       sound.unlock();
-      vis.touched = true;
+      sound.cue('lift', 3);
       vis.pressing = true;
-      dragging = true;
+      pointer = e.pointerId;
       sy = e.clientY;
       c.setPointerCapture(e.pointerId);
       place(e);
     };
     c.onpointermove = (e) => {
-      if (dragging) place(e);
+      if (pointer === e.pointerId) place(e);
     };
     c.onpointerup = (e) => {
-      if (!dragging) return;
+      if (pointer !== e.pointerId) return;
       place(e);
-      dragging = false;
+      pointer = null;
       vis.pressing = false;
       drop();
     };
-    c.onpointercancel = () => {
-      dragging = false;
+    c.onpointercancel = c.onlostpointercapture = (e) => {
+      if (pointer !== e.pointerId) return;
+      pointer = null;
       vis.pressing = false;
       rotation = 0;
       update();
@@ -580,6 +496,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+addEventListener('resize', draw);
 addEventListener('pagehide', save);
 registerPWA();
 render();

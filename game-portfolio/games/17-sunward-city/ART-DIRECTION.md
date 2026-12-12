@@ -1,7 +1,9 @@
-# Sunward City — art direction
+# Sunward City
 
-Reference: [Pocket City 2](https://apps.apple.com/us/app/pocket-city-2/id1533709428). Official screenshots were inspected; color relationships and category conventions inform this original design. No reference artwork ships.
+The coast is a Mediterranean architectural miniature. Terracotta roofs, shuttered limestone facades, a vineyard, a mill and a working port sit on a masonry quay. The map uses an orthographic camera with fixed baked sunlight. Its 36 parcels retain their logical shape under rotation.
 
-Saturated blue water and sky, emerald civic land, sunny-yellow build controls, and colorful original low-poly structures make the city readable at portrait scale. The Three.js scene gives all 24 build kinds distinct geometry—from road striping, cottages, turbines, and water towers to harbors, stadiums, dams, shelters, and civic signs—rather than tinting one shared building mesh.
+The six terrain surfaces carry different low-contrast marks for vegetation, stratum, foam and silt. Pale outlines mark legal lots. The pressed parcel gains a contrasting outline and a cost or refusal above the finger. Roads trace only real neighboring links. Raised utility signs and striped shortage signs survive the construction effects.
 
-The menu cover, atlas, tutorial, result, pause, settings, and planning shelf reuse the same coastal paper-cut/low-poly language. Essential labels are at least 14px and touch actions are designed for 44px use. Terrain, utility shortages, and selected parcels retain text or shape backup rather than relying on color alone.
+The illustrated municipal ledger uses Work Sans for names and IBM Plex Mono for quantities. The catalogue and north-up survey both show plates baked from the same facades used in Three.js. Seasonal score and ambience crossfade after the monthly simulation settles. The city stays still between decisions.
+
+See the production recipes and local rights notice for the original models, paintings and score. [Asset notice](ASSET-LICENSES.md)

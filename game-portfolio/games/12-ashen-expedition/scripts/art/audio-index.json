@@ -1,0 +1,326 @@
+{
+  "score-0": {
+    "samples": 2400000,
+    "rate": 48000,
+    "peakDbfs": -17,
+    "loop": true
+  },
+  "room-0": {
+    "samples": 2880000,
+    "rate": 48000,
+    "peakDbfs": -22,
+    "loop": true
+  },
+  "score-1": {
+    "samples": 2400000,
+    "rate": 48000,
+    "peakDbfs": -17,
+    "loop": true
+  },
+  "room-1": {
+    "samples": 2880000,
+    "rate": 48000,
+    "peakDbfs": -22,
+    "loop": true
+  },
+  "score-2": {
+    "samples": 2400000,
+    "rate": 48000,
+    "peakDbfs": -17,
+    "loop": true
+  },
+  "room-2": {
+    "samples": 2880000,
+    "rate": 48000,
+    "peakDbfs": -22,
+    "loop": true
+  },
+  "score-3": {
+    "samples": 2400000,
+    "rate": 48000,
+    "peakDbfs": -17,
+    "loop": true
+  },
+  "room-3": {
+    "samples": 2880000,
+    "rate": 48000,
+    "peakDbfs": -22,
+    "loop": true
+  },
+  "score-4": {
+    "samples": 2400000,
+    "rate": 48000,
+    "peakDbfs": -17,
+    "loop": true
+  },
+  "room-4": {
+    "samples": 2880000,
+    "rate": 48000,
+    "peakDbfs": -22,
+    "loop": true
+  },
+  "step-0": {
+    "samples": 11040,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "step-1": {
+    "samples": 11040,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "step-2": {
+    "samples": 11040,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "step-3": {
+    "samples": 11040,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "steel-0": {
+    "samples": 19680,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "steel-1": {
+    "samples": 19680,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "steel-2": {
+    "samples": 19680,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "steel-3": {
+    "samples": 19680,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "hurt-0": {
+    "samples": 15360,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "hurt-1": {
+    "samples": 15360,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "hurt-2": {
+    "samples": 15360,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "hurt-3": {
+    "samples": 15360,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "trap-0": {
+    "samples": 18240,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "trap-1": {
+    "samples": 18240,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "trap-2": {
+    "samples": 18240,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "trap-3": {
+    "samples": 18240,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "find-0": {
+    "samples": 26400,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "find-1": {
+    "samples": 26400,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "find-2": {
+    "samples": 26400,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "find-3": {
+    "samples": 26400,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "shrine-0": {
+    "samples": 45600,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "shrine-1": {
+    "samples": 45600,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "shrine-2": {
+    "samples": 45600,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "shrine-3": {
+    "samples": 45600,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "warn-0": {
+    "samples": 33600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "warn-1": {
+    "samples": 33600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "warn-2": {
+    "samples": 33600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "warn-3": {
+    "samples": 33600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "guardian-0": {
+    "samples": 57600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "guardian-1": {
+    "samples": 57600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "guardian-2": {
+    "samples": 57600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "guardian-3": {
+    "samples": 57600,
+    "rate": 48000,
+    "peakDbfs": -9,
+    "loop": false
+  },
+  "descent-0": {
+    "samples": 52800,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "descent-1": {
+    "samples": 52800,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "descent-2": {
+    "samples": 52800,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "descent-3": {
+    "samples": 52800,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "quiet-0": {
+    "samples": 11520,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "quiet-1": {
+    "samples": 11520,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "quiet-2": {
+    "samples": 11520,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "quiet-3": {
+    "samples": 11520,
+    "rate": 48000,
+    "peakDbfs": -12,
+    "loop": false
+  },
+  "motif-0": {
+    "samples": 96000,
+    "rate": 48000,
+    "peakDbfs": -15,
+    "loop": false
+  },
+  "motif-1": {
+    "samples": 96000,
+    "rate": 48000,
+    "peakDbfs": -15,
+    "loop": false
+  },
+  "motif-2": {
+    "samples": 96000,
+    "rate": 48000,
+    "peakDbfs": -15,
+    "loop": false
+  },
+  "motif-3": {
+    "samples": 96000,
+    "rate": 48000,
+    "peakDbfs": -15,
+    "loop": false
+  }
+}

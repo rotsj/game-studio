@@ -1,0 +1,1304 @@
+[
+  {
+    "file": "covers/01.webp",
+    "id": "The Blue Postmark",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 68332,
+    "sha256": "7a4ba2fd663677a83f334e58d46f027f6f5254d3ceabc15b4233dd1d82079fdd"
+  },
+  {
+    "file": "records/01-a.webp",
+    "id": "The Blue Postmark / Envelope",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.letter",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 67830,
+    "sha256": "1487567c0ed3c1f4e5b16072d59c6df1a0de5a366106c39e60f28d27f377e197"
+  },
+  {
+    "file": "records/01-b.webp",
+    "id": "The Blue Postmark / Die register",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70102,
+    "sha256": "27f2cf88761cc78c7e0427cc978b6bc39aa8ddaa58ebe05e9e97661afe14b9d9"
+  },
+  {
+    "file": "records/01-c.webp",
+    "id": "The Blue Postmark / Shaw diary",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.book",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 88616,
+    "sha256": "679955c4ec9980ff848f0b35ac1308ef8fc090447d10cded52e1378d5c9cb08d"
+  },
+  {
+    "file": "records/01-d.webp",
+    "id": "The Blue Postmark / Ink assay",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ink",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 75978,
+    "sha256": "35df1dbf671c477cd49b0802c1af37f202a905bc214756796b91cf67273f43be"
+  },
+  {
+    "file": "records/01-e.webp",
+    "id": "The Blue Postmark / Porter statement",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.testimony",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 78284,
+    "sha256": "afdc682db80fb6ec12af5da825b27cdef77004a83f8a6e5aff7c43dab16d36fb"
+  },
+  {
+    "file": "records/01-f.webp",
+    "id": "The Blue Postmark / Clock repair",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.clock",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 81980,
+    "sha256": "13c45c7006ac083b9ab67257a7c2442aa3ca9419a589cda8621a1789111173f5"
+  },
+  {
+    "file": "covers/02.webp",
+    "id": "Ash at Noon",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 62082,
+    "sha256": "b59c72da8071ac581dd1047158d4e14f76ceb0024f6b57b896962bea783e0cb9"
+  },
+  {
+    "file": "records/02-a.webp",
+    "id": "Ash at Noon / Telegram stub",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.telegram",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 73470,
+    "sha256": "e3664099cd09c2ddddb5a8ac13c5a3a95e5a82166e9e4f989fc8dfc7d2a6b97c"
+  },
+  {
+    "file": "records/02-b.webp",
+    "id": "Ash at Noon / Ash tray",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ash",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 66140,
+    "sha256": "13786f1e02efbde7e52ddd2135d31845eae528a9d3e7b4861c7e36a69d908c96"
+  },
+  {
+    "file": "records/02-c.webp",
+    "id": "Ash at Noon / Weather card",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.calendar",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70912,
+    "sha256": "cfd162ab9914cfba4dce145f1e2ac092f500d871378e065d64aedcad129d5858"
+  },
+  {
+    "file": "records/02-d.webp",
+    "id": "Ash at Noon / Hearth sketch",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.hearth",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68374,
+    "sha256": "0f4d2e024d57004f53935c3671b41c8b679aec6a7f302dfa8fd460f84e2e4561"
+  },
+  {
+    "file": "records/02-e.webp",
+    "id": "Ash at Noon / Porter rota",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ledger",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70752,
+    "sha256": "4bfe3e7cd2bb5901da8409d09fd5c07ea7a263c6bee7839ff4cce3ad6665a7b8"
+  },
+  {
+    "file": "records/02-f.webp",
+    "id": "Ash at Noon / Soot line",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.lens",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68200,
+    "sha256": "3be667f4288483b735ad3947cc1f813ba6510f87f18da0dcdf1d4fa731639d50"
+  },
+  {
+    "file": "covers/03.webp",
+    "id": "The Borrowed Voice",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 64498,
+    "sha256": "7e7bd3a4c103cb38ef035842740fa4f07d7c2d1965543577c0de03d993efd285"
+  },
+  {
+    "file": "records/03-a.webp",
+    "id": "The Borrowed Voice / Call ledger",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ledger",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69156,
+    "sha256": "739e962f869af7b9776fb90e8829b4f960072a0eddab935ecc8b5c642dbe9e49"
+  },
+  {
+    "file": "records/03-b.webp",
+    "id": "The Borrowed Voice / Cylinder sleeve",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.tube",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 72416,
+    "sha256": "9ce06a8f3ddf85031d0f5b14e7c51fab0aefd931196e23b0ac2490fdf1f2e615"
+  },
+  {
+    "file": "records/03-c.webp",
+    "id": "The Borrowed Voice / Change order",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.memo",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 79100,
+    "sha256": "7e276589238a583f77979fa60fa760d2d3d21a72a3518d4caf4179db6073b4cf"
+  },
+  {
+    "file": "records/03-d.webp",
+    "id": "The Borrowed Voice / Wax fleck",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.seal",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 66382,
+    "sha256": "fd329c203c2474e5fe13f71d7c34c4e7bb6894efb9ed15e627279d963c12a17c"
+  },
+  {
+    "file": "records/03-e.webp",
+    "id": "The Borrowed Voice / Telephone test",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.phone",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68986,
+    "sha256": "de0ee05b23001ea728fb69240a0c7716ba2b8c9e0c3c1545d36c160083a2adca"
+  },
+  {
+    "file": "records/03-f.webp",
+    "id": "The Borrowed Voice / Key cabinet",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.key",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 71116,
+    "sha256": "bc668b2ee986118c9f7111776ee7d879f332fe310914d0457229b959e64c2cbe"
+  },
+  {
+    "file": "covers/04.webp",
+    "id": "Rain on the Inside",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 65988,
+    "sha256": "6585af09ce55e6d58d73738748192de09ab00426ef6755075c93558e49822397"
+  },
+  {
+    "file": "records/04-a.webp",
+    "id": "Rain on the Inside / Drip map",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.map",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 76698,
+    "sha256": "e8483b94c7e25fd92b70e2bddb9b7874af0cb9ea2baf477606c564585b984a28"
+  },
+  {
+    "file": "records/04-b.webp",
+    "id": "Rain on the Inside / Roof plan",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.map",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 74990,
+    "sha256": "7ae775c1656d74251148999f19e4c4c3d3912fc14829e51b74fe39fd4e738147"
+  },
+  {
+    "file": "records/04-c.webp",
+    "id": "Rain on the Inside / Copper stain",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.lens",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70092,
+    "sha256": "4bfdf1ccabdfe79cbce22156c4b9e797fdbe75328b7f5f77993263db09526d87"
+  },
+  {
+    "file": "records/04-d.webp",
+    "id": "Rain on the Inside / Basement ledger",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ledger",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70786,
+    "sha256": "ccc49891f71c766b3513ebbc922c6ececcfada6f236955234535c4719ad93c0e"
+  },
+  {
+    "file": "records/04-e.webp",
+    "id": "Rain on the Inside / Clock dust",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.clock",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 82106,
+    "sha256": "9c9ea8d3a798b38d0ed1fdc808cc0290a0ffaf855710aea4fba4240baa06f512"
+  },
+  {
+    "file": "records/04-f.webp",
+    "id": "Rain on the Inside / Hatch chalk",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ladder",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77988,
+    "sha256": "6aaaf934a411238f7f3db28c90b1a7eba814563bf07faa0c56984333db0623ab"
+  },
+  {
+    "file": "covers/05.webp",
+    "id": "The Unwritten Reply",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 67654,
+    "sha256": "2c49ad51ed29a97b410e13e46bb11fc79079110a5205da5f6f36d8fcbbc06314"
+  },
+  {
+    "file": "records/05-a.webp",
+    "id": "The Unwritten Reply / Carbon sheet",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.carbon",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 75814,
+    "sha256": "14d30f169702ce825fd1049c2c17619d7659d366c97dbe9535e69b94a842cbf2"
+  },
+  {
+    "file": "records/05-b.webp",
+    "id": "The Unwritten Reply / Old docket",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69936,
+    "sha256": "def44518de85701c573eddcfa78b82504fd1f452765e369a508354748a2cdd6d"
+  },
+  {
+    "file": "records/05-c.webp",
+    "id": "The Unwritten Reply / Typewriter wear",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.typewriter",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 72640,
+    "sha256": "ff65bfc3ba04b2d01ae00565e2937653fa7e38d1de1770850b061ec40dc2037f"
+  },
+  {
+    "file": "records/05-d.webp",
+    "id": "The Unwritten Reply / Travel calendar",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.calendar",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70876,
+    "sha256": "68c209faba62268c66324d31c9f5952d6ca63f00a907de6ba1dfa77cdf44b171"
+  },
+  {
+    "file": "records/05-e.webp",
+    "id": "The Unwritten Reply / Postbag log",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ledger",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69094,
+    "sha256": "d8aaa1d36cd07b7920fe348013a5e294026396a08c990b047cfde63a0f60db5b"
+  },
+  {
+    "file": "records/05-f.webp",
+    "id": "The Unwritten Reply / Margin note",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.memo",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77290,
+    "sha256": "b365e7cf0f2b17faa796f0186c34408ccad48ec613bbf0c358cc5b816c1e55a0"
+  },
+  {
+    "file": "covers/06.webp",
+    "id": "The Ninth Seal",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 62624,
+    "sha256": "e74f08a3574c74e6cea7dca185146b2811947578ccd7ca9f78738628392c4c7f"
+  },
+  {
+    "file": "records/06-a.webp",
+    "id": "The Ninth Seal / Wax registry",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.seal",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69192,
+    "sha256": "20c5f5fa5e151120bbf5b299f4e833ea13ad6ab803b62642444394621e7d6d11"
+  },
+  {
+    "file": "records/06-b.webp",
+    "id": "The Ninth Seal / Margin cipher",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.book",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 87714,
+    "sha256": "8d813da2593347c2a3601cf5421b2a83178ba2324a2b1a29ad72336006a8e7b2"
+  },
+  {
+    "file": "records/06-c.webp",
+    "id": "The Ninth Seal / Route chart",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.map",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 76686,
+    "sha256": "ad0d6ef1bdb8d2aa6e769126a8c3f05f87759b52e1fa53c497738751e38ed3b5"
+  },
+  {
+    "file": "records/06-d.webp",
+    "id": "The Ninth Seal / Night order",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.letter",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68878,
+    "sha256": "088180b45b6911c8c0b12d07d8a1f1508009848e1090a9c6b03a27f31fa454c6"
+  },
+  {
+    "file": "records/06-e.webp",
+    "id": "The Ninth Seal / Seal press",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.press",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70236,
+    "sha256": "5e0642f5c04fb5cabd09fb805d919bf9d3a7e61d5016aec03a7312134f32841c"
+  },
+  {
+    "file": "records/06-f.webp",
+    "id": "The Ninth Seal / Watch roster",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70106,
+    "sha256": "8916780715ad62e87cbc5d1ad8f1e2a9839aebc74551f98065c5cc27070f2d25"
+  },
+  {
+    "file": "covers/07.webp",
+    "id": "The Glass Witness",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 67342,
+    "sha256": "d85a6736bf8d144e97aa99f60fa4c1a3e78e5063d44e1f31049c12b0b2574c81"
+  },
+  {
+    "file": "records/07-a.webp",
+    "id": "The Glass Witness / Vent sketch",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.map",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77604,
+    "sha256": "22037eba7f6ea8e41c003d5fa210e6858f317b35cf0f871799ddea8c2ae9aa04"
+  },
+  {
+    "file": "records/07-b.webp",
+    "id": "The Glass Witness / Pollen ledger",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.fern",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 82716,
+    "sha256": "9c4d256c649b2b3cd845fb3777c90425dfd4ee4494de03058065e0559d7c51c6"
+  },
+  {
+    "file": "records/07-c.webp",
+    "id": "The Glass Witness / Key register",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.key",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 73736,
+    "sha256": "b900ce63f4e257f14892a82a4f1dd1c234ccec427cfab6d3932bffbdb050127d"
+  },
+  {
+    "file": "records/07-d.webp",
+    "id": "The Glass Witness / Glass shard",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.glass",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 81614,
+    "sha256": "56354b37c2534ed46cf23e9ed4d396fc2421c47d6e748dfa7613b3e50680d5fa"
+  },
+  {
+    "file": "records/07-e.webp",
+    "id": "The Glass Witness / Ladder store",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ladder",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 80080,
+    "sha256": "c7c7cd606c454f53ecf87890d9c2a1a05fd98752547484eca1f5ea3f18ac2338"
+  },
+  {
+    "file": "records/07-f.webp",
+    "id": "The Glass Witness / Curator note",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.memo",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77970,
+    "sha256": "d1da8b7f21c7df77da08f4d8b2fc783ec2520bc4508b890500b96d4df236921f"
+  },
+  {
+    "file": "covers/08.webp",
+    "id": "The Fifth Bell",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 65230,
+    "sha256": "52e860f87cc9da040e294a58ecddd7d262a74728d8f6574d599b6be74dbed8ec"
+  },
+  {
+    "file": "records/08-a.webp",
+    "id": "The Fifth Bell / Bell log",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.bell",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 73378,
+    "sha256": "fe4835f2d64de58ec80bff14bf54402d8889220edadc94d80acb63d17194bc37"
+  },
+  {
+    "file": "records/08-b.webp",
+    "id": "The Fifth Bell / Pocket watch",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.clock",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 82754,
+    "sha256": "b2e59aee2bc3b72c499139bbb87c95c5e6fd9d7388f8552134e16872727134fa"
+  },
+  {
+    "file": "records/08-c.webp",
+    "id": "The Fifth Bell / Clock key",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.key",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 71296,
+    "sha256": "c81fc53b26fb839fcace8db6785905567896e127d79489d1b048755eae83a382"
+  },
+  {
+    "file": "records/08-d.webp",
+    "id": "The Fifth Bell / Radio bulletin",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.radio",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68744,
+    "sha256": "e58d0de2f8fd6dd1a235d92262beae214f1dc86cbaec1882b9ecb7e48b009eed"
+  },
+  {
+    "file": "records/08-e.webp",
+    "id": "The Fifth Bell / Bellrope inspection",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.bell",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 76598,
+    "sha256": "cd8d8608563243cac7dda7458359f147add6bac38199b86597f76239ecb32d2c"
+  },
+  {
+    "file": "records/08-f.webp",
+    "id": "The Fifth Bell / Clerk memo",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.memo",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77308,
+    "sha256": "1818df836f02d5b570385a09a9c97db2392457a33915800e2de493b4965a4827"
+  },
+  {
+    "file": "covers/09.webp",
+    "id": "Ledger of Salt",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 66698,
+    "sha256": "e40353c36980c51e3458a9db916664ac7aa511ff63eb5692176032501b3a1c8d"
+  },
+  {
+    "file": "records/09-a.webp",
+    "id": "Ledger of Salt / Invoice",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.invoice",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 67162,
+    "sha256": "9d9c8e97dd1f61c2f1400e23529a4adc0163e5c8f88a842c06954c934db8442a"
+  },
+  {
+    "file": "records/09-b.webp",
+    "id": "Ledger of Salt / Carbon sheet",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.carbon",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77082,
+    "sha256": "69e0e0099923e3293d85488de9f1f2b449aec8e7d0a5e0f019b5733d57c27392"
+  },
+  {
+    "file": "records/09-c.webp",
+    "id": "Ledger of Salt / Harbour tide",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.waves",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69410,
+    "sha256": "cfff3d84c4d03abcc5a8921ef3c3e6cbd1a03d8912bd10d314a6423900140f8f"
+  },
+  {
+    "file": "records/09-d.webp",
+    "id": "Ledger of Salt / Captain\u2019s hand",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.hand",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 82914,
+    "sha256": "f7b01058b2dff2772a993db6d9e021aaa7c12827f38d9e2f94cb4ba00be4b833"
+  },
+  {
+    "file": "records/09-e.webp",
+    "id": "Ledger of Salt / Paper test",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.lens",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 69288,
+    "sha256": "3f96ce1f33d63edfe24d64268f3547b922043e5b3bb691f8b199c374098cc0d4"
+  },
+  {
+    "file": "records/09-f.webp",
+    "id": "Ledger of Salt / Quay watch",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.testimony",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 78074,
+    "sha256": "be83d0df3eed0f3d14c4db5e9a88be3693fa4e43c48bdc41e6f7c08d327aa04d"
+  },
+  {
+    "file": "covers/10.webp",
+    "id": "Portrait Without Eyes",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 62902,
+    "sha256": "9f7f1ded49a01963601e4fc7e54b173a3af7b2b9152d156a5625460d3fcd7ddb"
+  },
+  {
+    "file": "records/10-a.webp",
+    "id": "Portrait Without Eyes / Frame label",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.label",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 76448,
+    "sha256": "b0345e75e0bca33871f6caca23ed83c59584b71a590e13d9bf0699701ef450b9"
+  },
+  {
+    "file": "records/10-b.webp",
+    "id": "Portrait Without Eyes / Restorer receipt",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.invoice",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70370,
+    "sha256": "c23e77f772bafbd455c041c09a514c6c0ef053bace024f79076cdd76ac7b4f66"
+  },
+  {
+    "file": "records/10-c.webp",
+    "id": "Portrait Without Eyes / Family album",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.portrait",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 63828,
+    "sha256": "68a44969e0e451663370fcca70fdbcac9b3abe3cf45cd331f28e802065635096"
+  },
+  {
+    "file": "records/10-d.webp",
+    "id": "Portrait Without Eyes / Portrait ring",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ring",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68986,
+    "sha256": "83f61a73e7916eed55ef42a9c33f3e34b794d5c5881be48f21967d4adb28780d"
+  },
+  {
+    "file": "records/10-e.webp",
+    "id": "Portrait Without Eyes / Naming register",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 73980,
+    "sha256": "76dfe1e01e2d982936a998743c99bb809ebc7b461eda5b64807d67efbc4a6d13"
+  },
+  {
+    "file": "records/10-f.webp",
+    "id": "Portrait Without Eyes / Pigment report",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ink",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 78094,
+    "sha256": "d18c3698f31c72ae73ac3859973ef2243c9b822a56ed3f1770eca3151ffa8583"
+  },
+  {
+    "file": "covers/11.webp",
+    "id": "The Locked Map",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 63966,
+    "sha256": "a4ef85250477fb011978eefe324d39c0dda2c8366346ffe38e20709d787a2a3b"
+  },
+  {
+    "file": "records/11-a.webp",
+    "id": "The Locked Map / Tube weight",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.tube",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 71766,
+    "sha256": "a350eda204af823340aa0e27dc4af1d9c8414884aa2afdd40ebeea91928fa138"
+  },
+  {
+    "file": "records/11-b.webp",
+    "id": "The Locked Map / X-ray note",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.lens",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70384,
+    "sha256": "8ed5dd5b1288a72f031ba6e88c79d7d3bf272e45ceaeca5dcd198f089ddc1821"
+  },
+  {
+    "file": "records/11-c.webp",
+    "id": "The Locked Map / Cabinet dust",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 72010,
+    "sha256": "08aaa18ea6e0d7c84181d41c815cd4a4595d056b3608dcc491aea617d1b40fe4"
+  },
+  {
+    "file": "records/11-d.webp",
+    "id": "The Locked Map / Platform report",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.telegram",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 71474,
+    "sha256": "24044f40c2fdda440d2a11f2dacc85bf45b963352caa1304be4f300a574e6b5a"
+  },
+  {
+    "file": "records/11-e.webp",
+    "id": "The Locked Map / Courier statement",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.testimony",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 79058,
+    "sha256": "03f09bc81fa01239d1a47ffc2787912702aecbaa4a3db392c064207dd239524b"
+  },
+  {
+    "file": "records/11-f.webp",
+    "id": "The Locked Map / Cap scrape",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.tube",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 72008,
+    "sha256": "8e8d40b8a3824f0d23adcb80feb38d77e172e64b1a86b149ba260575f0d50974"
+  },
+  {
+    "file": "covers/12.webp",
+    "id": "The Ninth Seal: Afterword",
+    "kind": "original-programmatic",
+    "source": "plates.cover",
+    "width": 720,
+    "height": 720,
+    "bytes": 66620,
+    "sha256": "a8bec916d78fce41beec5f80231483baad778a5c2901b179bc23d5a371b311e4"
+  },
+  {
+    "file": "records/12-a.webp",
+    "id": "The Ninth Seal: Afterword / Training circular",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.letter",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 72004,
+    "sha256": "228a4ed4028343d0350995700f652acf4fb08a7d2da0689c05a6977af3d6c8af"
+  },
+  {
+    "file": "records/12-b.webp",
+    "id": "The Ninth Seal: Afterword / Night watch log",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.ledger",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 71862,
+    "sha256": "dbcf7231947fa9e14b09ed284bbaa18b7c98a529b46981f7e3d3265b18ab9ab8"
+  },
+  {
+    "file": "records/12-c.webp",
+    "id": "The Ninth Seal: Afterword / Route chart",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.map",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 77142,
+    "sha256": "82c71c3eeee70f702aa181703c1c1a3c3bc45f839435153c5ea268dbc4cf767f"
+  },
+  {
+    "file": "records/12-d.webp",
+    "id": "The Ninth Seal: Afterword / Returned seal",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.seal",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 68360,
+    "sha256": "0db8b7f7ae7767ccc8e0c95b153082c214a1ce4a9234d0c4637e0f5d107802bc"
+  },
+  {
+    "file": "records/12-e.webp",
+    "id": "The Ninth Seal: Afterword / Guard notes",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.memo",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 79026,
+    "sha256": "765f939917e6fbe12aa04fac4237b4634513e3785b580d826b98e0520d10bedf"
+  },
+  {
+    "file": "records/12-f.webp",
+    "id": "The Ninth Seal: Afterword / Arrest ledger",
+    "kind": "original-programmatic",
+    "source": "plates.plate / engravings.register",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 70680,
+    "sha256": "285b94ad735d2771914b372e543399b62f34625e624bc009a54c6c290c7de4b4"
+  },
+  {
+    "file": "contact.webp",
+    "id": "72 accession thumbnails",
+    "kind": "original-programmatic",
+    "source": "plates.plate / centre crops",
+    "width": 864,
+    "height": 1344,
+    "bytes": 264610,
+    "sha256": "08ec6d41a96600e0c28c728fac1dcdc05ce1fc79f6c7efb53a1b0e54e4694102"
+  },
+  {
+    "file": "desk.webp",
+    "id": "Tobacco wood underlay",
+    "kind": "original-programmatic",
+    "source": "plates.desk",
+    "width": 2048,
+    "height": 1365,
+    "bytes": 10482,
+    "sha256": "376749b605711b60bcda6d250d722329ceccc175dd6c14e29eafb76e018c77b2"
+  },
+  {
+    "id": "The Blue Postmark / AUTHOR",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      0,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Blue Postmark / CLAIM",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      0,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Blue Postmark / METHOD",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      0,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ash at Noon / MOTIVE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      192,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ash at Noon / CAUSE",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      192,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ash at Noon / METHOD",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      192,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Borrowed Voice / SOURCE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      384,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Borrowed Voice / ACCESS",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      384,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Borrowed Voice / METHOD",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      384,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Rain on the Inside / PLACE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      576,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Rain on the Inside / ROUTE",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      576,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Rain on the Inside / TRACE",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      576,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Unwritten Reply / SOURCE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      768,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Unwritten Reply / ACT",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      768,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Unwritten Reply / CONTRADICTION",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      768,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal / PATTERN",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      960,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal / TARGET",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      960,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal / WINDOW",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      960,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Glass Witness / VISITOR",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      1152,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Glass Witness / ENTRY",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      1152,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Glass Witness / MEANS",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      1152,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Fifth Bell / ALTERER",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      1344,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Fifth Bell / OBJECT",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      1344,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Fifth Bell / PROOF",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      1344,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ledger of Salt / ACT",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      1536,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ledger of Salt / LIQUID",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      1536,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Ledger of Salt / OPPORTUNITY",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      1536,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Portrait Without Eyes / ERROR",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      1728,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Portrait Without Eyes / IDENTITY",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      1728,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "Portrait Without Eyes / SCOPE",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      1728,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Locked Map / PLACE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      1920,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Locked Map / CONTAINER",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      1920,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Locked Map / EXCLUSION",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      1920,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal: Afterword / DEFENCE",
+    "file": "seals.webp",
+    "rect": [
+      0,
+      2112,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal: Afterword / DETECTION",
+    "file": "seals.webp",
+    "rect": [
+      192,
+      2112,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "id": "The Ninth Seal: Afterword / OUTCOME",
+    "file": "seals.webp",
+    "rect": [
+      384,
+      2112,
+      192,
+      192
+    ],
+    "kind": "original-programmatic",
+    "source": "plates / rosette & register"
+  },
+  {
+    "file": "folder.webp",
+    "id": "Lit tobacco folder",
+    "kind": "original-programmatic",
+    "source": "plates.folder / four stationary light layers",
+    "width": 1024,
+    "height": 768,
+    "bytes": 2706,
+    "sha256": "859f14f90cdf0a7ee57b12d0dd9ce16f821765375c484e5cfd54c39a850126ce"
+  }
+]

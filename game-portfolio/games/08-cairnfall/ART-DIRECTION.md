@@ -1,11 +1,9 @@
-# Cairnfall — art direction
+# Cairnfall
 
-Palette relationships were adapted from inspected official [Bridge Constructor Portal App Store screenshots](https://apps.apple.com/us/app/bridge-constructor-portal/id1311353234); this is not pixel-exact sampling or copied artwork.
+Cairnfall takes place above an alpine tree line in raking afternoon light. The four chapters retain their original names, objectives and stone sequences. Six original sky paintings move the horizon from pale limestone to cooler slate. Three ridge layers and survey markers give the footing a sense of place.
 
-Concrete graph paper, graphite machinery, cyan construction guides and safety-orange stones. An original bridge drawing introduces a bright engineering workspace with visible support gaps and distinct stone silhouettes.
+Warm limestone slabs, blue-grey pillars, oxide-stained wedges and dark keystones share the same light. Sixteen pairs of diffuse and relief plates follow the local geometry of the Matter bodies. The renderer clips them at the actual chamfer or slope. A dashed silhouette and plumb line show the placement preview. Contact resets the sandglass when a stone moves, and a check marks each qualified stone.
 
-Menu, HUD, world, controls and application icons use this direction. Original local SVG, CSS, canvas or engine geometry supplies the art. No reference screenshots ship. Gameplay labels and shapes carry essential information alongside color.
+The trial journal uses Archivo Narrow for survey labels, IBM Plex Mono for quantities and an editorial serif for names. Pause and results keep the final structure in view. Captions, patterned outlines, independent audio preferences and static scenery under reduced motion provide a quieter way to play.
 
-Fixed 60 Hz physics, capped catch-up and bounded bodies. Physics, drawing and sound suspend while paused or hidden. Sound is synthesized locally; music and effects have separate switches.
-
-Menu, early/middle/late gameplay, results and narrow portrait layouts were reviewed. Desktop browser emulation does not replace physical-device touch/color checks.
+The local audio pack combines granular impacts, scrape and sliding sounds with wind, distant water and a sparse bowed-metal phrase. The physics solver supplies the momentum and material for contact cues. Music streams separately from short decoded Foley.

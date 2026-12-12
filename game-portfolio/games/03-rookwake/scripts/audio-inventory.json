@@ -1,0 +1,163 @@
+{
+  "oar-1": {
+    "seed": 42,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 20640,
+    "loop": false
+  },
+  "lantern-1": {
+    "seed": 0,
+    "peakDbfs": -11,
+    "rate": 48000,
+    "samples": 38400,
+    "loop": false
+  },
+  "strike-1": {
+    "seed": 42,
+    "peakDbfs": -10,
+    "rate": 48000,
+    "samples": 31200,
+    "loop": false
+  },
+  "oar-2": {
+    "seed": 43,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 20640,
+    "loop": false
+  },
+  "lantern-2": {
+    "seed": 0,
+    "peakDbfs": -11,
+    "rate": 48000,
+    "samples": 38400,
+    "loop": false
+  },
+  "strike-2": {
+    "seed": 43,
+    "peakDbfs": -10,
+    "rate": 48000,
+    "samples": 31200,
+    "loop": false
+  },
+  "oar-3": {
+    "seed": 44,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 20640,
+    "loop": false
+  },
+  "lantern-3": {
+    "seed": 0,
+    "peakDbfs": -11,
+    "rate": 48000,
+    "samples": 38400,
+    "loop": false
+  },
+  "strike-3": {
+    "seed": 44,
+    "peakDbfs": -10,
+    "rate": 48000,
+    "samples": 31200,
+    "loop": false
+  },
+  "route": {
+    "seed": 0,
+    "peakDbfs": -18,
+    "rate": 48000,
+    "samples": 18240,
+    "loop": false
+  },
+  "tide": {
+    "seed": 0,
+    "peakDbfs": -18,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "wait": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "ward-earned": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "ward-spent": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "arrival": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "watch-clear": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "medal": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "unlock": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "hull-loss": {
+    "seed": 0,
+    "peakDbfs": -12,
+    "rate": 48000,
+    "samples": 56640,
+    "loop": false
+  },
+  "calm": {
+    "seed": 130,
+    "peakDbfs": -16,
+    "rate": 48000,
+    "samples": 3840000,
+    "loop": true
+  },
+  "rough": {
+    "seed": 131,
+    "peakDbfs": -16,
+    "rate": 48000,
+    "samples": 3840000,
+    "loop": true
+  },
+  "storm": {
+    "seed": 132,
+    "peakDbfs": -16,
+    "rate": 48000,
+    "samples": 1920000,
+    "loop": true
+  },
+  "watch-song": {
+    "seed": 0,
+    "peakDbfs": -15,
+    "rate": 48000,
+    "samples": 1440000,
+    "loop": true
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import {
   SYMBOLS,
   MACHINES,
@@ -27,7 +27,12 @@ describe('factory progression', () => {
     expect(spin(f)).toBe(true);
     expect(spin(f)).toBe(false);
     const full = starter();
-    full.bag = Array.from({ length: 24 }, (_, uid) => ({ uid, id: 'crate-0', age: 0, stored: 0 }));
+    full.bag = Array.from({ length: 24 }, (_, uid) => ({
+      uid,
+      id: 'crate-0',
+      age: 0,
+      stored: 0,
+    }));
     full.cash = 0;
     full.contract = 19;
     full.spins = 79;
@@ -65,10 +70,16 @@ describe('factory progression', () => {
       });
       expect(validFactory(f)).toBe(true);
     }
-    writeFileSync('evidence/campaign-audit.json', JSON.stringify(rows, null, 2));
+    mkdirSync('evidence', { recursive: true });
+    writeFileSync(
+      'evidence/campaign-audit.json',
+      JSON.stringify(rows, null, 2),
+    );
     expect(
       rows.filter((r) => r.status === 'won').length,
-      JSON.stringify(rows.map((r) => ({ s: r.scenario, c: r.contract, status: r.status }))),
+      JSON.stringify(
+        rows.map((r) => ({ s: r.scenario, c: r.contract, status: r.status })),
+      ),
     ).toBe(12);
   }, 20000);
   it('a no-draft factory fails from the same fresh starting resources', () => {
@@ -101,7 +112,9 @@ describe('factory progression', () => {
     const uid = f.bag[0].uid;
     expect(removeSymbol(f, uid)).toBe(true);
     expect(f.removals).toBe(2);
-    expect(validFactory({ ...f, bag: [{ uid: 0, id: 'unknown' }] })).toBe(false);
+    expect(validFactory({ ...f, bag: [{ uid: 0, id: 'unknown' }] })).toBe(
+      false,
+    );
   });
   it('a won campaign can continue into genuine escalating endless contracts', () => {
     // A verified winning route under the nullbound random stream.
@@ -115,4 +128,22 @@ describe('factory progression', () => {
     expect(f.spins).toBeGreaterThan(80);
     expect(f.contract).toBeGreaterThanOrEqual(20);
   });
+});
+
+it('keeps rent after production records and accounts for the complete cash change', () => {
+  const f = starter(0, 44, 7);
+  f.spins = 3;
+  f.drafts = 0;
+  const before = f.cash;
+  const receipt: import('../src/factory').ShiftReceipt = {
+    values: {},
+    records: [],
+  };
+  expect(spin(f, undefined, receipt)).toBe(true);
+  expect(receipt.records[0].kind).toBe('draw');
+  expect(receipt.records.at(-1)).toMatchObject({ kind: 'rent', coins: -43 });
+  expect(receipt.draw?.map((p) => p.uid)).toEqual(f.board);
+  expect(receipt.records.reduce((n, r) => n + r.coins, 0)).toBe(
+    f.cash - before,
+  );
 });

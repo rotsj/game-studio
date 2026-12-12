@@ -1,0 +1,158 @@
+{
+  "sampleRate": 24000,
+  "channels": 1,
+  "seed": 8031,
+  "normalMomentumBands": [
+    0.25,
+    3,
+    8
+  ],
+  "slideSpeed": 1.1,
+  "files": {
+    "lift-0": {
+      "seconds": 0.16,
+      "peak": 0.55,
+      "event": "lift"
+    },
+    "lift-1": {
+      "seconds": 0.16,
+      "peak": 0.55,
+      "event": "lift"
+    },
+    "lift-2": {
+      "seconds": 0.16,
+      "peak": 0.55,
+      "event": "lift"
+    },
+    "release-0": {
+      "seconds": 0.22,
+      "peak": 0.55,
+      "event": "release"
+    },
+    "release-1": {
+      "seconds": 0.22,
+      "peak": 0.55,
+      "event": "release"
+    },
+    "release-2": {
+      "seconds": 0.22,
+      "peak": 0.55,
+      "event": "release"
+    },
+    "release-3": {
+      "seconds": 0.22,
+      "peak": 0.55,
+      "event": "release"
+    },
+    "impact-0": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "impact-1": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "impact-2": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "impact-3": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "impact-4": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "impact-5": {
+      "seconds": 0.48,
+      "peak": 0.55,
+      "event": "impact"
+    },
+    "scrape-0": {
+      "seconds": 0.34,
+      "peak": 0.55,
+      "event": "scrape"
+    },
+    "scrape-1": {
+      "seconds": 0.34,
+      "peak": 0.55,
+      "event": "scrape"
+    },
+    "scrape-2": {
+      "seconds": 0.34,
+      "peak": 0.55,
+      "event": "scrape"
+    },
+    "scrape-3": {
+      "seconds": 0.34,
+      "peak": 0.55,
+      "event": "scrape"
+    },
+    "slide-0": {
+      "seconds": 0.51,
+      "peak": 0.55,
+      "event": "slide"
+    },
+    "slide-1": {
+      "seconds": 0.51,
+      "peak": 0.55,
+      "event": "slide"
+    },
+    "slide-2": {
+      "seconds": 0.51,
+      "peak": 0.55,
+      "event": "slide"
+    },
+    "collapse-0": {
+      "seconds": 1.2,
+      "peak": 0.55,
+      "event": "collapse"
+    },
+    "tick-0": {
+      "seconds": 0.09,
+      "peak": 0.22,
+      "event": "tick"
+    },
+    "settle-0": {
+      "seconds": 0.46,
+      "peak": 0.55,
+      "event": "settle"
+    },
+    "qualify-0": {
+      "seconds": 0.67,
+      "peak": 0.55,
+      "event": "qualify"
+    },
+    "clear-0": {
+      "seconds": 1.45,
+      "peak": 0.55,
+      "event": "clear"
+    },
+    "exhaust-0": {
+      "seconds": 1.23,
+      "peak": 0.55,
+      "event": "exhaust"
+    },
+    "ridge-0": {
+      "seconds": 90.0,
+      "peak": 0.32,
+      "event": "wind, distant water, bowed metal"
+    },
+    "ridge-1": {
+      "seconds": 90.0,
+      "peak": 0.32,
+      "event": "wind, distant water, bowed metal"
+    },
+    "ridge-2": {
+      "seconds": 90.0,
+      "peak": 0.32,
+      "event": "wind, distant water, bowed metal"
+    }
+  }
+}

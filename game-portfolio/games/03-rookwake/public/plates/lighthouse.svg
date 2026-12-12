@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<path d="m7 100 19-9 13-16 25-4 22 5 15 16 18 4-6 10-26 7-25 3-32-3-19-6z" fill="#3c6170" stroke="#a8c7c1" stroke-width="2"/>
+<path d="m24 99 21-14 19-7 26 6 7 11-22-5-21 4-11 10-20 1z" fill="#9ea99b"/>
+<path d="m8 107 21 7 21 3m40-6 14-4m-4 10 14-4M23 104l12 2m4 3 15-3" fill="none" stroke="#c2ded4" stroke-width="2"/>
+<path d="m53 39-9 57q17 7 37-1l-9-56z" fill="#efe4c8" stroke="#102c3c" stroke-width="3"/>
+<path d="m49 62 25-9 3 12-29 10z" fill="#be543f"/>
+<path d="m72 40 6 54-7 2-4-55z" fill="#476172" opacity=".65"/>
+<path d="m45 94 35-1m-21-2 1-10q4-6 8 0v12" fill="#183342" stroke="#173342" stroke-width="2"/>
+<path d="M46 39h32v5H46zm3-7h26v8H49z" fill="#8a938c" stroke="#183342" stroke-width="2.6"/>
+<path d="M52 21h20v14H52z" fill="#b9c9b9" stroke="#142c3c" stroke-width="2.5"/>
+<path d="m47 21 15-12 14 12zm15-12V5" fill="#b75943" stroke="#152e3d" stroke-width="3"/>
+<path d="M56 23v10m9-10v10M53 83l-1 6" stroke="#f3f0d9" stroke-width="2"/>
+</svg>

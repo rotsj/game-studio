@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import puzzles from '../src/puzzles.json';
 import { campaignRoutes as routes } from './routes';
 import {
@@ -128,6 +128,7 @@ describe('Tint Tactics', () => {
       expect(validState(r)).toBe(true);
       expect(r.moves).toBeGreaterThanOrEqual(25);
     }
+    mkdirSync('evidence', { recursive: true });
     writeFileSync('evidence/endless-audit.json', JSON.stringify(rows, null, 2));
     // A changed PRNG changes individual puzzles; evaluate strategy strength
     // across the seed set rather than requiring it to win on every sequence.
@@ -145,4 +146,11 @@ describe('Tint Tactics', () => {
       expect(r.status).toBe('won');
     }
   });
+});
+
+it('retains the published 48 board layouts, objectives, budgets, names and pars', async () => {
+  const { createHash } = await import('node:crypto');
+  const { readFile } = await import('node:fs/promises');
+  const data = await readFile(new URL('../src/puzzles.json',import.meta.url));
+  expect(createHash('sha256').update(data).digest('hex')).toBe('de1420a4982c525982abb7ffb2fcdef674b5ea926e6e0128aa337632551e876f');
 });

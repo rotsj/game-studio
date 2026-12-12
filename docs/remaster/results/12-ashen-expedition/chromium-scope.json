@@ -1,0 +1,42 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "menuBytes": 3094214,
+  "menuMs": 799,
+  "actionMs": 3421,
+  "actionBytes": 9887350,
+  "readyBytes": 9887350,
+  "cachedFiles": 83,
+  "cachedBytes": 6818556,
+  "outside": [],
+  "timing": {
+    "dispatchMs": {
+      "median": 26.700000001117587,
+      "p95": 206.90000000037253,
+      "max": 206.90000000037253,
+      "n": 18
+    },
+    "nextFrameMs": {
+      "median": 56.20000000111759,
+      "p95": 341.59999999962747,
+      "max": 341.59999999962747,
+      "n": 18
+    },
+    "turnFrameIntervalsMs": {
+      "median": 33.40000000000009,
+      "p95": 116.69999999999982,
+      "max": 550.1000000000004,
+      "n": 36
+    },
+    "settledFrameIntervalsMs": {
+      "median": 16.699999999999818,
+      "p95": 16.800000000000182,
+      "max": 200,
+      "n": 70
+    }
+  },
+  "examinedGuardian": {
+    "floor": 25,
+    "visibleEnemies": 4
+  }
+}

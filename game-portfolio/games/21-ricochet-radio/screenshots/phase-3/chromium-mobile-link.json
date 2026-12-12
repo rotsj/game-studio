@@ -1,0 +1,18 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "cold": {
+    "menuMs": 1396,
+    "menuBytes": 562004,
+    "launchMs": 2801,
+    "launchBytes": 1903724,
+    "readyMs": 4566,
+    "readyBytes": 3000170,
+    "duplicateRequests": 13
+  },
+  "offlineResumeMs": 808,
+  "cache": {
+    "entries": 29,
+    "bytes": 2231582
+  }
+}

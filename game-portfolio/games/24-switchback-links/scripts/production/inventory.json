@@ -1,0 +1,459 @@
+{
+  "game": "24-switchback-links",
+  "notice": "./grounds/NOTICE.txt",
+  "artSource": "Original Small Worlds Arcade engraving, material, equipment and sprite recipes.",
+  "audioSource": "Original compositions and synthesized performances. 48 kHz PCM masters.",
+  "families": [
+    {
+      "terrain": "fairway",
+      "holeIDs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "plate": "fairway-plate.webp",
+      "music": "theme0.m4a",
+      "atmosphere": "air0.m4a",
+      "variants": [
+        [
+          0,
+          0,
+          256,
+          256
+        ],
+        [
+          0,
+          256,
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "terrain": "sand",
+      "holeIDs": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "plate": "sand-plate.webp",
+      "music": "theme0.m4a",
+      "atmosphere": "air0.m4a",
+      "variants": [
+        [
+          256,
+          0,
+          256,
+          256
+        ],
+        [
+          256,
+          256,
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "terrain": "water",
+      "holeIDs": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "plate": "water-plate.webp",
+      "music": "theme1.m4a",
+      "atmosphere": "air0.m4a",
+      "variants": [
+        [
+          512,
+          0,
+          256,
+          256
+        ],
+        [
+          512,
+          256,
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "terrain": "ice",
+      "holeIDs": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "plate": "ice-plate.webp",
+      "music": "theme1.m4a",
+      "atmosphere": "air1.m4a",
+      "variants": [
+        [
+          0,
+          512,
+          256,
+          256
+        ],
+        [
+          0,
+          768,
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "terrain": "bank",
+      "holeIDs": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "plate": "bank-plate.webp",
+      "music": "theme2.m4a",
+      "atmosphere": "air1.m4a",
+      "variants": [
+        [
+          256,
+          512,
+          256,
+          256
+        ],
+        [
+          256,
+          768,
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "terrain": "wind",
+      "holeIDs": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "plate": "wind-plate.webp",
+      "music": "theme2.m4a",
+      "atmosphere": "air1.m4a",
+      "variants": [
+        [
+          512,
+          512,
+          256,
+          256
+        ],
+        [
+          512,
+          768,
+          256,
+          256
+        ]
+      ]
+    }
+  ],
+  "variantSelector": "hole.id % 2",
+  "equipment": [
+    "draw",
+    "punch",
+    "skip",
+    "brake",
+    "bank",
+    "windcut"
+  ],
+  "medalDies": [
+    "clay",
+    "silver",
+    "gold"
+  ],
+  "sprites": "../../src/frames.json",
+  "spriteColumns": [
+    "sourceX",
+    "sourceY",
+    "width",
+    "height",
+    "pivotX",
+    "pivotY"
+  ],
+  "cueColumns": [
+    "offsetSeconds",
+    "durationSeconds"
+  ],
+  "audioOffsetsSeconds": "../../src/cues.json",
+  "files": [
+    {
+      "path": "./grounds/NOTICE.txt",
+      "bytes": 983,
+      "sha256": "37d6d95a4db053e93ba23e05b4a789eab949e9170065b5ac53d33c1a4167711d",
+      "source": "LICENSES.md"
+    },
+    {
+      "path": "./grounds/air0.m4a",
+      "bytes": 210109,
+      "sha256": "9f215d03cb7ae47e169a11e9f3e8c7aa2990664f6e170fb33924cb5ba2ee607d",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 2,
+      "sampleRate": 48000,
+      "seconds": 28.0
+    },
+    {
+      "path": "./grounds/air1.m4a",
+      "bytes": 239890,
+      "sha256": "65f13a47dcc7253c30eaf9320bb907385d3929a37ef338cdae5df72415a5119c",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 2,
+      "sampleRate": 48000,
+      "seconds": 32.0
+    },
+    {
+      "path": "./grounds/bank-plate.webp",
+      "bytes": 33896,
+      "sha256": "b7bf1d686572e5503b5a7c687fdc8d45f79a90d3ca3d7d158234dba9ee77d82b",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/bank.svg",
+      "bytes": 447,
+      "sha256": "62f06283977f0c0b60164bc2594f3ea1259f1ca5981559830250a6418ad634ff",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/brake.svg",
+      "bytes": 447,
+      "sha256": "3004569a7c281d07e1eed03797788360fcad5f12a7d3a620b13188dbfe8a6494",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/clay.svg",
+      "bytes": 931,
+      "sha256": "369999315314cd9eb3356fcf82874029a1a2f1083a5c6103feea78204fc11b73",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/clubhouse-wide.webp",
+      "bytes": 71946,
+      "sha256": "d258edcf84f222a1a1fdd8500be9bb9621c46e9d0ae99ae1a90d79b0f045e312",
+      "size": [
+        800,
+        460
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/clubhouse.webp",
+      "bytes": 137966,
+      "sha256": "c1e6a8f0f9c52b1e594ae5902c30219ca2d56fafaee8f4890528c3662a1396bb",
+      "size": [
+        800,
+        1100
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/contacts.m4a",
+      "bytes": 81675,
+      "sha256": "85c5f68ff6fb97a3623304c424f2b38d16af701508679b69fe9cc83b498e842f",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 1,
+      "sampleRate": 48000,
+      "seconds": 7.54
+    },
+    {
+      "path": "./grounds/draw.svg",
+      "bytes": 451,
+      "sha256": "d26be6461745d0c91c6bb149bd1887829f73b0c61699b68e1153c15eb59c4541",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/fairway-plate.webp",
+      "bytes": 39088,
+      "sha256": "3b3786467e3f41f1959d9555dac17c6908b1591baeefe1910a9ae2c964863f54",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/gold.svg",
+      "bytes": 1033,
+      "sha256": "a2526ebbb9ed76fc88eb1fe4a656f86297ba15e8e596888f1d925b667781275e",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/hardware.webp",
+      "bytes": 2966,
+      "sha256": "4ceea35e90ed638904672231d7a73414da6ff8afc2340cb8c2e2f033f446722e",
+      "size": [
+        512,
+        192
+      ],
+      "mode": "RGBA",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/ice-plate.webp",
+      "bytes": 38144,
+      "sha256": "7c98aab0d6ecb8fb291503d26c5bc2a1d985f64c959328dc6cbccaf135326e7d",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/materials.webp",
+      "bytes": 73054,
+      "sha256": "ee63c8bce76c4fc849ccd7433b2c3e073f7c7a8ee9a31b346135b431e29231b2",
+      "size": [
+        768,
+        1024
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/punch.svg",
+      "bytes": 447,
+      "sha256": "dc9b2c30b2e3b32780b5dba4b2c5341d1917000750551be2915018a7d678526f",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/sand-plate.webp",
+      "bytes": 38020,
+      "sha256": "b7fabff79648ee3491fca75f661094e10905887a495ed0355ef3c5306392f339",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/silver.svg",
+      "bytes": 984,
+      "sha256": "a85e3a8338127a5aead9ea423c0a6b4fb8bd3c8993d0888226b66dbc9b1c7bba",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/skip.svg",
+      "bytes": 445,
+      "sha256": "2712323d298816bb1747d654d9d6643eca78364c860dec61153be94717210cd6",
+      "source": "scripts/production/grounds.py#equipment"
+    },
+    {
+      "path": "./grounds/stock.webp",
+      "bytes": 454,
+      "sha256": "df8df0b60142e9213d6ab14a0e081bb8e29e5bd2274ec51d8f2043a5ea0171a5",
+      "size": [
+        384,
+        384
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/theme0.m4a",
+      "bytes": 823265,
+      "sha256": "bcdd81ed7c8031c379650dd83ce260791f54e82854c89fdd530ee8ff3430313f",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 2,
+      "sampleRate": 48000,
+      "seconds": 50.0
+    },
+    {
+      "path": "./grounds/theme1.m4a",
+      "bytes": 789476,
+      "sha256": "d1cdb9d8a76fd1d3259c027e6f62297b209bb99fc67e3e3b1486967beadce1a3",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 2,
+      "sampleRate": 48000,
+      "seconds": 48.0
+    },
+    {
+      "path": "./grounds/theme2.m4a",
+      "bytes": 903710,
+      "sha256": "c9976a4bac60a46a72817808f676e41bac1c575050c90d48e3cbe3f1f12aed3b",
+      "source": "scripts/production/audio.py",
+      "codec": "aac",
+      "channels": 2,
+      "sampleRate": 48000,
+      "seconds": 55.0
+    },
+    {
+      "path": "./grounds/water-plate.webp",
+      "bytes": 38242,
+      "sha256": "6e634a5a6bd9f29fc64d65532e574e9cb07d49996ecf305c7ed0181dc63639a7",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/wind-plate.webp",
+      "bytes": 38202,
+      "sha256": "56a7d49d8e983da3d8d29339743b16f98c96c1ded7b6ec30970ef6af66f8eca4",
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGB",
+      "source": "scripts/production/grounds.py"
+    },
+    {
+      "path": "./grounds/windcut.svg",
+      "bytes": 441,
+      "sha256": "4b1855bb47d706a857a5f5f2abbf5e3f035d9a49a4ba07630921975542e3f280",
+      "source": "scripts/production/grounds.py#equipment"
+    }
+  ]
+}

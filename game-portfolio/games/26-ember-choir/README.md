@@ -20,7 +20,7 @@ mkdir -p evidence
 npm run test:e2e
 ```
 
-Self-contained TypeScript, DOM/SVG, Vite, Web Audio and localStorage; no shared portfolio runtime or runtime framework dependency. DOM controls suit deliberate turn-based touch input and allow small offline bundles. Every icon and illustration is local. Music, effects and reduced motion are independent settings. Backgrounding pauses play/audio, and saves retain the active decisions.
+Self-contained TypeScript, DOM/SVG, Vite, Web Audio and localStorage; no shared portfolio runtime or runtime framework dependency. DOM controls suit deliberate turn-based touch input and allow small offline bundles. Each window uses an original local glass atlas, six engraved objective mounts, an illustrated nave, and a family-specific AAC organ score. See [the production recipes and inventory](production/README.md). Music, effects and reduced motion are independent settings. Backgrounding pauses play/audio, and saves retain the active decisions.
 
 The PWA includes portrait metadata, safe-area layout, PNG install icons, a content-addressed service worker, integrity checks, offline reload and a waiting-update policy. In Safari, use Share → Add to Home Screen after the first online load. Physical iPhone installation and extended human retention remain separate checks; browser emulation is not a physical-device certification.
 

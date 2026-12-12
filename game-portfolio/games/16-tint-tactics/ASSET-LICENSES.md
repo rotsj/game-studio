@@ -1,3 +1,7 @@
-# Assets
+# Tint Tactics assets
 
-All SVG tile faces, icons, layout, puzzle data and sound sequences were created in this repository. System fonts are used. No Threes artwork, names, audio or puzzle data is shipped. No runtime dependency outside this game's own code is required.
+The stencil masters, pigment marks, workbench illustration, six monoprint papers, app icon, eighteen event cues, six musical scores and six ambience recordings are original project material created in this repository. They include no third-party artwork, recordings or samples. The deterministic mark-making and synthesis source is in `scripts/production/`. The board and interface masters are in `src/symbols.svg` and `src/plates.ts`. The hero and installation icon have editable SVG masters in `src/workbench.svg` and `public/icon.svg`.
+
+Nunito Latin weights 500, 700 and 900 are distributed under SIL Open Font License 1.1. The local WOFF2 subsets came from the release tarball of @fontsource/nunito 5.3.1. The original copyright and complete license accompany every installation in `public/type/Nunito-OFL.txt`. [Nunito package](https://www.npmjs.com/package/@fontsource/nunito/v/5.3.1)
+
+From the game directory, regenerate the papers with `python scripts/production/materials.py`, regenerate the music and Foley with `python scripts/production/score.py`, and export the installation icons with `node scripts/icons.mjs`. These recipes use Pillow, NumPy, the repository's offline audio helpers, FFmpeg with libopus and Inkscape. Install the supplied font subsets from an original package with `python scripts/production/fonts.py /path/to/fontsource-nunito-5.3.1.tgz`. The game build uses the checked-in exports.

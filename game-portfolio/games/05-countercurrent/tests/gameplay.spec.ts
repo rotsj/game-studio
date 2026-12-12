@@ -1,4 +1,4 @@
-import { test, expect, type Page, type CDPSession } from '@playwright/test';
+import { test, expect, type Page, type CDPSession } from './muted-browser';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { courses, gateX, requiredGates, requiredRoutes, type Race } from '../src/rules';
 const state = (page: Page) =>

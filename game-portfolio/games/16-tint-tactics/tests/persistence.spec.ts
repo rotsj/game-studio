@@ -181,8 +181,11 @@ test('the hint worker completes through the host and persists its progress check
   await page.getByTestId('new-game').click();
   await expect(page.getByTestId('game-board')).toBeVisible();
 
+  const before = (await storedProgress(page)).run;
   await page.locator('[data-action=hint]').click();
   await expect.poll(async () => (await storedProgress(page)).hints).toBe(1);
   await expect(page.locator('.hint-line')).toContainText('Try');
+  await expect(page.locator('.direction-pad .hinted')).toHaveCount(1);
+  expect((await storedProgress(page)).run).toEqual(before);
   expectCheckpoint(await storedProgress(page));
 });

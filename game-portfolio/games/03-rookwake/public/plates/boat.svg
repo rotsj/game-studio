@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<!-- A bluff-bowed rescue cutter, viewed from directly above. -->
+<g fill="none" stroke="#90c4c6" stroke-linecap="round">
+ <path d="M37 69 Q30 84 19 93 M90 67 Q96 82 110 91 M31 88l-9 13M98 88l8 13" opacity=".8" stroke-width="2"/>
+ <path d="M45 95q-3 10-10 16m48-16 10 16m-34-4-4 12m14-12 6 13" opacity=".65" stroke-width="2"/>
+</g>
+<path d="M63 7 70 17Q91 32 91 65l-2 27-9 15q-16 9-33 0l-10-15-2-29q0-30 20-46z" fill="#081e2b" stroke="#051e2a" stroke-width="4"/>
+<path d="m64 5 5 10 7 2q20 25 15 52l-6 28-8 9q-13 6-26 0l-9-9-6-28q-4-33 17-52l7-2z" fill="#c08042" stroke="#f8d69c" stroke-width="2.6"/>
+<path d="M64 15q22 18 23 43l-7 36-9 8H55l-8-10-6-34q0-23 23-43" fill="#e1ae67" stroke="#583b2a" stroke-width="3"/>
+<path d="M64 18v15m-4-9-7 14m16-13 7 13M46 66l5 22m30-23-4 22M53 94h22m-19 4h16" fill="none" stroke="#654b32" stroke-width="2"/>
+<path d="M45 39h9v7h6v-8h8v8h6v-7h9v15l-5 5-2 23H51l-2-23-4-5z" fill="#ad4835" stroke="#132b34" stroke-width="3" stroke-linejoin="round"/>
+<path d="M47 41h5m10 0h4m10 1h5M50 54h27l3-4m-28 9h23" fill="none" stroke="#f5a66d" stroke-width="2"/>
+<path d="M56 77l2-12q5-7 11 0l1 12z" fill="#19313c" stroke="#efbc7c" stroke-width="2"/>
+<path d="M61 68v6m4-9 1 9" stroke="#8db0ad" stroke-width="1.5"/>
+<path d="M39 59l3 15m46-16-2 14M50 85h27" stroke="#fff1bc" stroke-width="2"/>
+<circle cx="64" cy="28" r="3" fill="#fff1b7" stroke="#614832" stroke-width="2"/>
+</svg>

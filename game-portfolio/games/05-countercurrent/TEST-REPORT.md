@@ -1,5 +1,7 @@
 # Countercurrent — verification report
 
+The [Phase 3 report](../../../docs/remaster/results/05-countercurrent.md) contains current renderer, offline, browser and performance results. The historical checks below describe the preceding Canvas release.
+
 Verified locally on 2026-12-03. Changes are confined to game 05.
 
 ## Checks

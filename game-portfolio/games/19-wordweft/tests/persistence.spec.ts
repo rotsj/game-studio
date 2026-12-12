@@ -12,6 +12,10 @@ function shell(progress: ReturnType<typeof saveWordweftProgress>) {
 }
 
 test('restores an exact kernel checkpoint and keeps the saved weave layout through retry', async ({ page }) => {
+  // Compare identical game ticks across reloads. A real STEP during actionability
+  // checks legitimately changes the checkpoint even with a perfectly restored board.
+  await page.clock.install({ time: new Date('2026-01-03T12:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-03T12:00:10Z'));
   const host = createWordweftHost(8101);
   host.dispatch({ type: 'START', payload: { mode: 'remix', id: 0, seed: 8101 } });
   const initial = host.getState().entities.weave!;

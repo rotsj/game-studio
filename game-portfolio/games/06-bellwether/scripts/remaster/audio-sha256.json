@@ -1,0 +1,20 @@
+{
+  "wav24Masters": {
+    "bells.wav": "2f46ffa9e2031accd3e2657802aa40fc1156e61ff7c40d2ac5407e6621360e33",
+    "room-pulse.wav": "fe5ea219523f5d0ca9d6a3559e5e7da317cf981a1e28cac4304c0cd5e55dcd34",
+    "room-offbeat.wav": "ba61e830a55faab447893bc53e7f482876e7364bcff975c4520e39c8fbde7c68",
+    "room-chord.wav": "119e8476cf660cf7e4db268ad90a894a49e070cb5afa276047632d04316900d5",
+    "room-hold.wav": "c95428f40b15bc1c0e057a2f18a3f1b3d88124671244b8726bc82f38bc34b103",
+    "room-call-response.wav": "ab2378dfff72c042963b0bdf644f0685717a4beab24f56b84f265b4d6189b37d",
+    "room-mutation.wav": "da714dfbb6d9962dda364c5877f2ce9f4c1e617f28f2c6b984140149c208f63b"
+  },
+  "oggOpus": {
+    "bells.ogg": "de8db4b1f0067540b11ff2bc7f904bd0a131e7177f6944c03ceeb71c807237a2",
+    "room-call-response.ogg": "a557b9f1321a2a21e68d92856fef4d090bc058f0187a816ebe087ce3e7c8151e",
+    "room-chord.ogg": "4e5cd758b0bab2d75bb5d1f8895f0db55719723c59a5f4067337ca4ee2ffa851",
+    "room-hold.ogg": "97fbff379fbda5c7929589b6b8e4b1bea3ddd3957f19bfa0dd26f9ce32edc4b0",
+    "room-mutation.ogg": "aba265c8922de1a46c16f0d813390f94d17429e88759fe9147ea9c08719e0552",
+    "room-offbeat.ogg": "ae216f049f7368cf946e16167886721a3b8372885043c0536229c00ff93c24aa",
+    "room-pulse.ogg": "6505cd27a1c2beca21bacbff11212f50c6fb28dae8f76fe0de19ec907c9d27f2"
+  }
+}

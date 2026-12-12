@@ -79,6 +79,7 @@ test('a real downloaded update waits for every game window to close and preserve
         );
       else body = await readFile(new URL(url.pathname.slice(1), publicDir));
       response.setHeader('Cache-Control', 'no-store');
+      if (url.pathname === '/games/demo/game.js') response.setHeader('Vary', 'Origin, Accept');
       response.setHeader(
         'Content-Type',
         url.pathname.endsWith('.js')
@@ -106,6 +107,14 @@ test('a real downloaded update waits for every game window to close and preserve
     await first.reload();
     await first.getByRole('button', { name: 'Make a move' }).click();
     await expect(first.locator('#saved')).toHaveText('Saved moves: 1');
+    await context.setOffline(true);
+    const offlineScript = await first.evaluate(async () => {
+      const response = await fetch('./game.js', { headers: { Accept: 'text/javascript' } });
+      return { status: response.status, text: await response.text() };
+    });
+    expect(offlineScript.status).toBe(200);
+    expect(offlineScript.text).toContain("navigator.serviceWorker.register('./sw.js')");
+    await context.setOffline(false);
     const second = await context.newPage();
     await second.goto(origin + '/games/demo/');
     const library = await context.newPage();

@@ -1,5 +1,7 @@
-# Lucky Factory visual direction
+# Lucky Factory
 
-Reference: Luck be a Landlord, https://apps.apple.com/us/app/luck-be-a-landlord/id6450724928. Saturated cabinet orange (#ff941b), nearly black machinery (#26231b), warm reel white (#fff1bb), vermilion lever (#ec4935), and lime reward buttons (#b9e347). All SVG symbol illustrations, cabinet art and type layout are original.
+The workshop is printed in a 1970s precision-machine catalogue. Ink outlines, brass hardware and highlights from the upper left connect the enamel part badges, cast-iron machine sockets and isometric press. Powder blue identifies the board, ivory carries the live rule text and a safety-orange edge follows the current production record. Open sockets use crosshatching. Storage changes, machine bonuses and rent use text and numbered records as well as color.
 
-The interface is a physical cabinet: twelve reels, four sockets, contract ledger and a large lever. Choice cards show the actual rule before purchase/draft. Position-dependent machine scopes are named explicitly. The bag inspection screen removes parts deliberately rather than silently destroying a tapped reel. Buttons meet 48px touch height; four-column reels remain readable in portrait. Music and mechanical effects use independent square-wave audio controls. No borrowed art, game title or audio is shipped.
+The drawer keeps the original draft and skip decisions. Four columns and three rows keep lane and perimeter effects aligned to the cabinet topology. Desktop has a separate paper ledger. The receipt button opens the same ledger in portrait. Selecting a row explains an immutable shift and can show a retired part in its original socket.
+
+Archivo Black sets the headings, Archivo Narrow the parts catalogue and IBM Plex Mono the financial strip. Mechanical Foley follows the same records as the board. Four workshop pieces accompany contract tiers and the room tone stops on insolvency.

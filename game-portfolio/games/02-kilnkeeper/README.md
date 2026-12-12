@@ -24,7 +24,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Service workers register only from the production build. See [TEST-REPORT.md](TEST-REPORT.md) for current results and limits.
+Service workers register only from the production build. The [remaster report](../../../docs/remaster/results/02-kilnkeeper.md) records the current browser and offline checks. The [baseline test report](TEST-REPORT.md) covers the earlier studio.
 
 ## Play
 

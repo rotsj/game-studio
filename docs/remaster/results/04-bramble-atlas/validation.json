@@ -1,0 +1,100 @@
+{
+  "installedFiles": 172,
+  "installedBytes": 8120496,
+  "decodedSurfaceBytes": 26053328,
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "endTurnBottom": 560,
+      "launchResponseBytes": 2667941,
+      "cacheEntries": 171
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "endTurnBottom": 821,
+      "launchResponseBytes": 958819,
+      "cacheEntries": 171
+    },
+    {
+      "width": 440,
+      "height": 956,
+      "endTurnBottom": 933,
+      "launchResponseBytes": 926487,
+      "cacheEntries": 171
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "endTurnBottom": 676,
+      "launchResponseBytes": 1280209,
+      "cacheEntries": 171
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "endTurnBottom": 751,
+      "launchResponseBytes": 1005997,
+      "cacheEntries": 171
+    }
+  ],
+  "lateGuardian": {
+    "encounter": 12,
+    "boss": 0,
+    "hand": 7,
+    "intent": 11,
+    "dusk": 3
+  },
+  "timings": {
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.700000000000273,
+    "decoded": [
+      {
+        "file": "wood-3-backdrop-screen.webp",
+        "pixels": 96800
+      },
+      {
+        "file": "wood-3-midground-screen.webp",
+        "pixels": 96800
+      },
+      {
+        "file": "tyrant-idle.webp",
+        "pixels": 171961
+      },
+      {
+        "file": "wood-3-foreground-screen.webp",
+        "pixels": 96800
+      },
+      {
+        "file": "hand-rose.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-comet.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-moss.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-fern.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-larch.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-sage.webp",
+        "pixels": 75020
+      },
+      {
+        "file": "hand-cairn.webp",
+        "pixels": 75020
+      }
+    ]
+  },
+  "errors": []
+}

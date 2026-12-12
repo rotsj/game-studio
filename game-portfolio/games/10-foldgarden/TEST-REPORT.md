@@ -1,5 +1,8 @@
 # Foldgarden — redesign verification
 
+The Phase 3 report records the ceramic edition’s gameplay, renderer, audio, scoped installation and browser checks. The notes below describe the earlier edition. [Phase 3 results](../../../docs/remaster/results/10-foldgarden.md)
+
+
 2026-11-30. This report supersedes the original portfolio's shallow-content acceptance report.
 
 ## Executed checks

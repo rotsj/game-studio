@@ -1,0 +1,473 @@
+{
+  "game": "10-foldgarden",
+  "originalRights": "Original project material; no separate redistribution licence assigned. Font exceptions identified per file.",
+  "modules": "anchors.json",
+  "assets": [
+    {
+      "path": "apple-touch-icon.png",
+      "bytes": 18501,
+      "sha256": "7a68e86ba5f2fcb8dc4ac3e0356523551c9cf6a6f4746cfded506afc1a69c67a",
+      "dimensions": [
+        180,
+        180
+      ],
+      "recipe": "icon.py",
+      "role": "installation icon"
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 20072,
+      "sha256": "902fc71edc324262f9537e1f194951d88d28ba327cdbceb6ad18e5d305739dd1",
+      "dimensions": [
+        192,
+        192
+      ],
+      "recipe": "icon.py",
+      "role": "installation icon"
+    },
+    {
+      "path": "icon-512.png",
+      "bytes": 76520,
+      "sha256": "878c59d349c75f877075eac5aec2187db83d443e3c26265a32ac5c3fdaff79ef",
+      "dimensions": [
+        512,
+        512
+      ],
+      "recipe": "icon.py",
+      "role": "installation icon"
+    },
+    {
+      "path": "icon.svg",
+      "bytes": 113562,
+      "sha256": "1be152eabe0f5ba2df21d31ae88e6690750beda6fbd29923886fdefe633ec03a",
+      "recipe": "icon.py",
+      "role": "installation icon"
+    },
+    {
+      "path": "studio/audio/chapter-0.ogg",
+      "bytes": 296375,
+      "sha256": "5bfc6f933a4a7d28577b5ba91bfdd6c4b349c84d0066c2c4ea2336ed973226df",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter-1.ogg",
+      "bytes": 292279,
+      "sha256": "3d19cfbc64baac5d64a196802b4a5e9008fbaf622d85f42ec9248fa9b0e4b36e",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter-2.ogg",
+      "bytes": 301723,
+      "sha256": "71b9510af24efee50ad05f52592fc6837a3628a38162587641428c8c3d673ff7",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter-3.ogg",
+      "bytes": 289394,
+      "sha256": "3a784b2cbc85371dd7116493deb8f5fa61235f75f4569422a62a09897da319f0",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter-4.ogg",
+      "bytes": 289117,
+      "sha256": "b235bec3144e492a4a3a637d3fe8630f837a5592a3ddd5cd9085f5bbf6fa29f1",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter-5.ogg",
+      "bytes": 301467,
+      "sha256": "85a1d9dc5d63a4619e0702713802151dea6146d131bba783ff53031a9ef89b9b",
+      "recipe": "sound.py",
+      "role": "chapter music",
+      "codec": "Ogg Opus",
+      "durationSeconds": 90
+    },
+    {
+      "path": "studio/audio/chapter.ogg",
+      "bytes": 13913,
+      "sha256": "fee4bed5c1203b8fcdbeee0570acada03c30774be7d9abb22bb084a36d856a98",
+      "recipe": "sound.py",
+      "role": "newly unlocked chapter",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/daily.ogg",
+      "bytes": 12304,
+      "sha256": "4ae3ad3721160daffe2fba1f024255fa5cf5c4a67dd647c5dddfaee646e7dd36",
+      "recipe": "sound.py",
+      "role": "successful seeded arrangement",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/exhausted.ogg",
+      "bytes": 7809,
+      "sha256": "988d30bab81dd56245d61de48321b016c887cb3bf0fdf3e14babb4e8c474e732",
+      "recipe": "sound.py",
+      "role": "third failed release",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/flow.ogg",
+      "bytes": 3383,
+      "sha256": "d0e645aaef8113b6ed120ad5c3b070c7bf12581a83804d4e155a4f6dcd467933",
+      "recipe": "sound.py",
+      "role": "committed move extended path",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/gate-1.ogg",
+      "bytes": 2873,
+      "sha256": "5b6fe8022ff02f5858d979d29f5eff3cde2730a54d4d5028a060e5ba5c7704ad",
+      "recipe": "sound.py",
+      "role": "crossed matching numbered gate",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/gate-2.ogg",
+      "bytes": 2981,
+      "sha256": "0739ae3a82c3fe4e61f736877c01fbbbddbc978e4f2fa6f381cb419cd753e072",
+      "recipe": "sound.py",
+      "role": "crossed matching numbered gate",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/hinge.ogg",
+      "bytes": 1699,
+      "sha256": "74ec1d170ab7c2b926113f52bffa61b74d8ee1de7c49ae18674076ac2c1150b9",
+      "recipe": "sound.py",
+      "role": "committed paired turn",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/hint.ogg",
+      "bytes": 2975,
+      "sha256": "67fb02799c14695b9d7c974360fce3e93ca4513ddd23e054a2b9cd15c5d1d3ea",
+      "recipe": "sound.py",
+      "role": "requested a hint",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/lift-a.ogg",
+      "bytes": 2871,
+      "sha256": "95e9be399a1b374f6d5c7a457674d4187048d13a14acd444dae2a860754ac0dd",
+      "recipe": "sound.py",
+      "role": "committed elevation change",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/lift-b.ogg",
+      "bytes": 2905,
+      "sha256": "9ec00f764e3d63a1fdca16344d00e558995caed0015fcc261a88f95160751a0f",
+      "recipe": "sound.py",
+      "role": "committed elevation change",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/portal-in.ogg",
+      "bytes": 3749,
+      "sha256": "7add2d3766a1188c72e0f48deae72155a934ea05dd74288d743863c01494bb97",
+      "recipe": "sound.py",
+      "role": "arrived at marked portal endpoint",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/portal-out.ogg",
+      "bytes": 3418,
+      "sha256": "c05d905322600b35ff6fa759aab7e995adeb964fa3082809d3ae4db0bb6abf35",
+      "recipe": "sound.py",
+      "role": "arrived at marked portal endpoint",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/release.ogg",
+      "bytes": 2981,
+      "sha256": "0739ae3a82c3fe4e61f736877c01fbbbddbc978e4f2fa6f381cb419cd753e072",
+      "recipe": "sound.py",
+      "role": "committed release",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/route.ogg",
+      "bytes": 12908,
+      "sha256": "c2b22b60241adf3e3399d5e84bbd3062d93c9952a45346d28415c53c6f56b664",
+      "recipe": "sound.py",
+      "role": "release-only musical phrase",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/rune-1.ogg",
+      "bytes": 3634,
+      "sha256": "69a8a202424ea232a950872385ff66425f2d35dff27b8937a62098ef69162d5e",
+      "recipe": "sound.py",
+      "role": "collected matching porcelain rune",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/rune-2.ogg",
+      "bytes": 3487,
+      "sha256": "12d066b9814fe12d983d61289e91aa603f2035c02606b97efc2faf487dfc42c2",
+      "recipe": "sound.py",
+      "role": "collected matching porcelain rune",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/seal.ogg",
+      "bytes": 11294,
+      "sha256": "5c2571477021fd2eb0632771b47bd2e776ab7f570c1050c2d5dd477b993aff2e",
+      "recipe": "sound.py",
+      "role": "improved medal record",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/select.ogg",
+      "bytes": 987,
+      "sha256": "a18cc728a517eb9982eb21a6e8f3f58ffedd7e1eecc313382168ae45e0335b14",
+      "recipe": "sound.py",
+      "role": "selected terrace",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/stop.ogg",
+      "bytes": 3066,
+      "sha256": "83d33aaf6100b7e04f1e53ae3e13edc7be32e53ce3a010087430dd9d4a69d57b",
+      "recipe": "sound.py",
+      "role": "release stopped short",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/tree.ogg",
+      "bytes": 3367,
+      "sha256": "645c9a6f7eedb7c53a1181ea8ed0bd5e3617a1fe1fc1dd110fe7303c3973c4ea",
+      "recipe": "sound.py",
+      "role": "released seed reached a tree",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/turn-a.ogg",
+      "bytes": 1547,
+      "sha256": "0194865fc5258420ba42476a97c4a68fea86d366b509838a5b71650518d2f5f7",
+      "recipe": "sound.py",
+      "role": "committed rotation",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/turn-b.ogg",
+      "bytes": 1535,
+      "sha256": "06aadac8e58642af2ef1f442bf96badbdb05d316a6b27ef95ed08603d07591a2",
+      "recipe": "sound.py",
+      "role": "committed rotation",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/undo.ogg",
+      "bytes": 3004,
+      "sha256": "99c703ecbcf376a6893048d4ea7440b03833a94500eabdf21a40ea6c4e9155ec",
+      "recipe": "sound.py",
+      "role": "undid last move",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/audio/win.ogg",
+      "bytes": 10359,
+      "sha256": "7bd4410ad08b10ce4f7bd6e0fa55a288699d352628e021cc963d12d89fbc0524",
+      "recipe": "sound.py",
+      "role": "successful campaign release",
+      "codec": "Ogg Opus"
+    },
+    {
+      "path": "studio/cover.webp",
+      "bytes": 59576,
+      "sha256": "a0cfb0618d8bb66e79d8a6b37feb332f8fc3caad19013900961bce726c5002b4",
+      "dimensions": [
+        864,
+        684
+      ],
+      "recipe": "sculpt.py",
+      "role": "title sculpture"
+    },
+    {
+      "path": "studio/glaze-fx.png",
+      "bytes": 17325,
+      "sha256": "4848b8adf01e2638d7762dbe81cd1a0647ce32d6edc4d063ec4af87195fa9521",
+      "dimensions": [
+        320,
+        256
+      ],
+      "recipe": "surfaces.py",
+      "role": "five phases each of seed, pollen, portal and water"
+    },
+    {
+      "path": "studio/marks.svg",
+      "bytes": 2791,
+      "sha256": "fba13db22fb955dc208ff970c140c7a32b48841bfd9d0716b12a2b0289a82ffa",
+      "recipe": "surfaces.py",
+      "role": "12 plan, bearing and reward stamps"
+    },
+    {
+      "path": "studio/montagu-slab-600.woff2",
+      "bytes": 18944,
+      "sha256": "a5cd445a6dc5baa27d0cf10869affbc53aa11b752d491055e066b1e9c1cdb90a",
+      "recipe": "surfaces.py",
+      "role": "local typography",
+      "source": "Fontsource 5.3.1",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "studio/montagu-slab-OFL.txt",
+      "bytes": 4399,
+      "sha256": "52a79cfa8ce6c02d5b5086c7a395903dfe71d0f06037bfd7ccb5138eb486735e",
+      "recipe": "surfaces.py",
+      "role": "local typography",
+      "source": "Fontsource 5.3.1",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "studio/normal.png",
+      "bytes": 1348394,
+      "sha256": "441b4e0d9ed7e1b4adb4e1a010fd78dccf0945bd776b26e3952a28abe3c09691",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "PBR tangent normal"
+    },
+    {
+      "path": "studio/nunito-600.woff2",
+      "bytes": 16556,
+      "sha256": "45f437de32ff5973eb5616b43c1308bf9fe897442f3d78a603c4cd0a06d66573",
+      "recipe": "surfaces.py",
+      "role": "local typography",
+      "source": "Fontsource 5.3.1",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "studio/nunito-800.woff2",
+      "bytes": 16520,
+      "sha256": "2363d3ed037283ebb961e8c4b4917e40a8bc8853cf9965cf1ea7b4daa1df630a",
+      "recipe": "surfaces.py",
+      "role": "local typography",
+      "source": "Fontsource 5.3.1",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "studio/nunito-OFL.txt",
+      "bytes": 4491,
+      "sha256": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015",
+      "recipe": "surfaces.py",
+      "role": "local typography",
+      "source": "Fontsource 5.3.1",
+      "rights": "SIL OFL 1.1"
+    },
+    {
+      "path": "studio/rough.png",
+      "bytes": 615048,
+      "sha256": "74c215247b7a890cd8d4b875e62a67a799c73755af162d7cf32ea2d0864efb27",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "PBR packed ambient/roughness/metallic"
+    },
+    {
+      "path": "studio/sky-0.webp",
+      "bytes": 14846,
+      "sha256": "ee2f25cafe288628720f7026a3cc28b74cf6fe0ede6434332eaf2bccee67337f",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/sky-1.webp",
+      "bytes": 14458,
+      "sha256": "bb47d80221b68f2ad8b1559436b5cd222c17b6234b4cf7b84c1757413c640697",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/sky-2.webp",
+      "bytes": 15420,
+      "sha256": "2d195b41f8414a89e09cf9b4be8c495c7bc54c7fc965b2f3dea858bcea8ad56e",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/sky-3.webp",
+      "bytes": 15842,
+      "sha256": "3ae524050cbb535e76723b09a91a5fbaf8475601199b860f3fa15ed090db67de",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/sky-4.webp",
+      "bytes": 14796,
+      "sha256": "028127cafe4fa0ed92cb3e3d983bfecef40d2112939460bc91d43f59d8d6eb57",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/sky-5.webp",
+      "bytes": 15266,
+      "sha256": "cc2a4bac1eac0da9f631b2e46f549134c28cc4b01d1c790ff04e48f8dcc9a16e",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "chapter gallery landscape"
+    },
+    {
+      "path": "studio/slip.png",
+      "bytes": 509783,
+      "sha256": "0bc6ed78f5ed301561703ca8fc27c327775a08fea4987846d4f15d48ae135405",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "recipe": "surfaces.py",
+      "role": "PBR base colour"
+    },
+    {
+      "path": "studio/terraces.glb",
+      "bytes": 1916312,
+      "sha256": "c797c44d556701eb4c8e4ebcd11441d55fbf307ee57dba6f9185d436c975c012",
+      "recipe": "sculpt.py",
+      "role": "18 named fittings and 24 instanced plants and stones"
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+[
+  {
+    "id": "paper-1",
+    "role": "paper",
+    "kind": "original-programmatic",
+    "seed": 192609,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.34,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "7e435192908bccd7e0fcef0d723f7be701a15fc1095a85de5522a0d67107d662"
+  },
+  {
+    "id": "paper-2",
+    "role": "paper",
+    "kind": "original-programmatic",
+    "seed": 192610,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.4,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "2d1486153c1b0c4e113525f8ff79bcb9d408ca8a980776d54fc8f4e6fc34d4ca"
+  },
+  {
+    "id": "paper-3",
+    "role": "paper",
+    "kind": "original-programmatic",
+    "seed": 192611,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.43,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "f4f962cfb8ffb79949fdb27e093bf0e97caa6a1dd2210f6863f5577cfb3d08b1"
+  },
+  {
+    "id": "record-pin",
+    "role": "brass",
+    "kind": "original-programmatic",
+    "seed": 192612,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.26,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "f111d388e6da3c90ae7b03e4fe6bf4c86a4afc27e3930c65537db0988437578d"
+  },
+  {
+    "id": "relation-found",
+    "role": "glass",
+    "kind": "original-programmatic",
+    "seed": 192613,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.88,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "68b9494750f31ae9698de257462d21efa2958b7af647c155e51705bd0811caba"
+  },
+  {
+    "id": "relation-absent",
+    "role": "felt",
+    "kind": "original-programmatic",
+    "seed": 192614,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.34,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "52562247939dc25700f3e10777bcf4fad1f7cd8964ace239910856c4f6c1a9c1"
+  },
+  {
+    "id": "unavailable",
+    "role": "felt",
+    "kind": "original-programmatic",
+    "seed": 192615,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.4,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "47622c11d58b01d67a8e052bc6243d47bafce8724d16860fceebc55408cbb861"
+  },
+  {
+    "id": "bank",
+    "role": "brass",
+    "kind": "original-programmatic",
+    "seed": 192616,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.62,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "0136ef716de159856c75e1405737a11397fb661b82e408ad072f5fd192dde497"
+  },
+  {
+    "id": "wager",
+    "role": "wax",
+    "kind": "original-programmatic",
+    "seed": 192617,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.58,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "79d49f2001f153d4bd04320e36fbf380ce3ee52bbee48fdc3fa7ab93d7788bab"
+  },
+  {
+    "id": "withdraw",
+    "role": "wax",
+    "kind": "original-programmatic",
+    "seed": 192618,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.38,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "639b84b67fb5f8e190ceaeec6f5784779b12b26fea624a3bad73640b9b07e3d9"
+  },
+  {
+    "id": "correct-seal",
+    "role": "glass",
+    "kind": "original-programmatic",
+    "seed": 192619,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 1.0,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "55212a43656dec235daa8cfaf55d487c18acbdcaa9317b3489dee4aedf1742c4"
+  },
+  {
+    "id": "false-theory",
+    "role": "tear",
+    "kind": "original-programmatic",
+    "seed": 192620,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.65,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "587cb9ac9600d1691cdc04af2cd82a8eba9f724a7efdcaa7aaa66c0ed825db79"
+  },
+  {
+    "id": "integrity-zero",
+    "role": "tear",
+    "kind": "original-programmatic",
+    "seed": 192621,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 1.18,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "d42daab31c854f444f5b5a7f756183c1ec67caa777ce8ea74381e61ca25f8cb1"
+  },
+  {
+    "id": "case-clear",
+    "role": "glass",
+    "kind": "original-programmatic",
+    "seed": 192622,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 1.4,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "d07fed1dadace83a381cc0c048d491aec9a0e2f88fa6f286a2bb2e41c5b5fa67"
+  },
+  {
+    "id": "dossier-unlock",
+    "role": "brass",
+    "kind": "original-programmatic",
+    "seed": 192623,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.93,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "49f1071f929f9c33fb0dc6eb570621f77a907e3da4eb637a54a6517d7285c4c2"
+  },
+  {
+    "id": "archive-closed",
+    "role": "glass",
+    "kind": "original-programmatic",
+    "seed": 192624,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 1.64,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "3ac1863dae5465a64e4ebfe8497e3c50733b79337143041d27e1b5d074bda1b8"
+  },
+  {
+    "id": "open-drawer",
+    "role": "wood",
+    "kind": "original-programmatic",
+    "seed": 192625,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.4,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "2d1246fd3f4fc5b5b1f3191e0f3d2e45824ab5a40339d87eab90648a7f01db63"
+  },
+  {
+    "id": "close-drawer",
+    "role": "wood",
+    "kind": "original-programmatic",
+    "seed": 192626,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 0.34,
+    "loop": null,
+    "peakDbFS": -7,
+    "sha256": "31741c619efd2d56be1e403b8fe172188a8a7dc8e0a9bcdce0f2032b4cfb83ed"
+  },
+  {
+    "id": "rain-window",
+    "role": "rain, clock, archive air",
+    "kind": "original-programmatic",
+    "seed": 192627,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 75.0,
+    "loop": [
+      0,
+      3600000
+    ],
+    "peakDbFS": -16,
+    "sha256": "b284d5fd150cfbc3d3c3d88ba32f959dc64a4d0e328fcc3c3792ffb7ea52aece"
+  },
+  {
+    "id": "clock-office",
+    "role": "rain, clock, archive air",
+    "kind": "original-programmatic",
+    "seed": 192628,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 75.0,
+    "loop": [
+      0,
+      3600000
+    ],
+    "peakDbFS": -16,
+    "sha256": "a36d52d15fb76ced2cf9e263d3ddbc891f4767919c9a97dadd823e3148b984a7"
+  },
+  {
+    "id": "night-stacks",
+    "role": "rain, clock, archive air",
+    "kind": "original-programmatic",
+    "seed": 192629,
+    "rate": 48000,
+    "channels": 1,
+    "duration": 75.0,
+    "loop": [
+      0,
+      3600000
+    ],
+    "peakDbFS": -16,
+    "sha256": "cd6671484747e69fd3086deb04b9859cef611156ff81c63445320a29491750c3"
+  }
+]

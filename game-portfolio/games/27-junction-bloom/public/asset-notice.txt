@@ -1,0 +1,13 @@
+Junction Bloom | Small Worlds Railway
+
+Six illustrated local railway posters, station stamps, split-flap lettering,
+passenger cab, crossed freight wagon, station signs and control artwork are
+original project material. The mechanical Foley, station beds and both versions
+of the original mallet score are synthesized from original project recipes.
+No third-party samples, photographs, typefaces or musical compositions are
+redistributed in this game. Interface lettering uses system fonts.
+The existing installation icons remain original project material.
+No separate redistribution licence is assigned to these original works.
+
+@nullbound/core 0.1.1 simulation kernel
+Copyright (c) 2026 Rogier van der Wel. All rights reserved.

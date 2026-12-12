@@ -16,13 +16,13 @@ The fixed-step rules are independent of rendering. `Race` v4 records position, h
 
 ## First touch
 
-There is no tutorial dialog. A heat opens at a still launch line: the next gate pulses in the illustrated river, the rudder carries a fading drag gesture, and the first press on the rudder launches the foil. Pausing or reloading an untouched heat preserves this opening. While held, the river draws a four-second steering forecast using the same fixed-step rules as live play. It ends at the next gate or impact: a diamond predicts a clear, a cross predicts danger, and a circle marks an unfinished forecast. The helm immediately lifts 1.06× and tilts toward the finger; its grip remains inside the track. A second finger can hold Surge once charge is available.
+There is no tutorial dialog. A heat opens at a still launch line: numbered posts and inward pennants identify the next gate in the river, the rudder carries a fading drag gesture, and the first press on the rudder launches the foil. Pausing or reloading an untouched heat preserves this opening. While held, the river draws a four-second steering forecast using the same fixed-step rules as live play. It ends at the next gate or impact: a diamond predicts a clear, a cross predicts danger, and a circle marks an unfinished forecast. The helm immediately lifts 1.06× and tilts toward the finger; its grip remains inside the track. A second finger can hold Surge once charge is available.
 
 Fork gates show their narrow vermilion fast lane beside a wider pale safe lane. The HUD exposes the fast-line target. Rapids replace that route target with a visible “keep 2 hull” condition. The countdown, required gate total, hull bars, chain, score, charge, and finish distance stay visible during play.
 
 ## Presentation and platform
 
-The primary renderer is a custom Canvas illustration: dark green cut banks, chalk current seams, pale gate posts, and a vermilion foil. It is deliberately a complete renderer rather than a WebGL fallback. Gate and hull sounds are synthesized locally; each chained gate rises by a semitone. Reduced motion is respected.
+The current, banks, craft and striped posts share one fixed orthographic view. Three.js draws the active glTF course and hydrofoil. The same geometry supplies the baked course and sprite poses for the Canvas renderer. Numbered pennants mark the target and the forecast ends at the predicted crossing or impact. Reduced motion keeps the course signals and removes water glints and moving spray. Four locally scored arrangements vary with charge and speed. Twelve sampled cues accompany helm, hull and race events, and each chained gate rises by a semitone.
 
 The PWA supports portrait standalone display, safe-area insets, local save data, and a content-hashed offline service worker. v3 saves migrate earned unlocks, medals, best times, audio preferences, and run count into v4; an incompatible active race is intentionally discarded. There is no account, cloud save, analytics, advertising, multiplayer, or purchase system.
 

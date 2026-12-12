@@ -87,3 +87,27 @@ test('daily and endless entry points use their actual seeded game modes', async 
   expect(r.moves).toBe(1);
   expect(r.seed).not.toBe(before.seed);
 });
+
+test('Up, Undo and a captured swipe agree, including cancellation after a live preview', async ({page})=>{
+  await page.goto('/');await page.getByTestId('new-game').click();
+  const first=await state(page);
+  await page.locator('[data-dir=up]').click();
+  const applied=await state(page);
+  await page.locator('[data-action=undo]').click();
+  expect((await state(page)).board).toEqual(first.board);
+  const el=page.getByTestId('game-board'), b=(await el.boundingBox())!;
+  const x=b.x+b.width*.5,y=b.y+b.height*.65;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-70);
+  await expect(el.locator('.drag-preview-layer use')).toHaveCount(1);
+  // Mouse pointer IDs differ between the engines. Cancel the captured pointer.
+  await el.evaluate(node=>{
+    for(let id=0;id<10;id++)if(node.hasPointerCapture(id))node.dispatchEvent(new PointerEvent('pointercancel',{pointerId:id,bubbles:true}));
+  });
+  await page.mouse.up();
+  expect((await state(page)).moves).toBe(0);
+  await expect(el.locator('.drag-preview-layer use')).toHaveCount(0);
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-70);await page.mouse.up();
+  expect((await state(page)).board).toEqual(applied.board);
+  expect((await state(page)).phase).toBe(applied.phase);
+  expect((await state(page)).moves).toBe(1);
+});

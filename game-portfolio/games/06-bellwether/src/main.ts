@@ -1,4 +1,6 @@
 import './style.css';
+import { Instrument } from './instrument';
+import { Score } from './score';
 import {
   songs,
   createBellwetherHost,
@@ -12,14 +14,7 @@ import {
   validRun,
   type Run,
 } from './game';
-import {
-  Sound,
-  defaultAudio,
-  readStored,
-  writeStored,
-  registerPWA,
-  type AudioSettings,
-} from './platform';
+import { defaultAudio, readStored, writeStored, registerPWA, type AudioSettings } from './platform';
 
 type Save = {
   version: 4;
@@ -34,14 +29,12 @@ type Save = {
   performances: number;
 };
 
-type Ripple = { pad: number; age: number; color: string; strong: boolean };
-type Particle = { x: number; y: number; vx: number; vy: number; age: number; color: string; size: number };
-type Stamp = { x: number; y: number; text: string; color: string; age: number };
+const PAD_NAMES = ['Low', 'Mid', 'High'] as const;
+const PAD_KEYS = ['A', 'S', 'D'] as const;
 
-const PAD_COLORS = ['#d83a1e', '#c87d14', '#1d4e68'] as const;
-const PAD_NAMES = ['LOW', 'MID', 'HIGH'] as const;
-const PAD_ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ'] as const;
-const FREQUENCIES = [293.66, 369.99, 440];
+function glyph(name: string) {
+  return `<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><use href="./instrument/glyphs.svg#${name}"/></svg>`;
+}
 
 const blank = (): Save => ({
   version: 4,
@@ -106,7 +99,16 @@ const save = readStored('bellwether-save', blank, valid, (v) => {
 let simulation = save.run ? restoreBellwetherHost(save.run, save.engine) : createBellwetherHost();
 if (save.run) save.run = simulation.getState().entities;
 
-const sound = new Sound(save.settings, [146.83, 196, 220, 293.66], 'sine');
+const sound = new Instrument(save.settings);
+let instrumentReady = false;
+void sound.prepare().then(() => {
+  instrumentReady = true;
+  app.querySelectorAll<HTMLButtonElement>('[data-audio-loading]').forEach((button) => {
+    button.disabled = false;
+    button.removeAttribute('data-audio-loading');
+    button.removeAttribute('aria-busy');
+  });
+});
 const app = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'menu' | 'play' | 'pause' | 'settings' | 'credits';
 
@@ -120,61 +122,32 @@ let lastCue = -1;
 let lastPhase = '';
 let lastRound = -1;
 let grade = '';
-let canvas: HTMLCanvasElement | null = null;
-let width = 390;
-let height = 380;
-let glow = [0, 0, 0];
-let activePads = new Set<number>();
-let ripples: Ripple[] = [];
-let particles: Particle[] = [];
-let stamps: Stamp[] = [];
+let score: Score | undefined;
+const activePads = new Set<number>();
+const keys = new Map<string, number>();
 let hintPad: number | null = null;
+let unlockedThisRun = false;
+let startRequest = 0;
+let gradeIcon = 'ready';
+const padLights = [0, 0, 0];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => save.settings.reducedMotion || reduce.matches;
 const pointers = new Map<number, number>();
 const persist = () => {
   save.engine = save.run ? simulation.save() : undefined;
   writeStored('bellwether-save', save);
 };
 
-const FOUNDRY_MARK_SVG = `<svg class="foundry-mark" viewBox="0 0 36 36" aria-hidden="true">
-  <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/>
-  <path d="M18 6v24M11 24c0-5 2.5-10 7-10s7 5 7 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
-  <circle cx="18" cy="26" r="2" fill="#d83a1e"/>
-</svg>`;
-
-const HERO_BELLS_SVG = `<svg class="hero-bells" viewBox="0 0 220 130" aria-hidden="true">
-  <line x1="12" y1="16" x2="208" y2="16" stroke="#171614" stroke-width="2"/>
-  <line x1="12" y1="22" x2="208" y2="22" stroke="#171614" stroke-width="0.75" stroke-dasharray="3 3"/>
-  <g transform="translate(46,16)">
-    <line x1="0" y1="0" x2="0" y2="22" stroke="#171614" stroke-width="1.5"/>
-    <path d="M-20 64 C-16 42,-14 26,0 22 C14 26,16 42,20 64 Z" fill="#d83a1e" stroke="#171614" stroke-width="2"/>
-    <ellipse cx="0" cy="64" rx="20" ry="5" fill="#b42a12" stroke="#171614" stroke-width="1.8"/>
-    <circle cx="0" cy="70" r="4" fill="#171614"/>
-  </g>
-  <g transform="translate(110,16)">
-    <line x1="0" y1="0" x2="0" y2="14" stroke="#171614" stroke-width="1.5"/>
-    <path d="M-24 76 C-19 50,-17 20,0 14 C17 20,19 50,24 76 Z" fill="#c87d14" stroke="#171614" stroke-width="2"/>
-    <ellipse cx="0" cy="76" rx="24" ry="5.5" fill="#9f610d" stroke="#171614" stroke-width="1.8"/>
-    <circle cx="0" cy="83" r="4.5" fill="#171614"/>
-    <circle cx="0" cy="48" r="34" fill="none" stroke="#c87d14" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
-  </g>
-  <g transform="translate(174,16)">
-    <line x1="0" y1="0" x2="0" y2="26" stroke="#171614" stroke-width="1.5"/>
-    <path d="M-18 60 C-14 42,-12 30,0 26 C12 30,14 42,18 60 Z" fill="#1d4e68" stroke="#171614" stroke-width="2"/>
-    <ellipse cx="0" cy="60" rx="18" ry="4.5" fill="#13384c" stroke="#171614" stroke-width="1.8"/>
-    <circle cx="0" cy="66" r="3.5" fill="#171614"/>
-  </g>
-</svg>`;
-
-const GHOST_HAND_SVG = `<svg class="ghost-hand-svg" viewBox="0 0 48 48" aria-hidden="true">
-  <circle cx="20" cy="14" r="10" fill="none" stroke="#d83a1e" stroke-width="2" opacity="0.6"/>
-  <path d="M20 12v14m0-14c0-2.5 3.5-2.5 3.5 0v9m0-4c0-2 3.5-2 3.5 0v7m0-3c0-2 3.5-2 3.5 0v7c0 6-4.5 11-10.5 11-5 0-8.5-3.5-10-8l-2.5-6.5c-.8-2 1.8-3.4 3.3-1.8L16 27V12c0-2.5 4-2.5 4 0Z" fill="#fffdf8" stroke="#171614" stroke-width="2" stroke-linejoin="round"/>
-</svg>`;
+function controlIcon(kind: 'pause' | 'settings') {
+  const shape =
+    kind === 'pause'
+      ? '<path d="M8 5v14m8 -14v14" stroke-width="3"/>'
+      : '<path d="M9 3h6l.6 2.4 2 .9 2.2 -.8 2 4 -1.7 1.6v2.2l1.7 1.6 -2 4 -2.2 -.8 -2 .9 -.6 2.3H9l-.6 -2.3 -2 -.9 -2.2 .8 -2 -4 1.7 -1.6v-2.2L2.2 9.5l2 -4 2.2 .8 2 -.9Z"/><circle cx="12" cy="12" r="3.1"/>';
+  return `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${shape}</svg>`;
+}
 
 function headerBar(label: string, control = '') {
-  return `<header class="topbar">
-    <div class="brand-lockup">${FOUNDRY_MARK_SVG}<span class="caption">${label}</span></div>
-    ${control}
-  </header>`;
+  return `<header class="topbar"><div class="brand-lockup"><span class="brand-symbol">♢</span><span>${label}</span></div>${control}</header>`;
 }
 
 function integrityPips(mistakes: number, practiceMode: boolean) {
@@ -193,93 +166,66 @@ function roundDots(round: number) {
 
 function render() {
   cancelAnimationFrame(frame);
-  app.className = save.settings.reducedMotion ? 'reduced' : '';
+  score = undefined;
+  app.className = reduced() ? 'reduced' : '';
   if (screen === 'menu') {
     sound.stop();
-    const totalMedals = save.medals.reduce((a, b) => a + b, 0);
     const chosen = songs[selected];
-    const familyHint =
-      chosen.family === 'chord'
-        ? 'Twin-bell chords'
-        : chosen.family === 'hold'
-          ? 'Sustained ribbons'
-          : chosen.family === 'call-response'
-            ? 'Call & reply'
-            : chosen.family === 'mutation'
-              ? 'Round 3 shifts accent'
-              : chosen.family === 'offbeat'
-                ? 'Syncopated pulse'
-                : 'Steady pulse';
+    const patterns: Record<string, string> = {
+      pulse: 'Return the steady pulse.',
+      offbeat: 'Follow the syncopated strikes.',
+      chord: 'Strike linked bells together.',
+      hold: 'Hold each ribbon until its tail.',
+      'call-response': 'Listen to the call and echo the reply.',
+      mutation: 'Listen for the changing accents.',
+    };
     app.innerHTML = `<main class="shell menu">
-      ${headerBar('BELL FOUNDRY // 06', '<button data-testid="settings" aria-label="Settings" class="icon-btn">⚙</button>')}
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">ACOUSTIC MEMORY &amp; RHYTHM</p>
-          <h1>Bell<i>wether</i></h1>
-          <p class="tagline">Echo the three bells.</p>
-        </div>
-        ${HERO_BELLS_SVG}
+      ${headerBar('Bellwether', '<button data-testid="settings" aria-label="Settings" class="icon-btn gear">' + controlIcon('settings') + '</button>')}
+      <div class="menu-body"><section class="cover cover-art">
+        <div class="hero-art" role="img" aria-label="Three engraved bells suspended before a moonlit mountain window"></div>
+        <div class="cover-type"><p class="caption">Rhythm &amp; memory</p><h1>Bellwether</h1>
+          <p>Listen to the bells. Echo their phrase.</p></div>
       </section>
       <section class="stage-card">
-        <div class="stage-meta">
-          <span class="caption">PHRASE ${String(selected + 1).padStart(2, '0')} · ${chosen.family.toUpperCase()}</span>
-          <span class="badge">${familyHint}</span>
-        </div>
-        <div class="stage-title-row">
-          <h2>${chosen.name}</h2>
-          <span class="tempo-tag">${chosen.tempo} BPM</span>
-        </div>
-        <div class="song-list">${songs
+        <div class="stage-meta"><span class="caption">Movement ${String(selected + 1).padStart(2, '0')} / 30</span><span class="tempo-tag">${chosen.tempo} BPM</span></div>
+        <h2>${chosen.name}</h2><p class="family">${glyph(chosen.family)}${patterns[chosen.family]}</p>
+        <div class="song-list" aria-label="Movement selection">${songs
           .map(
-            (_, i) =>
-              `<button data-song="${i}" class="song-tile ${selected === i ? 'chosen' : ''}" ${
-                i > save.unlocked ? 'disabled' : ''
-              } aria-label="Phrase ${i + 1}"><span>${String(i + 1).padStart(
-                2,
-                '0',
-              )}</span><small>${'●'.repeat(save.medals[i]) || '·'}</small></button>`,
+            (song, i) =>
+              `<button data-song="${i}" class="song-tile ${selected === i ? 'chosen' : ''}" ${i > save.unlocked ? 'disabled' : ''} aria-label="Phrase ${i + 1}, ${song.name}" aria-pressed="${selected === i}"><span>${String(i + 1).padStart(2, '0')}</span><small>${i > save.unlocked ? glyph('lock') : '◆'.repeat(save.medals[i]) || '·'}</small></button>`,
           )
           .join('')}</div>
-        <div class="cta-stack">
-          <button data-testid="new-game" class="primary">Play Phrase ${String(selected + 1).padStart(2, '0')}</button>
-          ${
-            save.run && !['won', 'lost'].includes(save.run.phase)
-              ? '<button data-testid="continue" class="secondary">Resume Active Run</button>'
-              : ''
-          }
-        </div>
-        <div class="links">
-          <button data-action="daily">Daily Signal</button>
-          <button data-action="practice" class="${practice ? 'active-toggle' : ''}">Practice: ${
-            practice ? 'On' : 'Off'
-          }</button>
-          <button data-testid="credits">Credits</button>
-        </div>
-        <p class="caption record">${save.performances} runs · ${totalMedals} / ${songs.length * 3} seals</p>
-      </section>
-    </main>`;
+        <div class="cta-stack"><button data-testid="new-game" class="primary">Play Phrase ${String(selected + 1).padStart(2, '0')} <span aria-hidden="true">→</span></button>
+        ${save.run && !['won', 'lost'].includes(save.run.phase) ? '<button data-testid="continue" class="secondary">Resume Active Run</button>' : ''}</div>
+        <div class="modes"><button data-action="daily">${glyph('mutation')} Daily Signal</button>
+        <button data-action="practice" aria-pressed="${practice}">${glyph('release')} Practice: ${practice ? 'On' : 'Off'}</button></div>
+        <footer><span>${save.performances} runs · ${save.medals.reduce((a, b) => a + b, 0)} / 90 seals</span><button data-testid="credits">Credits</button></footer>
+      </section></div></main>`;
+    const rail = app.querySelector<HTMLElement>('.song-list')!;
+    const tile = rail.querySelector<HTMLElement>('.chosen')!;
+    rail.scrollLeft = tile.offsetLeft - 8;
   } else if (screen === 'settings') {
     app.innerHTML = `<main class="shell settings">
       ${headerBar('LISTENING ROOM')}
-      <h1>Tune the<br><i>foundry.</i></h1>
+      <h1>Listening room</h1>
       <div class="settings-list">
-        <label><span>Ambient drone</span><input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label>
+        <label><span>Room ambience</span><input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label>
         <label><span>Bell chimes</span><input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label>
         <label><span>Reduced motion</span><input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label>
-        <label class="latency">
-          <div class="latency-head"><span>Timing offset</span><output>${Math.round(save.offset * 1000)} ms</output></div>
+        <label class="latency"><div class="cal-mark">${glyph('in-time')} Calibration</div>
+          <div class="cal-stave" aria-hidden="true"><i></i><b></b><em></em></div><div class="latency-head"><span>Timing offset</span><output>${Math.round(save.offset * 1000)} ms</output></div>
           <input aria-label="Timing adjustment" type="range" min="-150" max="150" step="10" value="${save.offset * 1000}">
         </label>
       </div>
-      <p class="note-copy">Positive values judge taps later. Every acoustic cue has a matching visual strike ring.</p>
+      <p class="note-copy">Positive offsets move your input later on the score. The strike line shows when to play.</p>
       <button data-testid="back" class="primary">Return</button>
     </main>`;
   } else if (screen === 'credits') {
     app.innerHTML = `<main class="shell settings">
       ${headerBar('FOUNDRY NOTES')}
-      <h1>Cast in<br><i>bronze.</i></h1>
+      <h1>Credits</h1>
       <p class="note-copy">Bellwether is an original memory-rhythm instrument: 30 authored phrases across six rhythm families, three transposing rounds each, and a seeded daily signal.</p>
-      <p class="note-copy">All bell geometry, stave choreography, and WebAudio harmonic synthesis are generated locally with zero external assets.</p>
+      <p class="note-copy">Original engraved bell illustrations, room performances and synthesized instruments by Small Worlds Arcade. Barlow Condensed and Atkinson Hyperlegible Next are distributed under the SIL Open Font License.</p>
       <button data-testid="back" class="primary">Return</button>
     </main>`;
   } else {
@@ -297,7 +243,7 @@ function render() {
           <span id="round" class="sr-only">${Math.min(3, r.round + 1)} / 3</span>
           ${integrityPips(r.mistakes, r.practice)}
         </div>
-        <button data-testid="pause" aria-label="Pause" class="icon-btn">Ⅱ</button>
+        <button data-testid="pause" aria-label="Pause" class="icon-btn">${controlIcon('pause')}</button>
       </header>
       <div class="telemetry">
         <div class="stat"><span class="caption">SCORE</span><b id="score">${r.score}</b></div>
@@ -313,20 +259,22 @@ function render() {
           <div class="streak-wrap"><b id="combo">${r.combo}</b><span id="mult" class="mult ${mult > 1 ? 'hot' : ''}">×${mult}</span></div>
         </div>
       </div>
-      <div class="stage-wrap">
-        <canvas data-testid="game-board" aria-label="Bell foundry stage and falling timing cues"></canvas>
-      </div>
-      <p id="grade" class="grade-line" role="status">${grade || ' '}</p>
+      <div class="grade-strip" data-verdict="${gradeIcon}"><span id="grade-mark" aria-hidden="true">${glyph(gradeIcon)}</span>
+        <p id="grade" class="grade-line" role="status">${grade || 'Watch the strike line'}</p></div>
+      <div class="stage-wrap"><canvas data-testid="game-board" aria-label="Three lanes of bell notes approaching a fixed strike line"></canvas></div>
+      <section class="console"><div class="console-meta"><span class="caption">${glyph(song.family)} ${song.family.replace('-', ' & ')}</span><span>${Math.round(60 / beatDuration(r))} BPM</span></div>
       <div class="pads">${PAD_NAMES.map(
-        (s, i) => `<button class="pad pad${i}" data-pad="${i}" aria-label="${s} bell">
-          <span class="pad-emblem">${PAD_ROMAN[i]}</span>
-          <small>${s}</small>
-          <span class="ghost-slot" aria-hidden="true">${GHOST_HAND_SVG}</span>
-        </button>`,
+        (
+          s,
+          i,
+        ) => `<button class="pad pad${i}" data-pad="${i}" aria-label="${s.toUpperCase()} bell" aria-keyshortcuts="${PAD_KEYS[i]} ${i + 1}" aria-pressed="false">
+        <span class="pad-frame"><img src="./instrument/${s.toLowerCase()}.webp" alt=""></span>
+        <span class="pad-label"><span class="pad-name">${s}</span><kbd>${PAD_KEYS[i]}</kbd></span>
+      </button>`,
       ).join('')}</div>
+      <div class="deck-note"><span class="caption">Round ${Math.min(3, r.round + 1)} / 3</span><span class="deck-instruction">Tap a bell or use A · S · D</span></div></section>
     </main>`;
-    canvas = app.querySelector('canvas');
-    sizeCanvas();
+    score = new Score(app.querySelector('canvas')!);
     draw();
     if (screen === 'pause') {
       overlay(
@@ -342,13 +290,18 @@ function render() {
       const m = medal(r);
       const nearMiss = r.phase === 'lost' ? nearMissSummary(r) : '';
       overlay(
-        `<p class="caption">${r.phase === 'won' ? 'PHRASE COMPLETE' : 'SIGNAL LOST'}</p>
-        <h2>${r.phase === 'won' ? 'Resonant.' : 'One step<br>closer.'}</h2>
+        `<p class="caption">${r.phase === 'won' ? (r.practice ? 'Practice complete' : r.seed ? 'Daily complete' : m === 3 ? 'Three seals earned' : 'Phrase complete') : 'Six missed notes'}</p>
+        <h2>${r.phase === 'won' ? (r.practice ? 'Rehearsed.' : r.seed ? 'Daily coda.' : m === 3 ? 'Perfect cadence.' : 'Resonant.') : 'Signal lost.'}</h2>
         <div class="result-mark">${
           r.phase === 'won'
-            ? [0, 1, 2].map((idx) => `<span class="seal ${idx < m ? 'earned' : ''}">●</span>`).join('')
+            ? r.practice
+              ? glyph('release')
+              : [0, 1, 2]
+                  .map((idx) => `<span class="seal ${idx < m ? 'earned' : ''}">◆</span>`)
+                  .join('')
             : `<span class="near-miss">${nearMiss}</span>`
         }</div>
+        ${unlockedThisRun ? `<p class="unlock">${glyph('seal')} Unlocked · ${songs[r.level + 1].name}</p>` : ''}
         <div class="result-stats">
           <div><span>SCORE</span><b>${r.score}</b></div>
           <div><span>BEST CHAIN</span><b>${r.bestCombo}</b></div>
@@ -372,26 +325,45 @@ function render() {
       frame = requestAnimationFrame(tick);
     }
   }
+  if (!instrumentReady) {
+    app
+      .querySelectorAll<HTMLButtonElement>(
+        '[data-testid=new-game],[data-action=daily],[data-testid=continue]',
+      )
+      .forEach((button) => {
+        button.disabled = true;
+        button.dataset.audioLoading = '';
+        button.setAttribute('aria-busy', 'true');
+      });
+  }
   bind();
 }
 
 function overlay(html: string) {
   app.insertAdjacentHTML(
     'beforeend',
-    `<div class="veil"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`,
+    `<div class="veil" data-ending="${save.run?.phase === 'lost' ? 'lost' : save.run?.practice ? 'practice' : save.run?.seed ? 'daily' : 'concert'}"><section class="dialog" role="dialog" aria-modal="true">${html}</section></div>`,
   );
+  app.querySelector<HTMLElement>('.shell')!.inert = true;
+  app.querySelector<HTMLButtonElement>('.dialog button')?.focus({ preventScroll: true });
 }
 
-function start(level = selected, seed = 0) {
+async function start(level = selected, seed = 0) {
+  const request = ++startRequest;
+  await sound.prepare();
+  if (request !== startRequest) return;
+  keys.clear();
   pointers.clear();
   activePads.clear();
-  ripples = [];
-  particles = [];
-  stamps = [];
+  padLights.fill(0);
+  sound.stop();
   hintPad = null;
+  gradeIcon = 'ready';
+  unlockedThisRun = false;
   simulation = createBellwetherHost(seed);
   save.run = simulation.dispatch({
-    type: 'START', payload: { level, practice, daily: seed !== 0 },
+    type: 'START',
+    payload: { level, practice, daily: seed !== 0 },
   }).snapshot.entities;
   save.performances++;
   grade = '';
@@ -399,43 +371,30 @@ function start(level = selected, seed = 0) {
   lastPhase = '';
   lastRound = 0;
   screen = 'play';
-  sound.resume();
+  sound.resume(songFor(save.run).family);
+  sound.cue(songFor(save.run).family + '-entry', 0.16);
   persist();
   render();
 }
 
-function sizeCanvas() {
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  width = rect.width || 360;
-  height = rect.height || 360;
-  const dpr = Math.min(devicePixelRatio, 2);
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
-  canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
+function draw(dt = 0) {
+  if (save.run) score?.draw(save.run, activePads, reduced(), save.offset, dt);
 }
 
-function spawnHitEffects(pad: number, strong: boolean, label: string) {
-  const x = (width * (pad + 0.5)) / 3;
-  const line = height - 38;
-  const color = PAD_COLORS[pad];
-  ripples.push({ pad, age: 0, color, strong });
-  stamps.push({ x, y: line - 24, text: label, color: strong ? color : '#171614', age: 0 });
-  if (!save.settings.reducedMotion) {
-    const count = strong ? 10 : 5;
-    for (let k = 0; k < count; k++) {
-      const angle = (Math.PI * 2 * k) / count + Math.random() * 0.4;
-      const speed = strong ? 75 + Math.random() * 65 : 40 + Math.random() * 40;
-      particles.push({
-        x,
-        y: line,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 20,
-        age: 0,
-        color,
-        size: strong ? 3.5 : 2.5,
-      });
-    }
+function lightPad(pad: number) {
+  padLights[pad] = 0.18;
+  app.querySelector(`[data-pad="${pad}"]`)?.classList.add('ringing');
+}
+
+function setGrade(text: string, mark: string) {
+  grade = text;
+  gradeIcon = mark;
+  const line = document.getElementById('grade');
+  if (line) line.textContent = text;
+  const icon = document.getElementById('grade-mark');
+  if (icon) {
+    icon.innerHTML = glyph(mark);
+    icon.parentElement!.dataset.verdict = mark;
   }
 }
 
@@ -463,253 +422,6 @@ function updatePadHints() {
   }
 }
 
-function draw(dt = 0) {
-  if (!canvas || !save.run) return;
-  const ctx = canvas.getContext('2d')!;
-  const r = save.run;
-  const beat = beatDuration(r);
-  ctx.clearRect(0, 0, width, height);
-
-  // Warm parchment acoustic stage
-  ctx.fillStyle = '#efe8da';
-  ctx.fillRect(0, 0, width, height);
-
-  // Subtle horizontal beat-measure lines
-  ctx.strokeStyle = 'rgba(23, 22, 20, 0.06)';
-  ctx.lineWidth = 1;
-  for (let y = 130; y < height - 45; y += 36) {
-    ctx.beginPath();
-    ctx.moveTo(14, y);
-    ctx.lineTo(width - 14, y);
-    ctx.stroke();
-  }
-
-  const line = height - 38;
-
-  // Draw 3 acoustic channels & suspended bells
-  for (let i = 0; i < 3; i++) {
-    const x = (width * (i + 0.5)) / 3;
-    const color = PAD_COLORS[i];
-    const isPressed = activePads.has(i);
-
-    // Channel stave
-    ctx.strokeStyle = isPressed ? color : 'rgba(23, 22, 20, 0.16)';
-    ctx.lineWidth = isPressed ? 2 : 1;
-    ctx.beginPath();
-    ctx.moveTo(x, 86);
-    ctx.lineTo(x, line);
-    ctx.stroke();
-
-    // Bell silhouette at top
-    const swing =
-      save.settings.reducedMotion || glow[i] <= 0
-        ? 0
-        : Math.sin(r.time * 22 + i) * 0.09 * glow[i];
-    ctx.save();
-    ctx.translate(x, 16);
-    ctx.rotate(swing);
-    ctx.fillStyle = glow[i] > 0.25 || isPressed ? color : '#e3dac8';
-    ctx.strokeStyle = '#171614';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-21, 56);
-    ctx.quadraticCurveTo(-15, 36, -13, 22);
-    ctx.quadraticCurveTo(0, 6, 13, 22);
-    ctx.quadraticCurveTo(15, 36, 21, 56);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(0, 56, 21, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#171614';
-    ctx.beginPath();
-    ctx.arc(0, 61, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Bell Roman numeral
-    ctx.fillStyle = '#171614';
-    ctx.font = '700 11px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(PAD_ROMAN[i], x, 94);
-
-    // Strike horizon target ring
-    ctx.strokeStyle = isPressed || glow[i] > 0 ? color : '#171614';
-    ctx.lineWidth = isPressed ? 3 : 1.5;
-    ctx.beginPath();
-    ctx.arc(x, line, isPressed ? 20 : 17, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Live landing preview reticle when finger is down
-    if (isPressed) {
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.28;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(x, line, 23, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
-    // Diegetic pulsing ring for first-touch onboarding
-    if (!save.tutorial && hintPad === i && r.phase === 'answer') {
-      const pulse = (Math.sin(performance.now() * 0.008) + 1) * 0.5;
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.35 + pulse * 0.5;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(x, line, 22 + pulse * 8, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-
-    if (glow[i] > 0) glow[i] = Math.max(0, glow[i] - Math.max(0.02, dt * 2.5));
-  }
-
-  // Strike horizon bar
-  ctx.strokeStyle = '#171614';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(16, line);
-  ctx.lineTo(width - 16, line);
-  ctx.stroke();
-
-  // Notes & chord bridges
-  if (r.phase === 'listen' || r.phase === 'answer') {
-    const notes = sequence(r);
-    // Draw horizontal harmonic bridges for chords first
-    const chordBeats = new Set(notes.filter((n) => n.chord).map((n) => n.beat));
-    for (const cb of chordBeats) {
-      const until = (cb + 1) * beat - r.time;
-      if (until < -0.25 || until > 3 * beat) continue;
-      const y = line - (until / (3 * beat)) * (line - 115);
-      const members = notes.filter((n) => n.chord && n.beat === cb);
-      if (members.length === 2) {
-        const x1 = (width * (members[0].pad + 0.5)) / 3;
-        const x2 = (width * (members[1].pad + 0.5)) / 3;
-        ctx.strokeStyle = '#171614';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(x1, y);
-        ctx.lineTo(x2, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-
-    for (const [i, n] of notes.entries()) {
-      const until = (n.beat + 1) * beat - r.time;
-      if (until < -0.25 || until > 3 * beat) continue;
-      const y = line - (until / (3 * beat)) * (line - 115);
-      const x = (width * (n.pad + 0.5)) / 3;
-      const isJudged = r.judged.includes(i);
-      const isPending = r.pending.some((p) => p.note === i);
-      const color = PAD_COLORS[n.pad];
-
-      ctx.globalAlpha = isJudged ? 0.22 : 1;
-      if (n.hold) {
-        const tailLen = Math.max(24, n.hold * 34);
-        ctx.fillStyle = isPending ? '#171614' : color;
-        ctx.beginPath();
-        ctx.roundRect(x - 6, y - tailLen, 12, tailLen, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#171614';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        // Head cap
-        ctx.fillStyle = '#fffdf8';
-        ctx.beginPath();
-        ctx.arc(x, y, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      } else if (n.chord) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#171614';
-        ctx.lineWidth = 2;
-        ctx.fillRect(-10, -10, 20, 20);
-        ctx.strokeRect(-10, -10, 20, 20);
-        ctx.restore();
-      } else {
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#171614';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(x, y, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fffdf8';
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  // Acoustic ripples
-  ripples = ripples.filter((rp) => {
-    rp.age += dt || 0.016;
-    if (rp.age > 0.45) return false;
-    const x = (width * (rp.pad + 0.5)) / 3;
-    const t = rp.age / 0.45;
-    ctx.strokeStyle = rp.color;
-    ctx.globalAlpha = (1 - t) * (rp.strong ? 0.85 : 0.45);
-    ctx.lineWidth = rp.strong ? 3 : 1.5;
-    ctx.beginPath();
-    ctx.arc(x, line, 18 + t * (rp.strong ? 44 : 26), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    return true;
-  });
-
-  // Burst particles
-  particles = particles.filter((p) => {
-    p.age += dt || 0.016;
-    if (p.age > 0.4) return false;
-    p.x += p.vx * (dt || 0.016);
-    p.y += p.vy * (dt || 0.016);
-    p.vy += 220 * (dt || 0.016);
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = 1 - p.age / 0.4;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    return true;
-  });
-
-  // Floating grade stamps
-  stamps = stamps.filter((st) => {
-    st.age += dt || 0.016;
-    if (st.age > 0.55) return false;
-    const t = st.age / 0.55;
-    ctx.fillStyle = st.color;
-    ctx.globalAlpha = 1 - t;
-    ctx.font = '700 12px ui-monospace, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(st.text, st.x, st.y - t * 22);
-    ctx.globalAlpha = 1;
-    return true;
-  });
-
-  // Count-in numeral
-  if (r.phase === 'count') {
-    const countNum = Math.max(1, 2 - Math.floor(r.time / beat));
-    ctx.fillStyle = '#171614';
-    ctx.font = 'italic 64px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(String(countNum), width / 2, height * 0.58);
-  }
-}
-
 function syncHudNumbers(r: Run) {
   const scoreEl = document.getElementById('score');
   const comboEl = document.getElementById('combo');
@@ -724,6 +436,9 @@ function syncHudNumbers(r: Run) {
 }
 
 function syncIntegrityPips(r: Run) {
+  app
+    .querySelector('.pips')
+    ?.setAttribute('aria-label', `${Math.max(0, 6 - r.mistakes)} of 6 resonance intact`);
   const pips = app.querySelectorAll<HTMLElement>('.pips i');
   pips.forEach((el, idx) => {
     const alive = idx < 6 - r.mistakes;
@@ -741,17 +456,17 @@ function tick(now: number) {
 
   if (r.round !== lastRound) {
     lastRound = r.round;
+    if (r.phase === 'count') sound.cue(songFor(r).family + '-entry', 0.16);
+    const roundLabel = app.querySelector('.deck-note .caption');
+    if (roundLabel) roundLabel.textContent = `Round ${Math.min(3, r.round + 1)} / 3`;
     if (r.bonus > 0 && r.phase !== 'won') {
-      stamps.push({
-        x: width / 2,
-        y: height * 0.45,
-        text: `CLEAN ROUND +${r.bonus}`,
-        color: '#c87d14',
-        age: 0,
-      });
+      setGrade(`Clean round +${r.bonus}`, 'seal');
+      sound.cue('phrase-clear');
       syncIntegrityPips(r);
       syncHudNumbers(r);
     }
+    const rounds = app.querySelector('.round-dots');
+    rounds?.setAttribute('aria-label', `Round ${Math.min(3, r.round + 1)} of 3`);
     const dots = app.querySelectorAll<HTMLElement>('.round-dots i');
     dots.forEach((d, idx) => {
       d.className = idx < r.round ? 'done' : idx === r.round ? 'now' : '';
@@ -761,6 +476,17 @@ function tick(now: number) {
   if (r.phase !== lastPhase) {
     lastCue = -1;
     lastPhase = r.phase;
+    if (r.phase === 'listen' || r.phase === 'answer') {
+      sound.cue(r.phase, 0.12);
+      const family = songFor(r).family;
+      const instruction =
+        family === 'chord'
+          ? 'Strike linked notes together'
+          : family === 'hold'
+            ? 'Lift when the ribbon ends'
+            : 'Strike at the line';
+      setGrade(r.phase === 'listen' ? 'Learn the pattern' : instruction, r.phase);
+    }
     const phaseEl = document.getElementById('phase');
     if (phaseEl) {
       phaseEl.textContent =
@@ -778,9 +504,13 @@ function tick(now: number) {
   if (r.phase === 'listen') {
     sequence(r).forEach((n, i) => {
       if (i > lastCue && r.time >= (n.beat + 1) * beatDuration(r)) {
-        sound.bell(FREQUENCIES[n.pad], 0.42, 0, true);
-        glow[n.pad] = 1;
-        ripples.push({ pad: n.pad, age: 0, color: PAD_COLORS[n.pad], strong: false });
+        sound.strike(
+          n.pad,
+          n.hold ? 'sustain' : n.chord ? 'accent' : 'normal',
+          (n.hold ?? 0) * beatDuration(r),
+        );
+        lightPad(n.pad);
+        score?.contact(n.pad);
         lastCue = i;
       }
     });
@@ -790,22 +520,51 @@ function tick(now: number) {
     if (r.phase === 'won' && !r.practice && !r.seed) {
       save.medals[r.level] = Math.max(save.medals[r.level], medal(r));
       save.best[r.level] = Math.max(save.best[r.level], r.score);
+      unlockedThisRun = save.unlocked < Math.min(songs.length - 1, r.level + 1);
       save.unlocked = Math.max(save.unlocked, Math.min(songs.length - 1, r.level + 1));
     }
-    sound.fanfare(r.phase === 'won');
     sound.stop();
+    sound.cue(
+      r.phase === 'lost'
+        ? 'six-miss'
+        : r.practice
+          ? 'practice'
+          : r.seed
+            ? 'daily'
+            : medal(r) === 3
+              ? 'medal'
+              : 'phrase-clear',
+      0.42,
+    );
+    if (unlockedThisRun) sound.cue('unlock', 0.27, 0.58);
     persist();
     render();
     return;
   }
 
-  if (before.mistakes !== r.mistakes) {
-    sound.missTone();
-    const gradeEl = document.getElementById('grade');
-    if (gradeEl) gradeEl.textContent = `Missed · ${6 - r.mistakes} left`;
+  if (before.mistakes < r.mistakes) {
+    const notes = sequence(before);
+    const expired = before.pending.filter((p) => !r.pending.some((q) => q.note === p.note));
+    for (const p of expired) sound.release(p.pad);
+    const failed = expired.length
+      ? notes[expired[0].note].hold
+        ? 'Held too long'
+        : 'Chord broke'
+      : 'Missed';
+    const mark = failed === 'Held too long' ? 'late' : failed === 'Chord broke' ? 'broken' : 'miss';
+    const remaining = Math.max(0, 6 - r.mistakes);
+    setGrade(r.practice ? failed : `${failed} · ${remaining} left`, mark);
+    sound.cue(mark);
+    for (const n of r.judged.filter((i) => !before.judged.includes(i)))
+      score?.contact(notes[n].pad, true);
     syncHudNumbers(r);
     syncIntegrityPips(r);
   }
+  padLights.forEach((value, i) => {
+    if (value <= 0) return;
+    padLights[i] = Math.max(0, value - dt);
+    if (!padLights[i]) app.querySelector(`[data-pad="${i}"]`)?.classList.remove('ringing');
+  });
 
   updatePadHints();
   draw(dt);
@@ -820,24 +579,59 @@ function judge(type: 'PRESS' | 'RELEASE', pad: number) {
 
 function updateResult(result: ReturnType<typeof judge>, pad: number) {
   if (!save.run) return;
-  const prevHits = save.run.hits;
+  const previous = save.run;
+  const prevHits = previous.hits;
   const prevMistakes = save.run.mistakes;
   save.run = result.run;
-  grade = result.grade;
-  const gradeEl = document.getElementById('grade');
-  if (gradeEl) gradeEl.textContent = grade;
+  const names: Record<string, string> = {
+    Resonant: 'resonant',
+    'In time': 'in-time',
+    Ready: 'ready',
+    'Listen first': 'listen',
+    'Add the other bell': 'chord',
+    'Hold the bell': 'hold',
+    'Already ringing': 'hold',
+    'Off beat': 'miss',
+    'Released early': 'early',
+    'Held too long': 'late',
+    'Chord broke': 'broken',
+  };
+  let mark = names[result.grade] ?? 'ready';
+  let text = result.grade;
+  if (result.grade === 'In time' || result.grade === 'Off beat') {
+    // Use the same calibrated host timestamp and authored note targets as the verdict.
+    const before = previous;
+    const notes = sequence(before);
+    const held = before.pending.find((p) => p.pad === pad && notes[p.note].hold);
+    const at = before.time + save.offset;
+    const candidates = notes.filter((n, i) => n.pad === pad && !before.judged.includes(i));
+    const targets = candidates.map((n) => (n.beat + 1) * beatDuration(before));
+    const target = held
+      ? held.started + notes[held.note].hold! * beatDuration(before)
+      : targets.sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
+    if (target !== undefined) {
+      const direction = at < target ? 'early' : 'late';
+      text += ' · ' + direction;
+      if (result.grade === 'Off beat') mark = direction;
+    }
+  }
+  setGrade(text, mark);
   syncHudNumbers(save.run);
   if (save.run.mistakes !== prevMistakes) {
-    sound.missTone();
+    sound.cue(mark);
     syncIntegrityPips(save.run);
-    spawnHitEffects(pad, false, result.grade.toUpperCase());
+    score?.contact(pad, true);
   } else if (save.run.hits > prevHits) {
-    const isResonant = result.grade === 'Resonant';
-    const mult = multiplier(save.run.combo);
-    spawnHitEffects(pad, isResonant, mult > 1 ? `${result.grade.toUpperCase()} ×${mult}` : result.grade.toUpperCase());
-  }
+    if (save.run.hits - prevHits > 1) {
+      const pair = sequence(save.run).filter((_, i) => save.run!.judged.slice(-2).includes(i));
+      if (pair.length === 2) score?.join(pair[0].pad, pair[1].pad);
+      sound.cue('chord-lock');
+    } else sound.cue(mark, 0.14);
+    score?.contact(pad);
+  } else if (mark === 'hold' || mark === 'ready') sound.cue(mark, 0.1);
   if (save.run.phase === 'lost') {
-    sound.fanfare(false);
+    sound.stop();
+    sound.cue('six-miss', 0.42);
     persist();
     render();
   }
@@ -852,25 +646,43 @@ function padDown(i: number) {
     persist();
   }
   activePads.add(i);
+  score?.contact(i);
+  lightPad(i);
+  app.querySelector(`[data-pad="${i}"]`)?.setAttribute('aria-pressed', 'true');
   app.querySelector(`[data-pad="${i}"]`)?.classList.add('pressed');
   sound.unlock();
   const res = judge('PRESS', i);
-  const hitSuccess = res.run.hits > save.run.hits || res.run.pending.length > save.run.pending.length;
-  sound.bell(FREQUENCIES[i], 0.42, hitSuccess ? res.run.combo : 0, res.grade === 'Resonant');
-  glow[i] = 1;
+  const hitSuccess =
+    res.run.hits > save.run.hits || res.run.pending.length > save.run.pending.length;
+  sound.strike(
+    i,
+    res.grade === 'Hold the bell'
+      ? 'sustain'
+      : res.grade === 'Resonant'
+        ? 'accent'
+        : hitSuccess
+          ? 'normal'
+          : 'soft',
+  );
   updateResult(res, i);
 }
 
 function padUp(i: number) {
   activePads.delete(i);
+  sound.release(i);
+  draw();
+  app.querySelector(`[data-pad="${i}"]`)?.setAttribute('aria-pressed', 'false');
   app.querySelector(`[data-pad="${i}"]`)?.classList.remove('pressed');
   if (screen !== 'play' || !save.run) return;
   if (!save.run.pending.some((p) => p.pad === i)) return;
-  updateResult(judge('RELEASE', i), i);
+  const res = judge('RELEASE', i);
+  if (res.run.hits > save.run.hits) sound.cue('release', 0.16);
+  updateResult(res, i);
 }
 
 function releaseAll() {
-  const pads = [...pointers.values()];
+  const pads = [...activePads];
+  keys.clear();
   pointers.clear();
   for (const i of pads) padUp(i);
   activePads.clear();
@@ -895,13 +707,13 @@ function bind() {
       } catch {
         /* synthetic pointer events have no capturable device */
       }
-      padDown(i);
+      if (!activePads.has(i)) padDown(i);
     };
     const end = (e: PointerEvent) => {
       const i = pointers.get(e.pointerId);
       if (i === undefined) return;
       pointers.delete(e.pointerId);
-      padUp(i);
+      if (![...pointers.values(), ...keys.values()].includes(i)) padUp(i);
     };
     b.onpointerup = end;
     b.onpointercancel = end;
@@ -911,9 +723,24 @@ function bind() {
     (b) =>
       (b.onclick = () => {
         sound.unlock();
+        startRequest++;
         const a = b.dataset.testid ?? b.dataset.action;
         if (a === 'new-game') start();
         else if (a === 'continue') {
+          const restored = save.run!;
+          practice = restored.practice;
+          lastPhase = restored.phase;
+          lastRound = restored.round;
+          lastCue =
+            sequence(restored).filter((n) => (n.beat + 1) * beatDuration(restored) <= restored.time)
+              .length - 1;
+          grade =
+            restored.phase === 'listen'
+              ? 'Learn the pattern'
+              : restored.phase === 'answer'
+                ? 'Strike at the line'
+                : '';
+          gradeIcon = restored.phase === 'count' ? 'ready' : restored.phase;
           screen = 'pause';
           render();
         } else if (a === 'daily') {
@@ -934,13 +761,14 @@ function bind() {
           render();
         } else if (a === 'pause') {
           releaseAll();
+          if (save.run && ['won', 'lost'].includes(save.run.phase)) return;
           screen = 'pause';
           sound.stop();
           persist();
           render();
         } else if (a === 'resume') {
           screen = 'play';
-          sound.resume();
+          sound.resume(songFor(save.run!).family);
           render();
         } else if (a === 'restart') {
           start(save.run!.level, save.run!.seed);
@@ -966,7 +794,10 @@ function bind() {
   );
   const slider = app.querySelector<HTMLInputElement>('input[type=range]');
   if (slider) {
+    const marker = app.querySelector<HTMLElement>('.cal-stave b')!;
+    marker.style.left = `${50 + Number(slider.value) / 4}%`;
     slider.oninput = () => {
+      marker.style.left = `${50 + Number(slider.value) / 4}%`;
       save.offset = Number(slider.value) / 1000;
       app.querySelector('output')!.textContent = slider.value + ' ms';
       persist();
@@ -974,14 +805,57 @@ function bind() {
   }
 }
 
+window.addEventListener('keydown', (e) => {
+  if (
+    screen !== 'play' ||
+    !save.run ||
+    ['won', 'lost'].includes(save.run.phase) ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return;
+  const focused =
+    e.target instanceof HTMLElement ? e.target.closest<HTMLElement>('[data-pad]') : null;
+  const byCode: Record<string, number> = {
+    KeyA: 0,
+    KeyS: 1,
+    KeyD: 2,
+    Digit1: 0,
+    Digit2: 1,
+    Digit3: 2,
+  };
+  const pad =
+    (e.code === 'Space' || e.code === 'Enter') && focused
+      ? Number(focused.dataset.pad)
+      : byCode[e.code];
+  if (pad === undefined) return;
+  e.preventDefault();
+  if (keys.has(e.code) || e.repeat) return;
+  keys.set(e.code, pad);
+  if (!activePads.has(pad)) padDown(pad);
+});
+window.addEventListener('keyup', (e) => {
+  const pad = keys.get(e.code);
+  if (pad === undefined) return;
+  e.preventDefault();
+  keys.delete(e.code);
+  if (![...pointers.values(), ...keys.values()].includes(pad)) padUp(pad);
+});
+reduce.addEventListener('change', () => {
+  app.classList.toggle('reduced', reduced());
+  draw();
+});
 window.addEventListener('resize', () => {
-  sizeCanvas();
+  score?.resize();
   draw();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    startRequest++;
     releaseAll();
-    if (screen === 'play') screen = 'pause';
+    if (screen === 'play' && save.run && !['won', 'lost'].includes(save.run.phase))
+      screen = 'pause';
     sound.stop();
     persist();
     render();

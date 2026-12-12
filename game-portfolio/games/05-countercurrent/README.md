@@ -6,7 +6,7 @@ An offline portrait river racer for the Small Worlds arcade. Drag the helm to la
 
 Each heat has a hard countdown, a visible gate target, and a finish condition. Slalom and fork heats require 82% of gates; forks also require fast-line clears. Rapids require 70% of gates and two intact hull bars. Clean and perfect gates build score, chain, and charge. Missing a gate or striking a bank breaks the chain. Surge spends charge for speed while narrowing the safe bank margin.
 
-The first frame teaches by showing the pulsing next gate and a fading drag gesture on the helm; there is no instruction modal. The Canvas river draws a steering preview while the helm is held. Saves retain unlocked heats, medals, times, scores, selected foil, and preferences on this device. Version 3 saves preserve eligible campaign records while discarding the incompatible active race.
+The first numbered gate carries inward pennants, and a fading drag gesture shows how to move the helm. Both river renderers draw a steering preview while the helm is held. Saves retain unlocked heats, medals, times, scores, selected foil, and preferences on this device. Version 3 saves preserve eligible campaign records while discarding the incompatible active race.
 
 ## Develop locally
 
@@ -37,11 +37,11 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Browser checks use touch portrait viewports, including 440×956. Generated screenshots and reports remain ignored local evidence. See [TEST-REPORT.md](TEST-REPORT.md) for current measured checks and limits.
+Browser checks use touch portrait viewports, including 440×956. Generated screenshots and reports remain ignored local evidence. See [TEST-REPORT.md](TEST-REPORT.md) for original checks and the [remaster report](../../../docs/remaster/results/05-countercurrent.md) for current measurements and device limits.
 
 ## Architecture
 
-`src/rules.ts` is the pure deterministic race model. `src/steering.ts` shares the helm controller and physics-based forecast between live input and the preview. `src/main.ts` owns screens, input, persistence, and sound; `src/canvas-river.ts` is the primary illustrated renderer; `src/platform.ts` provides local storage, Web Audio, and PWA registration; and `src/save.ts` validates and migrates v4 saves. `scripts/finalize.mjs` creates the integrity-checked offline service worker from the production build.
+`src/rules.ts` owns the deterministic race model. `src/steering.ts` shares the helm controller and physics forecast between live input and the preview. `src/main.ts` owns screens, input, persistence and sound. `src/relief.ts` draws the glTF course in Three.js, while `src/canvas-river.ts` draws its baked plates, craft and forecast. Both use `src/projection.ts`. `src/platform.ts` manages Web Audio, local storage and PWA registration. `src/save.ts` validates and migrates v4 saves. `scripts/finalize.mjs` creates the integrity-checked offline worker.
 
 Countercurrent is released with the combined [Small Worlds arcade](../../README.md), where `/games/countercurrent/` has a scoped offline cache and a game-specific save key on the shared arcade origin. Use the [arcade release guide](../../ARCADE.md) for deployment; the package retains its legacy Pages configuration for compatibility.
 

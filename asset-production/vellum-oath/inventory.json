@@ -1,0 +1,1118 @@
+{
+  "game": "23-vellum-oath",
+  "source": "assets created for Small Worlds Arcade. See public/folio/CREDITS.txt and the game's ASSETS.md.",
+  "portraitAtlas": {
+    "retained": "oath-houses.webp",
+    "sha256": "e9b2daec5f2a06f2ab8b1735c38e611f95ec512acc31d73d105267cd408dd4a6",
+    "source": "original project OpenAI generation, ASSETS.md"
+  },
+  "houses": [
+    {
+      "id": 0,
+      "name": "The Gilded Court",
+      "portrait": "house-0.webp",
+      "overlay": "crest-0.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 1,
+      "name": "The Red Masque",
+      "portrait": "house-1.webp",
+      "overlay": "crest-1.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 2,
+      "name": "The High Archive",
+      "portrait": "house-2.webp",
+      "overlay": "crest-2.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 3,
+      "name": "The Verdant Glass",
+      "portrait": "house-3.webp",
+      "overlay": "crest-3.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 4,
+      "name": "The Brass Bastion",
+      "portrait": "house-4.webp",
+      "overlay": "crest-4.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 5,
+      "name": "The White Lantern",
+      "portrait": "house-5.webp",
+      "overlay": "crest-5.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 6,
+      "name": "The Scarlet Measure",
+      "portrait": "house-6.webp",
+      "overlay": "crest-6.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    },
+    {
+      "id": 7,
+      "name": "The Last Testament",
+      "portrait": "house-7.webp",
+      "overlay": "crest-7.svg",
+      "artBox": [
+        512,
+        640
+      ],
+      "frameBox": [
+        120,
+        156
+      ]
+    }
+  ],
+  "cards": {
+    "ember-0": {
+      "motif": "quill",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        0,
+        420,
+        280
+      ]
+    },
+    "ember-1": {
+      "motif": "pavilion",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        0,
+        420,
+        280
+      ]
+    },
+    "ember-2": {
+      "motif": "flame",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        0,
+        420,
+        280
+      ]
+    },
+    "ember-3": {
+      "motif": "thorn",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        280,
+        420,
+        280
+      ]
+    },
+    "ember-4": {
+      "motif": "shield",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        280,
+        420,
+        280
+      ]
+    },
+    "ember-5": {
+      "motif": "eye",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        280,
+        420,
+        280
+      ]
+    },
+    "ember-6": {
+      "motif": "chalice",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        560,
+        420,
+        280
+      ]
+    },
+    "ember-7": {
+      "motif": "tower",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        560,
+        420,
+        280
+      ]
+    },
+    "ember-8": {
+      "motif": "bell",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        560,
+        420,
+        280
+      ]
+    },
+    "ember-9": {
+      "motif": "scales",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        840,
+        420,
+        280
+      ]
+    },
+    "ember-10": {
+      "motif": "lantern",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        840,
+        420,
+        280
+      ]
+    },
+    "ember-11": {
+      "motif": "wave",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        840,
+        420,
+        280
+      ]
+    },
+    "ember-12": {
+      "motif": "knot",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        1120,
+        420,
+        280
+      ]
+    },
+    "ember-13": {
+      "motif": "key",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        1120,
+        420,
+        280
+      ]
+    },
+    "ember-14": {
+      "motif": "lancet",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        1120,
+        420,
+        280
+      ]
+    },
+    "ember-15": {
+      "motif": "arch",
+      "page": "clauses-ember.webp",
+      "rect": [
+        0,
+        1400,
+        420,
+        280
+      ]
+    },
+    "ember-16": {
+      "motif": "shoot",
+      "page": "clauses-ember.webp",
+      "rect": [
+        420,
+        1400,
+        420,
+        280
+      ]
+    },
+    "ember-17": {
+      "motif": "book",
+      "page": "clauses-ember.webp",
+      "rect": [
+        840,
+        1400,
+        420,
+        280
+      ]
+    },
+    "jade-0": {
+      "motif": "quill",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        0,
+        420,
+        280
+      ]
+    },
+    "jade-1": {
+      "motif": "pavilion",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        0,
+        420,
+        280
+      ]
+    },
+    "jade-2": {
+      "motif": "flame",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        0,
+        420,
+        280
+      ]
+    },
+    "jade-3": {
+      "motif": "thorn",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        280,
+        420,
+        280
+      ]
+    },
+    "jade-4": {
+      "motif": "shield",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        280,
+        420,
+        280
+      ]
+    },
+    "jade-5": {
+      "motif": "eye",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        280,
+        420,
+        280
+      ]
+    },
+    "jade-6": {
+      "motif": "chalice",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        560,
+        420,
+        280
+      ]
+    },
+    "jade-7": {
+      "motif": "tower",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        560,
+        420,
+        280
+      ]
+    },
+    "jade-8": {
+      "motif": "bell",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        560,
+        420,
+        280
+      ]
+    },
+    "jade-9": {
+      "motif": "scales",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        840,
+        420,
+        280
+      ]
+    },
+    "jade-10": {
+      "motif": "lantern",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        840,
+        420,
+        280
+      ]
+    },
+    "jade-11": {
+      "motif": "wave",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        840,
+        420,
+        280
+      ]
+    },
+    "jade-12": {
+      "motif": "knot",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        1120,
+        420,
+        280
+      ]
+    },
+    "jade-13": {
+      "motif": "key",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        1120,
+        420,
+        280
+      ]
+    },
+    "jade-14": {
+      "motif": "lancet",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        1120,
+        420,
+        280
+      ]
+    },
+    "jade-15": {
+      "motif": "arch",
+      "page": "clauses-jade.webp",
+      "rect": [
+        0,
+        1400,
+        420,
+        280
+      ]
+    },
+    "jade-16": {
+      "motif": "shoot",
+      "page": "clauses-jade.webp",
+      "rect": [
+        420,
+        1400,
+        420,
+        280
+      ]
+    },
+    "jade-17": {
+      "motif": "book",
+      "page": "clauses-jade.webp",
+      "rect": [
+        840,
+        1400,
+        420,
+        280
+      ]
+    },
+    "iron-0": {
+      "motif": "quill",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        0,
+        420,
+        280
+      ]
+    },
+    "iron-1": {
+      "motif": "pavilion",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        0,
+        420,
+        280
+      ]
+    },
+    "iron-2": {
+      "motif": "flame",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        0,
+        420,
+        280
+      ]
+    },
+    "iron-3": {
+      "motif": "thorn",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        280,
+        420,
+        280
+      ]
+    },
+    "iron-4": {
+      "motif": "shield",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        280,
+        420,
+        280
+      ]
+    },
+    "iron-5": {
+      "motif": "eye",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        280,
+        420,
+        280
+      ]
+    },
+    "iron-6": {
+      "motif": "chalice",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        560,
+        420,
+        280
+      ]
+    },
+    "iron-7": {
+      "motif": "tower",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        560,
+        420,
+        280
+      ]
+    },
+    "iron-8": {
+      "motif": "bell",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        560,
+        420,
+        280
+      ]
+    },
+    "iron-9": {
+      "motif": "scales",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        840,
+        420,
+        280
+      ]
+    },
+    "iron-10": {
+      "motif": "lantern",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        840,
+        420,
+        280
+      ]
+    },
+    "iron-11": {
+      "motif": "wave",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        840,
+        420,
+        280
+      ]
+    },
+    "iron-12": {
+      "motif": "knot",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        1120,
+        420,
+        280
+      ]
+    },
+    "iron-13": {
+      "motif": "key",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        1120,
+        420,
+        280
+      ]
+    },
+    "iron-14": {
+      "motif": "lancet",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        1120,
+        420,
+        280
+      ]
+    },
+    "iron-15": {
+      "motif": "arch",
+      "page": "clauses-iron.webp",
+      "rect": [
+        0,
+        1400,
+        420,
+        280
+      ]
+    },
+    "iron-16": {
+      "motif": "shoot",
+      "page": "clauses-iron.webp",
+      "rect": [
+        420,
+        1400,
+        420,
+        280
+      ]
+    },
+    "iron-17": {
+      "motif": "book",
+      "page": "clauses-iron.webp",
+      "rect": [
+        840,
+        1400,
+        420,
+        280
+      ]
+    },
+    "echo-0": {
+      "motif": "quill",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        0,
+        420,
+        280
+      ]
+    },
+    "echo-1": {
+      "motif": "pavilion",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        0,
+        420,
+        280
+      ]
+    },
+    "echo-2": {
+      "motif": "flame",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        0,
+        420,
+        280
+      ]
+    },
+    "echo-3": {
+      "motif": "thorn",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        280,
+        420,
+        280
+      ]
+    },
+    "echo-4": {
+      "motif": "shield",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        280,
+        420,
+        280
+      ]
+    },
+    "echo-5": {
+      "motif": "eye",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        280,
+        420,
+        280
+      ]
+    },
+    "echo-6": {
+      "motif": "chalice",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        560,
+        420,
+        280
+      ]
+    },
+    "echo-7": {
+      "motif": "tower",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        560,
+        420,
+        280
+      ]
+    },
+    "echo-8": {
+      "motif": "bell",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        560,
+        420,
+        280
+      ]
+    },
+    "echo-9": {
+      "motif": "scales",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        840,
+        420,
+        280
+      ]
+    },
+    "echo-10": {
+      "motif": "lantern",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        840,
+        420,
+        280
+      ]
+    },
+    "echo-11": {
+      "motif": "wave",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        840,
+        420,
+        280
+      ]
+    },
+    "echo-12": {
+      "motif": "knot",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        1120,
+        420,
+        280
+      ]
+    },
+    "echo-13": {
+      "motif": "key",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        1120,
+        420,
+        280
+      ]
+    },
+    "echo-14": {
+      "motif": "lancet",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        1120,
+        420,
+        280
+      ]
+    },
+    "echo-15": {
+      "motif": "arch",
+      "page": "clauses-echo.webp",
+      "rect": [
+        0,
+        1400,
+        420,
+        280
+      ]
+    },
+    "echo-16": {
+      "motif": "shoot",
+      "page": "clauses-echo.webp",
+      "rect": [
+        420,
+        1400,
+        420,
+        280
+      ]
+    },
+    "echo-17": {
+      "motif": "book",
+      "page": "clauses-echo.webp",
+      "rect": [
+        840,
+        1400,
+        420,
+        280
+      ]
+    }
+  },
+  "plates": {
+    "ink": "sRGB, straight alpha",
+    "pivot": "center",
+    "trim": "none; motifs have transparent margins inside the cell",
+    "folio": "side light painted on the desk; paper grain is tiled behind live type",
+    "wax": "128x128 cells 0–3 are school stamps; 4–8 are successive fracture frames"
+  },
+  "sound": {
+    "master": "48 kHz / 24 bit original synthesis",
+    "export": "AAC-LC",
+    "cueSheet": "cue-map.json · seconds from decoded audio start; 45 ms silence between cuts",
+    "music": {
+      "file": "ground.m4a",
+      "samples": [
+        0,
+        3072000
+      ],
+      "channels": 2
+    },
+    "rooms": [
+      {
+        "file": "room0.m4a",
+        "samples": [
+          0,
+          960000
+        ]
+      },
+      {
+        "file": "room1.m4a",
+        "samples": [
+          0,
+          1152000
+        ]
+      }
+    ],
+    "levels": "maximum 5 cue voices at 0.52 gain, school colour 0.12, looping beds 0.38, duck to 0.20 for 300 ms. Music and Foley have separate saved switches."
+  },
+  "font": {
+    "source": "NotoSerif-Regular.ttf, Debian fonts-noto-core",
+    "upstream": "https://github.com/notofonts/noto-fonts",
+    "upstreamVersion": "Version 2.004; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X \"\"",
+    "sourceHash": "9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f",
+    "modification": "Latin and punctuation subset, renamed Court Book, WOFF",
+    "license": "FONT-LICENSE.txt"
+  },
+  "files": {
+    "CREDITS.txt": {
+      "bytes": 1115,
+      "sha256": "8ee5d89aecdb3a49fceb42e68fb9fc301bc641ddbd761a19e8909ca0c5a08b33"
+    },
+    "FONT-LICENSE.txt": {
+      "bytes": 5208,
+      "sha256": "075f91382875da1c4b491f1facf2586f55448705133264d98ce15cab6211b125"
+    },
+    "book-serif.woff": {
+      "bytes": 26372,
+      "sha256": "afd6ff02f133a5d2e7635d7b47ef8b61a1e7f30d4a09b54e64f0f6efd405ee98"
+    },
+    "clauses-echo.webp": {
+      "bytes": 273028,
+      "sha256": "0170d5af18f1f3ad583a23f0c14d4ab8d8a068bfdf63d2f61e07191abcc4c0fd",
+      "pixels": [
+        1260,
+        1680
+      ],
+      "mode": "RGBA"
+    },
+    "clauses-ember.webp": {
+      "bytes": 306436,
+      "sha256": "196e887823de34699af81b21dcee04e72a3cb8ee41063918d4d0e8be562efc18",
+      "pixels": [
+        1260,
+        1680
+      ],
+      "mode": "RGBA"
+    },
+    "clauses-iron.webp": {
+      "bytes": 293798,
+      "sha256": "14639ea1b95aa5a0dae8fcde0982ac7d5abe1c24b03e50fc6ccb361702f2e9bf",
+      "pixels": [
+        1260,
+        1680
+      ],
+      "mode": "RGBA"
+    },
+    "clauses-jade.webp": {
+      "bytes": 309784,
+      "sha256": "229586903e592f1abbd324fe3106bc9f4cc2941c80329e2add0b58f2bbf5b821",
+      "pixels": [
+        1260,
+        1680
+      ],
+      "mode": "RGBA"
+    },
+    "closing.webp": {
+      "bytes": 10050,
+      "sha256": "d69aa97f870449bbf07000de079737636b3a06a01510f0a26f22e5552686e7e2",
+      "pixels": [
+        960,
+        1280
+      ],
+      "mode": "RGB"
+    },
+    "crest-0.svg": {
+      "bytes": 11467,
+      "sha256": "fa97cae8e49521225c183d7e7290aacbd0244970806fd9457f35e857dacee0e1"
+    },
+    "crest-1.svg": {
+      "bytes": 11463,
+      "sha256": "927f5e806b3d0281c3634f9f83a9c6966e80343cd5882b7c9b3f781f020c0716"
+    },
+    "crest-2.svg": {
+      "bytes": 11493,
+      "sha256": "ffa9726138c86587f6ff1e9601a6dc96f78a0e4f6d87ab4173a1797701efdc18"
+    },
+    "crest-3.svg": {
+      "bytes": 11509,
+      "sha256": "5bbdae2d0411dd39a8d56bb53fdcc87767665e034c2627d742dd48825e54b7bd"
+    },
+    "crest-4.svg": {
+      "bytes": 11444,
+      "sha256": "7d45f5d4fdc63d81e2e2acd5799195d1eb78819a045dbb48b0df7fb2c7e9d1d1"
+    },
+    "crest-5.svg": {
+      "bytes": 11523,
+      "sha256": "9b0e281f4ee5d508501f659f4d7046f33f1ff92e5a1d453a110c78e077aa6b79"
+    },
+    "crest-6.svg": {
+      "bytes": 11456,
+      "sha256": "96c1b1be93eaee9168360a1788648b85bde5384ea87328629ea88f9132967d56"
+    },
+    "crest-7.svg": {
+      "bytes": 11477,
+      "sha256": "815508a4f29f84bc351f7878a92c9dae9c01be60cd5a1f790b74d4b76b3dc31a"
+    },
+    "cue-map.json": {
+      "bytes": 1108,
+      "sha256": "4f3df9f2a7cc934fd5bc620c4faa385819d31bffce9b5d472920b303fe28b9cb"
+    },
+    "deck-back.webp": {
+      "bytes": 9228,
+      "sha256": "2223f5a624373de54c1485844bbe7dcaaa9ef9cb1148cb719a93cf199b4c4809",
+      "pixels": [
+        240,
+        320
+      ],
+      "mode": "RGB"
+    },
+    "desk-cues.m4a": {
+      "bytes": 325028,
+      "sha256": "77aa206033b34724263a766edbafdcf1875098f4cf05ed5608e82bfc7167f4b4"
+    },
+    "desk.webp": {
+      "bytes": 10958,
+      "sha256": "3bf082fa4ca117c685231fb2023862282253beecd3a442dae9311d3e8ebaf7a0",
+      "pixels": [
+        960,
+        1280
+      ],
+      "mode": "RGB"
+    },
+    "ground.m4a": {
+      "bytes": 503696,
+      "sha256": "ff4c83853fb9835f64c2c87aa05c323898cf20054e2f92aa6aa54463606c3604"
+    },
+    "house-0.webp": {
+      "bytes": 68000,
+      "sha256": "04e5a0e4c51b6160a6d41517ed206411b03f07aac8da2cad0575a36f6dfdbfb6",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-1.webp": {
+      "bytes": 59176,
+      "sha256": "33d9cdd71d19ab2929968ddbd4ea80b6573face092721c8b3a6f79a43b0497a2",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-2.webp": {
+      "bytes": 65802,
+      "sha256": "e9c9c1c09ff3aad8812966c277c5ecca281f013e04dd66655d033a9da81b04fe",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-3.webp": {
+      "bytes": 59728,
+      "sha256": "a8b130fcc59c65fb01f378804873acabfcdaf0207f0eff9519d2d11358483e4e",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-4.webp": {
+      "bytes": 71456,
+      "sha256": "4385abe50d4a5ffd728a6ea877bd58d0e3f87f360cddd86b6caa647a88895635",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-5.webp": {
+      "bytes": 70002,
+      "sha256": "5185056d85288f83049e1691fbb0a1c6ebe15dff6236a4b3b4e9da59bfcd4583",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-6.webp": {
+      "bytes": 54064,
+      "sha256": "9b0b79c3d641a7fa4fdddbaf25a74aacb62a28b4b60138311c9a2e42f397e043",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "house-7.webp": {
+      "bytes": 66248,
+      "sha256": "bbcbc7799a27c1326bfd375b3d109551255618e268d4804d3e65515b45c629fd",
+      "pixels": [
+        512,
+        640
+      ],
+      "mode": "RGB"
+    },
+    "paper.webp": {
+      "bytes": 834,
+      "sha256": "7bba512110cf88aca31b9fc7bd5f83b6af33d9507d66b7411fc928427dc70211",
+      "pixels": [
+        240,
+        320
+      ],
+      "mode": "RGB"
+    },
+    "revision.webp": {
+      "bytes": 8874,
+      "sha256": "3a8bac4dd0ab20ca7891989b0d909ac15a3efc94605236c9ed039e1548597701",
+      "pixels": [
+        960,
+        1280
+      ],
+      "mode": "RGB"
+    },
+    "room0.m4a": {
+      "bytes": 105233,
+      "sha256": "e1fa50d2fe76ee759d344b4ee6b5518a5dfea86c2c650fe9ca9349694e656375"
+    },
+    "room1.m4a": {
+      "bytes": 126125,
+      "sha256": "50144034ff56237e1a13fe7bc3a680834f53f573c6e032cd4f90b14e3825b298"
+    },
+    "wax.webp": {
+      "bytes": 27258,
+      "sha256": "22354783305efa08071fb4e126d01b5f1ba7b9ab8679de1af570e7543eb954fa",
+      "pixels": [
+        1152,
+        128
+      ],
+      "mode": "RGBA"
+    }
+  }
+}

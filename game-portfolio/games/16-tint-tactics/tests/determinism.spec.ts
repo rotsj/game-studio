@@ -224,3 +224,15 @@ describe('Tint Tactics nullbound kernel', () => {
     expect(results.size).toBe(10);
   }, 20000);
 });
+
+it('maps each rotated prediction to the exact subsequent committed trace', () => {
+  const host=createTintHost(971);
+  host.dispatch(start(971,'campaign',47));
+  for (const direction of campaignRoutes[47].solution) {
+    const saved=host.save();
+    const predicted=previewSlide(run(host),direction);
+    expect(host.save()).toBe(saved);
+    host.dispatch(move(direction));
+    expect(run(host).last.map(m=>({...m,merged:!!m.merged}))).toEqual(predicted.moves);
+  }
+});

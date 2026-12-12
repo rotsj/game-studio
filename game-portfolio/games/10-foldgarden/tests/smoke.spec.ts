@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './browser';
+import type { Page } from '@playwright/test';
 async function begin(page: Page) {
   await page.getByTestId('new-game').click();
   const tutorial = page.getByTestId('tutorial-start');

@@ -6,12 +6,13 @@ import {
   medal,
   requiredGates,
   requiredRoutes,
+  qualification,
   type Hull,
   type Race,
 } from './rules';
 import { CanvasRiver } from './canvas-river';
 import { helmInput } from './steering';
-import { coverArt } from './art';
+import { coverArt, courseChart } from './art';
 import { Sound, readStored, writeStored, registerPWA, type AudioSettings } from './platform';
 import { blank, validSave, migrateSave } from './save';
 
@@ -20,7 +21,7 @@ const host = createCountercurrentHost(save.race?.seed ?? 0);
 if (save.race) {
   host.dispatch({ type: 'RESTORE_RACE', payload: { race: save.race } });
 }
-const sound = new Sound(save.settings, [65.41, 98, 73.42, 87.31], 'sine');
+const sound = new Sound(save.settings);
 const app = document.querySelector<HTMLDivElement>('#app')!;
 type Screen = 'menu' | 'race' | 'pause' | 'settings' | 'credits' | 'courses' | 'fleet';
 let screen: Screen = 'menu',
@@ -44,6 +45,7 @@ const escape = (text: string) =>
     /[&<>"']/g,
     (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
   );
+let improved = false;
 const pad = (n: number) => String(n).padStart(2, '0');
 const icons: Record<string, string> = {
   settings: '<path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>',
@@ -65,6 +67,9 @@ function header(label: string, right = action('settings', 'Settings')) {
   return `<header><span class="brand-mark" aria-label="Countercurrent">c<span>c</span><i></i></span><span class="eyebrow">${label}</span>${right}</header>`;
 }
 function start(course = selected, seed = 0) {
+  sound.stop(false);
+  sound.prepare(course);
+  improved = false;
   host.boot(seed);
   const res = host.dispatch({
     type: 'START_RACE',
@@ -87,8 +92,21 @@ function release() {
   pointer = null;
   app.querySelectorAll('.held').forEach((el) => el.classList.remove('held'));
 }
+function pauseDialog() {
+  overlay(
+    `<p class="eyebrow">ENGINE AT IDLE</p><h2>STILL<br>WATER.</h2><button data-testid="resume" class="primary">Resume the run</button><button data-testid="restart" class="secondary">Restart heat</button><div class="result-links"><button data-action="settings">Sound & motion</button><button data-action="menu">Return to dock</button></div>`,
+  );
+}
 function render() {
   cancelAnimationFrame(raf);
+  if (screen === 'pause' && river && !app.querySelector('.veil')) {
+    release();
+    acc = 0;
+    draw();
+    pauseDialog();
+    bind();
+    return;
+  }
   river?.dispose();
   river = null;
   release();
@@ -98,8 +116,8 @@ function render() {
     sound.stop();
     const c = courses[selected];
     app.innerHTML = `<main class="shell cover">${header('INLAND RACING LEAGUE')}
-      <div class="headline"><p class="eyebrow"><span class="edition-line"></span> FOLLOW THE WILD WATER</p><h1>COUNTER<br><span>CURRENT</span><sup>®</sup></h1></div>
-      <div class="poster">${coverArt()}<span class="poster-caption">THE RIVER SETS THE PACE.<br>YOU FIND THE LINE.</span><span class="poster-seal">CC<br><small>RIVER CLUB</small></span></div>
+      <div class="headline"><p class="eyebrow">HYDROFOIL RACING</p><h1>COUNTER<br><span>CURRENT</span></h1></div>
+      <div class="poster">${coverArt()}</div>
       <section class="launch-deck"><div class="heat-row"><div><p class="eyebrow">REACH ${pad(Math.floor(selected / 3) + 1)} / HEAT ${pad(selected + 1)}</p><h2>${c.name}</h2></div><button data-action="courses" class="route-button" aria-label="Choose heat">${icon('route')}<span>${pad(selected + 1)} / 18</span></button></div>
       <div class="route-dots" aria-label="${save.unlocked + 1} of 18 heats unlocked">${courses.map((_, i) => `<i class="${save.medals[i] ? 'done' : ''} ${i === selected ? 'current' : ''}"></i>`).join('')}</div>
       <button data-testid="new-game" class="primary">Launch the foil ${icon('foil')}</button>
@@ -110,7 +128,7 @@ function render() {
     app.innerHTML = `<main class="shell subpage">${header('THE RIVER CIRCUIT', action('back', 'Back'))}<p class="eyebrow">SIX REACHES · EIGHTEEN HEATS</p><h1>UP<br>RIVER.</h1><div class="course-list">${courses.map((c, i) => `<button data-course="${i}" ${i > save.unlocked ? 'disabled' : ''} class="course-item ${selected === i ? 'selected' : ''}"><b>${pad(i + 1)}</b><span>${c.name}<small>${c.grammar.toUpperCase()} · ${save.medals[i] ? `${save.medals[i]} / 3 MEDALS` : i > save.unlocked ? 'LOCKED' : 'OPEN WATER'}</small></span>${icon(save.medals[i] ? 'check' : 'flag')}</button>`).join('')}</div><button data-action="daily" class="secondary">Daily current</button></main>`;
   } else if (screen === 'fleet') {
     sound.stop();
-    app.innerHTML = `<main class="shell subpage">${header('CHOOSE YOUR FOIL', action('back', 'Back'))}<h1>BUILT TO<br>BREAK WATER.</h1><div class="fleet-list">${(Object.keys(hulls) as Hull[]).map((h) => `<button data-hull="${h}" class="fleet-item ${h === save.selectedHull ? 'selected' : ''}">${icon('foil')}<span><b>${hulls[h].label}</b><small>${h === 'dart' ? 'QUICK TURN · FAST CHARGE' : h === 'bulwark' ? 'HEAVY HULL · WIDE TURNS' : 'BALANCED · STEADY LINE'}</small><span class="hull-preview">${'▰'.repeat(hulls[h].armor)}</span></span>${h === save.selectedHull ? icon('check') : ''}</button>`).join('')}</div><button data-action="back" class="primary">Back to the dock</button></main>`;
+    app.innerHTML = `<main class="shell subpage">${header('CHOOSE YOUR FOIL', action('back', 'Back'))}<h1>BUILT TO<br>BREAK WATER.</h1><div class="fleet-list">${(Object.keys(hulls) as Hull[]).map((h) => `<button data-hull="${h}" class="fleet-item ${h === save.selectedHull ? 'selected' : ''}"><i class="fleet-model ${h}" aria-hidden="true"></i><span><b>${hulls[h].label}</b><small>${h === 'dart' ? 'QUICK TURN · FAST CHARGE' : h === 'bulwark' ? 'HEAVY HULL · WIDE TURNS' : 'BALANCED · STEADY LINE'}</small><span class="hull-preview">${'▰'.repeat(hulls[h].armor)}</span></span>${h === save.selectedHull ? icon('check') : ''}</button>`).join('')}</div><button data-action="back" class="primary">Back to the dock</button></main>`;
   } else if (screen === 'settings') {
     app.innerHTML = `<main class="shell subpage">${header('AT THE HELM', action('back', 'Back'))}<h1>YOUR<br>FREQUENCY.</h1><div class="settings-list"><label>River ambience<input data-testid="music" type="checkbox" ${save.settings.music ? 'checked' : ''}></label><label>Gate & hull sounds<input data-testid="sfx" type="checkbox" ${save.settings.sfx ? 'checked' : ''}></label><label>Reduced motion<input data-setting="reducedMotion" type="checkbox" ${save.settings.reducedMotion ? 'checked' : ''}></label></div><button data-testid="back" class="primary">Back to the water</button></main>`;
   } else if (screen === 'credits') {
@@ -119,21 +137,19 @@ function render() {
     const r = save.race!,
       c = courses[r.course];
     app.innerHTML = `<main class="shell race ${ready ? 'ready' : ''}">${header(`HEAT ${pad(r.course + 1)} · ${c.grammar.toUpperCase()}`, '<button data-testid="pause" aria-label="Pause" class="icon-button">' + icon('pause') + '</button>')}
-      <div class="race-top"><div class="gate-stat">${icon('gate')}<span><b id="gate">${r.gates}</b><em>/ ${requiredGates(c)}</em><small>GATES</small></span></div><div class="timer-stat"><b id="time">${Math.ceil(c.timeLimit - r.time)}</b><small>SECONDS</small></div><div class="hull-stat"><span id="hull" aria-label="${r.hull} hull bars">${hullBars(r)}</span><small>${c.grammar === 'rapids' ? 'KEEP 2 HULL' : 'HULL'}</small></div></div>
-      <div class="water-stage"><div id="world" data-testid="game-board" role="img" aria-label="River course, hydrofoil and approaching gates"></div><div class="stage-label"><span class="eyebrow">${c.modifier}</span><b>${c.name}</b></div><div class="world-callout" id="signal" role="status" aria-live="polite"></div><div class="water-distance"><i></i></div><div class="speed-badge"><b id="speed">${Math.round(r.speed * 3.6)}</b><span>KM/H</span></div><span class="river-coordinates" aria-hidden="true">CC / ${pad(r.course + 1)}<br>UPSTREAM ↑</span>${requiredRoutes(c) ? `<div class="route-goal">${icon('bolt')}<span id="route">${r.routeHits} / ${requiredRoutes(c)}</span> FAST LINES</div>` : ''}</div>
+      <div class="race-top"><div class="gate-stat">${icon('gate')}<span><b id="gate">${r.gates}</b><em>/ ${requiredGates(c)}</em><small>GATES</small></span></div><div class="timer-stat"><b id="time">${Math.ceil(c.timeLimit - r.time)}</b><small>SECONDS</small></div><div class="deck-charge"><b id="top-charge">${Math.floor(r.charge)}%</b><small>CHARGE</small></div><div class="hull-stat"><span id="hull" aria-label="${r.hull} hull bars">${hullBars(r)}</span><small>${c.grammar === 'rapids' ? 'KEEP 2 HULL' : 'HULL'}</small></div></div>
+      <div class="water-stage"><div id="world" data-testid="game-board" role="img" aria-label="River course, hydrofoil and approaching gates"></div><div class="stage-label"><span class="eyebrow">${c.modifier}</span><b>${c.name}</b></div><div class="world-callout" id="signal" role="status" aria-live="polite"></div><div class="water-distance"><i></i></div><div class="speed-badge"><b id="speed">${Math.round(r.speed * 3.6)}</b><span>KM/H</span></div><span class="river-coordinates" aria-hidden="true">↑ UPSTREAM</span>${requiredRoutes(c) ? `<div class="route-goal">${icon('bolt')}<span id="route">${r.routeHits} / ${requiredRoutes(c)}</span> FAST LINES</div>` : ''}</div>
       <div class="helm-deck"><div class="chain-row"><span id="chain" class="chain">CHAIN <b>×${Math.max(1, r.combo)}</b></span><span id="score">${r.score.toLocaleString()} <small>PTS</small></span></div>
-      <div class="control-row"><div id="rudder" role="slider" aria-label="Steer hydrofoil" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="rudder-ticks"></span><span class="rudder-end left">‹</span><span class="rudder-end right">›</span><i class="rudder-grip">${icon('foil')}</i>${ghost ? '<span class="ghost-gesture" aria-hidden="true"><i></i></span>' : ''}</div><button data-action="boost" class="boost-button" aria-label="Hold to surge" aria-disabled="${r.charge < 1}"><i id="charge"></i>${icon('bolt')}<span>SURGE</span><small id="charge-value">${Math.floor(r.charge)}%</small></button></div><div class="helm-caption"><span>PORT</span><span>HELM</span><span>STARBOARD</span></div></div></main>`;
+      <div class="control-row"><div id="rudder" role="slider" aria-label="Steer hydrofoil" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span class="rudder-ticks"></span><span class="rudder-end left">‹</span><span class="rudder-end right">›</span><i class="rudder-grip">${icon('foil')}</i>${ghost ? '<span class="ghost-gesture" aria-hidden="true"><i></i></span>' : ''}</div><button data-action="boost" class="boost-button" aria-label="Hold to surge" aria-disabled="${r.charge < 1}"><i id="charge"></i>${icon('bolt')}<span>SURGE</span><small id="charge-value">${Math.floor(r.charge)}%</small></button></div><div class="helm-caption"><span>PORT</span><span>DRAG HELM</span><span>STARBOARD</span></div></div><aside class="race-rail"><p class="eyebrow">REACH ${pad(Math.floor(r.course / 3) + 1)} · HEAT ${pad(r.course + 1)}</p><h2>${c.name}</h2><p>${c.subtitle}</p>${courseChart(c)}<dl><dt>Course length</dt><dd>${c.length} m</dd><dt>Hydrofoil</dt><dd>${hulls[r.hullType].label}</dd><dt>Qualification</dt><dd>${requiredGates(c)} gates</dd></dl><div class="navigator"><p class="eyebrow">UP NEXT</p><b id="upcoming"></b><span id="line-note"></span></div><div class="rail-key"><span>◆ Gate centre</span><span>┄ Held forecast</span></div></aside></main>`;
     river = new CanvasRiver(app.querySelector('#world')!, r);
     updateHUD();
     draw();
     if (screen === 'pause') {
-      overlay(
-        `<p class="eyebrow">ENGINE AT IDLE</p><h2>STILL<br>WATER.</h2><button data-testid="resume" class="primary">Resume the run</button><button data-testid="restart" class="secondary">Restart heat</button><div class="result-links"><button data-action="settings">Sound & motion</button><button data-action="menu">Return to dock</button></div>`,
-      );
+      pauseDialog();
     } else if (r.status !== 'race') {
       const win = r.status === 'win';
       overlay(
-        `<p class="eyebrow">HEAT ${pad(r.course + 1)} / ${win ? 'QUALIFIED' : 'SO CLOSE'}</p><div class="result-stamp">${icon(win ? 'flag' : 'foil')}</div><h2>${win ? 'CLEAR<br>WATER.' : 'ONE MORE<br>RUN.'}</h2><p class="result-reason">${win ? c.name : escape(r.reason)}</p><div class="result-stats"><span><b>${r.score.toLocaleString()}</b><small>POINTS</small></span><span><b>×${r.bestCombo}</b><small>BEST CHAIN</small></span><span><b>${r.gates}/${requiredGates(c)}</b><small>GATES</small></span></div>${win ? `<div class="medal-row" aria-label="${medal(r)} of 3 medals">${[1, 2, 3].map((n) => `<span class="${n <= medal(r) ? 'earned' : ''}">${icon('flag')}</span>`).join('')}</div><p class="finish-bonus">${r.hull} HULL SAVED · ${Math.max(0, Math.floor(c.timeLimit - r.time))}s IN HAND</p>` : ''}${win && r.course < courses.length - 1 && !r.seed ? '<button data-action="next" class="primary">Next heat</button>' : ''}<button data-testid="restart" class="${win ? 'secondary' : 'primary'}">Race again</button><button data-action="menu" class="text-button">Return to dock</button>`,
+        `<p class="eyebrow">HEAT ${pad(r.course + 1)} / ${r.seed ? 'DAILY CURRENT' : win ? (improved ? 'MEDAL IMPROVED' : 'QUALIFIED') : r.time >= c.timeLimit ? 'TIME EXPIRED' : 'HEAT ENDED'}</p><div class="result-stamp">${icon(win ? 'flag' : 'foil')}</div><h2>${win ? 'CLEAR<br>WATER.' : 'ONE MORE<br>RUN.'}</h2><p class="result-reason">${win ? escape(c.name) + ' · ' + (c.grammar === 'rapids' ? 'Rapids qualified' : c.grammar === 'fork' ? 'Fork qualified' : 'Slalom qualified') : escape(r.reason)}</p><div class="result-stats"><span><b>${r.score.toLocaleString()}</b><small>POINTS</small></span><span><b>×${r.bestCombo}</b><small>BEST CHAIN</small></span><span><b>${r.gates}/${requiredGates(c)}</b><small>GATES</small></span></div>${win ? `<div class="medal-row" aria-label="${medal(r)} of 3 medals">${[1, 2, 3].map((n) => `<span class="${n <= medal(r) ? 'earned' : ''}">${icon('flag')}</span>`).join('')}</div><p class="finish-bonus">${r.hull} HULL SAVED · ${Math.max(0, Math.floor(c.timeLimit - r.time))}s IN HAND</p>` : ''}${win && r.course < courses.length - 1 && !r.seed ? '<button data-action="next" class="primary">Next heat</button>' : ''}<button data-testid="restart" class="${win ? 'secondary' : 'primary'}">Race again</button><button data-action="menu" class="text-button">Return to dock</button>`,
         win ? 'win' : 'loss',
       );
     } else {
@@ -163,7 +179,8 @@ function draw(now = performance.now()) {
     target,
     pressed: pointer !== null || steer !== 0,
     ready,
-    reducedMotion: save.settings.reducedMotion,
+    reducedMotion:
+      save.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches,
     surge: boost,
     clock: now / 1000,
   });
@@ -175,11 +192,29 @@ function updateHUD() {
     const el = document.getElementById(id);
     if (el && el.textContent !== text) el.textContent = text;
   };
+  const next = c.gates[r.nextGate];
+  set(
+    'upcoming',
+    next ? 'Gate ' + pad(r.nextGate + 1) + ' / ' + pad(c.gates.length) : 'Finish line',
+  );
+  set(
+    'line-note',
+    next
+      ? next.route
+        ? 'Fast line to ' + next.route
+        : next.x < -0.25
+          ? 'Port side'
+          : next.x > 0.25
+            ? 'Starboard side'
+            : 'Mid-channel'
+      : 'Qualification at the flag',
+  );
   set('gate', String(r.gates));
   set('time', String(Math.max(0, Math.ceil(c.timeLimit - r.time))));
   set('speed', String(Math.round(r.speed * 3.6)));
   set('score', `${r.score.toLocaleString()} PTS`);
   set('charge-value', `${Math.floor(r.charge)}%`);
+  set('top-charge', `${Math.floor(r.charge)}%`);
   set('route', `${r.routeHits} / ${requiredRoutes(c)}`);
   const chain = document.getElementById('chain')!;
   const chainText = `×${Math.max(1, r.combo)}`;
@@ -221,11 +256,30 @@ function tick(now: number) {
       });
       save.race = res.snapshot.entities.race;
       acc -= 1 / 60;
-      if (before.gates !== save.race.gates) {
+      const after = save.race;
+      if (before.nextGate !== after.nextGate)
+        app
+          .querySelector(`[data-chart-gate="${before.nextGate}"]`)
+          ?.setAttribute('fill', before.gates !== after.gates ? '#285875' : '#b9afa3');
+      if (after.boosting && !before.boosting) {
+        sound.cue('surge-start');
+        sound.cue('surge-loop');
+      }
+      if (!after.boosting && before.boosting) sound.endSurge();
+      if (before.gates !== after.gates) {
+        sound.cue(after.event === 'perfect' ? 'centre' : 'edge');
+        if (qualification(before) && !qualification(after)) sound.cue('qualify');
         sound.tone(440 * 2 ** ((save.race.combo - 1) / 12), 0.13, 0.065);
-        showSignal(save.race.event === 'perfect' ? 'PERFECT LINE' : 'GATE LINKED', true);
+        showSignal(
+          !qualification(after) && qualification(before)
+            ? courses[after.course].grammar.toUpperCase() + ' QUALIFIED'
+            : after.event === 'perfect'
+              ? 'PERFECT LINE'
+              : 'GATE LINKED',
+          true,
+        );
       } else if (before.hull !== save.race.hull) {
-        sound.tone(82.4, 0.18, 0.07);
+        sound.cue(Math.abs(after.x) >= 1.63 ? 'scrape' : 'impact');
         showSignal('HULL STRIKE', false);
       } else if (before.nextGate !== save.race.nextGate) {
         sound.tone(146.8, 0.12, 0.04);
@@ -234,6 +288,7 @@ function tick(now: number) {
     }
   } else acc = 0;
   const r = save.race;
+  sound.level(r.charge, r.z > courses[r.course].length * 0.8);
   draw(now);
   updateHUD();
   if (now > signalUntil) document.getElementById('signal')!.classList.remove('show');
@@ -243,12 +298,27 @@ function tick(now: number) {
   }
   if (r.status !== 'race') {
     if (r.status === 'win' && !r.seed) {
+      improved = medal(r) > save.medals[r.course];
       save.medals[r.course] = Math.max(save.medals[r.course], medal(r));
       save.best[r.course] = save.best[r.course] ? Math.min(save.best[r.course], r.time) : r.time;
       save.scores[r.course] = Math.max(save.scores[r.course], r.score);
       save.unlocked = Math.max(save.unlocked, Math.min(courses.length - 1, r.course + 1));
     }
-    sound.stop();
+    sound.stop(false);
+    sound.cue(
+      r.status === 'win' ? 'finish' : 'failure',
+      r.seed
+        ? 1.16
+        : r.status === 'loss'
+          ? r.time >= courses[r.course].timeLimit
+            ? 0.8
+            : 0.92
+          : (courses[r.course].grammar === 'rapids'
+              ? 1.12
+              : courses[r.course].grammar === 'fork'
+                ? 1.05
+                : 1) * (improved ? 1.04 : 1),
+    );
     persist();
     render();
     return;
@@ -267,6 +337,7 @@ function launch() {
     ready = false;
     app.querySelector('.race')?.classList.remove('ready');
     sound.resume();
+    sound.cue('launch');
   }
   ghost = false;
   app.querySelector('.ghost-gesture')?.remove();
@@ -321,6 +392,7 @@ function bind() {
       b.onclick = () => {
         if (a === 'new-game') start();
         else if (a === 'continue') {
+          sound.prepare(save.race!.course);
           screen = 'pause';
           ready = save.race!.time === 0 && save.race!.z === 0;
           render();
@@ -347,7 +419,21 @@ function bind() {
           screen = 'race';
           ghost = ready;
           if (!ready) sound.resume();
-          render();
+          app.querySelector('.veil')?.remove();
+          app.querySelector<HTMLElement>('.shell')!.inert = false;
+          const rudder = app.querySelector<HTMLElement>('#rudder')!;
+          if (ready && !rudder.querySelector('.ghost-gesture'))
+            rudder.insertAdjacentHTML(
+              'beforeend',
+              '<span class="ghost-gesture" aria-hidden="true"><i></i></span>',
+            );
+          rudder.focus({ preventScroll: true });
+          release();
+          acc = 0;
+          last = performance.now();
+          updateHUD();
+          draw();
+          raf = requestAnimationFrame(tick);
         } else if (a === 'restart') start(save.race!.course, save.race!.seed);
         else if (a === 'menu') {
           selected = save.race?.seed ? save.unlocked : (save.race?.course ?? selected);
@@ -385,6 +471,7 @@ function bind() {
       pointer = e.pointerId;
       rudder.classList.add('held');
       launch();
+      sound.cue('pressure');
       move(e);
     };
     rudder.onpointermove = (e) => {

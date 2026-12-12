@@ -180,3 +180,12 @@ describe('every advertised module changes the real descent simulation', () => {
     expect(new Set(signatures).size).toBe(12);
   });
 });
+
+it('assigns every legal workshop choice exactly one stamped cell', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const index = JSON.parse(await readFile('public/mine/equipment.json', 'utf8'));
+  expect(index.weapons).toEqual(weapons);
+  expect(index.modules).toEqual(perks);
+  expect(index.suits).toEqual(['brake', 'scout', 'drill']);
+  expect(new Set([...index.weapons, ...index.modules]).size).toBe(index.cols ** 2);
+});

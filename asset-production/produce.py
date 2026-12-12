@@ -9,6 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from verify import RUNTIME_AUDIO_METADATA
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 GAMES = ("tideglass", "bramble-atlas", "countercurrent", "dreadkeep")
@@ -90,6 +92,11 @@ def reproduce():
                     else [Path(".")]
                 )
                 if base.is_dir():
+                    if part == "audio":
+                        paths = [
+                            p for p in paths
+                            if p.as_posix() not in RUNTIME_AUDIO_METADATA.get(game, ())
+                        ]
                     other = sorted(
                         p.relative_to(actual)
                         for p in actual.rglob("*")

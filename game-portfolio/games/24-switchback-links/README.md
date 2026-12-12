@@ -20,3 +20,23 @@ npm run test:e2e
 Cloudflare project: `small-worlds-switchback-links`. Its path-specific workflow performs verification automatically. Deployment is manual on current main with `deploy=true`, requiring `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No deployment was triggered. Test reports/builds stay ignored; CI uploads no artifacts.
 
 [Design](GAME-DESIGN.md) · [Art](ART-DIRECTION.md) · [Verification](TEST-REPORT.md) · [Licenses](LICENSES.md)
+
+## Rebuilding the grounds kit
+
+From this directory, run the art and audio recipes with Python, Pillow, NumPy, Inkscape and FFmpeg installed. The recipes use the repository’s local asset-production helpers. An optional directory argument to the audio recipe keeps the 48 kHz PCM masters.
+
+```sh
+python scripts/production/grounds.py
+python scripts/production/audio.py
+python scripts/production/inventory.py
+npm run build
+```
+
+The game-scoped assembly and browser measurements use the actual arcade finalizer. The following commands take an installed browser engine and an optional shared 10 Mb/s, 100 ms response-delay profile.
+
+```sh
+node scripts/production/measure.mjs chromium
+node scripts/production/measure.mjs webkit mobile
+```
+
+[Phase 3 results and local evidence](../../../docs/remaster/results/24-switchback-links.md)

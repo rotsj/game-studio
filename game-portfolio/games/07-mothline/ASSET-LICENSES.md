@@ -1,5 +1,9 @@
-# Mothline — asset provenance
+# Mothline asset provenance
 
-All game-specific artwork, Canvas2D geometry, icons, interface graphics, text, and procedural audio were created locally for Mothline. The renderer is local Canvas2D. No stock images, external recordings, downloaded fonts, remote media, or reference screenshots ship with the game. Application PNG icons are rasterizations of the project’s original SVG.
+The four conservatory plates, six transparent foliage layers, twenty garden seals, five moth families, three lamp families, effect strips, cover illustration, resistance marks, interface elements and app icons are original Small Worlds artwork. Editable Python vector recipes generate the high-resolution press sheets and registered browser atlases. Their source and delivery records live in [the production pack](../../../asset-production/mothline/delivery.json).
 
-The display pairing uses operating-system Palatino/Georgia and `ui-sans-serif`; no font files are bundled. The only non-project code is declared and pinned in `package-lock.json` (including the build, test, and deployment tools). Its package license files are authoritative. No third-party media attribution is required for the game assets.
+All forty-two short effects and eight 90-second stems are original 48 kHz mono synthesis. They contain no samples or recordings. The music uses the same loop points for the idle arrangement and the wave counterline. [Score recipe](../../../asset-production/mothline/score.py)
+
+Spectral Latin Regular comes from Fontsource 5.3.1 under the SIL Open Font License 1.1. The original license and copyright notice accompany the local font. [Spectral OFL](public/nocturne/Spectral-OFL.txt)
+
+PixiJS 8.23.0 and its runtime dependencies retain their respective notices. The pinned project simulation package remains in the portfolio vendor directory. [Pixi notices](public/nocturne/Pixi-notices.txt) · [Package lock](package-lock.json)
