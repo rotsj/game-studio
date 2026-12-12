@@ -209,8 +209,11 @@ test('a machine receipt traces the original slots without dispatching', async ({
     );
   }, run);
   await page.setViewportSize({ width: 1280, height: 720 });
+  const start = new Date('2026-01-01T12:00:00Z');
+  await page.clock.install({ time: start });
   await page.goto('/');
   await page.getByTestId('continue').click();
+  await page.clock.pauseAt(new Date(start.getTime() + 60000));
   await page.getByTestId('spin').click();
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('lucky-factory')!),
@@ -221,14 +224,26 @@ test('a machine receipt traces the original slots without dispatching', async ({
     (r) => r.kind === 'machine' && r.coins > 0 && r.slots.length > 0,
   );
   expect(row).toBeGreaterThan(-1);
-  await page.locator('.ledger-desk li button').nth(row).click();
+  const entry = page.locator('.ledger-desk li button').nth(row);
+  await entry.scrollIntoViewIfNeeded();
+  const box = (await entry.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  // The automatic receipt advances while a player holds the chosen row.
+  await page.clock.runFor(540);
+  await page.mouse.up();
+  await page.clock.runFor(540);
+  await expect(entry).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('.machine-lead path')).toHaveAttribute(
     'd',
     /^M.+H.+V/,
   );
-  await expect(page.locator('.reel .current')).toHaveCount(
-    records[row].slots.length,
-  );
+  const highlighted = await page
+    .locator('.reel button')
+    .evaluateAll((buttons) =>
+      buttons.flatMap((button, i) => (button.classList.contains('current') ? [i] : [])),
+    );
+  expect(highlighted).toEqual([...records[row].slots].sort((a, b) => a - b));
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem('lucky-factory')!).checkpoint,

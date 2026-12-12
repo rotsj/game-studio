@@ -116,7 +116,8 @@ export function Receipt({
   useEffect(() => {
     const list = ref.current,
       row = list?.children[step] as HTMLElement | undefined;
-    if (list && row)
+    // Keep a pressed receipt row under the pointer until native click or cancellation.
+    if (list && row && !list.querySelector('button:active'))
       list.scrollTop = Math.max(
         0,
         row.offsetTop - list.offsetTop - list.clientHeight * 0.35,
