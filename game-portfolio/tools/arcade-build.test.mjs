@@ -32,7 +32,7 @@ test('a clean checkout prepares game evidence before checks and produces a verif
   await fs.writeFile(path.join(arcade, 'catalog.json'), JSON.stringify([entry]));
   await fs.writeFile(
     path.join(arcade, 'public/index.html'),
-    '<html>Library __ARCADE_VERSION__</html>',
+    '<html>Library __ARCADE_VERSION__ __GAME_COUNT__ of __GAME_COUNT__</html>',
   );
   await fs.copyFile(
     new URL('../arcade/public/updates.js', import.meta.url),
@@ -63,8 +63,9 @@ test('a clean checkout prepares game evidence before checks and produces a verif
   assert.deepEqual(commands, ['lint', 'typecheck', 'test', 'build']);
   assert.equal(info.verifiedGames, true);
   assert.equal(info.games[0].path, '/games/tideglass/');
-  assert.ok(
-    (await fs.readFile(path.join(arcade, 'dist/index.html'), 'utf8')).includes(info.version),
+  assert.equal(
+    await fs.readFile(path.join(arcade, 'dist/index.html'), 'utf8'),
+    `<html>Library ${info.version} 1 of 1</html>`,
   );
 });
 
@@ -87,7 +88,7 @@ test('registry produces canonical routes and requires complete, unambiguous meta
 test('header policies remain scoped and fit one shared ruleset', () => {
   const source =
     '/*\n  X-Content-Type-Options: nosniff\n/sw.js\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n';
-  const headers = aggregateHeaders(Array(28).fill(source));
+  const headers = aggregateHeaders(Array(100).fill(source));
   assert.match(headers, /^\/\*\n  X-Content-Type-Options/);
   assert.match(headers, /\/games\/:game\/sw.js/);
   assert.match(headers, /\/games\/:game\/assets\/\*/);

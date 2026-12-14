@@ -1,0 +1,24 @@
+# Dependencies and generated application output
+node_modules/
+dist/
+build/
+
+# Local verification output; never commit or upload these from CI
+evidence/
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+*.log
+*.tsbuildinfo
+
+# Tool caches and local configuration
+.cache/
+.vite/
+.vitest/
+.wrangler/
+.DS_Store
+.env
+.env.*
+!.env.example

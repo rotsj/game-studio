@@ -307,6 +307,13 @@ const checks: Record<string, Check> = {
           ).__saffron.state().practice.turn,
       ),
   },
+  '29-cyber-eternal-wars': {
+    board: '[data-testid="game-board"]',
+    opening: ['role=button[name="Campaign"]', 'role=button[name="Deploy"]'],
+    action: 'role=button[name=/^end turn$/i]',
+    changed: '[data-testid="game-board"]',
+    attribute: 'data-turn',
+  },
 };
 
 async function press(page: Page, selector: string) {

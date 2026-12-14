@@ -216,7 +216,12 @@ export async function buildSite(options = {}) {
   const indexFile = path.join(output, 'index.html');
   const index = await fs.readFile(indexFile, 'utf8');
   if (!index.includes('__ARCADE_VERSION__')) throw new Error('Library version placeholder missing');
-  await fs.writeFile(indexFile, index.replace('__ARCADE_VERSION__', info.version));
+  await fs.writeFile(
+    indexFile,
+    index
+      .replace('__ARCADE_VERSION__', info.version)
+      .replaceAll('__GAME_COUNT__', String(library.length)),
+  );
   await fs.writeFile(path.join(output, 'site-build.json'), JSON.stringify(info));
   console.log(
     `Small Worlds: ${games.length} games, ${files.length + 1} files, ${(bytes / 1048576).toFixed(1)} MiB, version ${info.version}`,

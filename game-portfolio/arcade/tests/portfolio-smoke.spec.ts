@@ -47,6 +47,10 @@ const CONTRACTS: Record<string, GameContract> = {
   '26-ember-choir': { opening: ['[data-a="new"]'], board: '.board' },
   '27-junction-bloom': { opening: ['[data-a="new"]'], board: '.rail' },
   '28-saffron-shift': { opening: ['[data-a="new"]'], board: '.stations' },
+  '29-cyber-eternal-wars': {
+    opening: ['role=button[name="Campaign"]', 'role=button[name="Deploy"]'],
+    board: '[data-testid="game-board"]',
+  },
 };
 
 async function inspectDomLayout(page: Page, stage: string) {
@@ -144,7 +148,7 @@ test('layout audit checks the disclosure summary and its expanded controls', asy
   ]);
 });
 
-test('Root Arcade Hub (/) loads cleanly, renders all 28 cards, filters, and passes layout audit', async ({
+test('Root Arcade Hub (/) loads cleanly, renders every game, filters, and passes layout audit', async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -160,9 +164,10 @@ test('Root Arcade Hub (/) loads cleanly, renders all 28 cards, filters, and pass
   });
 
   await page.goto('/');
-  await expect(page.locator('.card-link')).toHaveCount(28);
+  await expect(page.locator('.card-link')).toHaveCount(games.length);
+  await expect(page.locator('.library-head .eyebrow')).toHaveText(`ALL ${games.length} GAMES`);
 
-  // Verify all 28 preview images load with naturalWidth > 0 (scroll lazy images into view)
+  // Verify all preview images load with naturalWidth > 0 (scroll lazy images into view)
   const brokenImages = await page.evaluate(async () => {
     const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img'));
     for (const img of imgs) {
@@ -201,7 +206,7 @@ test('Root Arcade Hub (/) loads cleanly, renders all 28 cards, filters, and pass
     await filterButtons.nth(i).tap();
     const visibleCards = await page.locator('.card-link').count();
     expect(visibleCards).toBeGreaterThan(0);
-    expect(visibleCards).toBeLessThan(28);
+    expect(visibleCards).toBeLessThan(games.length);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
@@ -210,11 +215,11 @@ test('Root Arcade Hub (/) loads cleanly, renders all 28 cards, filters, and pass
 
   // Reset to All and verify search bar
   await filterButtons.first().tap();
-  await expect(page.locator('.card-link')).toHaveCount(28);
+  await expect(page.locator('.card-link')).toHaveCount(games.length);
   await page.locator('#search').fill('Tideglass');
   await expect(page.locator('.card-link')).toHaveCount(1);
   await page.locator('#search').fill('');
-  await expect(page.locator('.card-link')).toHaveCount(28);
+  await expect(page.locator('.card-link')).toHaveCount(games.length);
 
   expect(consoleErrors, 'hub console errors').toEqual([]);
   expect(pageErrors, 'hub page errors').toEqual([]);
@@ -309,7 +314,7 @@ for (const game of games) {
     await expect(arcadeLink).toBeVisible();
     await arcadeLink.tap();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator('.card-link')).toHaveCount(28);
+    await expect(page.locator('.card-link')).toHaveCount(games.length);
 
     expect(failedAssets, `${game.slug} failed assets`).toEqual([]);
     expect(consoleErrors, `${game.slug} console errors`).toEqual([]);

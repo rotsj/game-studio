@@ -194,5 +194,12 @@
     "port": 4337,
     "background": "#fff9ed",
     "foreground": "#142c4e"
+  },
+  {
+    "slug": "29-cyber-eternal-wars",
+    "name": "Cyber Eternal Wars",
+    "port": 4338,
+    "background": "#060911",
+    "foreground": "#52e7ff"
   }
 ]

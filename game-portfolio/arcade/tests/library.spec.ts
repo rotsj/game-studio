@@ -34,6 +34,23 @@ test('library search, filters, favorites, recent games and return navigation wor
   await expect(page.locator('.card-link')).toHaveCount(games.length);
 });
 
+test('29-cyber-eternal-wars: library shows campaign progress and gauntlet best', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'cyber-eternal-wars-summary',
+      JSON.stringify({ stage: 7, bestScore: 940 }),
+    );
+  });
+  await page.goto('/');
+  await page.locator('#search').fill('Cyber Eternal Wars');
+  const card = page.locator('.card-link');
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute('href', '/games/cyber-eternal-wars/');
+  await expect(card.locator('.progress-badge')).toHaveText(['Best 940', 'Stage 7']);
+});
+
 test('library remains usable when storage is denied, and fits desktop', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {

@@ -1,8 +1,10 @@
-# Small Worlds — twenty-eight independent portrait games
+# Small Worlds — twenty-nine independent portrait games
 
 ## Play the whole arcade
 
-The [Small Worlds arcade](https://small-worlds-arcade.rogiervdwel.workers.dev) combines all 28 games into one Cloudflare Workers deployment with a visual library, search, categories, saved favorites and recently played games. Each game keeps a separate URL and offline cache. This Worker is the only deployment target; legacy standalone Pages projects can be deleted. Browser saves from those old origins do not migrate automatically.
+The [Small Worlds arcade](https://small-worlds-arcade.rogiervdwel.workers.dev) combines all registered games into one Cloudflare Workers deployment with a visual library, search, categories, saved favorites and recently played games. Each game keeps a separate URL and offline cache. This Worker is the only deployment target. Browser saves from legacy Pages projects do not migrate automatically.
+
+[Play Cyber Eternal Wars](https://small-worlds-arcade.rogiervdwel.workers.dev/games/cyber-eternal-wars/) to command a squad of three transforming mecha in a 15-stage campaign, custom skirmishes or an endless gauntlet. [Game 29](games/29-cyber-eternal-wars/README.md) uses Nullbound for deterministic combat and Three.js for the 3D arena.
 
 From `game-portfolio/arcade`, run `npm ci`, then `npm run build` and `npm run dev` for a local preview. The **Small Worlds arcade** workflow automatically deploys relevant commits to `main` after verification; pull requests only run checks. It verifies every registered game through a `fail-fast: false` matrix and independently verifies the combined site before the final **Verify whole arcade** gate allows deployment. Changes anywhere under `.github/workflows/` also trigger this workflow. See [the arcade release guide](ARCADE.md) for GitHub secrets and required Cloudflare permissions.
 
@@ -102,6 +104,7 @@ For production/offline behavior, run `npm run build` then `npm run preview -- --
 | [26-ember-choir](games/26-ember-choir/README.md) | 4335 | DOM/SVG + TypeScript |
 | [27-junction-bloom](games/27-junction-bloom/README.md) | 4336 | DOM/SVG + TypeScript |
 | [28-saffron-shift](games/28-saffron-shift/README.md) | 4337 | DOM/SVG + TypeScript |
+| [29-cyber-eternal-wars](games/29-cyber-eternal-wars/README.md) | 4338 | React + Three.js + TypeScript |
 
 ## Verification
 
@@ -115,7 +118,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-Run these within one game. Local Playwright uses installed Chrome and Playwright WebKit; `CI=1` uses downloaded Chromium. Parent tools include `node tools/check.mjs <game-slug>`, `node --test tools/affected.test.mjs`, `node --test tools/sw-navigation.test.mjs` (after building 11–20), `node tools/measure.mjs`, and `node tools/verify-hosted.mjs`.
+Run these within one game. Local Playwright uses installed Chrome or downloaded Chromium and Playwright WebKit. Parent tools include `node tools/check.mjs <game-slug>`, `node --test tools/affected.test.mjs`, `node --test tools/sw-navigation.test.mjs` (after building games 11 onward), `node tools/measure.mjs`, and `node tools/verify-hosted.mjs`.
 
 The strict type/unused-symbol checks are the lint gate. Svelte also runs its template checks. The evidence separates model campaigns, actual browser controls, hosted/offline checks and desktop animation-frame sampling. It does not claim human retention or physical iPhone testing.
 
@@ -123,6 +126,6 @@ The strict type/unused-symbol checks are the lint gate. Svelte also runs its tem
 
 Workers verify cached assets against build hashes, repair missing or corrupt entries online and normalize redirected HTML for offline navigation. Updates wait until old clients close; they do not force a gameplay reload or delete saves. Storage denial keeps an in-memory game playable.
 
-Each game has its own [GitHub Actions workflow](../.github/workflows) for manual verification. These workflows verify locked installation, lint, types, unit/content checks, production build and Chromium/WebKit touch playtests; they do not publish. The separate repository policy workflow checks shared tooling, ignore rules and workflow definitions. The combined arcade workflow is the only release path and automatically deploys verified relevant `main` commits after every game and aggregate-site verification succeeds. See [CI](CI.md) and [the arcade guide](ARCADE.md) for release gates.
+Select any registered game in [Verify one game](../.github/workflows/_game-ci.yml) for manual verification. It checks locked installation, lint, types, unit tests, production build and Chromium/WebKit touch playtests. The separate repository policy workflow checks shared tooling, ignore rules and workflow definitions. The combined arcade workflow is the only release path and automatically deploys verified relevant `main` commits after every game and aggregate-site verification succeeds. See [CI](CI.md) and [the arcade guide](ARCADE.md) for release gates.
 
 Dreadkeep's replay-verified daily scorebook continues to use the existing `LEADERBOARD` KV namespace through the combined Worker. Deleting obsolete Pages projects must preserve that namespace and its Worker binding. All gameplay remains offline-capable, and no GitHub Actions artifacts are created.

@@ -37,6 +37,7 @@ const STORAGE_KEYS = {
   '26-ember-choir': 'ember-choir-save',
   '27-junction-bloom': 'junction-bloom-save',
   '28-saffron-shift': 'saffron-shift-save',
+  '29-cyber-eternal-wars': 'cyber-eternal-wars-summary',
 };
 const art = ['prism', 'orbit', 'terrain', 'signal'];
 const artBackdrops = {
@@ -68,6 +69,7 @@ const artBackdrops = {
   ember: 'orbit',
   junction: 'prism',
   saffron: 'terrain',
+  cyber: 'signal',
 };
 let library = [];
 let filter = 'All';
