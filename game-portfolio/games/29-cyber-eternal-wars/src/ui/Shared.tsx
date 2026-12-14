@@ -203,6 +203,20 @@ export function Guide({ close }: { close: () => void }) {
         Shield absorbs damage. Armor Break adds 35% incoming damage. Overcharge adds 30% outgoing
         damage. EMP Stun skips an action. Plasma Burn deals damage over time.
       </p>
+      <h3>Recruit and salvage</h3>
+      <p>
+        Clear stages 05, 10 and 15 to recruit Aurora, Quarry and Vesper. Tap a portrait under Your
+        squad to swap them in.
+      </p>
+      <p>
+        Other first clears grant a random new card. Weapons and abilities alternate and never
+        repeat. Three salvage also earn a card. Replays and Gauntlet waves award one per win.
+        Skirmish awards one, two or three with increasing difficulty.
+      </p>
+      <p>
+        In the Hangar, pick a unit and tap Weapon or Ability. You can share cards across units and
+        restore defaults for free. Changes apply on the next deployment.
+      </p>
       <h3>Upgrade between battles</h3>
       <p>
         Spend Spark Shards and Energon Cores in the Hangar. Level 2 unlocks a tactical card and

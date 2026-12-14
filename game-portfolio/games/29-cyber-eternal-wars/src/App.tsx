@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { audio } from './engine/AudioEngine';
 import { useGameStore as useGame } from './store/useGameStore';
+import { collected } from './game/salvage';
 import { Guide, SettingsPanel, Wallet } from './ui/Shared';
 import { CampaignMap } from './ui/CampaignMap';
 import { HangarView } from './ui/HangarView';
@@ -73,7 +74,10 @@ function Home() {
             <Infinite />
             Gauntlet
           </button>
-          <button onClick={() => navigate('hangar')}>
+          <button aria-label="Hangar" onClick={() => navigate('hangar')}>
+            {collected(save.progress) > save.progress.seen && (
+              <span className="new-badge">New</span>
+            )}
             <Warehouse />
             Hangar
           </button>

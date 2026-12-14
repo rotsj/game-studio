@@ -638,7 +638,7 @@ dialog::backdrop {
   letter-spacing: 0.04em;
 }
 .turntable {
-  height: clamp(268px, 44dvh, 550px);
+  height: clamp(235px, 34dvh, 480px);
   position: relative;
 }
 canvas {
@@ -664,11 +664,11 @@ canvas {
   background: #081322dc;
 }
 .lab {
-  margin-top: 16px;
+  margin-top: 8px;
 }
 .roster {
   gap: 5px;
-  margin-bottom: 20px;
+  margin-bottom: 6px;
 }
 .roster button {
   flex: 1;

@@ -5,6 +5,7 @@ import '@fontsource/rajdhani/latin-700.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import './ui/style.css';
 import './ui/battle.css';
+import './ui/salvage.css';
 import App from './App';
 import { useGameStore } from './store/useGameStore';
 import { audio } from './engine/AudioEngine';

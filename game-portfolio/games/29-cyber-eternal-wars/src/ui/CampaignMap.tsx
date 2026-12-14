@@ -12,9 +12,21 @@ import {
 import { heroIds, roster, sectors, stageInfo } from '../game/roster';
 import type { Difficulty, HeroId, Mode, Setup } from '../game/types';
 import { useGameStore as useGame } from '../store/useGameStore';
+import { isUnlocked } from '../game/progression';
+import { rewardPlan, recruits, unlockStage } from '../game/salvage';
+import { RewardPreview } from './Salvage';
 import { Header, Panel, Portrait, accent, pad } from './Shared';
 
-function Squad({ ids, change }: { ids: HeroId[]; change?: (ids: HeroId[]) => void }) {
+function Squad({
+  ids,
+  change,
+  player = false,
+}: {
+  ids: HeroId[];
+  change?: (ids: HeroId[]) => void;
+  player?: boolean;
+}) {
+  const progress = useGame((s) => s.save.progress);
   const [slot, pick] = useState<number | null>(null);
   function assign(id: HeroId) {
     if (slot === null || !change) return;
@@ -40,12 +52,22 @@ function Squad({ ids, change }: { ids: HeroId[]; change?: (ids: HeroId[]) => voi
         <Panel title={['Front unit', 'Mid unit', 'Rear unit'][slot]} close={() => pick(null)}>
           <div className="picker">
             {heroIds.map((id) => (
-              <button key={id} style={accent(id)} onClick={() => assign(id)}>
+              <button
+                key={id}
+                style={accent(id)}
+                disabled={player && !isUnlocked(progress, id)}
+                onClick={() => assign(id)}
+              >
                 <Portrait id={id} />
                 <span>
                   <b>{roster[id].name}</b>
                   <small>{roster[id].role}</small>
                 </span>
+                {player && !isUnlocked(progress, id) && (
+                  <small>
+                    <Lock size={12} /> Stage {pad(unlockStage(id))}
+                  </small>
+                )}
                 {ids.includes(id) && <small>{ids[slot] === id ? 'Active' : 'Swap'}</small>}
               </button>
             ))}
@@ -171,6 +193,10 @@ export function CampaignMap({ mode }: { mode: Mode }) {
             </p>
           </div>
         )}
+        <RewardPreview
+          plan={rewardPlan(progress, mode, stage, difficulty)}
+          recruit={campaign ? recruits[sector] : undefined}
+        />
         {mode !== 'gauntlet' && (
           <div>
             <h3>Enemy squad{skirmish && <small>Tap to swap</small>}</h3>
@@ -184,7 +210,7 @@ export function CampaignMap({ mode }: { mode: Mode }) {
           <h3>
             Your squad<small>Tap to swap</small>
           </h3>
-          <Squad ids={progress.squad} change={(squad) => update({ ...progress, squad })} />
+          <Squad player ids={progress.squad} change={(squad) => update({ ...progress, squad })} />
         </div>
         <button
           className="primary wide"

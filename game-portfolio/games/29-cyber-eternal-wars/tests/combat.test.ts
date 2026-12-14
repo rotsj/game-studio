@@ -169,7 +169,7 @@ describe('Campaign, skirmishes, progression and survival', () => {
     const victory = host.getState().entities;
     expect(victory.phase).toBe('won');
     const fresh = freshProgress();
-    const won = reward(fresh, victory);
+    const won = reward(fresh, victory, host.getState().seed);
     expect(won.cleared).toBe(1);
     expect(upgrade(fresh, 'aegis')).toBe(fresh);
     const next = upgrade(won, 'aegis');
@@ -185,11 +185,11 @@ describe('Campaign, skirmishes, progression and survival', () => {
     expect(validProgress({ ...max, levels: { ...levels, volt: 0 } })).toBe(false);
   });
 
-  it('supports all six heroes on either side and scales skirmish difficulty', () => {
+  it('scales skirmish difficulty with a custom enemy squad', () => {
     const enemies: HeroId[] = ['volt', 'bastion', 'rex'];
     const setup: Setup = {
       mode: 'skirmish',
-      squad: heroIds.slice(3),
+      squad: heroIds.slice(3, 6),
       enemies,
       difficulty: 'standard',
       levels,
@@ -210,7 +210,10 @@ describe('Campaign, skirmishes, progression and survival', () => {
       host.dispatch(attackOrEnd(host.getState().entities));
     const b = host.getState().entities;
     expect(b.phase).toBe('relic');
-    expect(reward(freshProgress(), b)).toMatchObject({ bestWave: 1, bestScore: b.score });
+    expect(reward(freshProgress(), b, host.getState().seed)).toMatchObject({
+      bestWave: 1,
+      bestScore: b.score,
+    });
     const next = host.dispatch({ type: 'RELIC', payload: 'reactor' }).snapshot.entities;
     expect(next).toMatchObject({
       phase: 'player',

@@ -1,7 +1,16 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { createBattle, validSetup } from './combat';
-import { freshProgress, MAX_LEVEL, validProgress } from './progression';
-import { heroIds, relics } from './roster';
+import { createBattle, gauntletHeroes, validSetup } from './combat';
+import { validLoadouts } from './gear';
+import {
+  freshProgress,
+  isUnlocked,
+  MAX_LEVEL,
+  migrateLevels,
+  migrateProgress,
+  ownsLoadouts,
+  validProgress,
+} from './progression';
+import { relics } from './roster';
 import type { Battle, Cue, Progress, Setup, Unit } from './types';
 
 const game = 'cyber-eternal-wars';
@@ -15,7 +24,7 @@ export function newSave(): Save {
 }
 
 export function exportSave({ progress, battle }: Save): string {
-  return JSON.stringify({ game, version: 1, progress, battle });
+  return JSON.stringify({ game, version: 2, progress, battle });
 }
 
 function integer(n: number, min = 0, max = Number.MAX_SAFE_INTEGER) {
@@ -24,12 +33,21 @@ function integer(n: number, min = 0, max = Number.MAX_SAFE_INTEGER) {
 const index = (n: number) => integer(n, 0, 5);
 
 function validUnit(u: Unit, initial: Unit, newWave: boolean) {
+  // The checkpoint must use exactly the equipment from deployment. The
+  // saved Hangar selections may since have changed.
+  if (u.loadout !== undefined && !validLoadouts({ [u.id]: u.loadout })) return false;
+  if (
+    (u.loadout === undefined) !== (initial.loadout === undefined) ||
+    u.loadout?.ability !== initial.loadout?.ability ||
+    u.loadout?.weapon !== initial.loadout?.weapon
+  )
+    return false;
   const intent = u.intent;
   return (
     u.index === initial.index &&
     u.side === initial.side &&
     (newWave && u.side === 'enemy'
-      ? heroIds.includes(u.id)
+      ? gauntletHeroes.includes(u.id)
       : u.id === initial.id && u.level === initial.level && u.maxHp === initial.maxHp) &&
     integer(u.level, 1, MAX_LEVEL) &&
     integer(u.maxHp, 1) &&
@@ -98,7 +116,9 @@ function validPhase(b: Battle) {
 
 function validBattle({ setup, snapshot }: NonNullable<Save['battle']>, progress: Progress) {
   if (!validSetup(setup) || typeof snapshot !== 'string') return false;
-  if (setup.squad.some((id) => setup.levels[id] > progress.levels[id])) return false;
+  if (setup.squad.some((id) => !isUnlocked(progress, id) || setup.levels[id] > progress.levels[id]))
+    return false;
+  if (setup.loadouts !== undefined && !ownsLoadouts(progress, setup.loadouts)) return false;
   if (setup.mode === 'campaign' && (setup.stage ?? 1) > progress.cleared + 1) return false;
 
   // EngineHost checks its game/version and checkpoint integrity, including the
@@ -130,21 +150,40 @@ function validBattle({ setup, snapshot }: NonNullable<Save['battle']>, progress:
   );
 }
 
-export function importSave(json: string): Save {
+function migrateBattle({ setup, snapshot }: NonNullable<Save['battle']>) {
+  if (
+    setup.loadouts !== undefined ||
+    [...setup.squad, ...(setup.enemies ?? [])].some((id) => !gauntletHeroes.includes(id))
+  )
+    throw new Error('Invalid legacy squad');
+  // A Hangar upgrade can be newer than the continuing battle. Migrate each
+  // level map independently, preserving the original checksummed string.
+  return { setup: { ...setup, levels: migrateLevels(setup.levels) }, snapshot };
+}
+
+function decodeSave(json: string): { save: Save; migrated: boolean } {
   try {
     const data = JSON.parse(json);
+    const migrated = data.version === 1;
     if (
       data.game === game &&
-      data.version === 1 &&
-      validProgress(data.progress) &&
-      (data.battle === null || validBattle(data.battle, data.progress))
+      (migrated || data.version === 2) &&
+      data.progress.version === data.version
     ) {
-      return { progress: data.progress, battle: data.battle };
+      const progress = migrated ? migrateProgress(data.progress) : data.progress;
+      const battle = migrated && data.battle !== null ? migrateBattle(data.battle) : data.battle;
+      if (validProgress(progress) && (battle === null || validBattle(battle, progress))) {
+        return { save: { progress, battle }, migrated };
+      }
     }
   } catch {
     // Includes malformed JSON and mismatched engine checkpoints.
   }
   throw new Error('Invalid or incompatible backup.');
+}
+
+export function importSave(json: string): Save {
+  return decodeSave(json).save;
 }
 
 interface SaveDB extends DBSchema {
@@ -171,8 +210,17 @@ function database() {
 }
 
 export async function loadSave(): Promise<Save> {
-  const data = await (await database()).get('saves', 'current');
-  return data === undefined ? newSave() : importSave(data);
+  // Another tab cannot update this save between the legacy read and rewrite.
+  const tx = (await database()).transaction('saves', 'readwrite');
+  const data = await tx.store.get('current');
+  if (data === undefined) return newSave();
+  const { save, migrated } = decodeSave(data);
+  if (migrated) {
+    // Abort leaves the v1 record intact. Keep the recovered save playable
+    // even if the device has run out of space for the larger record.
+    await Promise.all([tx.store.put(exportSave(save), 'current'), tx.done]).catch(() => {});
+  }
+  return save;
 }
 
 export async function writeSave(save: Save) {

@@ -13,6 +13,9 @@ const liveries = {
   bastion: [snow, 0x0bd4a8, 0xff4051, 0x36ffbe],
   rex: [0x7226bb, 0x434172, 0xec6afe, 0xee49ff],
   nightwing: [0xd51542, 0x232136, 0xff5665, 0xff3060],
+  aurora: [0xf04c90, 0xfff5e2, 0xffc346, 0xff87d3],
+  quarry: [0xa1db0e, 0x293242, 0xffa41b, 0xc3ff47],
+  vesper: [0x4542bd, 0x07d0c3, 0xffca52, 0x5dfff3],
   scrapjaw: [0xf45c0e, 0x393844, 0xffb80b, 0xff720a],
 };
 
@@ -27,8 +30,11 @@ export function buildRig(id: HeroId) {
   const tank = id === 'rex',
     scout = id === 'scrapjaw',
     stealth = id === 'nightwing';
-  const air = volt || stealth;
-  const heavy = tank || scout;
+  const glider = id === 'aurora',
+    crawler = id === 'quarry',
+    racer = id === 'vesper';
+  const air = volt || stealth || glider;
+  const heavy = tank || scout || crawler;
   const pelvis = joint('Pelvis');
   const torso = joint('Torso', pelvis);
   const core = joint('EnergonCore', torso);
@@ -138,7 +144,45 @@ export function buildRig(id: HeroId) {
     for (let i = -2; i <= 2; i++)
       part(head, 'fang', snow, i * 0.044, -0.087, 0.249, 0.037, 0.106, 0.017);
   if (tank) disc(visor, glow, 0, 0.01, 0.238, 0.116, 0.036, true);
-  if (air) part(head, 'blade', trim, 0, 0.19, -0.04, 0.07, 0.32, 0.19, -0.69);
+  // A crest of vanes for the rescue pilot, a miner's lamp and protective
+  // goggles for the excavator, and a wraparound mirror visor for the racer.
+  if (glider) {
+    part(head, 'shield', accent, 0, 0.135, 0.251, 0.122, 0.154, 0.032);
+    part(visor, 'shield', snow, 0, 0.146, 0.271, 0.066, 0.089, 0.024, 0, 0, 0, 'light');
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.39;
+      part(
+        head,
+        'plate',
+        accent,
+        0.416 * Math.sin(a),
+        0.399 * Math.cos(a),
+        -0.143,
+        0.175,
+        0.038,
+        0.049,
+        0,
+        0,
+        -a,
+      );
+    }
+    part(head, 'blade', trim, 0, 0.256, -0.17, 0.085, 0.293, 0.059);
+  } else if (crawler) {
+    part(head, 'plate', main, 0, 0.149, 0.055, 0.528, 0.132, 0.468);
+    part(head, 'plate', trim, 0, 0.063, 0.22, 0.46, 0.092, 0.218);
+    part(head, 'plate', ink, 0, -0.013, 0.248, 0.433, 0.138, 0.061);
+    part(visor, 'plate', glow, 0, -0.002, 0.284, 0.36, 0.055, 0.02, 0, 0, 0, 'light');
+    disc(head, trim, 0, 0.16, 0.298, 0.164, 0.083);
+    disc(visor, accent, 0, 0.16, 0.342, 0.111, 0.022, true);
+    for (let i = -1; i <= 1; i++)
+      part(head, 'plate', steel, 0, -0.124 + i * 0.033, 0.26, 0.159, 0.015, 0.025);
+  } else if (racer) {
+    part(head, 'shield', trim, 0, 0.035, 0.15, 0.395, 0.241, 0.179, -0.3);
+    part(head, 'plate', ink, 0, 0.016, 0.229, 0.425, 0.132, 0.07, -0.218);
+    part(visor, 'brow', glow, 0, 0.012, 0.27, 0.347, 0.071, 0.016, 0, 0, 0, 'light');
+    part(head, 'blade', accent, 0, 0.199, -0.091, 0.082, 0.561, 0.083, -1.08);
+    part(head, 'shield', main, 0, -0.124, 0.226, 0.173, 0.148, 0.066, -0.22);
+  } else if (air) part(head, 'blade', trim, 0, 0.19, -0.04, 0.07, 0.32, 0.19, -0.69);
   const arms = [-1, 1].map((s) => {
     const side = s < 0 ? 'R' : 'L';
     const shoulder = joint('Shoulder' + side, torso);
@@ -215,7 +259,55 @@ export function buildRig(id: HeroId) {
       );
     part(head, 'axle', carbon, s * 0.228, 0.007, -0.009, 0.12, 0.046, 0.12, 0, 0, half);
     part(head, 'axle', glow, s * 0.251, 0.007, -0.009, 0.071, 0.015, 0.071, 0, 0, half, 'light');
-    if (!scout && !medic) {
+    if (glider) {
+      part(head, 'wing', accent, s * 0.189, 0.133, 0.188, s * 0.328, 0.236, 0.045);
+      part(
+        head,
+        'blade',
+        trim,
+        s * 0.223,
+        0.112,
+        -0.039,
+        s * 0.157,
+        0.511,
+        0.07,
+        -0.51,
+        0,
+        -s * 0.245,
+      );
+    } else if (crawler) {
+      part(head, 'plate', trim, s * 0.232, -0.077, 0.056, 0.11, 0.203, 0.22);
+      disc(head, accent, s * 0.218, -0.105, 0.171, 0.063, 0.035);
+    } else if (racer) {
+      part(
+        head,
+        'blade',
+        trim,
+        s * 0.19,
+        0.095,
+        -0.123,
+        s * 0.102,
+        0.542,
+        0.066,
+        -1.18,
+        0,
+        -0.32 * s,
+      );
+      part(
+        head,
+        'brow',
+        accent,
+        s * 0.179,
+        0.068,
+        0.207,
+        s * 0.192,
+        0.067,
+        0.039,
+        0,
+        0.2 * s,
+        0.186 * s,
+      );
+    } else if (!scout && !medic) {
       part(
         head,
         'blade',
@@ -306,7 +398,171 @@ export function buildRig(id: HeroId) {
     );
     part(pack, 'axle', carbon, s * 0.228, 0, -0.06, 0.169, 0.63, 0.169, 0.06);
     part(pack, 'axle', glow, s * 0.228, -0.286, -0.08, 0.182, 0.049, 0.182, 0.06, 0, 0, 'light');
-    if (air) {
+    if (glider) {
+      // Three overlapping, gilded flight feathers on each independent wing.
+      for (let i = 0; i < 3; i++) {
+        const x = s * (0.298 + i * 0.095),
+          y = 0.29 - i * 0.172,
+          angle = -s * (0.22 + i * 0.291);
+        part(
+          wing,
+          'blade',
+          i === 1 ? main : trim,
+          x,
+          y,
+          -0.035 * i,
+          s * 0.304,
+          1.112,
+          0.106,
+          -0.09,
+          0,
+          angle,
+        );
+        part(
+          wing,
+          'blade',
+          accent,
+          x,
+          y,
+          -0.059 - 0.035 * i,
+          s * 0.091,
+          1.039,
+          0.022,
+          -0.09,
+          0,
+          angle,
+        );
+      }
+      part(shoulder, 'wing', accent, s * 0.131, 0.094, 0.151, s * 0.419, 0.492, 0.122);
+      part(shoulder, 'wing', trim, s * 0.121, 0.074, 0.199, s * 0.397, 0.463, 0.083);
+      part(torso, 'wing', accent, s * 0.229, 0.521, 0.364, s * 0.369, 0.239, 0.038);
+      part(
+        hip,
+        'blade',
+        trim,
+        s * 0.161,
+        -0.197,
+        -0.049,
+        s * 0.291,
+        0.542,
+        0.201,
+        0,
+        0,
+        Math.PI + s * 0.379,
+      );
+    } else if (crawler) {
+      // Hydraulic struts and shoulder-mounted lengths of crawler track.
+      part(wing, 'rotor', trim, 0, 0.207, 0, 0.209, 0.591, 0.209);
+      part(wing, 'rotor', accent, 0, 0.423, 0, 0.217, 0.078, 0.217);
+      part(wing, 'axle', steel, 0, 0.532, 0, 0.125, 0.186, 0.125);
+      part(shoulder, 'plate', trim, s * 0.128, 0.11, 0.002, 0.451, 0.402, 0.585);
+      part(shoulder, 'plate', main, s * 0.129, 0.123, 0.305, 0.441, 0.204, 0.039);
+      for (let i = -1; i <= 1; i++) {
+        part(
+          shoulder,
+          'plate',
+          ink,
+          s * (0.127 + i * 0.104),
+          0.124,
+          0.328,
+          0.061,
+          0.17,
+          0.018,
+          0,
+          0,
+          -0.294,
+        );
+        part(shoulder, 'plate', steel, s * 0.127, 0.322, 0.149 * i, 0.406, 0.041, 0.087);
+      }
+      part(
+        torso,
+        'plate',
+        trim,
+        s * 0.289,
+        0.564,
+        0.341,
+        0.296,
+        0.233,
+        0.085,
+        0,
+        s * 0.14,
+        s * 0.126,
+      );
+      for (let i = -1; i <= 1; i++)
+        part(
+          torso,
+          'plate',
+          main,
+          s * 0.288,
+          0.558 + i * 0.062,
+          0.391,
+          0.229,
+          0.031,
+          0.026,
+          0,
+          s * 0.14,
+          s * 0.126,
+        );
+    } else if (racer) {
+      part(
+        wing,
+        'blade',
+        main,
+        s * 0.209,
+        0.103,
+        -0.063,
+        s * 0.285,
+        0.861,
+        0.153,
+        -0.614,
+        0,
+        -s * 0.53,
+      );
+      part(
+        wing,
+        'blade',
+        trim,
+        s * 0.21,
+        0.116,
+        -0.153,
+        s * 0.154,
+        0.896,
+        0.029,
+        -0.614,
+        0,
+        -s * 0.53,
+      );
+      part(
+        wing,
+        'blade',
+        accent,
+        s * 0.189,
+        0.078,
+        -0.163,
+        s * 0.059,
+        0.771,
+        0.029,
+        -0.614,
+        0,
+        -s * 0.53,
+      );
+      wheel(shoulder, s * 0.193, 0.049, -0.084, 0.385, s);
+      part(
+        torso,
+        'blade',
+        accent,
+        s * 0.249,
+        0.586,
+        0.381,
+        s * 0.129,
+        0.403,
+        0.022,
+        0,
+        s * 0.256,
+        -s * 0.789,
+      );
+      part(shin, 'blade', main, s * 0.181, -0.078, -0.113, s * 0.197, 0.562, 0.12, -0.79);
+    } else if (air) {
       const size = stealth ? 1.16 : 0.91;
       part(wing, 'wing', main, s * 0.33, 0.09, 0, s * size, 0.96, 0.092);
       part(wing, 'wing', trim, s * 0.39, 0.115, -0.035, s * size * 0.8, 0.79, 0.07);
@@ -415,7 +671,7 @@ export function buildRig(id: HeroId) {
       'light',
     );
     if (medic) cross(shoulder, 0.05 * s, 0.089, 0.282, 0.162);
-    if (heavy)
+    if (heavy && !crawler)
       for (let i = -1; i <= 1; i++)
         part(
           shoulder,
@@ -457,7 +713,36 @@ export function buildRig(id: HeroId) {
     part(mount, 'plate', carbon, 0, -0.035, 0, 0.213, 0.18, 0.235, 0, 0, 0, 'frame');
     for (let i = -1; i <= 1; i++)
       part(mount, 'plate', steel, i * 0.055, -0.028, 0.105, 0.049, 0.117, 0.059);
-    if (aegis && s === 1) {
+    if (glider) {
+      part(
+        fore,
+        'blade',
+        trim,
+        s * 0.127,
+        -0.099,
+        -0.164,
+        s * 0.209,
+        0.672,
+        0.094,
+        -0.753,
+        0,
+        -s * 0.138,
+      );
+      disc(mount, accent, 0, 0.071, 0.205, 0.251, 0.178);
+      disc(mount, glow, 0, 0.071, 0.303, 0.172, 0.028, true);
+      disc(mount, snow, 0, 0.071, 0.322, 0.077, 0.022, true);
+    } else if (crawler) {
+      part(fore, 'plate', trim, 0, -0.174, 0, 0.418, 0.422, 0.406);
+      part(fore, 'plate', main, 0, -0.233, 0.131, 0.461, 0.261, 0.209);
+      for (let i = -1; i <= 1; i++)
+        part(mount, 'fang', steel, 0.119 * i, -0.028, 0.203, 0.111, 0.359, 0.133, 1.49);
+      part(mount, 'plate', accent, 0, -0.049, 0.101, 0.389, 0.137, 0.092);
+    } else if (racer) {
+      part(fore, 'blade', trim, 0.127 * s, 0.004, -0.128, s * 0.138, 0.519, 0.124, -0.94);
+      part(mount, 'plate', accent, 0, 0.069, 0.151, 0.22, 0.111, 0.137);
+      part(mount, 'delta', trim, 0, 0.091, 0.337, 0.233, 0.468, 0.069, half);
+      part(mount, 'delta', glow, 0, 0.127, 0.37, 0.105, 0.487, 0.018, half, 0, 0, 'light');
+    } else if (aegis && s === 1) {
       part(fore, 'shield', trim, 0.114, -0.14, 0.11, 0.44, 0.639, 0.209, 0.035, 0.92);
       part(fore, 'shield', main, 0.187, -0.14, 0.17, 0.329, 0.524, 0.071, 0.035, 0.92);
       part(fore, 'shield', accent, 0.232, -0.14, 0.2, 0.142, 0.352, 0.037, 0.035, 0.92);
@@ -520,7 +805,55 @@ export function buildRig(id: HeroId) {
 
     // Independent wheel bogies, treads or split delta wings fan out as the
     // shoulders lock. They share the pilot's livery and energy channels.
-    if (air) {
+    if (glider) {
+      part(pod, 'wing', main, s * 0.69, 0.006, -0.079, s * 1.572, 1.299, 0.118, -half);
+      for (let i = 0; i < 3; i++) {
+        const x = s * (0.736 - i * 0.113),
+          z = -0.08 - i * 0.147,
+          angle = -s * (0.812 - i * 0.196);
+        part(pod, 'blade', trim, x, 0.039, z, s * 0.292, 1.582, 0.097, -half, 0, angle);
+        part(pod, 'blade', accent, x, 0.092, z, s * 0.106, 1.607, 0.034, -half, 0, angle);
+      }
+      part(
+        pod,
+        'blade',
+        main,
+        s * 0.214,
+        0.121,
+        -0.671,
+        s * 0.17,
+        0.508,
+        0.137,
+        -0.784,
+        0,
+        -s * 0.581,
+      );
+      part(pod, 'axle', accent, s * 0.321, 0.011, -0.417, 0.237, 0.81, 0.234, half);
+      disc(pod, glow, s * 0.321, 0.011, -0.83, 0.159, 0.047, true);
+    } else if (racer) {
+      for (const z of [-0.778, 0.723]) {
+        wheel(wheelSet, s * 0.56, 0.234, z, 0.461, s);
+        part(pod, 'plate', main, s * 0.505, 0.463, z, 0.315, 0.132, 0.588, 0.059);
+      }
+      part(pod, 'wedge', trim, s * 0.548, 0.278, 0.003, s * 0.209, 0.173, 0.961);
+      part(pod, 'plate', accent, s * 0.58, 0.189, 0.01, 0.133, 0.054, 1.972);
+      part(
+        pod,
+        'plate',
+        glow,
+        s * 0.473,
+        0.421,
+        1.09,
+        0.231,
+        0.067,
+        0.077,
+        0,
+        0,
+        0.162 * s,
+        'light',
+      );
+      part(pod, 'blade', main, s * 0.459, 0.609, -0.804, s * 0.162, 0.464, 0.089, -0.72);
+    } else if (air) {
       part(pod, 'wing', main, s * 0.634, 0, -0.261, s * 1.425, 1.36, 0.091, -half);
       part(pod, 'wedge', trim, s * 0.287, 0.039, 0.127, s * 0.232, 0.542, 0.204, half);
       part(pod, 'plate', ink, s * 0.278, 0.047, 0.386, 0.158, 0.088, 0.058, 0, 0, 0, 'frame');
@@ -586,7 +919,7 @@ export function buildRig(id: HeroId) {
       );
       barrel(pod, s * 0.344, -0.015, -0.441, 0.278, 0.897);
       disc(pod, glow, s * 0.344, -0.015, -0.908, 0.207, 0.04, true);
-    } else if (tank) {
+    } else if (tank || crawler) {
       part(pod, 'plate', ink, s * 0.583, 0.294, 0, 1.975, 0.542, 0.496, 0, half, 0, 'frame');
       for (let i = -2; i <= 2; i++) wheel(wheelSet, s * 0.742, 0.269, i * 0.351, 0.347, s);
       part(pod, 'plate', main, s * 0.582, 0.54, 0, 2.079, 0.242, 0.556, 0, half);
@@ -610,7 +943,47 @@ export function buildRig(id: HeroId) {
     return { s, shoulder, arm, fore, mount, hip, thigh, shin, foot, wing, pod, wheelSet };
   });
 
-  if (air) {
+  if (glider) {
+    part(cowl, 'shield', trim, 0, 0.031, 0.168, 0.781, 1.911, 0.226, -half);
+    part(cowl, 'shield', main, 0, 0.112, 0.204, 0.619, 1.691, 0.179, -half);
+    part(cowl, 'shield', accent, 0, 0.169, 0.309, 0.475, 1.229, 0.128, -half);
+    part(cowl, 'shield', ink, 0, 0.21, 0.211, 0.395, 1.071, 0.145, -half);
+    part(cowl, 'shield', glow, 0, 0.259, 0.211, 0.321, 0.865, 0.176, -half, 0, 0, 'light');
+  } else if (crawler) {
+    part(cowl, 'plate', trim, 0, 0.596, 0, 1.231, 0.491, 1.62);
+    part(cowl, 'plate', main, 0, 0.872, -0.194, 0.986, 0.591, 1.068);
+    part(cowl, 'plate', ink, 0, 1.002, -0.107, 1.01, 0.281, 0.996, -0.145, 0, 0, 'frame');
+    part(cowl, 'plate', main, 0, 1.184, -0.146, 1.122, 0.158, 1.137);
+    part(cowl, 'plate', accent, 0, 1.298, -0.142, 0.479, 0.106, 0.181, 0, 0, 0, 'light');
+    // Wide toothed dozer scoop and swiveling lift arms.
+    part(cowl, 'plate', main, 0, 0.39, 1.168, 1.778, 0.581, 0.201, -0.287);
+    part(cowl, 'plate', trim, 0, 0.349, 1.301, 1.64, 0.213, 0.051, -0.287);
+    for (let i = -3; i <= 3; i++) {
+      part(cowl, 'fang', steel, i * 0.218, 0.129, 1.309, 0.149, 0.212, 0.109, -0.411);
+      part(cowl, 'plate', accent, i * 0.209, 0.347, 1.339, 0.111, 0.189, 0.027, -0.287, 0, 0.363);
+    }
+    for (const s of [-1, 1]) {
+      part(cowl, 'plate', steel, s * 0.506, 0.701, 0.788, 0.149, 0.181, 0.834, 0.523);
+      part(cowl, 'plate', main, s * 0.852, 0.387, 1.268, 0.091, 0.562, 0.397, -0.249);
+      disc(cowl, trim, s * 0.287, 0.919, 0.413, 0.18, 0.118);
+      disc(cowl, glow, s * 0.287, 0.919, 0.475, 0.129, 0.033, true);
+      part(cowl, 'plate', trim, s * 0.269, 1.268, 0.189, 0.269, 0.032, 0.311);
+      part(cowl, 'plate', main, s * 0.219, 0.844, 0.597, 0.288, 0.089, 0.329);
+    }
+  } else if (racer) {
+    part(cowl, 'plate', ink, 0, 0.229, 0, 1.178, 0.197, 2.088, 0, 0, 0, 'frame');
+    part(cowl, 'plate', main, 0, 0.423, -0.012, 1.087, 0.269, 2.155, 0.051);
+    part(cowl, 'plate', trim, 0, 0.558, -0.078, 0.841, 0.236, 1.129, 0.097);
+    part(cowl, 'plate', ink, 0, 0.661, -0.119, 0.814, 0.302, 0.922, 0.242, 0, 0, 'frame');
+    part(cowl, 'plate', main, 0, 0.853, -0.316, 0.748, 0.073, 0.532, 0.096);
+    part(cowl, 'plate', trim, 0, 0.182, 1.094, 1.25, 0.076, 0.138);
+    part(cowl, 'plate', trim, 0, 0.808, -0.962, 1.417, 0.087, 0.237, -0.226);
+    for (const s of [-1, 1]) {
+      part(cowl, 'plate', accent, s * 0.175, 0.534, 0.773, 0.087, 0.025, 0.594, 0.051);
+      part(cowl, 'plate', ink, s * 0.242, 0.321, 1.05, 0.427, 0.1, 0.049);
+      part(cowl, 'plate', glow, s * 0.377, 0.435, -1.081, 0.286, 0.041, 0.042, 0, 0, 0, 'light');
+    }
+  } else if (air) {
     part(cowl, 'delta', main, 0, 0, 0.322, 0.786, 2.247, 0.206, half);
     part(cowl, 'delta', trim, 0, 0.068, 0.721, 0.398, 1.476, 0.121, half);
     part(cowl, 'shield', ink, 0, 0.163, 0.267, 0.388, 0.831, 0.215, -half);
