@@ -2,7 +2,7 @@
 
 Play the deployed library: [Small Worlds](https://small-worlds-arcade.rogiervdwel.workers.dev).
 
-`game-portfolio/arcade` produces one Cloudflare Worker with static assets: the visual library at `/` and all 28 independently built PWAs at `/games/<game-name>/`. For example, Tideglass is `/games/tideglass/` and Dreadkeep is `/games/dreadkeep/`.
+`game-portfolio/arcade` produces one Cloudflare Worker that serves the library at `/` and each registered PWA at `/games/<game-name>/`. Cyber Eternal Wars lives at `/games/cyber-eternal-wars/`.
 
 The builder copies each isolated game build and the arcade's own library files into the Worker output. This preserves the games' relative asset URLs, PWA manifests and service-worker scopes. The combined Worker is the only deployment target; legacy standalone Pages projects can be deleted. Browser saves belong to an origin, so saves from an old per-game `pages.dev` address do not migrate automatically to the combined site.
 
@@ -12,7 +12,7 @@ The aggregate build adds a library link to game menus and regenerates integrity-
 
 The arcade checks `/site-build.json` when it opens, when you return to its tab, after reconnecting, and every five minutes while visible. Closely spaced return events are combined into one check. The **Game updates** section also has a **Check for updates** button. When a newer deployment exists, **Refresh arcade** loads its current library and code. The library itself has no service worker; its entry points and version manifest require HTTP revalidation.
 
-The library also asks the browser to check updates for games you have already opened. Each game checks its own update on the same schedule and exposes its status under **Game updates** in its menus. Unvisited games download their current version when first opened. No check downloads all 28 games onto the device.
+The library also asks the browser to check updates for games you have already opened. Each game checks its own update on the same schedule and exposes its status under **Game updates** in its menus. Unvisited games download their current version when first opened.
 
 A game update downloads and verifies every offline asset before it is ready. It waits while any window for that game is open: it never forces a reload or replaces an active game. Finish playing, close the game's tab or installed Home Screen app, and reopen it from the arcade to use the update. Close any other windows for that game too. Some browsers retain a previous page in their history cache, so navigating away or pressing Reload alone may leave the update waiting. Saved progress stays in browser storage. Checks need a connection and run only while the browser is active; a closed or suspended iPhone app cannot keep polling.
 

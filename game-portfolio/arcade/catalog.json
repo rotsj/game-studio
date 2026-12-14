@@ -194,5 +194,12 @@
     "category": "Build",
     "description": "Cook orders on the grill, in the oven and in the pot. Time your dishes so customers get fed before food burns.",
     "art": "saffron"
+  },
+  {
+    "slug": "29-cyber-eternal-wars",
+    "genre": "Tactical card battles",
+    "category": "Adventure",
+    "description": "Command three transforming mecha. Read enemy plans, switch forms and play cards to break through their defences.",
+    "art": "cyber"
   }
 ]

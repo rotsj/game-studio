@@ -36,6 +36,7 @@ on:
           - 26-ember-choir
           - 27-junction-bloom
           - 28-saffron-shift
+          - 29-cyber-eternal-wars
   workflow_call:
     inputs:
       game:

@@ -38,7 +38,7 @@ test('matrix reads every registry entry, including future games, and reserves sh
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   fs.mkdirSync(path.join(directory, 'game-portfolio'));
   const games = JSON.parse(fs.readFileSync(path.join(root, 'game-portfolio/games.json'), 'utf8'));
-  games.push({ slug: '29-future-game' });
+  games.push({ slug: `${games.length + 1}-future-game` });
   fs.writeFileSync(path.join(directory, 'game-portfolio/games.json'), JSON.stringify(games));
   const output = path.join(directory, 'output');
   const script = jobs.registry.match(/node --input-type=module <<'NODE'\n([\s\S]*?)\n\s+NODE/)?.[1];
