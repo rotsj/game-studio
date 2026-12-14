@@ -1,4 +1,6 @@
-import type { Ability, Battle, Card, Hero, HeroId, RelicId, Unit } from './types';
+import type { Ability, Battle, Card, Hero, HeroId, GearId, GearSlot, RelicId, Unit } from './types';
+import { gear, skill, scaleCard } from './gear';
+export { heroIds } from './types';
 
 export const roster: Record<HeroId, Hero> = {
   aegis: {
@@ -55,8 +57,34 @@ export const roster: Record<HeroId, Hero> = {
     armor: 25,
     color: '#ff7836',
   },
+  aurora: {
+    name: 'Aurora',
+    short: 'Aurora',
+    role: 'Aerial Healer',
+    vehicle: 'Rescue Glider',
+    hp: 445,
+    armor: 19,
+    color: '#ff88bb',
+  },
+  quarry: {
+    name: 'Quarry',
+    short: 'Quarry',
+    role: 'Siege Miner',
+    vehicle: 'Mining Crawler',
+    hp: 680,
+    armor: 37,
+    color: '#c4f750',
+  },
+  vesper: {
+    name: 'Vesper',
+    short: 'Vesper',
+    role: 'Recon Racer',
+    vehicle: 'Roadster',
+    hp: 475,
+    armor: 21,
+    color: '#59f5e1',
+  },
 };
-export const heroIds = Object.keys(roster) as HeroId[];
 
 export const sectors = ['Helion Spire', 'Rust Sea', 'Obsidian Citadel'];
 const stages: [string, HeroId, HeroId, HeroId, string?][] = [
@@ -105,20 +133,30 @@ export const relics: Record<RelicId, { name: string; description: string }> = {
 };
 
 export function isJet(unit: Unit) {
-  return unit.alt && (unit.id === 'volt' || unit.id === 'nightwing');
+  return unit.alt && (unit.id === 'volt' || unit.id === 'nightwing' || unit.id === 'aurora');
 }
 
-function skill(
-  name: string,
-  cost: number,
-  kind: Ability['kind'],
-  power: number,
-  effect?: Ability['effect'],
-  hits = 1,
-): Ability {
-  const target =
-    kind === 'charge' ? 'self' : kind === 'shield' || kind === 'heal' ? 'ally' : 'enemy';
-  return { name, cost, kind, power, hits, effect, target, ultimate: cost >= 4, description: '' };
+function isRecon(unit: Unit) {
+  return unit.alt && (unit.id === 'volt' || unit.id === 'scrapjaw' || unit.id === 'vesper');
+}
+
+export function isHeavy(unit: Unit) {
+  return unit.alt && ['aegis', 'bastion', 'rex', 'quarry'].includes(unit.id);
+}
+
+export function stanceDescription(unit: Unit): string {
+  if (!unit.alt)
+    return unit.side === 'player'
+      ? 'Armor +15% · Guard +25% · Ignore 25% of enemy armor'
+      : 'Armor +15%';
+  return [
+    isHeavy(unit) && 'Armor +30%',
+    isJet(unit) && 'Evasion and crit +25%',
+    isRecon(unit) && unit.side === 'player' && 'First card costs 1 less',
+    unit.side === 'enemy' && !isJet(unit) && 'Damage +12%',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 // The signature changes in place, so an already-drawn card can be repurposed.
@@ -147,6 +185,18 @@ const signatures: Record<HeroId, [Ability, Ability]> = {
     skill('Shredder Claws', 2, 'melee', 220, 'burn'),
     skill('Nitro Takedown', 2, 'melee', 250, 'execute'),
   ],
+  aurora: [
+    skill('Rose Circuit', 2, 'heal', 175, 'cleanse', 2),
+    skill('Sunrise Wake', 3, 'heal', 115, 'overcharge', 3),
+  ],
+  quarry: [
+    skill('Fault Line', 2, 'melee', 160, 'break', 2),
+    skill('Bedrock Roll', 3, 'melee', 140, 'guard', 3),
+  ],
+  vesper: [
+    skill('Twilight Feint', 2, 'melee', 225, 'crit'),
+    skill('Slipstream', 2, 'beam', 120, 'execute', 2),
+  ],
 };
 const basic: Record<HeroId, Ability> = {
   aegis: skill('Ion Slash', 1, 'melee', 155),
@@ -155,6 +205,9 @@ const basic: Record<HeroId, Ability> = {
   rex: skill('Rail Shot', 1, 'beam', 160),
   nightwing: skill('Ghost Ray', 1, 'beam', 145),
   scrapjaw: skill('Rend', 1, 'melee', 155),
+  aurora: skill('Sunbeam', 1, 'beam', 145),
+  quarry: skill('Stone Fist', 1, 'melee', 155),
+  vesper: skill('Lightstep', 1, 'melee', 150),
 };
 const tactical: Record<HeroId, Ability> = {
   aegis: skill('Fortress', 1, 'shield', 180),
@@ -163,6 +216,9 @@ const tactical: Record<HeroId, Ability> = {
   rex: skill('Piercer', 1, 'beam', 135, 'break'),
   nightwing: skill('Dark Nova', 1, 'beam', 125, 'burn'),
   scrapjaw: skill('Shock Fist', 1, 'melee', 105, 'stun'),
+  aurora: skill('Daybreak', 1, 'shield', 85, undefined, 2),
+  quarry: skill('Granite Wall', 2, 'shield', 110, undefined, 3),
+  vesper: skill('Trailblaze', 1, 'beam', 110, 'burn'),
 };
 const ultimate: Record<HeroId, Ability> = {
   aegis: skill('Solar Edge', 4, 'melee', 295, 'guard', 3),
@@ -171,50 +227,40 @@ const ultimate: Record<HeroId, Ability> = {
   rex: skill('Starbreaker', 4, 'beam', 325, 'break', 3),
   nightwing: skill('Event Horizon', 4, 'beam', 310, 'crit', 3),
   scrapjaw: skill('Meltdown', 4, 'melee', 315, 'burn', 3),
+  aurora: skill('Golden Hour', 4, 'shield', 195, 'overcharge', 3),
+  quarry: skill('Mantle Split', 4, 'melee', 320, 'break', 3),
+  vesper: skill('Night Rally', 4, 'beam', 260, 'execute', 3),
 };
 
-const effects = {
-  guard: 'Team Shield +55',
-  stun: 'EMP Stun',
-  burn: 'Plasma Burn',
-  break: 'Armor Break',
-  overcharge: 'Overcharge',
-  cleanse: 'Cleanse',
-  execute: 'Double vs. below half HP',
-  crit: 'High crit',
-  energy: '',
-};
+const guard = skill('Guard', 1, 'shield', 125);
+const burst = skill('Core Burst', 4, 'beam', 235, undefined, 3);
+
+function equipment(id: HeroId, level: number, slot: GearSlot, item?: GearId): Ability {
+  if (item && gear[item].slot === slot) return gear[item];
+  if (slot === 'weapon') return basic[id];
+  return level >= 2 ? tactical[id] : guard;
+}
+
+export function equippedCard(id: HeroId, level: number, slot: GearSlot, item?: GearId): Ability {
+  return scaleCard(equipment(id, level, slot, item), level, false);
+}
 
 export function ability(battle: Battle, card: Card): Ability {
   const unit = battle.units[card.owner];
-  const { id, level, alt, acted } = unit;
+  const { id, level, alt, loadout } = unit;
   const slots = [
-    basic[id],
+    equipment(id, level, 'weapon', loadout?.weapon),
     signatures[id][alt ? 1 : 0],
-    level >= 2 ? tactical[id] : skill('Guard', 1, 'shield', 125),
-    level >= 4 ? ultimate[id] : skill('Core Burst', 4, 'beam', 235, undefined, 3),
+    equipment(id, level, 'ability', loadout?.ability),
+    level >= 4 ? ultimate[id] : burst,
   ];
-  const result = { ...slots[card.slot] };
-  if (alt && !acted && (id === 'volt' || id === 'scrapjaw')) result.cost--;
-  const { kind, target, hits, effect } = result;
   const buffs = battle.relics.filter((r) => r === 'amplifier').length;
-  if (kind !== 'charge') {
-    const multiplier =
-      target === 'enemy'
-        ? (1 + buffs * 0.2) * (unit.overcharge ? 1.3 : 1)
-        : kind === 'shield' && !alt
-          ? 1.25
-          : 1;
-    result.power = Math.round(result.power * (1 + 0.12 * (level - 1)) * multiplier);
-  }
-  const stat = { beam: 'DMG', melee: 'DMG', heal: 'HP', shield: 'Shield', charge: 'Energon' }[kind];
-  const amount = (target === 'enemy' ? '' : '+') + result.power + ' ' + stat;
-  result.description = [
-    amount,
-    hits > 1 && (hits === 3 ? 'All' : '2 targets'),
-    effect && effects[effect],
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const result = scaleCard(
+    slots[card.slot],
+    level,
+    alt,
+    (1 + buffs * 0.2) * (unit.overcharge ? 1.3 : 1),
+  );
+  if (isRecon(unit) && !unit.acted) result.cost--;
   return result;
 }

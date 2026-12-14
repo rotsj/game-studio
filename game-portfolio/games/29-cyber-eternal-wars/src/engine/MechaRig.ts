@@ -5,6 +5,12 @@ import { buildRig } from './RigParts';
 
 const { smoothstep: key, lerp } = T.MathUtils;
 const half = Math.PI / 2;
+const stanceWidth: Partial<Record<HeroId, number>> = {
+  rex: 1.105,
+  scrapjaw: 1.047,
+  quarry: 1.13,
+  vesper: 0.873,
+};
 
 function release(object: T.Object3D) {
   const textures = new Set<T.Texture>();
@@ -100,16 +106,27 @@ export class MechaRig {
     const windup = key(attack, 0, 0.35) - key(attack, 0.35, 0.6);
     const punch = key(attack, 0.34, 0.65) - key(attack, 0.68, 1);
     const breathe = Math.sin(seconds * 2.7);
-    const compact = air ? 0.46 : 0.76;
+    const racer = this.id === 'vesper',
+      crawler = this.id === 'quarry',
+      glider = this.id === 'aurora';
+    const compact = glider ? 0.367 : air ? 0.46 : racer ? 0.467 : crawler ? 0.61 : 0.76;
     const hover = air ? 0.78 + 0.04 * breathe : 0;
     const lean = windup * 0.16 + punch * 0.2 - hit * 0.24;
     const size = this.id === 'rex' ? 1.035 : air ? 0.975 : 1;
-    const width = this.id === 'rex' ? 1.105 : this.id === 'scrapjaw' ? 1.047 : air ? 0.925 : 1;
-    this.rig.root.scale.set(width, size, size);
+    const width = stanceWidth[this.id] ?? (air ? 0.925 : 1);
+    // Keep the glider's long wingtips clear of the squad's adjacent slots.
+    const span = glider ? lerp(width, 0.79, spread) : width;
+    const clearance =
+      (racer ? 0.068 : crawler ? 0.048 : 0) * (key(morph, 0.2, 0.3) - key(morph, 0.36, 0.48));
+    this.rig.root.scale.set(span, size, size);
     light.color.setScalar(2.5 + 0.34 * breathe + 3.1 * flare + 1.6 * windup);
     pelvis.position.set(
       0,
-      lerp(1.055, air ? hover : 0.565, fold) - 0.123 * crouch - 0.045 * lock - 0.05 * windup,
+      lerp(1.055, air ? hover : racer ? 0.348 : 0.565, fold) -
+        0.123 * crouch -
+        0.045 * lock -
+        0.05 * windup +
+        clearance,
       0,
     );
     pelvis.rotation.set(-hit * 0.13, 0, 0);
@@ -183,9 +200,18 @@ export class MechaRig {
       );
       hip.scale.setScalar(lerp(1, compact, fold));
       wing.position.set(s * (air ? 0.184 : 0.344), 0.216, -0.06);
-      wing.rotation.set(-0.17 * windup, 0.13 * s, s * (-0.057 - 0.24 * flare + 1.15 * fold));
+      const glide = glider ? breathe * 0.068 - 0.15 * windup + 0.172 * punch : 0;
+      wing.rotation.set(
+        -0.17 * windup,
+        0.13 * s,
+        s * (-0.057 - 0.24 * flare + 1.15 * fold + glide),
+      );
       wing.scale.setScalar(1 - 0.84 * tuck);
-      pod.rotation.set(0, this.id === 'volt' ? -s * 0.173 * spread : 0, s * (1 - spread) * 1.17);
+      pod.rotation.set(
+        0,
+        this.id === 'volt' ? -s * 0.173 * spread : 0,
+        s * ((1 - spread) * 1.17 + glide * spread),
+      );
       wheelSet.rotation.set(0, 0, s * (1 - key(morph, 0.65, 0.95)) * half);
     }
 
@@ -198,7 +224,8 @@ export class MechaRig {
     );
     chassis.scale.setScalar(0.001 + 0.999 * deploy);
     chassis.rotation.set(lean * (air ? 0.22 : 0.104), 0, air ? windup * 0.39 - punch * 0.21 : 0);
-    cowl.rotation.x = (deploy - 1) * Math.PI;
+    // The long front splitter needs to clear the floor before the wheels lock.
+    cowl.rotation.x = ((racer ? key(morph, 0.35, 0.79) : deploy) - 1) * Math.PI;
 
     const alt = deploy > 0.55;
     const headParent = this.model?.head ?? (alt ? chassis : head);
@@ -210,14 +237,14 @@ export class MechaRig {
     else if (alt)
       this.muzzle.position.set(
         0,
-        air ? 0.11 : this.id === 'rex' ? 0.974 : 0.639,
-        air || this.id === 'rex' ? 1.406 : 1.021,
+        air ? 0.11 : this.id === 'rex' ? 0.974 : racer || crawler ? 0.4 : 0.639,
+        air || this.id === 'rex' || crawler ? 1.406 : 1.021,
       );
     else
       this.muzzle.position.set(
         0,
-        this.id === 'aegis' ? 0 : 0.205,
-        this.id === 'aegis' ? 1 : this.id === 'rex' ? 0.68 : 0.526,
+        this.id === 'aegis' || crawler ? 0 : glider || racer ? 0.08 : 0.205,
+        this.id === 'aegis' ? 1 : this.id === 'rex' ? 0.68 : glider || crawler ? 0.326 : 0.526,
       );
 
     if (this.model) {

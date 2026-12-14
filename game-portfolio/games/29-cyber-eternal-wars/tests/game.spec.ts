@@ -73,13 +73,11 @@ test('audio settings, invalid import protection, squad swaps and mode navigation
   await press(page, 'Settings');
   await press(page, 'Music on');
   await press(page, 'SFX on');
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'invalid.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{}'),
-    });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  });
   await expect(page.getByRole('status')).toContainText('unchanged');
   await press(page, 'Close');
   await press(page, 'Skirmish');
@@ -103,4 +101,70 @@ test('hangar turntable changes models and transforms', async ({ page }) => {
   await expect(page.getByText(/Stealth Jet/)).toBeVisible();
   await expect(page.locator('canvas')).toBeVisible();
   await expect(page.getByRole('button', { name: /Upgrade/ })).toBeDisabled();
+});
+
+test('original save gains recruits and gear, with equipped cards retained offline', async ({
+  page,
+  context,
+}) => {
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await press(page, 'Settings');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'launch.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        version: 1,
+        game: 'cyber-eternal-wars',
+        battle: null,
+        progress: {
+          version: 1,
+          levels: { aegis: 2, volt: 1, bastion: 1, rex: 1, nightwing: 1, scrapjaw: 1 },
+          squad: ['aegis', 'volt', 'bastion'],
+          cleared: 5,
+          bestWave: 0,
+          bestScore: 0,
+          shards: 130,
+          cores: 9,
+          music: false,
+          sfx: false,
+        },
+      }),
+    ),
+  });
+  await press(page, 'Replace');
+  await press(page, 'Close');
+  await expect(page.locator('.new-badge')).toBeVisible();
+  await press(page, 'Hangar');
+  await expect(page.locator('.collection')).toContainText('5/19');
+  await press(page, 'Quarry');
+  await expect(page.locator('.recruit-goal')).toContainText('10');
+  await press(page, 'Aurora');
+  const cards: string[] = [];
+  for (const slot of ['weapon', 'ability']) {
+    const button = page.locator('.slots .' + slot);
+    await button.tap();
+    const options = page.locator('.gear-list button');
+    await expect(options.last()).toBeDisabled();
+    const choice = options.nth(1);
+    const name = await choice.locator('strong').innerText();
+    await choice.tap();
+    await expect(button).toContainText(name, { ignoreCase: true });
+    cards.push(name);
+  }
+  await press(page, 'Back to menu');
+  await press(page, 'Campaign');
+  await page.locator('.squad').last().getByRole('button').first().tap();
+  const picker = page.locator('.picker');
+  await expect(picker.getByRole('button', { name: /Quarry/ })).toBeDisabled();
+  await picker.getByRole('button', { name: /Aurora/ }).tap();
+  await press(page, 'Deploy');
+  await press(page, 'Pause');
+  await press(page, 'Save and exit');
+  await context.setOffline(true);
+  await page.reload();
+  await press(page, 'Resume campaign');
+  await page.getByRole('button', { name: /Inspect player Aurora/ }).tap();
+  for (const name of cards)
+    await expect(page.getByRole('dialog')).toContainText(name, { ignoreCase: true });
 });

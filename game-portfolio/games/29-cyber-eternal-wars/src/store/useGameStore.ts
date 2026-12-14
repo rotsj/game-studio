@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { createBattle, validAction } from '../game/combat';
-import { reward } from '../game/progression';
+import { isUnlocked, reward } from '../game/progression';
+import { newUnlock, type Unlock } from '../game/salvage';
 import { loadSave, writeSave, newSave, type Save } from '../game/storage';
-import type { Action, Battle, Mode, Progress, Setup } from '../game/types';
+import type { Action, Battle, Loadouts, Mode, Progress, Setup } from '../game/types';
 import { audio } from '../engine/AudioEngine';
 
 type Screen = Mode | 'home' | 'hangar' | 'battle';
@@ -14,6 +15,7 @@ interface State {
   paused: boolean;
   battle: Battle | null;
   busy: boolean;
+  unlock: Unlock | null;
   earned: { shards: number; cores: number };
   initialize(): Promise<void>;
   navigate(screen: Screen): void;
@@ -36,6 +38,7 @@ export const useGameStore = create<State>((set, get) => ({
   paused: false,
   busy: false,
   battle: null,
+  unlock: null,
   earned: { shards: 0, cores: 0 },
   async initialize() {
     try {
@@ -49,7 +52,13 @@ export const useGameStore = create<State>((set, get) => ({
   },
   navigate(screen) {
     host = undefined;
-    set({ screen, paused: false, busy: false, battle: null });
+    set({
+      screen,
+      unlock: screen === 'hangar' ? get().unlock : null,
+      paused: false,
+      busy: false,
+      battle: null,
+    });
   },
   replace(save) {
     set({ save });
@@ -64,13 +73,24 @@ export const useGameStore = create<State>((set, get) => ({
   update(progress) {
     get().replace({ ...get().save, progress });
   },
-  deploy(setup) {
+  deploy(request) {
+    const { progress } = get().save;
+    if (request.squad.some((id) => !isUnlocked(progress, id))) return;
+    if (request.mode === 'campaign' && (request.stage ?? 1) > progress.cleared + 1) return;
+    const loadouts: Loadouts = {};
+    for (const id of request.squad) {
+      const equipment = progress.loadouts[id];
+      if (equipment) loadouts[id] = { ...equipment };
+    }
+    const setup: Setup = { ...request, levels: progress.levels, loadouts };
+
     const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
     host = createBattle(setup, seed);
     get().replace({ ...get().save, battle: { setup, snapshot: host.save() } });
     set({
       battle: host.getState().entities,
       screen: 'battle',
+      unlock: null,
       busy: false,
       paused: false,
       earned: { shards: 0, cores: 0 },
@@ -84,6 +104,7 @@ export const useGameStore = create<State>((set, get) => ({
       const battle = host.load(checkpoint.snapshot).entities;
       set({
         screen: 'battle',
+        unlock: null,
         battle,
         paused: false,
         busy: false,
@@ -96,9 +117,10 @@ export const useGameStore = create<State>((set, get) => ({
   act(action) {
     const { save, battle, busy, paused } = get();
     if (!host || !battle || !save.battle || busy || paused || !validAction(battle, action)) return;
-    const next = host.dispatch(action).snapshot.entities;
+    const { entities: next, seed } = host.dispatch(action).snapshot;
     const finished = next.phase === 'won' || next.phase === 'lost';
-    const progress = reward(save.progress, next);
+    const progress = reward(save.progress, next, seed);
+    const unlock = newUnlock(save.progress, progress);
     const earned = {
       shards: progress.shards - save.progress.shards,
       cores: progress.cores - save.progress.cores,
@@ -107,6 +129,6 @@ export const useGameStore = create<State>((set, get) => ({
       progress,
       battle: finished ? null : { setup: save.battle.setup, snapshot: host.save() },
     });
-    set({ battle: next, busy: !!next.last, earned });
+    set({ battle: next, busy: !!next.last, unlock, earned });
   },
 }));

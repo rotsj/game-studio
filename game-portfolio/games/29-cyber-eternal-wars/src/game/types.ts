@@ -1,6 +1,37 @@
 import type { EngineAction, EngineSnapshot } from '@nullbound/core';
 
-export type HeroId = 'aegis' | 'volt' | 'bastion' | 'rex' | 'nightwing' | 'scrapjaw';
+export const heroIds = [
+  'aegis',
+  'volt',
+  'bastion',
+  'rex',
+  'nightwing',
+  'scrapjaw',
+  'aurora',
+  'quarry',
+  'vesper',
+] as const;
+export type HeroId = (typeof heroIds)[number];
+export type GearSlot = 'weapon' | 'ability';
+export type GearId =
+  | 'flare'
+  | 'prism'
+  | 'comet'
+  | 'rift'
+  | 'frost'
+  | 'nova'
+  | 'echo'
+  | 'pulse'
+  | 'ward'
+  | 'rewind'
+  | 'uplink'
+  | 'veil'
+  | 'surge'
+  | 'purge'
+  | 'aura'
+  | 'reflex';
+export type Loadout = Partial<Record<GearSlot, GearId>>;
+export type Loadouts = Partial<Record<HeroId, Loadout>>;
 export type Side = 'player' | 'enemy';
 export type Mode = 'campaign' | 'skirmish' | 'gauntlet';
 export type Difficulty = 'standard' | 'veteran' | 'prime';
@@ -8,7 +39,11 @@ export type RelicId = 'repair' | 'reactor' | 'amplifier';
 export type Levels = Record<HeroId, number>;
 
 export interface Progress {
-  version: 1;
+  version: 2;
+  gear: GearId[];
+  salvage: number;
+  seen: number;
+  loadouts: Loadouts;
   shards: number;
   cores: number;
   levels: Levels;
@@ -21,6 +56,7 @@ export interface Progress {
 }
 
 export interface Setup {
+  loadouts?: Loadouts;
   mode: Mode;
   squad: HeroId[];
   levels: Levels;
@@ -49,6 +85,7 @@ export interface Intent {
 }
 
 export interface Unit {
+  loadout?: Loadout;
   /** Stable indices 0–2 are the player and 3–5 are the enemy. */
   index: number;
   side: Side;

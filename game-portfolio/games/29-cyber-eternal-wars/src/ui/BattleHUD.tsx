@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   Pause,
+  Boxes,
   Volume2,
   VolumeX,
   ShieldPlus,
@@ -18,7 +19,9 @@ import {
   X,
 } from 'lucide-react';
 import { useGameStore as useGame } from '../store/useGameStore';
-import { ability, roster, relics, stageInfo } from '../game/roster';
+import { RewardReceipt } from './Salvage';
+import { gear } from '../game/gear';
+import { ability, roster, relics, stageInfo, stanceDescription } from '../game/roster';
 import { armor, targets, validAction } from '../game/combat';
 import type { Battle, Unit, RelicId } from '../game/types';
 import { audio } from '../engine/AudioEngine';
@@ -59,6 +62,7 @@ function Result({ battle: b }: { battle: Battle }) {
           Rewards <Wallet value={earned} />
         </p>
       )}
+      {earned.shards > 0 && <RewardReceipt relic={relic} />}
       {relic ? (
         <>
           <p>Choose a relic for the next wave.</p>
@@ -97,15 +101,6 @@ function Result({ battle: b }: { battle: Battle }) {
 function Inspect({ unit: u, battle: b, close }: { unit: Unit; battle: Battle; close: () => void }) {
   const hero = roster[u.id],
     intent = u.intent;
-  const stance = !u.alt
-    ? 'Guard +25% · Ignore 25% of enemy armor'
-    : u.id === 'volt'
-      ? 'Evasion and crit +25% · First card costs 1 less'
-      : u.id === 'nightwing'
-        ? 'Evasion and crit +25%'
-        : u.id === 'scrapjaw'
-          ? 'First card costs 1 less'
-          : 'Armor +30%';
   return (
     <Panel title={hero.name} close={close}>
       <p>
@@ -138,7 +133,17 @@ function Inspect({ unit: u, battle: b, close }: { unit: Unit; battle: Battle; cl
       </p>
       {u.side === 'player' && (
         <>
-          <p>{stance}</p>
+          <p>{stanceDescription(u)}</p>
+          {u.loadout && (
+            <>
+              <h3>Equipped</h3>
+              {Object.entries(u.loadout).map(([slot, item]) => (
+                <p key={slot}>
+                  {gear[item].name} · {slot}
+                </p>
+              ))}
+            </>
+          )}
           <h3>Signature</h3>
           {[false, true].map((alt) => {
             const a = ability(
@@ -440,7 +445,8 @@ export function BattleHUD({ battle: b }: { battle: Battle }) {
         </div>
         <div className="hand">
           {b.hand.map((c, i) => {
-            const id = b.units[c.owner].id,
+            const { id, loadout } = b.units[c.owner],
+              item = c.slot === 0 ? loadout?.weapon : c.slot === 2 ? loadout?.ability : undefined,
               a = ability(b, c),
               Icon = skillIcons[a.kind];
             return (
@@ -466,6 +472,7 @@ export function BattleHUD({ battle: b }: { battle: Battle }) {
               >
                 <Portrait id={id} />
                 <span className="cost">{a.cost}</span>
+                {item && <Boxes className="ult" size={16} />}
                 {a.ultimate && <Crown className="ult" size={18} />}
                 <span className="card-title">{a.name}</span>
                 <span className="card-stat">

@@ -1,5 +1,6 @@
 import { EngineHost, type DeterministicPRNG, type GameDefinition } from '@nullbound/core';
-import { ability, heroIds, isJet, relics, roster, stageInfo } from './roster';
+import { ability, isHeavy, isJet, relics, roster, stageInfo } from './roster';
+import { validLoadouts } from './gear';
 import { validLevels, validSquad } from './progression';
 import type {
   Ability,
@@ -18,6 +19,7 @@ import type {
 export function validSetup(input: unknown): input is Setup {
   const s = input as Setup;
   if (!s || !validSquad(s.squad) || !validLevels(s.levels)) return false;
+  if (s.loadouts !== undefined && !validLoadouts(s.loadouts)) return false;
   if (s.stage !== undefined && (!Number.isInteger(s.stage) || s.stage < 1 || s.stage > 15))
     return false;
   if (s.enemies !== undefined && !validSquad(s.enemies)) return false;
@@ -67,10 +69,22 @@ function strength(b: Battle) {
   return { standard: 1, veteran: 1.45, prime: 2.05 }[b.difficulty];
 }
 
+// Enemy order and shuffle length are part of the seeded gauntlet save format.
+export const gauntletHeroes: HeroId[] = [
+  'aegis',
+  'volt',
+  'bastion',
+  'rex',
+  'nightwing',
+  'scrapjaw',
+];
+
 function deploy(b: Battle, prng: DeterministicPRNG, enemies?: HeroId[]) {
   const stage = stageInfo(b.stage);
   const squad =
-    b.mode === 'campaign' ? stage.enemies : (enemies ?? shuffle([...heroIds], prng).slice(0, 3));
+    b.mode === 'campaign'
+      ? stage.enemies
+      : (enemies ?? shuffle([...gauntletHeroes], prng).slice(0, 3));
   const scale = strength(b);
   b.units = b.units
     .slice(0, 3)
@@ -98,7 +112,10 @@ function deploy(b: Battle, prng: DeterministicPRNG, enemies?: HeroId[]) {
 function start(setup: Setup, prng: DeterministicPRNG): Battle {
   const units = setup.squad.map((id, i) => {
     const level = setup.levels[id];
-    return buildUnit(id, i, level, 1 + (level - 1) * 0.12);
+    const unit = buildUnit(id, i, level, 1 + (level - 1) * 0.12);
+    const loadout = setup.loadouts?.[id];
+    if (loadout?.weapon || loadout?.ability) unit.loadout = { ...loadout };
+    return unit;
   });
   const b: Battle = {
     mode: setup.mode,
@@ -242,8 +259,7 @@ function damage(b: Battle, c: Cue, target: Unit, power: number, crit = false) {
 }
 
 export function armor(unit: Unit) {
-  const heavy = unit.id === 'aegis' || unit.id === 'rex' || unit.id === 'bastion';
-  return Math.round(unit.armor * (!unit.alt ? 1.15 : heavy ? 1.3 : 1));
+  return Math.round(unit.armor * (!unit.alt ? 1.15 : isHeavy(unit) ? 1.3 : 1));
 }
 
 function attack(
@@ -340,14 +356,20 @@ function enemyAction(b: Battle, unit: Unit, prng: DeterministicPRNG): Cue {
   const players = living(b, 'player');
   const target = players.find((p) => p.index === intent.target) ?? players[0];
   const group = intent.kind === 'barrage' ? players : [target];
-  const melee = intent.kind !== 'barrage' && (unit.id === 'aegis' || unit.id === 'scrapjaw');
+  const melee =
+    intent.kind !== 'barrage' && ['aegis', 'scrapjaw', 'quarry', 'vesper'].includes(unit.id);
   const c = cue(
     unit.index,
     melee ? 'melee' : 'beam',
     group.map((p) => p.index),
     intent.kind === 'ultimate',
   );
-  const effect = unit.id === 'rex' ? 'break' : unit.id === 'scrapjaw' ? 'burn' : undefined;
+  const effect =
+    unit.id === 'rex' || unit.id === 'quarry'
+      ? 'break'
+      : unit.id === 'scrapjaw'
+        ? 'burn'
+        : undefined;
   for (const p of group) attack(b, c, p, intent.power, prng, effect);
   return c;
 }
